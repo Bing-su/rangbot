@@ -71,9 +71,9 @@ let rules = [
     match: {source: "Tower Manticore", abilityId: Many(["A7BF", "A7C0"])},
     postRun: towerManticoreHammer_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "tower-manticore-hammer-follow-up",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: "Tower Manticore", abilityId: Many(["A7BF", "A7C0"])},
     suppressMs: Fixed(1000.0),
     postRun: towerManticoreHammerFollowUp_postRun,

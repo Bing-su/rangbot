@@ -14,16 +14,6 @@ type legendIcons = {
   branch: BaseTabs.element,
 }
 
-module Button = {
-  @module("@base-ui/react/button") @react.component
-  external make: (
-    ~disabled: bool,
-    ~className: string,
-    ~onClick: unit => unit,
-    ~children: React.element,
-  ) => React.element = "Button"
-}
-
 module OpacityControl = {
   @react.component
   let make = (~id, ~label, ~value, ~change, ~minimum, ~maximum) => {
@@ -164,13 +154,13 @@ let make = (
         maximum=opacityMaximum
       />
     </fieldset>
-    <Button
+    <BaseButton
       className="inline-flex min-h-9 items-center rounded-md border px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
       disabled
       onClick=reset
     >
       {React.string(text("overlay.position.reset"))}
-    </Button>
+    </BaseButton>
     {surface == Timeline ? <Legend text icons /> : React.null}
   </div>
 }

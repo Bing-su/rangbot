@@ -111,9 +111,9 @@ let rules =
       condition: tabletOccultChisel_condition,
       postRun: tabletOccultChisel_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "tablet-chisel-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {source: tablet, abilityId: One("A308")},
       updateState: tabletChiselResolved_updateState,
     }),
@@ -154,9 +154,9 @@ let rules =
       delayMs: Computed(tabletGravityTowersAndStatues_delayMs),
       postRun: tabletGravityTowersAndStatues_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "tablet-gravity-explosion",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {source: tablet, abilityId: Many(["A2F1", "A2EF"])},
       suppressMs: Fixed(1000.0),
       postRun: tabletGravityExplosion_postRun,

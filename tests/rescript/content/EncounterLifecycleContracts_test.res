@@ -608,3 +608,42 @@ Vitest.verify("drops old actor work and accepts reused IDs on entry to the same 
     partial(alerts(frames), [{"dueMs": 2800.0}])
   })
 })
+
+Vitest.verify(
+  "a defeated root cannot cancel a replacement warning through a cancellation-only match",
+  () => {
+    let task: Compiler.task = {
+      cancelOn: Replay.raw({
+        "on": {"eventKind": "StartsUsing", "match": {"abilityId": "DCBA"}},
+        "matches": () => true,
+      }),
+    }
+    let registration = compile({...rooted, triggers: [{...collectActors, task}]}, ())
+    let cancel = actor =>
+      log(5.0, 400.0, `StartsCasting 14:${actor}:Boss:DCBA:Cancel:E0000000::1.5:0:0:0:0`)
+    let replay = actor =>
+      both(
+        registration,
+        [
+          zone,
+          cast(2.0, 100.0, "40000001"),
+          log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+          cast(4.0, 300.0, "40000002"),
+          cancel(actor),
+          tick(6.0, 1500.0),
+        ],
+      )
+    replay("40000001")->Array.forEach(frames => {
+      equal(at(frames, 4).rootActorId, Some("40000002"))
+      partial(alerts(frames), [{"messageKey": "warning", "dueMs": 1500.0}])
+    })
+    ["40000002", "40000003"]->Array.forEach(actor =>
+      replay(actor)->Array.forEach(
+        frames => {
+          equal(at(frames, 4).rootActorId, Some("40000002"))
+          equal(alerts(frames), [])
+        },
+      )
+    )
+  },
+)

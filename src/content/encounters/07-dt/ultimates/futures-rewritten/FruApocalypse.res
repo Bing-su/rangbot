@@ -318,9 +318,9 @@ let rules = [
     task: {cancelOn: endOracleMechanic},
     response: spread(~options={durationMs: 2000.0}, ()),
   }),
-  bindAbility({
+  bindExecution({
     id: "apocalypse-second-stacks",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("9D52"), source: oracle},
     condition: isApocalypse,
     suppressMs: Fixed(1000.0),
@@ -337,9 +337,9 @@ let rules = [
     task: {cancelOn: endOracleMechanic},
     postRun: apocalypseTankJumpBait_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "darkest-dance",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("9CF5"), source: oracle},
     suppressMs: Fixed(1000.0),
     postRun: darkestDance_postRun,

@@ -68,3 +68,12 @@ verify("warns for the personal marker and suppresses duplicate ivy casts indepen
   equal(run.tick(4001.0).alerts, [])
   partial(run.tick(4002.0).alerts, [{"messageKey": "avoidLargeIvy", "dueMs": 4002.0}])
 })
+
+verify("a fresh arena opening cancels outstanding work from the previous pull", () => {
+  let run = enter(None)
+  run.log(1000.0, Input.action("8E07", {id: "40000001", name: "Apollyon"}, None))->ignore
+  run.log(1500.0, "SystemLogMessage 29:80000001:7DC:0:132C:F")->ignore
+  equal(run.tick(8000.0).alerts, [])
+  equal(run.tick(16000.0).alerts, [])
+  equal(run.tick(24000.0).alerts, [])
+})

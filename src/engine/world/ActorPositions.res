@@ -133,10 +133,3 @@ let lookup = (positions, actorId, freshness: freshness) => {
     freeze(ageMs > maxAgeMs ? Stale({ageMs, observation}) : Available({ageMs, observation}))
   }
 }
-
-type queries = {
-  empty: t,
-  observe: (t, event, receipt) => t,
-  lookup: (t, string, freshness) => result,
-}
-let actorPositions: queries = {empty, lookup, observe}

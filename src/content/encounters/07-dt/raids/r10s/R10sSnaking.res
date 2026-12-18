@@ -122,9 +122,9 @@ let rules = [
     condition: snakingOpeningCast_condition,
     updateState: snakingOpeningCast_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "snaking-opening-action",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B5D9"), source: "Red Hot"},
     condition: snakingOpeningAction_condition,
     updateState: snakingOpeningAction_updateState,

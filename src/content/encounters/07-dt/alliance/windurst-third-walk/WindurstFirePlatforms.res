@@ -20,7 +20,7 @@ type tether = {sourceId: string, targetId: string}
 type routeContext = {state: state, event: tether, world: world}
 
 let shantotto = Data.shantotto
-let fireMatch: castMatch = {abilityId: Many(["C419", "C41A"]), source: shantotto}
+let fireMatch: executionMatch = {abilityId: Many(["C419", "C41A"]), source: shantotto}
 let isPersonalTarget = ({event, world}: platformContext) =>
   world.player.matches(Some(event.targetId))
 
@@ -174,12 +174,12 @@ let rules = [
   bindAbility({
     id: "fire-count",
     eventKind: StartsUsing,
-    match: fireMatch,
+    match: asCastMatch(fireMatch),
     updateState: fireCount,
   }),
-  bindAbility({
+  bindExecution({
     id: "fire-next-circle",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: fireMatch,
     condition: hasRemainingFire,
     suppressMs: Fixed(1000.0),
@@ -191,9 +191,9 @@ let rules = [
     match: {abilityId: One("C41B"), source: shantotto},
     updateState: recoverBlizzard,
   }),
-  bindAbility({
+  bindExecution({
     id: "localized-blizzard",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("C41A"), source: shantotto},
     condition: ({state}: Data.context) =>
       state.fireSequenceLength != Null.null && state.fireCount == state.fireSequenceLength,
@@ -204,9 +204,9 @@ let rules = [
       alerts: [authoredAlert("global.getOut")],
     },
   }),
-  bindPositionCastDecision({
+  bindPositionExecutionDecision({
     id: "first-platform",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("C4A7"), source: Data.promathia},
     request: platformRequest,
     postRun: storePlatform,

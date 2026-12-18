@@ -1,14 +1,10 @@
 type i18n = LiveOutput.i18n
 
-type contentEntry = {
-  id: string,
-  encounter: EncounterRegistry.encounter,
-  getI18n: unit => i18n,
-  zoneIds?: array<string>,
-}
+type contentEntry = {route: EncounterRouter.route, getI18n: unit => i18n}
 type options = {i18n: i18n, liveContents: array<contentEntry>}
 
 type appState = {
+  systemLanguage: string,
   primaryTab: string,
   encounterTab: string,
   diagnosticEntries: array<DiagnosticLog.appEntry>,
@@ -22,9 +18,6 @@ type appPatch = {
   focusRequest?: int,
 }
 type store = ControllerStore.t<appState, appPatch>
-
-let routeEntry = (entry: contentEntry) =>
-  EncounterRegistry.lazyRoute(entry.id, entry.zoneIds, () => entry.encounter)
 
 type locale = {uiLanguage: string, contentLanguage: string, translate: LocalizedText.t}
 type connection = LiveConnection.t
@@ -57,11 +50,15 @@ type t = {
 @send external getFixedT: (i18n, string) => LocalizedText.t = "getFixedT"
 external text: LocalizedText.t => string => string = "%identity"
 @val @scope("Date") external now: unit => float = "now"
+@val @scope("window") external listen: (string, unit => unit) => unit = "addEventListener"
+@val @scope("window") external unlisten: (string, unit => unit) => unit = "removeEventListener"
+
 let viewingOverlay = (state: appState) =>
   state.primaryTab == "encounter" && state.encounterTab == "overlay"
 
 let create = ({i18n, liveContents}: options): t => {
   let initial: appState = {
+    systemLanguage: appLanguage(i18n),
     primaryTab: "encounter",
     encounterTab: "overlay",
     diagnosticEntries: [],
@@ -87,24 +84,34 @@ let create = ({i18n, liveContents}: options): t => {
     hasInput: () => connection.state->Option.isSome,
     setContext: connection.setContext,
   })
+  let translators = Map.make()
+  let translatorFor = language =>
+    switch translators->Map.get(language) {
+    | Some(translate) => translate
+    | None =>
+      let translate = getFixedT(i18n, language)
+      translators->Map.set(language, translate)
+      translate
+    }
   let locale = () => {
     let {uiLanguage, contentLanguage} = preferences.getSnapshot()
-    let uiLanguage = uiLanguage == "system" ? appLanguage(i18n) : uiLanguage
+    let uiLanguage = uiLanguage == "system" ? store.getSnapshot().systemLanguage : uiLanguage
     {
       uiLanguage,
       contentLanguage: contentLanguage == "followUi" ? uiLanguage : contentLanguage,
-      translate: getFixedT(i18n, uiLanguage),
+      translate: translatorFor(uiLanguage),
     }
   }
-  let findContent = id => liveContents->Array.find(entry => Some(entry.id) == id)
+  let catalogs = liveContents->Array.map(entry => (entry.route.id, entry.getI18n))->Map.fromArray
+  let findContent = id => id->Option.flatMap(id => catalogs->Map.get(id))
   let contentFor = id =>
     switch findContent(id) {
-    | Some(entry) => entry.getI18n()
+    | Some(getI18n) => getI18n()
     | None =>
       let selectedId = connection.state->Option.flatMap(state => state.selectedId)
       findContent(selectedId)
-      ->Option.orElse(liveContents->Array.get(0))
-      ->Option.mapOr(i18n, entry => entry.getI18n())
+      ->Option.orElse(liveContents->Array.get(0)->Option.map(entry => entry.getI18n))
+      ->Option.mapOr(i18n, getI18n => getI18n())
     }
   let output = LiveOutput.create({
     preferences,
@@ -240,13 +247,18 @@ let create = ({i18n, liveContents}: options): t => {
   }
   let start = () => {
     preferences.load()
+    let refreshLanguage = () => {
+      let systemLanguage = LanguagePreferences.browserLanguage()
+      store.update(state => {...state, systemLanguage})
+    }
+    listen("languagechange", refreshLanguage)
     let surfaces = LiveSurfaceController.createLiveSurfaceController(preferences.failOverlay)
     liveSurfaces.contents = Some(surfaces)
     let stopHostLog = diagnosticModel.start()
     let stopOverlay = preferences.listenOverlays()
     let stopConnection = connection.start({
       contentLanguage: () => locale().contentLanguage,
-      encounters: () => liveContents->Array.map(routeEntry),
+      encounters: () => liveContents->Array.map(entry => entry.route),
       context: preferences.context,
       diagnostic: logDiagnostic,
       connected: () => {
@@ -260,6 +272,7 @@ let create = ({i18n, liveContents}: options): t => {
       },
     })
     () => {
+      unlisten("languagechange", refreshLanguage)
       liveSurfaces.contents = None
       surfaces.dispose()
       stopConnection()

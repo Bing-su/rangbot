@@ -19,7 +19,7 @@ let rootFailure = (current: Frame.t, reason) => {
 }
 type admission = Observe(Frame.t) | IgnoreDefeated
 
-let bindRoot = (current, event, binding) =>
+let checkRoot = (current, event, binding, ~canBind) =>
   try {
     switch binding(event->LogFields.contentEvent->freeze) {
     | None => Observe(current)
@@ -28,7 +28,7 @@ let bindRoot = (current, event, binding) =>
       | None => Observe(rootFailure(current, "invalidResult"))
       | Some(id) =>
         switch Lifecycle.bindRoot(lifecycleState(current), id) {
-        | Some(next) => Observe(withLifecycle(current, next))
+        | Some(next) => Observe(canBind ? withLifecycle(current, next) : current)
         | None => IgnoreDefeated
         }
       }
@@ -97,12 +97,24 @@ let update = (observed: Frame.t) => {
     let current = lifecycle->Option.mapOr(observed, withLifecycle(observed, _))
     switch (event, current.encounterReset, current.encounter.rootActor) {
     | (Some(event), None, Some(binding)) =>
-      let relevant =
+      let matches = matcher =>
+        RuleMatcher.matchingEvent(Some(event), execution, matcher)->Option.isSome
+      let canBind =
         current.encounter.encounterLogRules->Array.some(rule =>
-          rule.scope != "territory" &&
-            RuleMatcher.matchingEvent(Some(event), execution, rule.on)->Option.isSome
+          rule.scope != "territory" && matches(rule.on)
         )
-      relevant ? bindRoot(current, event, binding) : Observe(current)
+      // A cancellation-only row can invalidate work but cannot establish a new root.
+      let canCancel = () =>
+        current.defeatedActorIds->Array.length > 0 &&
+          current.logRuleTasks->Array.some(task =>
+            task.rule.scope != "territory" &&
+              SessionInitialize.cancellationMatcher(task.rule)->Option.mapOr(false, matches)
+          )
+      if canBind || canCancel() {
+        checkRoot(current, event, binding, ~canBind)
+      } else {
+        Observe(current)
+      }
     | _ => Observe(current)
     }
   }

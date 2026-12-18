@@ -195,9 +195,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {markerId: Many(["01E4", "01E5"]), target: boss},
       updateState: bossRotation_updateState,
     }),
-    bindAbility({
+    bindExecution({
       id: "angular-addition",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many([idFor("8889"), idFor("8D2E")]), source: boss},
       updateState: angularAddition_updateState(idFor("8889")),
     }),

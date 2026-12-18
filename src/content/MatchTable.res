@@ -6,14 +6,9 @@ type field =
   | @as("location") Location
   | @as("markerId") MarkerId
 
-type entry<'value> = (string, 'value)
 type table<'value> = {keys: array<string>, get: string => option<'value>}
 
-type make
-type effects
 external fieldName: field => string = "%identity"
-external asMatchTable: ((field, array<entry<'value>>) => table<'value>) => make = "%identity"
-external asMatchEffects: (array<entry<'value>> => table<'value>) => effects = "%identity"
 
 let eventKind = field =>
   switch field {
@@ -47,13 +42,9 @@ let build = (field, entries) => {
   }
 }
 
-let matchTable = asMatchTable(build)
-
 let buildEffects = entries => {
   if entries->Array.length == 0 {
     JsError.throwWithMessage("A status collector requires at least one effect")
   }
   build(EffectId, entries)
 }
-
-let matchEffects = asMatchEffects(buildEffects)

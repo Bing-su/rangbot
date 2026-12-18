@@ -210,7 +210,7 @@ let encounter = define({
     bindAbility({
       id: "first-sin-bearer",
       eventKind: ActionEffect,
-      match: {abilityId: One("AC86"), source: eater},
+      match: {abilityId: One("AC86"), source: eater, targetIndex: 0},
       postRun: namedTarget("sinBearerSelf", "sinBearerOther", _),
     }),
     bindEffect({

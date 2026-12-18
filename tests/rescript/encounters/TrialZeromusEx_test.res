@@ -64,37 +64,70 @@ check("zeromus-ex", "switches stack marker behavior on the surviving Rend the Ri
   )
 })
 
+check("zeromus-ex", "counts each Sable Thread but names only its current primary", () => {
+  let run = enter()
+  let (first, secondary) = Input.twoTargetRows("8AEF", boss, "A1")
+  equal(run.log(1000.0, secondary).alerts, [])
+  partial(
+    run.log(1100.0, first).alerts,
+    [{"messageKey": "lineStackOn", "values": {"count": 6.0, "player": "First Player"}}],
+  )
+  equal(run.log(1200.0, first).alerts, [])
+  let player: Input.actor = {id: "10000001", name: "Player"}
+  partial(
+    run.log(
+      2000.0,
+      Input.action("8AEF", boss, Some({target: player, actionSequence: "A2"})),
+    ).alerts,
+    [{"messageKey": "lineStackOnYou", "values": {"count": 7.0}}],
+  )
+  equal(run.log(2001.0, first).alerts, [])
+})
+
 check(
   "zeromus-ex",
-  "retains the first observed Sable Thread targets and ignores a previous cast's later row",
+  "closes a missing primary at damage without losing the Sable Thread count",
   () => {
     let run = enter()
-    let player: Input.actor = {id: "10000001", name: "Player"}
-    let other: Input.actor = {id: "10000002", name: "Other"}
+    let (first, secondary) = Input.twoTargetRows("8AEF", boss, "A1")
+    run.log(1000.0, secondary)->ignore
+    run.log(42000.0, Input.action("8B38", boss, None))->ignore
+    equal(run.log(42100.0, first).alerts, [])
+    let (next, _) = Input.twoTargetRows("8AEF", boss, "A2")
     partial(
-      run.log(
-        1000.0,
-        Input.action(
-          "8AEF",
-          boss,
-          Some({target: player, actionSequence: "A1", targetIndex: 1.0, targetCount: 2.0}),
-        ),
-      ).alerts,
-      [{"messageKey": "lineStackOnYou", "values": {"count": 6.0}}],
+      run.log(329000.0, next).alerts,
+      [{"messageKey": "lineStackOn", "values": {"count": 7.0}}],
     )
+  },
+)
+
+check("zeromus", "names only the primary Sable Thread target", () => {
+  let run = createDriver(registration("ew-trial-zeromus"), "zeromus", None, None)
+  run.next(Driver.wire(Input.zone(1.0, 0.0, "490")))->ignore
+  let (first, secondary) = Input.twoTargetRows("8AEF", boss, "A1")
+  equal(run.log(1000.0, secondary).alerts, [])
+  partial(
+    run.log(1100.0, first).alerts,
+    [{"messageKey": "sableThread", "values": {"player": "First Player"}}],
+  )
+  equal(run.log(1200.0, first).alerts, [])
+})
+
+check(
+  "zeromus",
+  "closes a missing primary on Sable Thread damage and accepts the next cast",
+  () => {
+    let run = createDriver(registration("ew-trial-zeromus"), "zeromus", None, None)
+    run.next(Driver.wire(Input.zone(1.0, 0.0, "490")))->ignore
+    let (first, secondary) = Input.twoTargetRows("8AEF", boss, "A1")
+    run.log(31000.0, secondary)->ignore
+    run.log(38800.0, Input.action("8AEE", boss, None))->ignore
+    equal(run.log(38900.0, first).alerts, [])
+    let (next, _) = Input.twoTargetRows("8AEF", boss, "A2")
     partial(
-      run.log(
-        2000.0,
-        Input.action("8AEF", boss, Some({target: other, actionSequence: "A2"})),
-      ).alerts,
-      [{"messageKey": "lineStackOn", "values": {"count": 7.0, "player": other.name}}],
+      run.log(352000.0, next).alerts,
+      [{"messageKey": "sableThread", "values": {"player": "First Player"}}],
     )
-    let trailing = Input.action(
-      "8AEF",
-      boss,
-      Some({target: other, actionSequence: "0000a1", targetIndex: 0.0, targetCount: 2.0}),
-    )
-    equal(run.log(2001.0, trailing).alerts, [])
   },
 )
 

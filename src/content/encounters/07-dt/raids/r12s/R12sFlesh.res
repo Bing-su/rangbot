@@ -234,9 +234,9 @@ let rules = [
     ~delayMs=3000.0,
     ~suppressMs=10000.0,
   ),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "skinsplitter",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B4BC")},
     suppressMs: Fixed(1000.0),
     updateState: skinsplitter_updateState,

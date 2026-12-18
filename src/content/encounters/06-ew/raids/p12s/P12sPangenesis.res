@@ -172,9 +172,9 @@ let rules = [
     condition: personalGenesis,
     updateState: rememberTower,
   }),
-  bindAbility({
+  bindExecution({
     id: "pangenesis-tower-round",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8343")},
     condition: inGenesis,
     suppressMs: Fixed(3000.0),

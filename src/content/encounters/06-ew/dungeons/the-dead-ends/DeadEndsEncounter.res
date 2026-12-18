@@ -117,9 +117,9 @@ let encounter = define({
       actionAbilityId: One("6559"),
       updateState: rememberCenter,
     }),
-    bindAbility({
+    bindExecution({
       id: "edge-embrace-evidence",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("6554"), source: rala, phase: "ra-la/rotation"},
       updateState: rememberEdge,
     }),

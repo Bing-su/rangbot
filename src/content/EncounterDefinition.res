@@ -30,6 +30,13 @@ type castMatch = {
   targetIndex?: int,
   phase?: string,
 }
+// A caster-only selector can be reused on casts and individual hits, never the reverse.
+let asCastMatch = ({abilityId, ?source, ?phase}: executionMatch): castMatch => {
+  abilityId,
+  ?source,
+  ?phase,
+}
+
 type combatTransition = | @as("entered") Entered | @as("left") Left | @as("changed") Changed
 type resetRule
 type combatReset = {combatTransition: combatTransition}
@@ -262,12 +269,22 @@ external bindAbility: abilityRule<'context, 'state> => trigger = "%identity"
 @val @scope("Reflect") external hasEvaluator: (warningOutput, string) => bool = "has"
 external outputAlert: warningOutput => authoredAlert = "%identity"
 
-let warningRule = (eventKind, id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) => {
+let warningRule = (
+  eventKind,
+  id,
+  match,
+  output,
+  ~condition=?,
+  ~task=?,
+  ~delayMs=?,
+  ~suppressMs=?,
+) => {
   let rule: decisionRule<'kind, 'match, 'context, 'state> = {
     id,
     eventKind,
     match,
     ?condition,
+    ?task,
     ?delayMs,
     suppressMs: ?(suppressMs->Option.map(value => Fixed(value))),
   }
@@ -281,17 +298,28 @@ let warningRule = (eventKind, id, match, output, ~condition=?, ~delayMs=?, ~supp
 let onGainsEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
   bindEffect(warningRule(GainsEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
 
-let fixedWarningRule = (kind, id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) => {
+let fixedWarningRule = (
+  kind,
+  id,
+  match,
+  output,
+  ~condition=?,
+  ~task=?,
+  ~delayMs=?,
+  ~suppressMs=?,
+) => {
   let delayMs = delayMs->Option.map(value => Fixed(value))
-  warningRule(kind, id, match, output, ~condition?, ~delayMs?, ~suppressMs?)
+  warningRule(kind, id, match, output, ~condition?, ~task?, ~delayMs?, ~suppressMs?)
 }
 
 let onLosesEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
   bindEffect(fixedWarningRule(LosesEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
 
 let beforeCastEnds = leadMs => Computed(ReactionTiming.beforeCastEnds(leadMs))
-let onCast = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
-  bindAbility(warningRule(StartsUsing, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+let onCast = (id, match, output, ~condition=?, ~task=?, ~delayMs=?, ~suppressMs=?) =>
+  bindAbility(
+    warningRule(StartsUsing, id, match, output, ~condition?, ~task?, ~delayMs?, ~suppressMs?),
+  )
 type castChoice = {
   id: string,
   abilityId: string,
@@ -327,6 +355,12 @@ let onActionEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?
 external bindAbilityDecision: optionalDecisionRule<
   abilityEvent,
   castMatch,
+  'context,
+  'state,
+> => trigger = "%identity"
+external bindExecutionDecision: optionalDecisionRule<
+  executionEvent,
+  executionMatch,
   'context,
   'state,
 > => trigger = "%identity"
@@ -403,7 +437,7 @@ external bindExtraControlDecision: optionalDecisionRule<
   'context,
   'state,
 > => trigger = "%identity"
-external bindExecution: decisionRule<executionEvent, castMatch, 'context, 'state> => trigger =
+external bindExecution: decisionRule<executionEvent, executionMatch, 'context, 'state> => trigger =
   "%identity"
 type executionCheck<'state, 'world> = {
   event: ActionExecutions.execution,
@@ -423,6 +457,7 @@ let onActionExecution = (
   match: executionMatch,
   output,
   ~condition=?,
+  ~task=?,
   ~delayMs=?,
   ~suppressMs=?,
 ) => {
@@ -433,6 +468,7 @@ let onActionExecution = (
       match,
       asTargetWarning(output),
       ~condition?,
+      ~task?,
       ~delayMs?,
       ~suppressMs?,
     ),
@@ -467,10 +503,10 @@ type capturedDecision<'context, 'value, 'state> = {
 @val @scope("Object")
 external addCapture: (
   dict<unit>,
-  abilityRule<'context, 'state>,
+  decisionRule<executionEvent, executionMatch, 'context, 'state>,
   capturedDecision<'context, 'value, 'state>,
 ) => trigger = "assign"
-let bindCapturedAbility = (rule, decision) => addCapture(Dict.make(), rule, decision)
+let bindCapturedExecution = (rule, decision) => addCapture(Dict.make(), rule, decision)
 
 type positionWatch<'context, 'state> = {
   intervalMs: float,
@@ -507,6 +543,13 @@ external bindPositionCastDecision: optionalPositionRule<
   'state,
   'capture,
 > => trigger = "%identity"
+external bindPositionExecutionDecision: optionalPositionRule<
+  executionEvent,
+  executionMatch,
+  'context,
+  'state,
+  'capture,
+> => trigger = "%identity"
 external bindPositionCastSourcesDecision: optionalPositionRule<
   abilityEvent,
   abilitySourceMatch,
@@ -517,7 +560,7 @@ external bindPositionCastSourcesDecision: optionalPositionRule<
 external bindPositionCast: positionCast<'context, 'state, 'capture> => trigger = "%identity"
 external bindPositionExecution: positionRule<
   executionEvent,
-  castMatch,
+  executionMatch,
   'context,
   'state,
   decision<'state>,
@@ -843,6 +886,17 @@ module Instanced = {
   external ability: ability<'event, 'context, 'state, decision<'state>> => trigger = "%identity"
   external abilityDecision: ability<'event, 'context, 'state, option<decision<'state>>> => trigger =
     "%identity"
+  type execution<'event, 'context, 'state, 'result> = {
+    ...logRule<executionEvent, executionMatch, 'context, 'state, 'result>,
+    instance: 'event => string,
+  }
+  external execution: execution<'event, 'context, 'state, decision<'state>> => trigger = "%identity"
+  external executionDecision: execution<
+    'event,
+    'context,
+    'state,
+    option<decision<'state>>,
+  > => trigger = "%identity"
   type effect<'event, 'context, 'state, 'result> = {
     ...logRule<effectEvent, effectMatch, 'context, 'state, 'result>,
     instance: 'event => string,

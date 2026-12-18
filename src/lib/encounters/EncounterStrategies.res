@@ -29,7 +29,7 @@ let normalize = text =>
   text
   ->normalizeUnicode("NFKC")
   ->String.toLowerCase
-  ->String.replaceRegExp(/[\\s_‐‑–—-]+/g, "")
+  ->String.replaceRegExp(/[\s_‐‑–—-]+/g, "")
 
 let title = (translate, id, key, language) =>
   contentText(

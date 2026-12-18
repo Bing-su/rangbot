@@ -133,8 +133,10 @@ check(
   check("the-stigma-dreamscape", `clears engagement confirmation after ${_label}`, () => {
     let driver = start()
     driver.log(100.0, seal("ED2"))->ignore
-    driver.log(200.0, Input.action("6435", stigma, None))->ignore
+    let (first, late) = Input.twoTargetRows("6435", stigma, "1001")
+    driver.log(200.0, first)->ignore
     driver.log(3000.0, boundary)->ignore
+    driver.log(3200.0, late)->ignore
     equal(driver.log(3500.0, dragonSpawn(-25.0, ())).alerts, [])
     driver.log(4000.0, Input.action("6429", stigma, None))->ignore
     partial(

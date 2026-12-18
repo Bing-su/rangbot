@@ -11,7 +11,7 @@ let seal = arena => `SystemLogMessage 29:80000001:7DC:0:${arena}:F`
 let wipe = "SystemLogMessage 29:80000001:7DE:0:1155:F"
 let exit = "260 104:0:0:0:1"
 let confluence = Input.cast("8985", elf, None, None)
-let fount = Input.action("88BB", durante, None)
+let fount = () => Input.action("88BB", durante, None)
 let unsplit = Input.action("88BE", orb, None)
 let grace = Input.cast("8C2A", durante, Some(other), None)
 let contrapasso = Input.action("8C41", durante, None)
@@ -111,11 +111,11 @@ check(
   check("the-lunar-subterrane", `handles second Forsaken Fount with ${_label}`, () => {
     let run = start()
     run.log(100.0, seal("1155"))->ignore
-    run.log(35600.0, fount)->ignore
+    run.log(35600.0, fount())->ignore
     partial(run.tick(36600.0).alerts, [{"messageKey": "awayFromOrbs", "dueMs": 36600.0}])
     explosion->Option.forEach(event => run.log(44400.0, event)->ignore)
     fallenGrace->Option.forEach(event => run.log(63200.0, event)->ignore)
-    run.log(76200.0, fount)->ignore
+    run.log(76200.0, fount())->ignore
     equal(run.tick(77199.0).alerts, [])
     partial(run.tick(77200.0).alerts, [{"messageKey": key, "dueMs": 77200.0}])
     equal(run.failures, [])
@@ -128,7 +128,7 @@ check(
   () => {
     let run = start()
     run.log(44400.0, unsplit)->ignore
-    run.log(99900.0, fount)->ignore
+    run.log(99900.0, fount())->ignore
     partial(run.tick(100900.0).alerts, [{"messageKey": "watchOrbs"}])
     equal(run.failures, [])
   },
@@ -139,12 +139,12 @@ check(
   "keeps the first Fount neutral without a seal and uses the new seal after a retry",
   () => {
     let run = start()
-    run.log(35500.0, fount)->ignore
+    run.log(35500.0, fount())->ignore
     partial(run.tick(36500.0).alerts, [{"messageKey": "watchOrbs"}])
     run.log(44300.0, unsplit)->ignore
     run.log(63100.0, grace)->ignore
     run.log(90000.0, seal("1155"))->ignore
-    run.log(125500.0, fount)->ignore
+    run.log(125500.0, fount())->ignore
     partial(run.tick(126500.0).alerts, [{"messageKey": "awayFromOrbs"}])
     equal(run.failures, [])
   },
@@ -189,7 +189,7 @@ let spawnOrbs = (run: Driver.driver, atMs, positions) => {
     }
     spawnOrbs(run, 99799.0, layout)->ignore
     if !cast {
-      run.log(99806.0, fount)->ignore
+      run.log(99806.0, fount())->ignore
     }
     equal(run.tick(100298.0).alerts, [])
     partial(run.tick(100299.0).alerts, [{"messageKey": key, "dueMs": 100299.0}])
@@ -197,13 +197,42 @@ let spawnOrbs = (run: Driver.driver, atMs, positions) => {
   })
 )
 
+check(
+  "the-lunar-subterrane",
+  "late target rows cannot roll split orbs back to the opening pattern",
+  () => {
+    let run = start()
+    run.log(44400.0, unsplit)->ignore
+    run.log(94100.0, contrapasso)->ignore
+    run.log(94110.0, unsplit)->ignore
+    run.log(99800.0, fount())->ignore
+    spawnOrbs(run, 99800.0, east)->ignore
+    partial(run.tick(100300.0).alerts, [{"messageKey": "global.direction.E"}])
+    equal(run.tick(100800.0).alerts, [])
+  },
+)
+
+check(
+  "the-lunar-subterrane",
+  "does not repeat a settled summon when its effect is replayed",
+  () => {
+    let run = start()
+    let summon = fount()
+    run.log(100.0, seal("1155"))->ignore
+    run.log(35600.0, summon)->ignore
+    partial(run.tick(36600.0).alerts, [{"messageKey": "awayFromOrbs"}])
+    run.log(36700.0, summon)->ignore
+    equal(run.tick(37700.0).alerts, [])
+  },
+)
+
 check("the-lunar-subterrane", "does not combine missing positions from two summons", () => {
   let run = start()
   run.log(81200.0, contrapasso)->ignore
-  run.log(99800.0, fount)->ignore
+  run.log(99800.0, fount())->ignore
   spawnOrbs(run, 99800.0, west->Array.slice(~start=0, ~end=-1))->ignore
   equal(run.tick(100300.0).alerts, [])
-  run.log(191000.0, fount)->ignore
+  run.log(191000.0, fount())->ignore
   run.log(191010.0, orbSpawn(4.0, Some(3.65), Some(-412.9)))->ignore
   equal(run.tick(191510.0).alerts, [])
   equal(run.failures, [])
@@ -214,7 +243,7 @@ check("the-lunar-subterrane", "does not combine missing positions from two summo
     let run = start()
     run.log(100.0, seal("1155"))->ignore
     run.log(81300.0, contrapasso)->ignore
-    run.log(99900.0, fount)->ignore
+    run.log(99900.0, fount())->ignore
     spawnOrbs(run, 99900.0, west)->ignore
     run.log(100100.0, boundary)->ignore
     equal(run.tick(100400.0).alerts, [])
@@ -231,7 +260,7 @@ check(
     spawnOrbs(noSummon, 99800.0, west)->ignore
     equal(noSummon.tick(100300.0).alerts, [])
     let noSplit = start()
-    noSplit.log(99800.0, fount)->ignore
+    noSplit.log(99800.0, fount())->ignore
     spawnOrbs(noSplit, 99800.0, west)->ignore
     equal(noSplit.tick(100300.0).alerts, [])
     partial(noSplit.tick(100800.0).alerts, [{"messageKey": "watchOrbs"}])
@@ -299,5 +328,16 @@ checkAsync(
       Some("보이드 다라 (산개)"),
     )
     equal(run.failures, [])
+  },
+)
+
+check(
+  "the-lunar-subterrane",
+  "antipodal-assault names only the primary target even when it arrives last",
+  () => {
+    let run = start()
+    let (primary, secondary) = Input.twoTargetRows("38FC", durante, "1010")
+    equal(run.log(1000.0, secondary).alerts, [])
+    partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
   },
 )

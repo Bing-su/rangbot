@@ -13,8 +13,8 @@ external windurstSource: string = "default"
 
 let at = (fixture, atMs) => fixture.rows->Array.find(row => row.atMs == atMs)->Option.getOrThrow
 let hasTarget = (row: S.sourceRow, target) =>
-  row.jump->Option.mapOr(false, jump => jump.target === EncounterCompiler.unknown(target))
-let isJump = (row: S.sourceRow) => row.jump->Option.mapOr(false, jump => jump.kind == "jump")
+  row.jump->Option.mapOr(false, jump => jump.target == TimelineParser.Label(target))
+let isJump = (row: S.sourceRow) => row.jump->Option.mapOr(false, jump => jump.kind == Jump)
 let nonSystem = (row: S.sourceRow) =>
   !row.visible && row.signal->Option.mapOr(false, signal => signal.kind != "SystemLogMessage")
 let compareEvent = (event: TimelineScopes.event, offset, sync): S.comparedRow => {

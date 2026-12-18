@@ -25,12 +25,12 @@ let advances = next => ({state}: context) => order(state.phase) < order(next)
 let start = next => ({state}: context) => enter(state, next)
 
 let castAndImpact = (id, source, abilityId, phase) => {
-  let match: castMatch = {abilityId: One(abilityId), source}
+  let match: executionMatch = {abilityId: One(abilityId), source}
   [
     bindAbility({
       id,
       eventKind: StartsUsing,
-      match,
+      match: asCastMatch(match),
       // Only a new cast, not a late hit, can start the failed rescue branch.
       condition: ({state} as context: context) =>
         advances(phase)(context) || (state.phase == Rescue && phase == Thordan),

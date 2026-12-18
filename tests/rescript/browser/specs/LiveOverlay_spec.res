@@ -186,6 +186,31 @@ verify(
 )
 
 verify(
+  "preserves live surfaces across duplicate starts and malformed replies from a previous source",
+  withPage(async page => {
+    await start(page, ())
+    await send(page, {"kind": "inputStarted", "sourceId": sourceId})
+    await send(
+      page,
+      {
+        "kind": "positionQueryResult",
+        "sourceId": "previous",
+        "sequence": 4,
+        "elapsedMs": 1001,
+        "payload": "{",
+      },
+    )
+    await tick(page, 4, 1100)
+    await Expect.poll(() => sequence(page, Timeline))->Expect.pollSame(4.0)
+    (await bitmap(page, Timeline))->Expect.value->matchObject({"opaque": true})
+    let alerts = await bitmap(page, Alerts)
+    alerts["green"]->Expect.value->Expect.greater(100.0)
+    await diagnostics(page)
+    await Page.text(page, scene)->Expect.target->Expect.visible
+  }),
+)
+
+verify(
   "animates timers between observations without advancing engine delivery",
   withPage(async page => {
     await start(page, ())

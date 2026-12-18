@@ -75,7 +75,7 @@ check(
   "preserves schedules with literal Unicode matching and repeats at observed Pillars",
   () => {
     let document = readDocument(authored)
-    let parsed = TimelineSourceParity.parse({path: "p10n.txt", source})
+    let parsed = TimelineSourceParity.parseEvents("p10n.txt", source)
     equal(parsed.diagnostics, [])
     let opening = document.phases->Array.get(0)
     let rotation = document.phases->Array.get(1)
@@ -84,9 +84,8 @@ check(
     }
     let rows =
       parsed.rows
-      ->Array.filter(row => row.kind == "event")
       ->Array.filter(row =>
-        row.jump->Option.map(jump => jump.TimelineSourceParity.target) != Some(Replay.raw(0.0))
+        row.jump->Option.map(jump => jump.TimelineParser.target) != Some(TimelineParser.Time(0.0))
       )
       ->Array.flatMap(row => {
         switch row.signal {

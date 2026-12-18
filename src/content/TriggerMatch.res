@@ -124,6 +124,3 @@ let combine = (common, specific, options: options) => {
   })
   result
 }
-
-type api = {combine: (t, t, options) => t}
-let triggerMatch: api = {combine: combine}

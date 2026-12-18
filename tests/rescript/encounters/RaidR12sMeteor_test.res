@@ -689,7 +689,7 @@ check(
       )}, roster ${Driver.text(roster)}, distinct ${Driver.text(distinct)})`,
     () => {
       let party = Array.fromInitializer(
-        ~length=Int.fromFloat(8.0),
+        ~length=8,
         ordinal => {
           let index = Int.toFloat(ordinal)
           hex(268435457.0 +. index)->String.toUpperCase

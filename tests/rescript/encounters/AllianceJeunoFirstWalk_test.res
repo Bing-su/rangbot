@@ -326,6 +326,15 @@ check("jeuno-first-walk", "does not infer Shadow Lord progress from another acto
   )
 })
 
+let fafnir: Input.actor = {id: "40000003", name: "Fafnir The Forgotten"}
+let withHeading = (row, heading) => {
+  let fields = row->String.split("|")
+  fields->Array.setUnsafe(43, heading)
+  fields->Array.join("|")
+}
+let breath = heading => withHeading(Input.action("9F6E", fafnir, None), heading)
+let touchdown = () => Input.cast("A09C", fafnir, None, None)
+
 [
   (Driver.text(Math.Constants.pi), "N"),
   ("0", "S"),
@@ -335,16 +344,13 @@ check("jeuno-first-walk", "does not infer Shadow Lord progress from another acto
     "jeuno-first-walk",
     `uses Fafnir's action heading ${heading} rather than his earlier cast heading`,
     () => {
-      let fafnir: Input.actor = {id: "40000003", name: "Fafnir The Forgotten"}
-      let action = Input.action("9F6E", fafnir, None)->String.split("|")
-      action->Array.setUnsafe(43, heading)
       let {session: current} = Driver.runEncounter(
         encounter,
         [
           zone,
           Driver.wire(Input.log(2.0, 10.0, Input.cast("9F6E", fafnir, None, None))),
-          Driver.wire(Input.log(3.0, 20.0, action->Array.join("|"))),
-          Driver.wire(Input.log(4.0, 30.0, Input.cast("A09C", fafnir, None, None))),
+          Driver.wire(Input.log(3.0, 20.0, breath(heading))),
+          Driver.wire(Input.log(4.0, 30.0, touchdown())),
         ],
         None,
         None,
@@ -359,27 +365,57 @@ check("jeuno-first-walk", "does not infer Shadow Lord progress from another acto
 
 check(
   "jeuno-first-walk",
-  "discards an older Fafnir direction when the next action has no heading",
+  "a later breath cannot reuse an older direction when its heading is missing",
   () => {
-    let fafnir: Input.actor = {id: "40000003", name: "Fafnir The Forgotten"}
-    let action = Input.action("9F6E", fafnir, None)->String.split("|")
-    let first = action
-    first->Array.setUnsafe(43, "0")
-    action->Array.setUnsafe(43, "")
-    let {session: current} = Driver.runEncounter(
-      encounter,
-      [
-        zone,
-        Driver.wire(Input.log(2.0, 10.0, first->Array.join("|"))),
-        Driver.wire(Input.log(3.0, 20.0, action->Array.join("|"))),
-        Driver.wire(Input.log(4.0, 30.0, Input.cast("A09C", fafnir, None, None))),
-      ],
-      None,
-      None,
-    )
-    partial(current.alerts, [{"messageKey": "global.getOut"}])
+    let run = Driver.runEncounter(encounter, [zone], None, None)
+    run.log(10.0, breath("0"))->ignore
+    run.log(20.0, breath(""))->ignore
+    partial(run.log(30.0, touchdown()).alerts, [{"messageKey": "global.getOut"}])
   },
 )
+
+check("jeuno-first-walk", "keeps the first measured breath heading until Touchdown", () => {
+  let run = Driver.runEncounter(encounter, [zone], None, None)
+  let (first, late) = Input.twoTargetRows("9F6E", fafnir, "1020")
+  run.log(10.0, withHeading(first, "0"))->ignore
+  run.log(20.0, withHeading(late, ""))->ignore
+  partial(
+    run.log(30.0, touchdown()).alerts,
+    [{"messageKey": "fafnir-touchdown.outAtDirection", "values": {"safeDir": "S"}}],
+  )
+})
+
+check(
+  "jeuno-first-walk",
+  "fills a missing heading from the same execution for one Touchdown",
+  () => {
+    let run = Driver.runEncounter(encounter, [zone], None, None)
+    let (first, late) = Input.twoTargetRows("9F6E", fafnir, "1022")
+    run.log(10.0, withHeading(first, ""))->ignore
+    run.log(20.0, withHeading(late, "0"))->ignore
+    partial(
+      run.log(30.0, touchdown()).alerts,
+      [{"messageKey": "fafnir-touchdown.outAtDirection", "values": {"safeDir": "S"}}],
+    )
+    partial(run.log(20000.0, touchdown()).alerts, [{"messageKey": "global.getOut"}])
+  },
+)
+
+check("jeuno-first-walk", "orphaned Sharp Spikes retire old headings", () => {
+  let run = Driver.runEncounter(encounter, [zone], None, None)
+  let (first, late) = Input.twoTargetRows("9F6E", fafnir, "1021")
+  run.log(10.0, withHeading(first, "0"))->ignore
+  run.log(10000.0, Input.action("9F97", fafnir, None))->ignore
+  run.log(10100.0, withHeading(late, "0"))->ignore
+  partial(run.log(12000.0, touchdown()).alerts, [{"messageKey": "global.getOut"}])
+})
+
+check("jeuno-first-walk", "a new breath cast retires the previous heading", () => {
+  let run = Driver.runEncounter(encounter, [zone], None, None)
+  run.log(20000.0, breath("0"))->ignore
+  run.log(30000.0, Input.cast("9F6E", fafnir, None, None))->ignore
+  partial(run.log(40000.0, touchdown()).alerts, [{"messageKey": "global.getOut"}])
+})
 
 [
   ("Fafnir The Forgotten", "0156", "9F97", "fafnir-sharp-spike-call.avoidCleave"),

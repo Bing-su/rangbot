@@ -43,16 +43,6 @@ let describe = (translate, language, result: TimelineDelivery.delivery) => {
   )
 }
 
-module Button = {
-  @module("@base-ui/react/button") @react.component
-  external make: (
-    ~disabled: bool,
-    ~className: string,
-    ~onClick: unit => unit,
-    ~children: React.element,
-  ) => React.element = "Button"
-}
-
 type measurement = Idle | Running | Empty | Complete(TimelineDelivery.delivery)
 
 @react.component
@@ -90,14 +80,14 @@ let make = (
   }
 
   <section ariaLabel={label("overlay.delivery.title")} className="space-y-2 border-t pt-3 text-sm">
-    <Button
+    <BaseButton
       className="inline-flex min-h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
       disabled={status == Running}
       onClick={() => lifetime.current->Option.forEach(controller => run(controller)->ignore)}
     >
       {icon}
       {React.string(label("overlay.delivery.measure"))}
-    </Button>
+    </BaseButton>
     <p className="text-xs text-muted-foreground" role="status">
       {React.string(
         switch status {

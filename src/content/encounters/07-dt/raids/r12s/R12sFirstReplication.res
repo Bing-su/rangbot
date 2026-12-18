@@ -75,9 +75,9 @@ let wingedScourge_postRun = ({event, state}: context): decision<state> => {
 
 type finished = {finished: int}
 let hasFire = (state: state) => Option.isSome(state.replication1.fireActor->Null.toOption)
-let topTierSlamPlan_rule = Rules.localAbility({
+let topTierSlamPlan_rule = Rules.localExecution({
   id: "top-tier-slam-plan",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: One("B4D9"), source: "Lindschrat"},
   condition: ({event, state, world, localState}: Fight.local<finished>) =>
     state.replication1.followup &&
@@ -147,9 +147,9 @@ let rules = [
     suppressMs: Fixed(9999000.0),
     postRun: replicationOneUnmarked_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "replication-one-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B527"), source: "Lindwurm"},
     suppressMs: Fixed(9999000.0),
     updateState: replicationOneFollowup_updateState,

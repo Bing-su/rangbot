@@ -198,9 +198,9 @@ let rules = [
     task: {policy: ReplacePending, cancelOn: {triggerId: One("coherence-impact")}},
     postRun: coherenceStack,
   }),
-  bindAbility({
+  bindExecution({
     id: "coherence-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["681B", "681A", "681C"]), source},
     updateState: clearCoherence,
   }),

@@ -743,7 +743,7 @@ verify("preserves visible path count across consecutive choices and header chang
   equal(count(300.0, 128.0), 2.0)
   equal(count(304.0, 128.0), 2.0)
   let previous = ref(0)
-  for roundIndex in Int.fromFloat(120.0) to Int.fromFloat(400.0) {
+  for roundIndex in 120 to 400 {
     let height = Int.toFloat(roundIndex)
     let paths = count(240.0, height)
     equal(paths >= previous.contents, true)
@@ -1655,7 +1655,7 @@ verifyAsync("moves a localized countdown below a label when both would overlap",
             }: F.frame
           ),
         ).visible
-      for roundIndex in Int.fromFloat(219.0) to Int.fromFloat(272.0) {
+      for roundIndex in 219 to 272 {
         let height = Int.toFloat(roundIndex)
         let visible = view(height)
         equal(

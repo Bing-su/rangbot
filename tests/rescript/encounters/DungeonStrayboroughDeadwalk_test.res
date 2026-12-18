@@ -79,11 +79,13 @@ verify("switches line patterns on observed hits and uses the casting add's side"
   let boss: Input.actor = {id: "40000001", name: "Träumerei"}
   partial(run.log(1000.0, lines("154")).alerts, [{"messageKey": "dodgeLines", "dueMs": 1000.0}])
   equal(run.log(2000.0, lines("154")).alerts, [])
-  run.log(3000.0, Input.action("910D", boss, None))->ignore
+  let (first, late) = Input.twoTargetRows("910D", boss, "0013")
+  run.log(3000.0, first)->ignore
   partial(run.log(3100.0, lines("154")).alerts, [{"messageKey": "global.goLeft", "dueMs": 3100.0}])
   equal(run.log(3200.0, lines("142")).alerts, [])
   partial(run.log(4100.0, lines("142")).alerts, [{"messageKey": "global.goRight", "dueMs": 4100.0}])
   run.log(11000.0, Input.action("911C", boss, None))->ignore
+  run.log(11050.0, late)->ignore
   partial(run.log(11100.0, lines("154")).alerts, [{"messageKey": "dodgeLines", "dueMs": 11100.0}])
 })
 
@@ -94,3 +96,25 @@ verify("waits for a line cast with a coordinate before choosing a side", () => {
   equal(incomplete.alerts, [])
   partial(run.log(1101.0, lines("154")).alerts, [{"messageKey": "global.goLeft"}])
 })
+
+verify("a new Träumerei opening forgets the previous solid lines even without an unseal", () => {
+  let run = enter(None)
+  run.log(1000.0, Input.action("910D", {id: "40000001", name: "Träumerei"}, None))->ignore
+  run.log(2000.0, "SystemLogMessage 29:80000001:7DC:0:13F4:F")->ignore
+  partial(run.log(4000.0, lines("154")).alerts, [{"messageKey": "dodgeLines"}])
+})
+
+check(
+  "strayborough-deadwalk",
+  "ghostcrusher names only the primary target even when it arrives last",
+  () => {
+    let run = enter(None)
+    let (primary, secondary) = Input.twoTargetRows(
+      "9118",
+      {id: "40000001", name: "Träumerei"},
+      "1010",
+    )
+    equal(run.log(1000.0, secondary).alerts, [])
+    partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
+  },
+)

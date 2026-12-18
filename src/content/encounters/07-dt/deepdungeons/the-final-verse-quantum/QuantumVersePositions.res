@@ -150,11 +150,13 @@ let observeWalls = ({event, state}: context<wallCast>): decision<state> => {
 }
 
 let checkpoint = (id, abilityId, boundsCasts) =>
-  bindAbility({
+  bindExecution({
     id,
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId, source: Mechanics.eater},
-    updateState: ({state}: stateContext) => {...state, boundsCasts},
+    // A checkpoint can supply missed casts, but cannot undo a later observed cast.
+    updateState: ({state}: stateContext) =>
+      state.boundsCasts < boundsCasts ? {...state, boundsCasts} : state,
   })
 
 let triggers = [
@@ -195,9 +197,9 @@ let triggers = [
     match: {id: One("AC5A")},
     postRun: observeWalls,
   }),
-  bindAbility({
+  bindExecution({
     id: "bounds-cleanup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["AC5B", "AC5C"]), source: Mechanics.eater},
     updateState: ({state}: stateContext) => {...state, walls: []},
   }),

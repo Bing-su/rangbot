@@ -71,9 +71,9 @@ let rules = [
       hailActorId: Null.make(event.id),
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "hail-stacks",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B292")},
     updateState: ({state}: Data.context) => {...state, hailArmed: true},
   }),

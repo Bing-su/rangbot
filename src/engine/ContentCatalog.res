@@ -74,5 +74,3 @@ let resolveTerms = (catalog: catalog) => {
   catalog.terms->Dict.keysToArray->Array.forEach(key => visit(key)->ignore)
   {lookup: visit, resolve: source => expand(source, visit)}
 }
-type api = {read: string => catalog, resolveTerms: catalog => terms}
-let contentCatalog: api = {read, resolveTerms}

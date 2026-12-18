@@ -289,17 +289,17 @@ let rules = [
     match: {effectId: Many(["D72", "D73"])},
     updateState: trioDebuffCollector_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "delta-debuffs",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7B6D")},
     condition: deltaDebuffs_condition,
     suppressMs: Fixed(5000.0),
     postRun: deltaDebuffs_postRun,
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "sigma-location",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8014"), source: omegaM},
     condition: inSigma,
     delayMs: Fixed(5400.0),
@@ -308,9 +308,9 @@ let rules = [
     request: sigmaLocation_request,
     postRun: sigmaLocation_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "sigma-debuffs",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7B04")},
     condition: inSigma,
     suppressMs: Fixed(5000.0),
@@ -322,9 +322,9 @@ let rules = [
     condition: cloneMemory_condition,
     updateState: cloneMemory_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "sigma-steel-blizzard",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7B2E"), source: omegaM},
     condition: inSigma,
     delayMs: Fixed(8000.0),
@@ -356,9 +356,9 @@ let rules = [
     condition: omegaTetherBait_condition,
     alert: authoredAlert("baitTethers", ~options={severity: Alarm, durationMs: 8000.0}),
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "omega-pre-safe",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8015"), source: omegaM},
     condition: inOmega,
     delayMs: Fixed(4000.0),

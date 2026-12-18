@@ -5,7 +5,7 @@ let oracle: Input.actor = {id: "40000001", name: "Oracle of Darkness"}
 let frost: Input.actor = {id: "40000002", name: "Usurper of Frost"}
 let player: Input.actor = {id: "10000001", name: "Player"}
 let partner: Input.actor = {id: "10000002", name: "Partner"}
-let otherPlayers = Array.fromInitializer(~length=Int.fromFloat(6.0), ordinal => {
+let otherPlayers = Array.fromInitializer(~length=6, ordinal => {
   let i = Int.toFloat(ordinal)
   ({id: "1000000" ++ Driver.text(i +. 3.0), name: "Member" ++ Driver.text(i +. 3.0)}: Input.actor)
 })

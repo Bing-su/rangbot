@@ -39,9 +39,9 @@ let encounter = TraverseFloor.restarting(
       match: {effectId: One("808"), target: source},
       postRun: touchdown,
     }),
-    bindAbility({
+    bindExecution({
       id: "touchdown-cleanup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("A9BF"), source},
       updateState: _ => initialState(),
     }),

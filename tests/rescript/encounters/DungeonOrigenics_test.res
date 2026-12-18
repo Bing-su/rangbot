@@ -64,7 +64,10 @@ verify("retains the first sweep, complete sequence, and 7.1-second follow-up", (
     ],
   )
   run.log(14000.0, Input.cast("8EA7", herpekaris, None, None))->ignore
-  run.log(15000.0, first)->ignore
+  equal(run.log(14500.0, first).alerts, [])
+  let next = Input.action("8E71", herpekaris, None)
+  run.log(15000.0, next)->ignore
+  equal(run.tick(21600.0).alerts, [])
   partial(run.tick(22100.0).alerts, [{"messageKey": "watchRemainingSweeps"}])
 })
 
@@ -117,7 +120,9 @@ verify(
 verify("keeps Electrolance and its first rush on separate delay schedules", () => {
   let run = enter(None)
   let rush = Input.action("982A", {id: "40000004", name: "Electrolance"}, None)
-  run.log(1000.0, Input.action("8E4D", ambrose, None))->ignore
+  let lance = Input.action("8E4D", ambrose, None)
+  run.log(1000.0, lance)->ignore
+  run.log(1100.0, lance)->ignore
   run.log(1700.0, rush)->ignore
   run.log(1900.0, rush)->ignore
   equal(run.tick(5999.0).alerts, [])
@@ -125,6 +130,21 @@ verify("keeps Electrolance and its first rush on separate delay schedules", () =
     run.tick(6000.0).alerts,
     [{"messageKey": "avoidZigzag", "dueMs": 6000.0, "durationMs": 8000.0}],
   )
+  equal(run.tick(6100.0).alerts, [])
   partial(run.tick(6200.0).alerts, [{"messageKey": "global.sides", "dueMs": 6200.0}])
   equal(run.tick(6400.0).alerts, [])
+})
+
+verify("a fresh arena opening cancels outstanding work from the previous pull", () => {
+  let run = enter(None)
+  run.log(1000.0, Input.action("982A", {id: "40000004", name: "Electrolance"}, None))->ignore
+  run.log(1500.0, "SystemLogMessage 29:80000001:7DC:0:13A2:F")->ignore
+  equal(run.tick(5500.0).alerts, [])
+})
+
+verify("late Laser Lash targets cannot reopen the lane warning", () => {
+  let run = enter(None)
+  let (primary, late) = Input.twoTargetRows("8E4A", deceiver, "1234")
+  run.log(1000.0, primary)->ignore
+  equal(run.log(4000.0, late).alerts, [])
 })

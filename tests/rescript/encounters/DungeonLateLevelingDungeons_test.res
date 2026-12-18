@@ -609,14 +609,14 @@ let literalIds = dict{"644[23]": ["6442", "6443"], "646[01]": ["6460", "6461"]}
   ]: array<sourceCase>
 )->Array.forEach(({fixture, source, document, schedules}) =>
   check("late-leveling-dungeons", `preserves the scheduled rows of ${Driver.text(fixture)}`, () => {
-    let parsed = TimelineSourceParity.parse({path: fixture, source})
+    let parsed = TimelineSourceParity.parseEvents(fixture, source)
     equal(parsed.diagnostics, [])
     schedules->Array.forEach(
       ((step, start, end, controls)) => {
         let phase = document.phases->Array.find(({id}) => id == step)
         let rows =
           parsed.rows
-          ->Array.filter(row => row.kind == "event" && row.atMs >= start && row.atMs < end)
+          ->Array.filter(row => row.atMs >= start && row.atMs < end)
           ->Array.map(
             row => {
               let signal = if controls->Array.includes(row.atMs) {

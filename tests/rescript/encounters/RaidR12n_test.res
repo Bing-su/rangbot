@@ -268,11 +268,14 @@ check(
 [("B11B", "NW"), ("B11C", "SE")]->Array.forEach(((id, dir)) =>
   check("r12n", `keeps the normal ${id} Coil warning at three seconds`, () => {
     let run = driver()
-    run.log(100.0, Input.action(id, boss, None))->ignore
+    let (first, late) = Input.twoTargetRows(id, boss, "0012")
+    run.log(100.0, first)->ignore
+    run.log(150.0, late)->ignore
     equal(run.tick(3099.0).alerts, [])
     partial(
       run.tick(3100.0).alerts,
       [{"messageKey": "coil", "dueMs": 3100.0, "durationMs": 6100.0, "values": {"dir": dir}}],
     )
+    equal(run.tick(3150.0).alerts, [])
   })
 )

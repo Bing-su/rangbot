@@ -214,9 +214,9 @@ let rules = [
     delayMs: Fixed(200.0),
     postRun: warnFirstBurst,
   }),
-  bindAbility({
+  bindExecution({
     id: "midnight-second-burst",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["962B", "962C"]), source: "Wicked Thunder"},
     suppressMs: Fixed(1000.0),
     postRun: warnSecondBurst,

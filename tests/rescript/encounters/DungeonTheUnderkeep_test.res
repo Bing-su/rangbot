@@ -47,25 +47,28 @@ verify("uses the two distinct turret locations received before the 500 ms deadli
     equal(pending.alerts, [])
     let request = run.request(Some(pending))
     partial(request, {"actorIds": [cleavingClone], "required": ["heading"]})
-    let reply = run.reply(
-      1200.0,
-      request,
-      PositionQuery.Positions({
-        positions: [
-          {
-            actorId: cleavingClone,
-            sampledAtMs: 1150.0,
-            x: 100.0,
-            y: 100.0,
-            heading: Math.Constants.pi,
-          },
-        ],
-      }),
-    )
+    let heading = PositionQuery.Positions({
+      positions: [
+        {
+          actorId: cleavingClone,
+          sampledAtMs: 1150.0,
+          x: 100.0,
+          y: 100.0,
+          heading: Math.Constants.pi,
+        },
+      ],
+    })
+    let reply = run.reply(1200.0, request, heading)
     partial(reply.alerts, [{"messageKey": "safeHalf", "values": {"direction": direction}}])
     let repeatedWithoutTether = run.log(9200.0, Input.action(skill, vanishingClone, None))
     equal(repeatedWithoutTether.alerts, [])
     equal(repeatedWithoutTether.positionRequests, [])
+    let retry = enter(None)
+    retry.log(1000.0, tether)->ignore
+    let prior = retry.log(1100.0, Input.action(skill, vanishingClone, None))
+    let previousRequest = retry.request(Some(prior))
+    retry.log(1170.0, "SystemLogMessage 29:80000001:7DC:0:1435:F")->ignore
+    equal(retry.reply(1200.0, previousRequest, heading).alerts, [])
   })
 )
 
@@ -197,3 +200,15 @@ verify("uses a fresh observed heading for Sector Bisector without a query", () =
     }
   })
 )
+
+verify("a fresh Soldier opening drops both Ordered Fire and the previous turret layout", () => {
+  let run = enter(None)
+  let cast = Input.cast("A64C", vanishingClone, None, None)
+  run.log(1000.0, cast)->ignore
+  run.log(1100.0, mapEffect("21"))->ignore
+  run.log(1200.0, mapEffect("23"))->ignore
+  run.log(1300.0, "SystemLogMessage 29:80000001:7DC:0:1435:F")->ignore
+  equal(run.tick(1500.0).alerts, [])
+  run.log(2100.0, cast)->ignore
+  partial(run.tick(2600.0).alerts, [{"messageKey": "global.spread"}])
+})

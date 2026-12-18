@@ -182,9 +182,9 @@ let rules = [
     callout("tankLimit", ~options=alarm),
     ~condition=alphaCosmoMemory_condition,
   ),
-  bindAbility({
+  bindExecution({
     id: "cosmo-arrow-open",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7BA2"), source: alphaOmega},
     updateState: cosmoArrowOpen_updateState,
   }),
@@ -202,17 +202,17 @@ let rules = [
     suppressMs: Fixed(5000.0),
     postRun: cosmoArrowFirst_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "cosmo-arrow-wait",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7BA3")},
     condition: hasArrowOrder,
     suppressMs: Fixed(5000.0),
     postRun: cosmoArrowWait_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "cosmo-arrow-dodges",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7BA4"), source: alphaOmega},
     condition: hasArrowOrder,
     suppressMs: Fixed(1000.0),

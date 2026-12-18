@@ -121,24 +121,24 @@ let netherworldNearFar_postRun = ({event, state}: context): decision<state> =>
 
 let rules = [
   manaSpheres_rule,
-  bindAbility({
+  bindExecution({
     id: "black-hole-shapes",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B4FD"), source: "Mana Sphere"},
     delayMs: Fixed(200.0),
     suppressMs: Fixed(9999000.0),
     postRun: blackHoleShapes_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "first-black-hole",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B507"), source: "Lindwurm"},
     suppressMs: Fixed(9999000.0),
     postRun: firstBlackHole_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "blood-wakening-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["B501", "B502", "B503", "B504"]), source: "Lindwurm"},
     suppressMs: Fixed(9999000.0),
     postRun: bloodWakeningFollowup_postRun,

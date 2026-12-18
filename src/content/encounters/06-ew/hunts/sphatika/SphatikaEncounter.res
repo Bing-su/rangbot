@@ -108,9 +108,9 @@ let encounter = HuntCasts.encounter(
       match: {abilityId: Many(followUps), source},
       postRun: warnStep,
     }),
-    bindAbility({
+    bindExecution({
       id: "discard-spent-brace",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(stances->Array.concat(followUps)), source},
       // A surviving impact proves a pending Brace was spent. Casts own the step progression.
       condition: (context: context) => {

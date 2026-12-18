@@ -86,23 +86,23 @@ let rules = source => [
     match: {markerId: Many(plan.keys)},
     postRun: collect,
   }),
-  bindAbility({
+  bindExecution({
     id: "second-wing",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["82C1", "82C2"]), source},
     suppressMs: Fixed(5000.0),
     postRun: ({state}: stateContext) => warn(state.wings.second),
   }),
-  bindAbility({
+  bindExecution({
     id: "third-wing",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["82C3", "82C4"]), source},
     suppressMs: Fixed(5000.0),
     postRun: ({state}: stateContext) => warn(state.wings.third),
   }),
-  bindAbility({
+  bindExecution({
     id: "complete-wings",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["82C5", "82C6"]), source},
     updateState: clear,
   }),

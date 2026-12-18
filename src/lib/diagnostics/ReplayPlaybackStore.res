@@ -33,9 +33,23 @@ let createReplayPlayback = (timeline: ReplayTimeline.timeline): playback => {
   let startWall = ref(0.0)
   let timer = ref(None)
 
-  let publish = (positionMs, sampledAtMs, playing, seekRevision) => {
+  let positionAt = sampledAt =>
+    ReplayPlayback.positionAt(startPosition.contents, startWall.contents, sampledAt, timeline.endMs)
+  let rec publish = (positionMs, sampledAtMs, playing, seekRevision) => {
     snapshot := {positionMs, sampledAtMs, playing, seekRevision, routed: cursor.seek(positionMs)}
+
+    // A subscriber can seek or dispose synchronously during notification.
+    if playing {
+      let next = cursor.nextInputMs()->Option.getOr(timeline.endMs)
+      timer := Some(setTimeout(advance, ReplayPlayback.delayUntilInput(positionMs, next)))
+    }
     listeners->Set.forEach(listener => listener())
+  }
+  and advance = () => {
+    let sampledAt = now()
+    let position = positionAt(sampledAt)
+    let playing = position < timeline.endMs
+    publish(position, sampledAt, playing, snapshot.contents.seekRevision)
   }
   let stopTimer = () => {
     timer.contents->Option.forEach(clearTimeout)
@@ -44,19 +58,6 @@ let createReplayPlayback = (timeline: ReplayTimeline.timeline): playback => {
   let seek = position => {
     stopTimer()
     publish(position, now(), false, snapshot.contents.seekRevision + 1)
-  }
-  let positionAt = sampledAt =>
-    ReplayPlayback.positionAt(startPosition.contents, startWall.contents, sampledAt, timeline.endMs)
-  let rec advance = () => {
-    let sampledAt = now()
-    let position = positionAt(sampledAt)
-    let playing = position < timeline.endMs
-    publish(position, sampledAt, playing, snapshot.contents.seekRevision)
-    if playing {
-      // Keep the slider responsive without missing a recorded input time.
-      let next = cursor.nextInputMs()->Option.getOr(timeline.endMs)
-      timer := Some(setTimeout(advance, ReplayPlayback.delayUntilInput(position, next)))
-    }
   }
   let toggle = () => {
     if snapshot.contents.playing {

@@ -9,7 +9,7 @@ type localRule<'kind, 'match, 'local> = {
   initialLocalState: unit => 'local,
 }
 external localEffect: localRule<effectEvent, effectMatch, 'local> => trigger = "%identity"
-external localAbility: localRule<abilityEvent, castMatch, 'local> => trigger = "%identity"
+external localExecution: localRule<executionEvent, executionMatch, 'local> => trigger = "%identity"
 
 type extendedAlert = {display?: bool, durationMs?: float}
 @val @scope("Object")

@@ -19,7 +19,7 @@ let cleaves = matchAbility([
   ("96EA", {left: ("right", "left"), right: ("left", "right"), unknown: ("unknown", "unknown")}),
   ("96EB", {left: ("left", "right"), right: ("right", "left"), unknown: ("unknown", "unknown")}),
 ])
-let cleaveMatch: castMatch = {abilityId: Many(cleaves.keys), source}
+let cleaveMatch: executionMatch = {abilityId: Many(cleaves.keys), source}
 
 let identify = (event: rootEvent) =>
   event.kind == "GainsEffect" ? event.targetId : HuntCasts.identifyActionSource(event)
@@ -29,10 +29,10 @@ let nextSide = (state, event: castEvent) =>
   ->Null.toOption
   ->Option.filter(followup => followup.ability == event.abilityId && followup.side != "unknown")
 
-let followup = bindCapturedAbility(
+let followup = bindCapturedExecution(
   {
     id: "spit-tail-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: cleaveMatch,
     condition: ({state, event}: castContext) => nextSide(state, event)->Option.isSome,
     suppressMs: Fixed(1000.0),
@@ -95,7 +95,7 @@ let encounter = HuntCasts.encounter(
     bindAbility({
       id: "spit-tail",
       eventKind: StartsUsing,
-      match: cleaveMatch,
+      match: asCastMatch(cleaveMatch),
       postRun: spitTail,
     }),
     followup,

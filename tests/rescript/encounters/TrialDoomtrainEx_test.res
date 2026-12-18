@@ -161,8 +161,10 @@ check(
   "tracks car six turret counts separately and only appends the authored tankbuster followup",
   () => {
     let run = driver()
-    run.log(100.0, Input.action("B285", boss, None))->ignore
+    let (arrival, late) = Input.twoTargetRows("B285", boss, "1234")
+    run.log(100.0, arrival)->ignore
     run.log(200.0, Input.cast("B28F", boss, None, None))->ignore
+    run.log(250.0, late)->ignore
     run.log(300.0, Input.cast("B25F", boss, None, None))->ignore
     partial(
       run.log(400.0, turret(90.0)).alerts,

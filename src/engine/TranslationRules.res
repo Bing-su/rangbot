@@ -162,14 +162,3 @@ let inspect = (inputs, rules) => {
   })
   conflicts
 }
-
-type inspect = (array<string>, array<rule>) => array<conflict>
-type replace = (string, array<rule>) => result
-type api = {
-  escape: string => string,
-  inspect: inspect,
-  prepare: prepare,
-  replace: replace,
-  wholePattern: string => RegExp.t,
-}
-let translationRules: api = {escape, inspect, prepare, replace, wholePattern}

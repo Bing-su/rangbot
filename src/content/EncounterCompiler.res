@@ -146,7 +146,7 @@ let cueIds = array(cueId)
 
 let metadataFor = (definition: definition): metadata => {
   let zoneIds = parse(zoneIds, alternatives(definition.zoneId))
-  let id = definition.id
+  let id = parse(SessionCodecs.nonempty, definition.id)
   switch definition.settings {
   | None => {id, zoneIds}
   | Some(input) =>
@@ -360,7 +360,7 @@ let bind = (
   metadata: metadata,
 ): registration => {
   let triggers = definition.triggers->Option.getOr([])
-  let id = definition.id
+  let id = metadata.id
   checkIds(id, triggers)
   let matches = Match.create(compiled.catalogs)
   let messageContract = compiled.messageContract

@@ -108,13 +108,15 @@ module Normal = {
     () => {
       let run = start()
       run.log(100.0, action("AC2A", grief))->ignore
-      run.log(200.0, action("AC2B", grief))->ignore
+      let (primary, late) = Input.twoTargetRows("AC2B", grief, "0011")
+      run.log(200.0, primary)->ignore
       let samples = [(-618.0, -288.0), (-618.0, -288.0), (-612.0, -294.0), (-606.0, -300.0)]
       let early =
         samples->Array.flatMapWithIndex(((x, y), index) =>
           run.log(300.0 +. Int.toFloat(index) *. 100.0, exaflare(x, y)).alerts
         )
       equal(early, [])
+      run.log(650.0, late)->ignore
       let values = {"frontBack": "front", "leftRight": "right"}
       matches(
         run.log(700.0, exaflare(-599.0, -306.0)).alerts,
@@ -203,6 +205,19 @@ module Quantum = {
       matches(run.tick(41500.0).alerts, [due(late, 41500)])
     })
   )
+  Vitest.verify(
+    "Quantum names only the primary Sin Bearer when secondary rows arrive first",
+    () => {
+      let run = start()
+      let (primary, secondary) = Input.twoTargetRows("AC86", eater, "0017")
+      equal(run.log(100000.0, secondary).alerts, [])
+      matches(
+        run.log(100010.0, primary).alerts,
+        [{"messageKey": "sinBearerOther", "values": {"player": "First Player"}}],
+      )
+    },
+  )
+
   let throughFirstDrain = () => {
     let run = start()
     run.log(100.0, effect("24A", grief, grief, "23"))->ignore
@@ -357,9 +372,13 @@ module Quantum = {
         run.log(500.0, wall(-595.0, -291.34, sixth)).alerts,
         [{"messageKey": "wallDouble", "values": {"dir1": "NNE", "dir2": "SSW", "inOut": "in"}}],
       )
-      run.log(1000.0, action("AC5B", eater))->ignore
+      let (primary, late) = Input.twoTargetRows("AC5B", eater, "0012")
+      run.log(1000.0, primary)->ignore
       run.log(1500.0, cast("AC59", eater))->ignore
       equal(run.log(1600.0, north).alerts, [])
+      run.log(1650.0, late)->ignore
+      // An omitted Shackles effect may arrive after the second Bounds cast.
+      run.log(1660.0, action("AC72", eater))->ignore
       matches(
         run.log(1700.0, wall(-595.0, -308.66, -.sixth)).alerts,
         [{"messageKey": "wallSingle", "values": {"dir": "NNW", "inOut": "out"}}],

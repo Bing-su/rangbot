@@ -323,3 +323,42 @@ check("necron-ex", "does not assign towers when the local player is unknown", ()
     equal(run.log(100.0, cross(id)).alerts, [])
   )
 })
+
+[("tank", JobIds.jobIds.pld), ("healer", JobIds.jobIds.whm)]->Array.forEach(((role, job)) =>
+  check("necron-ex", `counts each personal tower hit once for a ${role}`, () => {
+    let run = driver(~job=job->Int.toFloat, ())
+    let row = (targetIndex, target) =>
+      Input.action(
+        "AF13",
+        boss,
+        Some({actionSequence: "00FF", targetIndex, targetCount: 2.0, target}),
+      )
+    run.log(1000.0, row(0.0, other))->ignore
+    let personal = row(1.0, player)
+    run.log(1100.0, personal)->ignore
+    run.log(1200.0, personal)->ignore
+    partial(run.tick(5100.0).alerts, [{"messageKey": "soakNextTower"}])
+    equal(run.tick(5200.0).alerts, [])
+    run.log(5400.0, personal)->ignore
+    equal(run.tick(9400.0).alerts, [])
+    [10000.0, 20000.0, 30000.0]->Array.forEachWithIndex(
+      (at, index) => {
+        run.log(at, action("AF13", ()))->ignore
+        let warnings = run.tick(at +. 4000.0).alerts
+        if role == "healer" && index < 2 {
+          partial(warnings, [{"messageKey": "soakNextTower"}])
+        } else {
+          equal(warnings, [])
+        }
+      },
+    )
+  })
+)
+
+check("necron-ex", "only gives the universal first tower reminder with an unknown job", () => {
+  let run = driver(~job=0.0, ())
+  run.log(1000.0, action("AF13", ()))->ignore
+  partial(run.tick(5000.0).alerts, [{"messageKey": "soakNextTower"}])
+  run.log(10000.0, action("AF13", ()))->ignore
+  equal(run.tick(14000.0).alerts, [])
+})

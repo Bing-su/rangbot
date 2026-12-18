@@ -246,7 +246,7 @@ check(
   ("fight/rotation", 537400.0, Float.Constants.positiveInfinity),
 ]->Array.forEach(((id, origin, end)) =>
   check("p12n", `preserves the schedule for ${id} with local timestamps`, () => {
-    let parsed = TimelineSourceParity.parse({path: "p12n.txt", source})
+    let parsed = TimelineSourceParity.parseEvents("p12n.txt", source)
     equal(parsed.diagnostics, [])
     let step = document.phases->Array.find(phase => phase.id == id)
     if step == None {
@@ -254,12 +254,12 @@ check(
     }
     let rows =
       parsed.rows
-      ->Array.filter(row => row.kind == "event")
       ->Array.filter(
         row =>
           row.atMs >= origin &&
           row.atMs < end &&
-          row.jump->Option.map(jump => jump.TimelineSourceParity.target) != Some(Replay.raw(0.0)),
+          row.jump->Option.map(jump => jump.TimelineParser.target) !=
+            Some(TimelineParser.Time(0.0)),
       )
       ->Array.flatMap(
         row => {

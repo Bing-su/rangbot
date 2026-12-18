@@ -98,9 +98,9 @@ let triggers = [
     match: {flags: One("20000004"), location: One("0A")},
     updateState: markRoute(Boulder, _),
   }),
-  bindAbility({
+  bindExecution({
     id: "geryon-leak",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("74D8"), source: geryon},
     updateState: markRoute(Leak, _),
   }),

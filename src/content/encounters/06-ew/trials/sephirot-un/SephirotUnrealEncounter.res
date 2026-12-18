@@ -192,9 +192,9 @@ let encounter = define({
       match: {name: source, toggle: One("00")},
       updateState: leaveOpening,
     }),
-    bindAbility({
+    bindExecution({
       id: "observe-final",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["769E", "76AB", "76A3", "76B4"]), source},
       condition: inOpening,
       updateState: leaveOpening,

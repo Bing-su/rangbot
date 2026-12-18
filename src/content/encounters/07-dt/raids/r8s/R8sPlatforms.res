@@ -407,9 +407,9 @@ let rules = [
     condition: trackingTethers,
     updateState: rememberTarget,
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "twofold-pass",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("A472"), source: boss},
     condition: twofoldActive,
     suppressMs: Fixed(1000.0),

@@ -256,9 +256,9 @@ let rules = [
     condition: inP3,
     updateState: blackHoleMaxCast_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "black-hole-max-hit",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: kefka, abilityId: One("BAE5")},
     condition: blackHoleMaxHit_condition,
     updateState: blackHoleMaxHit_updateState,
@@ -308,9 +308,9 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: preview,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "black-hole-nothingness",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: hole, abilityId: One("BAFC")},
     condition: inP3,
     suppressMs: Fixed(1000.0),

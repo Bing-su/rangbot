@@ -86,9 +86,9 @@ let warnJolt = (context: context): decision<state> => {
 }
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "roll",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["95D2", "95D3"]), source: "Wicked Thunder"},
     postRun: warnRoll,
   }),

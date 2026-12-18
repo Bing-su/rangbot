@@ -198,9 +198,9 @@ let rules = [
     task: {key: effectKey, policy: KeepPending, cancelOn: {triggerId: One("bonds-start")}},
     postRun: warnFirst,
   }),
-  bindAbility({
+  bindExecution({
     id: "bonds-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(hitMoves.keys), source: boss},
     postRun: warnFollowup,
   }),

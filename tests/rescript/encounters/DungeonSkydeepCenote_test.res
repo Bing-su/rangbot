@@ -113,3 +113,11 @@ let position = (id, x, y) => `271 10F:${id}:0:00:00:${Float.toString(x)}:${Float
     )
   })
 )
+
+verify("a new Maulskull opening cancels Shatter and its heat progression", () => {
+  let run = enter(None)
+  run.log(1000.0, Input.action("8F47", maulskull, None))->ignore
+  run.log(5000.0, "SystemLogMessage 29:80000001:7DC:0:13A9:F")->ignore
+  equal(run.tick(11000.0).alerts, [])
+  equal(run.log(12000.0, Input.cast("8F65", maulskull, None, None)).alerts, [])
+})

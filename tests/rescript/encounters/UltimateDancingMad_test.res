@@ -139,13 +139,7 @@ check(
       )
       equal(
         run.upcoming()->Array.map(({remainingMs}) => remainingMs),
-        Array.fromInitializer(
-          ~length=Int.fromFloat(size),
-          ordinal => {
-            let _index = Int.toFloat(ordinal)
-            clock
-          },
-        ),
+        Array.fromInitializer(~length=Int.fromFloat(size), _ => clock),
       )
       run.log(castAt +. 3000.0, director("2E"))->ignore
       equal(
@@ -570,7 +564,7 @@ check(
   },
 )
 
-let pathParty: array<Input.actor> = Array.fromInitializer(~length=Int.fromFloat(8.0), ordinal => {
+let pathParty: array<Input.actor> = Array.fromInitializer(~length=8, ordinal => {
   let index = Int.toFloat(ordinal)
 
   (
@@ -1423,11 +1417,8 @@ let holeTether = actor =>
   `Tether 23:${actor}:Black Hole:${Driver.text(player.id)}:${Driver.text(
       player.name,
     )}:0000:0000:0054:00000000:0000:0000`
-let pulse = Input.action(
-  "BAFC",
-  {id: EncounterScenario.at(holeActors, 0), name: "Black Hole"},
-  None,
-)
+let pulse = () =>
+  Input.action("BAFC", {id: EncounterScenario.at(holeActors, 0), name: "Black Hole"}, None)
 let openBlackHoles = (~strategy="none", ~direction="true", ~job=19.0, ()) => {
   let run = enter(
     ~options=dict{
@@ -1476,8 +1467,9 @@ let spawnLayout = (run: Driver.driver, at, count) => {
       observed->Array.forEach(
         ((spawn, count, impact)) => {
           spawn->Option.forEach(at => spawnLayout(run, at, count)->ignore)
-          run.log(impact, pulse)->ignore
-          run.log(impact +. 20.0, pulse)->ignore
+          let row = pulse()
+          run.log(impact, row)->ignore
+          run.log(impact +. 1100.0, row)->ignore
         },
       )
       equal(
@@ -1511,7 +1503,7 @@ check(
   () => {
     let run = openBlackHoles()
     run.log(23200.0, Input.action("BAFB", exdeath, None))->ignore
-    run.log(30440.0, pulse)->ignore
+    run.log(30440.0, pulse())->ignore
     run.log(35300.0, spawnTether(EncounterScenario.at(holeActors, 0)))->ignore
     equal(run.log(35310.0, holeTether(EncounterScenario.at(holeActors, 0))).alerts, [])
     partial(
@@ -1537,7 +1529,7 @@ check(
       ],
     )
     partial(
-      run.log(60960.0, pulse).alerts,
+      run.log(60960.0, pulse()).alerts,
       [{"messageKey": "blackHolePulse", "values": {"round": 4.0}}],
     )
   },
@@ -1552,7 +1544,7 @@ check(
       spawnLayout(run, 32000.0, 1.0),
       [{"messageKey": "blackHoleOne", "values": {"round": 1.0}}],
     )
-    run.log(32500.0, pulse)->ignore
+    run.log(32500.0, pulse())->ignore
     partial(
       spawnLayout(run, 35300.0, 2.0),
       [{"messageKey": "blackHoleTwo", "values": {"round": 2.0}}],
@@ -1577,8 +1569,8 @@ check("dancing-mad", "recovers the first tether layout from Black Hole when Max 
     run.log(2000.0, Input.gain("BBD", kefka, player, None, None))->ignore
     run.log(2030.0, Input.gain("644", chaos, otherElementPlayer, None, None))->ignore
     run.log(2050.0, Input.gain("644", chaos, {id: "10000003", name: "Other"}, None, None))->ignore
-    run.log(30440.0, pulse)->ignore
-    run.log(37490.0, pulse)->ignore
+    run.log(30440.0, pulse())->ignore
+    run.log(37490.0, pulse())->ignore
     partial(
       spawnLayout(run, 54800.0, 3.0),
       [
@@ -1590,7 +1582,7 @@ check("dancing-mad", "recovers the first tether layout from Black Hole when Max 
       ],
     )
     partial(
-      run.log(60960.0, pulse).alerts,
+      run.log(60960.0, pulse()).alerts,
       [
         {
           "messageKey": "blackHole.takeClock",
@@ -1600,7 +1592,7 @@ check("dancing-mad", "recovers the first tether layout from Black Hole when Max 
       ],
     )
     partial(
-      run.log(66000.0, pulse).alerts,
+      run.log(66000.0, pulse()).alerts,
       [{"messageKey": "blackHole.keep", "severity": "info", "values": {"round": 5.0}}],
     )
   })
@@ -1622,7 +1614,7 @@ checkAsync(
       100300.0,
       105480.0,
     ]->Array.forEach(at => {
-      run.log(at, pulse)->ignore
+      run.log(at, pulse())->ignore
     })
     run.log(
       116950.0,
@@ -1661,7 +1653,7 @@ check(
     let run = openBlackHoles()
     run.log(80000.0, Input.action("C4BA", kefka, None))->ignore
     [95200.0, 100300.0, 105480.0]->Array.forEach(at => {
-      run.log(at, pulse)->ignore
+      run.log(at, pulse())->ignore
     })
     run.log(117000.0, `273 111:${Driver.text(kefka.id)}:0197:1E44:0:0:0`)->ignore
     run.log(117010.0, `261 105:Remove:${Driver.text(kefka.id)}`)->ignore
@@ -1727,11 +1719,11 @@ check(
       [{"messageKey": "blackHole.takeClock", "values": {"round": 6.0, "slot": 3.0}}],
     )
     partial(
-      run.log(95200.0, pulse).alerts,
+      run.log(95200.0, pulse()).alerts,
       [{"messageKey": "blackHole.keep", "values": {"round": 7.0}}],
     )
     partial(
-      run.log(100300.0, pulse).alerts,
+      run.log(100300.0, pulse()).alerts,
       [{"messageKey": "blackHole.keep", "values": {"round": 8.0}}],
     )
   },
@@ -2118,3 +2110,12 @@ check(
     partial(run.tick(88200.0).alerts, [{"messageKey": "crossKeepMoving", "dueMs": 88200.0}])
   },
 )
+
+check("dancing-mad", "a late cannon row cannot schedule a second tower decision", () => {
+  let run = enter()
+  let (first, late) = Input.twoTargetRows("BAA8", image, "AF23")
+  run.log(200.0, first)->ignore
+  partial(run.tick(300.0).alerts, [{"messageKey": "waveCannonCheckTowers"}])
+  run.log(1300.0, late)->ignore
+  equal(run.tick(1400.0).alerts, [])
+})

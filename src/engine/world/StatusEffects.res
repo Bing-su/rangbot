@@ -107,11 +107,3 @@ let latestApplication = (effects: t, targetId, effectIds: effectIds) => {
     }
   )
 }
-
-type queries = {
-  empty: t,
-  lookup: (t, identity, freshness) => result,
-  latestApplication: (t, string, effectIds) => option<observation>,
-  observe: (t, event, receipt) => t,
-}
-let statusEffects: queries = {empty, lookup, latestApplication, observe}

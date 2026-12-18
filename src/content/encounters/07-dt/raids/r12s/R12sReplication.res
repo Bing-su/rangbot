@@ -273,9 +273,9 @@ let heavySlam_postRun = ({state, world}: context): decision<state> => {
   Rules.alert(projection ? "replicationHeavySlamLookAway" : "replicationHeavySlam")
 }
 
-let replicationTwoSideReplayFollowup_rule = Instanced.abilityDecision({
+let replicationTwoSideReplayFollowup_rule = Instanced.executionDecision({
   id: "replication-two-side-replay-followup",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: Many(["B922", "BE5D", "B8E1"]), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   suppressMs: Fixed(9999000.0),
@@ -296,9 +296,9 @@ let replicationTwoSideReplayFollowup_rule = Instanced.abilityDecision({
     },
 })
 
-let replicationTwoDnReplayFollowup_rule = Instanced.ability({
+let replicationTwoDnReplayFollowup_rule = Instanced.execution({
   id: "replication-two-dn-replay-followup",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: Many(["B8E1", "BBE3", "BE5D"]), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   suppressMs: Fixed(9999000.0),
@@ -342,9 +342,9 @@ let rules = [
     match: {abilityId: Many(["B52E", "B52F"]), source: "Lindwurm"},
     postRun: replicationTwoFirstCloneReplay_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "heavy-slam",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B4E7"), source: "Lindwurm"},
     suppressMs: Fixed(1000.0),
     postRun: heavySlam_postRun,

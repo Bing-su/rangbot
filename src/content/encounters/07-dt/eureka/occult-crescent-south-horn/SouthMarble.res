@@ -132,10 +132,11 @@ let marbleRoomSeal_updateState = ({state}: context) => {
   ...state,
   marble: {...initialMarble(), rain: Null.make(0)},
 }
-let enterPhase = rain =>
+let recoverRain = minimum =>
   ({state}: context) => {
-    ...state,
-    marble: {...state.marble, rain: Null.make(rain), tankbusterActive: true},
+    let observed = state.marble.rain->Null.toOption->Option.getOr(0)
+    let rain = Math.Int.max(observed, minimum)
+    {...state, marble: {...state.marble, rain: Null.make(rain), tankbusterActive: true}}
   }
 let marbleImitationStar_updateState = ({state}: context) => {
   ...state,
@@ -207,26 +208,18 @@ let rules =
       match: {id: One("7DC"), param1: One("1452")},
       updateState: marbleRoomSeal_updateState,
     }),
-    bindAbility({
+    bindExecution({
       id: "marble-add-phase-anchor",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {source: marbleDragon, abilityId: One("76D3")},
       suppressMs: Fixed(1000.0),
-      updateState: enterPhase(2),
+      updateState: recoverRain(2),
     }),
-    bindAbility({
+    observeCastAndExecution({
       id: "marble-wicked-water-phase-anchor",
-      eventKind: StartsUsing,
-      match: {source: marbleDragon, abilityId: One("77E7")},
-      suppressMs: Fixed(1000.0),
-      updateState: enterPhase(4),
-    }),
-    bindAbility({
-      id: "marble-wicked-water-hit-anchor",
-      eventKind: ActionEffect,
-      match: {source: marbleDragon, abilityId: One("77E7")},
-      suppressMs: Fixed(1000.0),
-      updateState: enterPhase(4),
+      source: marbleDragon,
+      castAbilityId: One("77E7"),
+      updateState: recoverRain(4),
     }),
   ]
   ->Array.concat(SouthMarbleRain.rules)
@@ -288,9 +281,9 @@ let rules =
       suppressMs: Fixed(1000.0),
       postRun: marbleSecondDiveTowers_postRun,
     }),
-    bindPositionCast({
+    bindPositionExecution({
       id: "marble-frigid-dive-clear",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {source: marbleDragon, abilityId: One("7615")},
       condition: marbleFrigidDiveClear_condition,
       suppressMs: Fixed(1000.0),

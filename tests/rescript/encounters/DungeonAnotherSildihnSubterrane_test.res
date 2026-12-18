@@ -285,10 +285,46 @@ difficulties->Array.forEach(difficulty =>
       let soap = (actionSequence, target, targetIndex) =>
         Input.action("79FB", silkie, Some({actionSequence, target, targetIndex, targetCount: 2.0}))
       let other: Input.actor = {id: "10000002", name: "Other"}
+      equal(run.log(90.0, soap("AA", other, 1.0)).alerts, [])
       partial(run.log(100.0, soap("AA", player, 0.0)).alerts, [{"messageKey": "behindPuff"}])
-      partial(run.log(10100.0, soap("AB", other, 0.0)).alerts, [{"messageKey": "frontOfStack"}])
+      equal(run.log(10100.0, soap("AB", other, 1.0)).alerts, [])
       equal(run.log(10101.0, soap("AA", other, 1.0)).alerts, [])
       partial(run.log(20100.0, soap("AC", player, 0.0)).alerts, [{"messageKey": "behindPuffs"}])
+      equal(run.log(20101.0, soap("AB", player, 0.0)).alerts, [])
+      partial(run.log(30100.0, soap("AD", other, 0.0)).alerts, [{"messageKey": "frontOfStack"}])
+    },
+  )
+)
+
+difficulties->Array.forEach(difficulty =>
+  check(
+    "another-sildihn-subterrane",
+    `names only the primary Sculptor's Passion target in ${difficulty.zone}`,
+    () => {
+      let run = runTest(difficulty)
+      run.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+      let gladiator: Input.actor = {id: "40000002", name: "Gladiator of Sil'dih"}
+      let (first, second) = Input.twoTargetRows("6854", gladiator, "5E")
+      equal(run.log(100.0, second).alerts, [])
+      partial(
+        run.log(120.0, first).alerts,
+        [{"messageKey": "chargeOn", "values": {"player": "First Player"}}],
+      )
+    },
+  )
+)
+
+difficulties->Array.forEach(difficulty =>
+  check(
+    "another-sildihn-subterrane",
+    `closes Slippery Soap without a primary target or suds in ${difficulty.zone}`,
+    () => {
+      let run = runTest(difficulty)
+      let impact = difficulty.suffix == "" ? "775E" : "7781"
+      let (primary, secondary) = Input.twoTargetRows("79FB", silkie, "A0")
+      equal(run.log(100.0, secondary).alerts, [])
+      equal(run.log(6000.0, Input.action(impact, silkie, None)).alerts, [])
+      equal(run.log(6100.0, primary).alerts, [])
     },
   )
 )

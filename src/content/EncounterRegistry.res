@@ -63,7 +63,8 @@ let encounters: dict<factory> = %raw(`import.meta.glob("./encounters/**/*Encount
   import: "encounter"
 })`)
 
-let registry = {
+let registerAll = encounters => {
+  let pathsById = Map.make()
   let directories = Set.make()
   encounters
   ->Dict.toArray
@@ -73,9 +74,19 @@ let registry = {
       JsError.throwWithMessage("Multiple encounter modules in " ++ directory)
     }
     directories->Set.add(directory)
-    registerEncounter(path, input)
+    let entry = registerEncounter(path, input)
+    switch pathsById->Map.get(entry.id) {
+    | Some(previous) =>
+      JsError.throwWithMessage(
+        "Duplicate encounter ID " ++ entry.id ++ ": " ++ previous ++ " and " ++ path,
+      )
+    | None => pathsById->Map.set(entry.id, path)
+    }
+    entry
   })
 }
+
+let registry = registerAll(encounters)
 
 type contentRoute = {id: string, zoneIds: option<array<string>>}
 @val @scope("Object")
@@ -86,5 +97,5 @@ external bindRouteEncounter: (
 ) => EncounterRouter.route = "defineProperty"
 let lazyRoute = (id, zoneIds, get) => bindRouteEncounter({id, zoneIds}, getter(get))
 
-let routes = (entries: array<registration>) =>
-  entries->Array.map(entry => lazyRoute(entry.id, Some(entry.zoneIds), () => entry.encounter))
+let route = (entry: registration) => lazyRoute(entry.id, Some(entry.zoneIds), () => entry.encounter)
+let routes = entries => entries->Array.map(route)

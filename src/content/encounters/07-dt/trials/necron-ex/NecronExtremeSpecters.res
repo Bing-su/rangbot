@@ -107,9 +107,9 @@ let announceCircle = ({state, event, world}: observation): decision<state> =>
   }
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "mass-macabre-specter-progress",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("AE33"), source: "Necron"},
     updateState: advanceToMacabre,
   }),

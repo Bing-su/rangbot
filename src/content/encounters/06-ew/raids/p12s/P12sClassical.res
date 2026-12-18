@@ -231,9 +231,9 @@ let rules = [
     condition: personalSecond,
     postRun: warnBaitSecond,
   }),
-  bindAbility({
+  bindExecution({
     id: "palladian-ray-follow-up",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8323"), source: pallas},
     delayMs: Fixed(2500.0),
     suppressMs: Fixed(1000.0),

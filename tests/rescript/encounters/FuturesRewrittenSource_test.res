@@ -6,7 +6,7 @@ external source: string = "default"
 external authored: string = "default"
 
 let phases = Source.phases(authored)
-let (rows, diagnostics) = Source.parseEvents("futures_rewritten.txt", source)
+let {Source.rows: rows, diagnostics} = Source.parseEvents("futures_rewritten.txt", source)
 // The source clock resets are authored as separate entry signals.
 let entries = Set.fromArray([0.0, 200000.0, 488800.0, 686300.0, 956000.0, 1034800.0])
 let spans: array<phase> = [

@@ -201,28 +201,8 @@ let bindingsSchema = {
   binding->array
 }
 
-let readBindings = (document, input) => {
+let readBindings = (document, input: array<unknown>) => {
   let bindings = ZodSchema.parse(bindingsSchema, input)
   validateBindings(document, bindings)
   bindings
-}
-
-type read = (timeline, array<unknown>) => bindings
-
-type planApi = {
-  byId: timeline => eventIndex,
-  definitions: timeline => array<event>,
-  displayLabels: timeline => array<label>,
-  eventDefinitions: timeline => array<eventDefinition>,
-  read: read,
-  signals: timeline => array<signal>,
-}
-
-let timelinePlan: planApi = {
-  byId,
-  definitions,
-  displayLabels,
-  eventDefinitions,
-  read: readBindings,
-  signals,
 }

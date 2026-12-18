@@ -32,9 +32,9 @@ let recordedDodge = ({state}: context) => Option.isSome(state.slaughterDodge->Nu
 let uptimeKnockback = ({event, context}: context) =>
   (event.abilityId == "B4CC" || event.abilityId == "B4CE") && context.options.uptimeKnockbackStrat
 
-let slaughtershedDodgeCollect_rule = Instanced.abilityDecision({
+let slaughtershedDodgeCollect_rule = Instanced.executionDecision({
   id: "slaughtershed-dodge-collect",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: Many(["B4CB", "B4CD", "B4CC", "B4CE"]), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   condition: slaughtershed,
@@ -57,9 +57,9 @@ let slaughtershedDodgeCollect_rule = Instanced.abilityDecision({
       : None,
 })
 
-let slaughtershedDodgeSequence_rule = Instanced.ability({
+let slaughtershedDodgeSequence_rule = Instanced.execution({
   id: "slaughtershed-dodge-sequence",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: Many(["B4D4", "B4D5"]), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   condition: recordedDodge,
@@ -71,9 +71,9 @@ let slaughtershedDodgeSequence_rule = Instanced.ability({
     },
 })
 
-let slaughtershedDodgeFollowup_rule = Instanced.ability({
+let slaughtershedDodgeFollowup_rule = Instanced.execution({
   id: "slaughtershed-dodge-followup",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: Many(["B4D1", "B4D2", "B4D0", "B4CF"]), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   condition: recordedDodge,
@@ -187,9 +187,9 @@ let rules = [
   slaughtershedDodgeCollect_rule,
   slaughtershedDodgeSequence_rule,
   slaughtershedDodgeFollowup_rule,
-  bindAbility({
+  bindExecution({
     id: "slaughtershed-early-spots",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["B4C6", "B4C3"]), source: "Lindwurm"},
     suppressMs: Fixed(1000.0),
     postRun: slaughtershedEarlySpots_postRun,

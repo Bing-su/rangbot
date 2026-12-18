@@ -131,9 +131,9 @@ let rules = [
     delayMs: Fixed(3000.0),
     postRun: announceCast(shadowImplosion, 7000.0, _),
   }),
-  bindAbility({
+  bindExecution({
     id: "shadow-lord-nebula-progress",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     // Both knockback actions and the later milestones follow the first Nebula cast.
     match: {source: boss, abilityId: Many(["A23C", "9F51", "A0B9", "A177"])},
     updateState: ({state}: Data.stateContext) =>

@@ -13,7 +13,16 @@ type chapter = {
   routes: array<(string, float)>,
 }
 let document = load("the_final_verse_quantum", authored, upstream)
-let rows = Source.parse({path: "the_final_verse_quantum.txt", source: upstream}).rows
+type label = {name: string, atMs: float}
+let labels = TimelineParser.parseTimeline({
+  path: "the_final_verse_quantum.txt",
+  source: upstream,
+}).rows->Array.filterMap(row =>
+  switch row {
+  | Marker({name, atMs}) => Some({name, atMs})
+  | Event(_) | Hide(_) => None
+  }
+)
 let findPhase = phase(document, _)
 let blade = first =>
   ["ball-first", "chains-first", "ball-second", "chains-second"]->Array.mapWithIndex((
@@ -112,7 +121,7 @@ let destinations = [
   ("enrage", "enrage"),
 ]
 let handoff = (id, origin) => {
-  let nextLabel = switch rows->Array.find(row => row.kind == "label" && row.atMs > origin) {
+  let nextLabel = switch labels->Array.find(row => row.atMs > origin) {
   | Some(label) => label
   | None => JsError.throwWithMessage("Missing route boundary " ++ id)
   }
@@ -120,11 +129,7 @@ let handoff = (id, origin) => {
   switch route->Array.pop {
   | Some(last) =>
     switch last.jump {
-    | Some({kind: "forcejump", target}) =>
-      switch ZodSchema.safeParse(ZodSchema.text(), target).data {
-      | Some(anchor) => (route, last, anchor)
-      | None => JsError.throwWithMessage("Missing route handoff " ++ id)
-      }
+    | Some({kind: ForceJump, target: Label(anchor)}) => (route, last, anchor)
     | _ => JsError.throwWithMessage("Missing route handoff " ++ id)
     }
   | None => JsError.throwWithMessage("Missing route handoff " ++ id)
@@ -176,7 +181,7 @@ chapters->Array.forEach(({name, choice, routes}) =>
   })
 )
 
-let label = name => rows->Array.find(row => row.kind == "label" && row.name == name)
+let label = name => labels->Array.find(row => row.name == name)
 destinations->Array.forEach(((name, chapter)) =>
   Vitest.verify("Quantum retains early and late offsets at " ++ name, () =>
     switch (label(name), label(name ++ "-late")) {

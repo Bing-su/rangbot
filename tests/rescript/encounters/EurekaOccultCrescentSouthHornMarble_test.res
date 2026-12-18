@@ -301,3 +301,18 @@ check(
     partial(run.log(500.0, mark("00DA", local.id)).alerts, [{"messageKey": "marbleDelugeSelf"}])
   },
 )
+
+check(
+  "occult-crescent-south-horn-marble",
+  "late Wicked Water cannot rewind observed Rain 5",
+  () => {
+    let run = enter(~withSeal=false, ())
+    run.log(1000.0, Input.cast("77E7", dragon, None, None))->ignore
+    run.log(9000.0, Input.action("7687", dragon, None))->ignore
+    run.log(9100.0, Input.action("77E7", dragon, None))->ignore
+    partial(
+      run.session.sharedState->Option.flatMap(state => state->Dict.get("marble")),
+      {"rain": 5.0},
+    )
+  },
+)

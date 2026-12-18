@@ -140,3 +140,13 @@ verify("shares the Lost Hope suppression window across both action effect line t
   )
   equal(run.log(1100.0, hit).alerts, [])
 })
+
+verify("a fresh arena opening cancels outstanding work from the previous pull", () => {
+  let run = enter(None)
+  run.log(
+    1000.0,
+    "StartsCasting 14:40000001:Lindblum Zaghnal:9EB0:Caber Toss:E0000000::8.00:0:0:0:0",
+  )->ignore
+  run.log(1500.0, "SystemLogMessage 29:80000001:7DC:0:1408:F")->ignore
+  equal(run.tick(4000.0).alerts, [])
+})

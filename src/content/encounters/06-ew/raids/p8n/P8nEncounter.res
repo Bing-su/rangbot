@@ -172,9 +172,9 @@ let encounter = define({
       updateState: collectVent,
     }),
     cthonicVent,
-    bindAbility({
+    bindExecution({
       id: "finish-vent-wave",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("78F6"), source: "Suneater"},
     }),
     bindAbility({

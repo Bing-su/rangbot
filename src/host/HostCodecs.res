@@ -62,7 +62,7 @@ type positionReply = {
 }
 type pluginEntry = {id: int, time: float, level: string, source: string, code: string}
 type pluginLog = {entries: array<pluginEntry>}
-type inputEnvelope = {kind: string}
+type inputEnvelope = {kind: string, sourceId?: string}
 type metadata = {surface: surface, capacity: int}
 type sharedEvent = {additionalData: metadata, getBuffer: unit => sharedBuffer}
 type positionReplyPayload = {requestId: string, result: PositionQuery.reply}
@@ -289,6 +289,11 @@ let positionReplyEnvelope = message(
 let positionReplyPayload = strict(PositionQuery.positionQuery.reply)
 let inputConfigErrorKind = "inputConfigError"
 let inputEnvelope = object({
+  // An invalid or missing ID cannot establish that a message is foreign.
+  // Leave it to the full schema to report the malformed input.
+  "sourceId": unknown()
+  ->transform(value => safeParse(OrderedInputCodec.sourceIdentifier, value).data)
+  ->optional,
   "kind": enumeration(
     [inputStartKind, inputConfigErrorKind]->Array.concat(OrderedInputCodec.inputKinds),
   ),

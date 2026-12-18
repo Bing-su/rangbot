@@ -387,6 +387,7 @@ let rules = [
     match: {effectId: Many(towerEffects)},
     condition: personalRound(3),
     delayMs: Fixed(300.0),
+    task: {policy: KeepPending, cancelOn: {triggerId: One("engrave-round")}},
     postRun: warnTowerOnYou,
   }),
   bindTether({

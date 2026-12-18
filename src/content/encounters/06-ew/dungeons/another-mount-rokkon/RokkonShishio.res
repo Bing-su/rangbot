@@ -259,7 +259,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     abilityId: Many([idFor("840B"), idFor("840C")]),
     source: "Devilish Thrall",
   }
-  let unnaturalWail: castMatch = {abilityId: One(idFor("8417")), source: boss}
+  let unnaturalWail: executionMatch = {abilityId: One(idFor("8417")), source: boss}
   let wailingSpread = idFor("8418")
   let wailingStack = idFor("8419")
   [
@@ -269,9 +269,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: One(idFor("8653")), source: "Shishu Raiko"},
       postRun: barrelingSmash_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "yuki-auto",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("7A58"), source: yuki},
       updateState: yukiAuto_updateState,
     }),
@@ -296,12 +296,12 @@ let rules = (idFor: CriterionActions.idFor) => {
     bindAbility({
       id: "wailing-round",
       eventKind: StartsUsing,
-      match: unnaturalWail,
+      match: asCastMatch(unnaturalWail),
       updateState: wailingRound_updateState,
     }),
-    bindAbility({
+    bindExecution({
       id: "wailing-first-impact",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: unnaturalWail,
       condition: wailingFirstImpact_condition,
       updateState: wailingFirstImpact_updateState,
@@ -327,9 +327,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: Many([idFor("8413"), idFor("8415")]), source: boss},
       postRun: vortexOfTheThunderEye_postRun(idFor("8415"), wailingSpread, wailingStack),
     }),
-    bindAbility({
+    bindExecution({
       id: "thunder-eye-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many([wailingSpread, wailingStack]), source: boss},
       postRun: thunderEyeFollowup_postRun,
     }),
@@ -348,9 +348,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       request: thrallSafe_request,
       postRun: thrallSafe_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "reisho",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One(idFor("840D"))},
       suppressMs: Fixed(500.0),
       postRun: reisho_postRun,

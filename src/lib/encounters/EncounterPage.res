@@ -224,7 +224,7 @@ let make = (
       options: OverlayModel.options(
         preferences.appearance,
         preferences.visibility,
-        ~alertDurationMs=4000.0,
+        ~alertDurationMs=AlertPresentation.defaultDurationMs,
       ),
       uiLanguage,
       contentLanguage: activeContentLanguage,

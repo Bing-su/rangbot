@@ -112,9 +112,9 @@ let rules = [
     condition: deadStarsSliceMark_condition,
     postRun: deadStarsSliceMark_postRun,
   }),
-  bindAbilitySources({
+  bindExecutionSources({
     id: "dead-stars-cleave-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {sources: Many(starsTrio), abilityId: One("A602")},
     condition: deadStarsCleaveResolved_condition,
     updateState: deadStarsCleaveResolved_updateState,

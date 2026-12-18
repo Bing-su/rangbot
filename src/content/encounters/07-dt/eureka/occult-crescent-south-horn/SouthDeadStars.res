@@ -99,17 +99,17 @@ let rules =
       match: {sources: Many(starsTrio), abilityId: One("A5B5")},
       alert: authoredAlert("deadStarsOutOfHitbox", ~options=info),
     }),
-    bindAbilitySources({
+    bindExecutionSources({
       id: "dead-stars-vengeful-start",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {sources: Many(starsTrio), abilityId: One("A5BC")},
       suppressMs: Fixed(1000.0),
       updateState: deadStarsVengefulStart_updateState,
     }),
     vengefulLandings,
-    bindAbilitySources({
+    bindExecutionSources({
       id: "dead-stars-vengeful-impact",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {sources: Many(starsTrio), abilityId: Many(["A5BD", "A5BE", "A5BF"])},
       updateState: deadStarsVengefulImpact_updateState,
     }),

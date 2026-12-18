@@ -1,15 +1,20 @@
 open EncounterDefinition
 
-type threadedTarget = {target: string}
-type thread = {event: threadedTarget}
+type state = {pendingSable: Null.t<string>}
+type threadedTarget = {...ActionExecutions.fields, target: string}
+type thread = {state: state, event: threadedTarget}
+type threadStart = {event: ActionExecutions.fields}
+
+let empty = () => {pendingSable: Null.null}
 
 let source = "Zeromus"
 let cast = castFrom(source)
 
-let encounter = casts(
-  ~id="ew-trial-zeromus",
-  ~zoneId="490",
-  [
+let encounter = define({
+  id: "ew-trial-zeromus",
+  zoneId: Zone("490"),
+  initialState: empty,
+  triggers: [
     onActionExecution(
       "abyssal-nox",
       {abilityId: One("8AF7"), source},
@@ -22,11 +27,29 @@ let encounter = casts(
       callout("avoidGlowingCircles", ~options=info),
       ~suppressMs=5000.0,
     ),
+    bindExecution({
+      id: "sable-thread-start",
+      eventKind: ActionExecution,
+      match: {abilityId: One("8AEF"), source},
+      updateState: ({event}: threadStart) => {
+        pendingSable: Null.make(ActionExecutions.actionExecutionKey(event)),
+      },
+    }),
+    bindExecution({
+      id: "sable-thread-damage",
+      eventKind: ActionExecution,
+      match: {abilityId: One("8AEE"), source},
+      updateState: _ => empty(),
+    }),
     bindAbility({
       id: "sable-thread",
       eventKind: ActionEffect,
-      match: {abilityId: One("8AEF"), source},
-      condition: ({event}: thread) => event.target != "",
+      match: {abilityId: One("8AEF"), source, targetIndex: 0},
+      condition: ({state, event}: thread) =>
+        event.target != "" &&
+          state.pendingSable->Null.toOption ==
+            Some(ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))),
+      updateState: _ => empty(),
       alert: authoredAlert("sableThread"),
       resolve: ({event}: thread) => dict{"player": event.target},
     }),
@@ -62,4 +85,4 @@ let encounter = casts(
     cast("nostalgia", One("8B1A"), bigAoe()),
     onHeadMarker("akh-rhai", One("0017"), callout("akhRhai"), ~condition=isTarget),
   ],
-)
+})

@@ -97,9 +97,9 @@ let rotations: array<rotation> = [
 rotations->Array.forEach(scenario =>
   check("the-dead-ends", `preserves ${scenario.boss}'s source schedule and synchronization`, () => {
     let {boss, arenaMs, rotationMs, repeatMs, endMs} = scenario
-    let parsed = TimelineSourceParity.parse({path: "the_dead_ends.txt", source: sourceTimeline})
+    let parsed = TimelineSourceParity.parseEvents("the_dead_ends.txt", sourceTimeline)
     equal(parsed.diagnostics, [])
-    let rows = parsed.rows->Array.filter(row => row.kind == "event")
+    let rows = parsed.rows
     let opening = document.phases->Array.find(({id}) => id == `${boss}/opening`)
     let rotation = document.phases->Array.find(({id}) => id == `${boss}/rotation`)
     if opening == None || rotation == None {

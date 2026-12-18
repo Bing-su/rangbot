@@ -170,3 +170,20 @@ Vitest.verify("removes every closed owner before starting the next surviving voi
   equal(state.cancelled.contents, 1)
   equal(state.states->Array.filter(status => status == Speech.Cancelled)->Array.length, 3)
 })
+
+@module("vite-plus/test") @scope("vi") external timerCount: unit => int = "getTimerCount"
+let brokenUtterance: constructor = %raw(`(class {
+  addEventListener() { throw new Error("Speech service unavailable"); }
+})`)
+
+Vitest.verify("a failed voice setup leaves no deadline and permits the next request", () => {
+  fakeTimers()
+  let state = setup()
+  stub("SpeechSynthesisUtterance", brokenUtterance)
+  speak(state, "Unavailable", "old", ~track=true, ())
+  equal(last(state), Some(Speech.Failed))
+  equal(timerCount(), 0)
+  stub("SpeechSynthesisUtterance", eventTarget)
+  speak(state, "Next", "next", ~track=true, ())
+  equal(state.spoken->Array.length, 1)
+})

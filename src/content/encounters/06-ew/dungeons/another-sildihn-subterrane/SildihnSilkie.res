@@ -121,15 +121,19 @@ let firstPuff_postRun = cleanRight =>
   ({state, event}: context): decision<state> => {
     alerts: [puffAlert(state.silkie, event.abilityId == cleanRight)],
   }
+let startSoap = ({state, event}: context) => {
+  ...state,
+  silkie: {
+    ...state.silkie,
+    soapRound: state.silkie.soapRound + 1,
+    pendingSoap: Null.make(Input.executionKey(event)),
+  },
+}
 let slipperySoapStack_condition = ({state, event}: context) =>
-  !(state.silkie.soapActions->Array.includes(Input.executionKey(event)))
+  state.silkie.pendingSoap == Null.make(Input.executionKey(event))
 
 let slipperySoapStack_postRun = ({state, event, world}: context): decision<state> => {
-  let soapActions = state.silkie.soapActions->Array.concat([Input.executionKey(event)])
-  let next = {
-    ...state,
-    silkie: {...state.silkie, soapActions},
-  }
+  let next = {...state, silkie: {...state.silkie, pendingSoap: Null.null}}
   let wind = state.silkie.suds->Null.toOption == Some("CE1")
   let alert = if !world.player.matches(event.targetId) {
     let key = wind ? "frontOfStackKnockback" : "frontOfStack"
@@ -138,7 +142,7 @@ let slipperySoapStack_postRun = ({state, event, world}: context): decision<state
     let key = if wind {
       "behindPartyKnockback"
     } else {
-      switch soapActions->Array.length {
+      switch state.silkie.soapRound {
       | 1 => "behindPuff"
       | 3 => "behindPuffs"
       | _ => "behindParty"
@@ -153,14 +157,15 @@ let slipperySoapIce_condition = ({state}: context) =>
   state.silkie.suds->Null.toOption == Some("CE2")
 let slipperySoapIce_delayMs = ({event}: context) =>
   ReactionTiming.remaining(event.castTimeMs, 1500.0)
-let slipperySoapAfter_postRun = ({state}: context): option<decision<state>> => {
+let slipperySoapAfter_postRun = ({state}: context): decision<state> => {
   let key = switch state.silkie.suds->Null.toOption {
   | Some("CE1") => Some("global.getUnder")
   | Some("CE2") => Some("soapIntercards")
   | Some("CE3") => Some("soapSpreadCardinals")
   | _ => None
   }
-  key->Option.map(key => {alerts: [authoredAlert(key, ~options=info)]})
+  let alerts = key->Option.mapOr([], key => [authoredAlert(key, ~options=info)])
+  {state: {...state, silkie: {...state.silkie, pendingSoap: Null.null}}, alerts}
 }
 
 let carpetBeater_postRun = ({state, event, world}: context): decision<state> => {
@@ -318,10 +323,16 @@ let rules = (idFor: CriterionActions.idFor) => {
       delayMs: Fixed(9000.0),
       postRun: firstPuff_postRun(cleanRight),
     }),
+    bindExecution({
+      id: "slippery-soap-round",
+      eventKind: ActionExecution,
+      match: {abilityId: One("79FB")},
+      updateState: startSoap,
+    }),
     bindAbility({
       id: "slippery-soap-stack",
       eventKind: ActionEffect,
-      match: {abilityId: One("79FB")},
+      match: {abilityId: One("79FB"), targetIndex: 0},
       condition: slipperySoapStack_condition,
       postRun: slipperySoapStack_postRun,
     }),
@@ -332,9 +343,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       ~condition=slipperySoapIce_condition,
       ~delayMs=Computed(slipperySoapIce_delayMs),
     ),
-    bindAbilityDecision({
+    bindExecution({
       id: "slippery-soap-after",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One(idFor("775E")), source: silkie},
       suppressMs: Fixed(1000.0),
       postRun: slipperySoapAfter_postRun,

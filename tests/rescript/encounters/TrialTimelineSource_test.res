@@ -2,7 +2,7 @@ module Source = TimelineSourceParity
 type trial = {
   name: string,
   rows: array<Source.sourceRow>,
-  diagnostics: array<unknown>,
+  diagnostics: array<TimelineParser.diagnostic>,
   document: Source.document,
 }
 type clock = {
@@ -21,12 +21,11 @@ let upstream: dict<string> = %raw(
 )
 @module("#src/content/encounters/06-ew/trials/sephirot-un/timeline.kdl?raw")
 external sephirot: string = "default"
-external plan: Source.document => TimelinePlan.timeline = "%identity"
 
 let load = name => {
   let path = name ++ ".txt"
   let source = upstream->Dict.get("/tests/fixtures/cactbot/" ++ path)->Option.getOrThrow
-  let (rows, diagnostics) = Source.parseEvents(path, source)
+  let {Source.rows: rows, diagnostics} = Source.parseEvents(path, source)
   let kdl =
     authored
     ->Dict.get("/src/content/encounters/07-dt/trials/" ++ name ++ "/timeline.kdl")
@@ -47,7 +46,7 @@ let body = (trial, clock) =>
   }
 
 let visible = (trial: trial) => trial.rows->Array.filter(row => row.visible)
-let definitions = trial => TimelinePlan.definitions(plan(trial.document))
+let definitions = trial => TimelinePlan.definitions(trial.document)
 let requireParsed = trial => Vitest.expect(trial.diagnostics)->Vitest.equal([])
 let counts = (trial, source, authored) => {
   requireParsed(trial)
@@ -337,7 +336,7 @@ byClock(
 )
 
 let forcedJump = (row: Source.sourceRow) =>
-  row.jump->Option.mapOr(false, jump => jump.kind == "forcejump")
+  row.jump->Option.mapOr(false, jump => jump.kind == ForceJump)
 Vitest.verify("tsukuyomi-un accounts for the previews and shared Lunacy boundary", () => {
   requireParsed(tsukuyomi)
   let visible = visible(tsukuyomi)
@@ -415,7 +414,7 @@ Vitest.verify("zoraal-ja represents both jumps with repeat openings", () =>
 
 Vitest.verify("sephirot-un preserves the source schedules on the opening and final clocks", () => {
   let source = upstream->Dict.get("/tests/fixtures/cactbot/sephirot-un.txt")->Option.getOrThrow
-  let (rows, diagnostics) = Source.parseEvents("sephirot-un", source)
+  let {Source.rows: rows, diagnostics} = Source.parseEvents("sephirot-un", source)
   let trial = {name: "sephirot-un", rows, diagnostics, document: Source.read(sephirot)}
   requireParsed(trial)
   let rows = rows->Array.filter(row => !Source.jumpsToStart(row))

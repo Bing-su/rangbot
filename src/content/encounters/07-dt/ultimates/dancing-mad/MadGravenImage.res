@@ -208,9 +208,9 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: gravenImageTetherReminder_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "graven-image-tether-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: image, abilityId: Many(["BAA9", "BAAC", "BAB0", "BAB5", "BAB6"])},
     condition: inP1,
     updateState: gravenImageTetherResolved_updateState,
@@ -222,9 +222,9 @@ let rules = [
     condition: inP1,
     updateState: waveCannonTargets_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "wave-cannon-towers",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: image, abilityId: One("BAA8")},
     condition: inP1,
     delayMs: Fixed(100.0),
@@ -232,9 +232,9 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: waveCannonTowers_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "vitrophyre-movement",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: image, abilityId: One("BAAC")},
     condition: inP1,
     suppressMs: Fixed(1000.0),

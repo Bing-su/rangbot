@@ -149,7 +149,7 @@ check("r11s", "matches localized boss names and excludes other sources", () => {
 
 check("r11s", "reminds gust bait only on the fourth Maelstrom", () => {
   let test = driver()
-  let results = Array.fromInitializer(~length=Int.fromFloat(5.0), ordinal => {
+  let results = Array.fromInitializer(~length=5, ordinal => {
     let index = Int.toFloat(ordinal)
     test.log(
       100.0 +. index,
@@ -250,7 +250,7 @@ check(
     let test = driver()
     test.log(0.0, "260 104:1:1:1:1")->ignore
     let locale = await ContentRuntime.createI18n(language, registration.catalogs)
-    for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(4.0) {
+    for roundIndex in 1 to 4 {
       let count = Int.toFloat(roundIndex)
       let at = count *. 1000.0
       partial(
@@ -279,7 +279,7 @@ check(
   check("r11s", `establishes Heartbreaker history from the Ecliptic ${kind}`, () => {
     let test = driver()
     test.log(100.0, signal("B452"))->ignore
-    for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(3.0) {
+    for roundIndex in 1 to 3 {
       let count = Int.toFloat(roundIndex)
       partial(
         test.log(count *. 1000.0, cast("B45D", ())).alerts,
@@ -301,7 +301,7 @@ check("r11s", "counts heartbreaker stacks and resets all encounter state", () =>
   let test = driver()
   test.log(0.0, "260 104:1:0:1:1")->ignore
   test.log(10.0, "260 104:1:1:1:1")->ignore
-  for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(3.0) {
+  for roundIndex in 1 to 3 {
     let count = Int.toFloat(roundIndex)
     partial(
       test.log(count *. 1000.0, cast("B45D", ())).alerts,
@@ -347,7 +347,7 @@ check(
   () => {
     let test = driver()
     test.log(100.0, cast("B452", ()))->ignore
-    for roundIndex in Int.fromFloat(2.0) to Int.fromFloat(4.0) {
+    for roundIndex in 2 to 4 {
       let index = Int.toFloat(roundIndex)
       test.log(
         index *. 100.0,

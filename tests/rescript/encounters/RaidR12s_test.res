@@ -490,3 +490,32 @@ checkAsync("r12s", "translates Korean speech independently of the English UI", a
     Some("변이세포 알파 대상자"),
   )
 })
+
+check("r12s", "keeps each Ravenous Reach in its original phase across late target rows", () => {
+  let boss: Input.actor = {id: "40000001", name: "Lindwurm"}
+  let (first, late) = Input.twoTargetRows("B49A", boss, "1101")
+  let (next, last) = Input.twoTargetRows("B49A", boss, "1102")
+  let result = run([(0.0, player), (100.0, first)])
+  partial(result.session.alerts, [{"messageKey": "global.dirW"}])
+  equal(result.log(200.0, late).alerts, [])
+  result.log(500.0, cast("BEC0", ()))->ignore
+  result.log(600.0, gain("129B", ()))->ignore
+  equal(result.log(700.0, first).alerts, [])
+  partial(result.log(800.0, last).alerts, [{"messageKey": "getHitEast"}])
+  equal(result.log(900.0, next).alerts, [])
+})
+
+check("r12s", "ignores late Heavy Slam targets beyond the grouping window", () => {
+  let (first, late) = Input.twoTargetRows("B4E7", {id: "40000001", name: "Lindwurm"}, "4101")
+  let result = run([(100.0, first)])
+  partial(result.session.alerts, [{"messageKey": "replicationHeavySlam"}])
+  equal(result.log(1200.0, late).alerts, [])
+})
+
+check("r12s", "late targets cannot advance Skinsplitter before its next execution", () => {
+  let (first, late) = Input.twoTargetRows("B4BC", {id: "40000001", name: "Lindwurm"}, "4102")
+  let result = run([(100.0, first), (1200.0, late)])
+  partial(result.session.sharedState, {"flesh": {"splits": 1}})
+  result.log(1300.0, action("B4BC", ()))->ignore
+  partial(result.session.sharedState, {"flesh": {"splits": 2}})
+})

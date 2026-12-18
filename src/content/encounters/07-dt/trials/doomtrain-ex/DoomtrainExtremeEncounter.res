@@ -55,9 +55,9 @@ let rules = [
     match: {abilityId: One("B246")},
     updateState: ({state}: Data.context) => {...state, phase: Adds},
   }),
-  bindAbility({
+  bindExecution({
     id: "later-stage",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(laterStage.keys)},
     updateState: ({state, event}: Data.castContext) => {
       ...state,

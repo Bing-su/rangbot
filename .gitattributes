@@ -22,6 +22,8 @@
 *.cs            text eol=lf
 *.js            text eol=lf
 *.mjs           text eol=lf
+*.ts            text eol=lf
+*.lock          text eol=lf
 *.res           text eol=lf
 *.resi          text eol=lf
 *.tf            text eol=lf

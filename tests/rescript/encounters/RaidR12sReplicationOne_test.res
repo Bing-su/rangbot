@@ -3,7 +3,7 @@ open R12sReplicationOneModel
 let registration = registration("dt-raid-r12s")
 let boss: Input.actor = {id: "40000001", name: "Lindwurm"}
 let clone: Input.actor = {id: "40000010", name: "Lindschrat"}
-let party = Array.fromInitializer(~length=Int.fromFloat(8.0), ordinal => {
+let party = Array.fromInitializer(~length=8, ordinal => {
   let index = Int.toFloat(ordinal)
   `1000000${Driver.text(index +. 1.0)}`
 })

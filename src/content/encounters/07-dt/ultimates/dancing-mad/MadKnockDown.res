@@ -85,9 +85,9 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: knockDownPuddles_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "knock-down-first-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: chaos, abilityId: One("BB02")},
     condition: knockDownFirstImpact_condition,
     updateState: knockDownFirstImpact_updateState,

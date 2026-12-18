@@ -250,9 +250,9 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: pathTowerPreview_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "path-last-tower-preview",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: kefka, abilityId: Many(["BABF", "BAC0", "BAC1", "BAC2"])},
     condition: pathLastTowerPreview_condition,
     delayMs: Fixed(100.0),
@@ -260,9 +260,9 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: pathLastTowerPreview_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "path-ending-bait",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: kefka, abilityId: Many(["BAD2", "BAD3"])},
     condition: inP2,
     delayMs: Fixed(1700.0),

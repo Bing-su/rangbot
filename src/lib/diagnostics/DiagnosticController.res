@@ -99,6 +99,7 @@ let create = (options: options): t => {
     hostLogEntries: [],
   }
   let store: store = ControllerStore.create(initial)
+  let attempts = Map.make()
   let runChecks = async check => {
     let runId = uuid()
     let startedAt = timestamp()
@@ -143,6 +144,11 @@ let create = (options: options): t => {
         )
       ),
     }
+    store.getSnapshot().runs->Array.forEach(previous => {
+      if previous.selection == selection {
+        attempts->Map.delete(previous.runId)->ignore
+      }
+    })
     store.update(state => {
       ...state,
       runs: [run]->Array.concat(state.runs->Array.filter(run => run.selection != selection)),
@@ -192,17 +198,27 @@ let create = (options: options): t => {
     | DiagnosticChecks.Speech => "audio.speech"
     | DiagnosticChecks.Sound => "audio.sound"
     }
-    let report = (status, code) =>
-      recordDiagnosticAction(
-        runId,
-        {
-          code,
-          durationMs: Math.round(now() -. start),
-          mode: "live",
-          status: statusText(status),
-          testId,
-        },
-      )
+    let pending = attempts->Map.get(runId)->Option.getOr(Map.make())
+    attempts->Map.set(runId, pending)
+    let attempt = uuid()
+    pending->Map.set(testId, attempt)
+    let report = (status, code) => {
+      if (
+        attempts->Map.get(runId)->Option.flatMap(entries => entries->Map.get(testId)) ==
+          Some(attempt)
+      ) {
+        recordDiagnosticAction(
+          runId,
+          {
+            code,
+            durationMs: Math.round(now() -. start),
+            mode: "live",
+            status: statusText(status),
+            testId,
+          },
+        )
+      }
+    }
     await options.preview(kind, report)
   }
   withState(
@@ -216,7 +232,10 @@ let create = (options: options): t => {
       executeDiagnostic,
       showDiagnosticLog: (runId, testId) => store.patch({logFilter: {runId, testId}, tab: "log"}),
       showPluginInfo,
-      confirmDiagnosticAction: (runId, result) =>
+      confirmDiagnosticAction: (runId, result) => {
+        attempts
+        ->Map.get(runId)
+        ->Option.forEach(entries => entries->Map.delete(result.testId)->ignore)
         recordDiagnosticAction(
           runId,
           {
@@ -225,7 +244,8 @@ let create = (options: options): t => {
             code: "USER_CONFIRMED",
             status: "passed",
           },
-        ),
+        )
+      },
       previewDiagnostic,
     },
     {get: store.getSnapshot, enumerable: true, configurable: true},

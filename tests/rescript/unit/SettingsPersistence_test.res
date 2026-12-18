@@ -246,3 +246,27 @@ check("restores defaults when a previously loaded settings file was removed", ()
   equal(controller.state.overlayScale, Codec.defaults.overlayScale)
   equal(stored->Map.size, 0)
 })
+
+check("preserves external changes between load and save and resumes after reload", () => {
+  let {controller, stored} = setup(None)
+  equal(controller.savePreferences({soundEnabled: false}), true)
+  let other = encode({...Codec.defaults, uiLanguage: "ko"})
+  stored->Map.set(key, other)
+  equal(controller.savePreferences({speechEnabled: true}), false)
+  equal(stored->Map.get(key), Some(other))
+  equal(controller.state.settingsFailed, true)
+  controller.load()
+  equal(controller.savePreferences({speechEnabled: true}), true)
+  partial(load(stored), {"value": {"uiLanguage": "ko", "speechEnabled": true}})
+  stored->Map.delete(key)->ignore
+  equal(controller.savePreferences({soundEnabled: false}), false)
+  equal(stored->Map.has(key), false)
+})
+
+check("protects a newer format written after startup", () => {
+  let {controller, stored} = setup(None)
+  let newer = "version = 999\nprivate = true"
+  stored->Map.set(key, newer)
+  equal(controller.savePreferences({soundEnabled: false}), false)
+  equal(stored->Map.get(key), Some(newer))
+})

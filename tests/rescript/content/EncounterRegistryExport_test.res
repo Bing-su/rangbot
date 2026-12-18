@@ -38,3 +38,22 @@ Vitest.verify("reads settings translations without binding the encounter trigger
   LogTest.equal(entry.catalogs.en.settings->Dict.get("title"), Some("R12S · Lindwurm"))
   inspectLazy(entry)
 })
+
+Vitest.verify(
+  "rejects duplicate IDs before binding rules, while allowing shared territories",
+  () => {
+    let make = id =>
+      EncounterCompiler.defineEncounter({
+        id,
+        zoneId: One("86"),
+        triggers: [{id: "", eventKind: "StartsUsing"}],
+      })
+    let entries = Dict.fromArray([(summerford, make("first")), (lindwurm, make("second"))])
+    LogTest.equal(EncounterRegistry.registerAll(entries)->Array.length, 2)
+    entries->Dict.set(lindwurm, make("first"))
+    Vitest.expect(() => EncounterRegistry.registerAll(entries))->errorMatches(
+      "Duplicate encounter ID first: " ++ summerford ++ " and " ++ lindwurm,
+    )
+    Vitest.expect(() => make(""))->errorMatches("Too small")
+  },
+)

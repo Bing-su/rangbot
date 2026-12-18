@@ -138,7 +138,7 @@ check(
   "excludes Deformation hits from the first-wave tower partners with padded roster IDs",
   () => {
     let run = enter()
-    let party = Array.fromInitializer(~length=Int.fromFloat(8.0), ordinal => {
+    let party = Array.fromInitializer(~length=8, ordinal => {
       let index = Int.toFloat(ordinal)
 
       let number = index +. 1.0

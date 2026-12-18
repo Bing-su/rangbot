@@ -106,10 +106,3 @@ let fromLog = (reading: LogInput.read) => {
   }
   freeze(messages)
 }
-
-type api = {
-  fromLog: LogInput.read => array<message>,
-  fromObservation: LogInput.parsed => option<message>,
-  read: string => option<message>,
-}
-let overlayInput: api = {fromLog, fromObservation, read}

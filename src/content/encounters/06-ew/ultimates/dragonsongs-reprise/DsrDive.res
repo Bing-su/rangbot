@@ -2,7 +2,7 @@ open EncounterDefinition
 open! DsrState
 module Rules = DsrRules
 
-let darkJumps: castMatch = {abilityId: Many(["670E", "670F", "6710"]), source: nidhogg}
+let darkJumps: executionMatch = {abilityId: Many(["670E", "670F", "6710"]), source: nidhogg}
 let positions1and3: array<side> = [West, Middle, East]
 let positions2: array<side> = [West, East]
 
@@ -273,7 +273,7 @@ let rules = [
   bindAbility({
     id: "dive-position-collect",
     eventKind: ActionEffect,
-    match: darkJumps,
+    match: asCastMatch(darkJumps),
     updateState: divePositionCollect_updateState,
   }),
   bindExecution({

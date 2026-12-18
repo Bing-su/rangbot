@@ -242,3 +242,9 @@ verify("announces a single Field dodge from any first observed target", () => {
     [{"messageKey": "fieldDodge", "dueMs": 100.0}, {"messageKey": "fieldDodge", "dueMs": 120.0}],
   )
 })
+
+verify("calls the roll direction once even with reversed target delivery", () => {
+  let (primary, secondary) = Input.twoTargetRows("95D2", Raid.boss, "1010")
+  let result = run([line(100.0, secondary), line(110.0, primary)], ())
+  equal(result.alerts->Array.map(alert => alert.messageKey), ["rollEast"])
+})

@@ -96,7 +96,9 @@ let setup = (): rig => {
       ),
   }
 }
-let ack = (rig, channel, id, ~ok=true, ~status=?, ()) => rig.ack(channel, id, ok, status)
+let frameId = (rig, index) => (rig.posted->Array.get(index)->Option.getOrThrow).frameId
+let ack = (rig, channel, index, ~ok=true, ~status=?, ()) =>
+  rig.ack(channel, frameId(rig, index), ok, status)
 let surfaces = rig => rig.posted->Array.map(frame => frame.surface)
 let controlClock = () => {
   let now = ref(0.0)
@@ -115,7 +117,9 @@ Vitest.verify(
     let source = canvas()
     rig.stream.send(Timeline, source, checkpoint, true)
     rig.stream.send(Timeline, source, checkpoint, true)
-    ack(rig, Timeline, 99.0, ())
+    let firstId = frameId(rig, 0)
+    equal(firstId > 0.0, true)
+    rig.ack(Timeline, firstId +. 99.0, true, None)
     rig.stream.send(Timeline, source, checkpoint, true)
     equal(rig.posted->Array.length, 1)
     let pixels = Stream.bytes(rig.timeline)
@@ -124,14 +128,14 @@ Vitest.verify(
       [128, 128, 128, 128],
     )
     rig.stream.send(Alerts, source, checkpoint, true)
-    ack(rig, Timeline, 1.0, ())
+    ack(rig, Timeline, 0, ())
     rig.stream.send(Timeline, source, checkpoint, true)
     partial(
       rig.posted,
       [
-        {"surface": "timeline", "frameId": 1.0},
-        {"surface": "alerts", "frameId": 2.0},
-        {"surface": "timeline", "frameId": 3.0},
+        {"surface": "timeline", "frameId": firstId},
+        {"surface": "alerts", "frameId": firstId +. 1.0},
+        {"surface": "timeline", "frameId": firstId +. 2.0},
       ],
     )
     rig.stream.dispose()
@@ -143,7 +147,7 @@ Vitest.verify(
 Vitest.verify("stops a rejected surface while the other surface remains available", () => {
   let rig = setup()
   rig.stream.send(Alerts, canvas(), checkpoint, true)
-  ack(rig, Alerts, 1.0, ~ok=false, ())
+  ack(rig, Alerts, 0, ~ok=false, ())
   rig.stream.send(Alerts, canvas(), checkpoint, true)
   equal(rig.stream.ready(Alerts), false)
   equal(rig.stream.ready(Timeline), true)
@@ -156,13 +160,13 @@ Vitest.verifyAsync("keeps pending diagnostic and live frames on separate buffers
   let rig = setup()
   let live = canvas()
   rig.stream.send(Timeline, live, checkpoint, true)
-  ack(rig, Timeline, 1.0, ())
+  ack(rig, Timeline, 0, ())
   let sample = rig.stream.previewDiagnostic(canvas(~read=() => image(3, 64), ()))
   rig.stream.send(Timeline, live, checkpoint, false)
   equal(surfaces(rig), [Stream.Timeline, Diagnostic, Timeline])
   equal(rig.diagnostic->Stream.bytes->byte(0), 64)
   equal(rig.timeline->Stream.bytes->byte(0), 128)
-  ack(rig, Diagnostic, 2.0, ~status=Displayed, ())
+  ack(rig, Diagnostic, 1, ~status=Displayed, ())
   equal(await sample, Stream.Displayed)
 })
 
@@ -171,7 +175,7 @@ Vitest.verifyAsync(
   async () => {
     let rig = setup()
     let sample = rig.stream.previewDiagnostic(canvas())
-    ack(rig, Diagnostic, 1.0, ~status=Unavailable, ())
+    ack(rig, Diagnostic, 0, ~status=Unavailable, ())
     equal(await sample, Stream.Unavailable)
     equal(rig.stream.ready(Timeline), true)
     equal(rig.failed.contents, 0)
@@ -193,9 +197,9 @@ Vitest.verifyAsync(
     equal(rig.failed.contents, 0)
     // Until the host acknowledges that frame, it still owns the diagnostic buffer.
     equal(await rig.stream.previewDiagnostic(canvas()), Stream.Unavailable)
-    ack(rig, Diagnostic, 1.0, ~status=Displayed, ())
+    ack(rig, Diagnostic, 0, ~status=Displayed, ())
     let retry = rig.stream.previewDiagnostic(canvas())
-    ack(rig, Diagnostic, 3.0, ~status=Displayed, ())
+    ack(rig, Diagnostic, 2, ~status=Displayed, ())
     equal(await retry, Stream.Displayed)
   },
 )
@@ -208,7 +212,7 @@ Vitest.verifyAsync(
     equal(await rig.stream.previewDiagnostic(canvas()), Stream.Failed)
     rig.stream.send(Timeline, canvas(), checkpoint, true)
     let sample = rig.stream.previewDiagnostic(canvas())
-    ack(rig, Diagnostic, 3.0, ~status=Displayed, ())
+    ack(rig, Diagnostic, 2, ~status=Displayed, ())
     equal(await sample, Stream.Displayed)
     equal(surfaces(rig), [Stream.Diagnostic, Timeline, Diagnostic])
     equal(rig.cleared, [])
@@ -222,7 +226,7 @@ Vitest.verify(
     let now = controlClock()
     let rig = setup()
     rig.stream.send(Timeline, canvas(~height=1, ()), checkpoint, true)
-    ack(rig, Timeline, 1.0, ())
+    ack(rig, Timeline, 0, ())
     rig.stream.send(Timeline, canvas(~height=1, ()), checkpoint, true)
     equal(rig.posted->Array.length, 1)
     rig.stream.send(Alerts, canvas(~height=1, ()), checkpoint, true)
@@ -240,7 +244,7 @@ Vitest.verify("reports a pending surface as not ready before the next canvas is 
   rig.stream.send(Timeline, canvas(), checkpoint, true)
   equal(rig.stream.ready(Timeline), false)
   equal(rig.stream.ready(Alerts), true)
-  ack(rig, Timeline, 1.0, ())
+  ack(rig, Timeline, 0, ())
   equal(rig.stream.ready(Timeline), true)
 })
 
@@ -265,7 +269,7 @@ Vitest.verify("renews a static image checkpoint without reading or rewriting its
     {Stream.data: clamped(12)}
   }, ())
   rig.stream.send(Alerts, source, checkpoint, true)
-  ack(rig, Alerts, 1.0, ())
+  ack(rig, Alerts, 0, ())
   rig.stream.send(
     Alerts,
     source,
@@ -273,6 +277,28 @@ Vitest.verify("renews a static image checkpoint without reading or rewriting its
     false,
   )
   equal(reads.contents, 1)
-  partial(rig.posted->Array.at(-1), {"frameId": 2.0, "sequence": 2.0, "expiresMs": 4000.0})
+  partial(
+    rig.posted->Array.at(-1),
+    {"frameId": frameId(rig, 0) +. 1.0, "sequence": 2.0, "expiresMs": 4000.0},
+  )
   equal(rig.stream.deadline()->Option.isSome, true)
 })
+
+Vitest.verify(
+  "an acknowledgement from a disposed stream cannot unlock a replacement buffer",
+  () => {
+    let previous = setup()
+    previous.stream.send(Timeline, canvas(), checkpoint, true)
+    let oldFrame = previous.posted->Array.get(0)->Option.getOrThrow
+    previous.stream.dispose()
+    restore()
+    let current = setup()
+    current.stream.send(Timeline, canvas(), checkpoint, true)
+    current.ack(Timeline, oldFrame.frameId, true, None)
+    equal(current.stream.ready(Timeline), false)
+    let currentFrame = current.posted->Array.get(0)->Option.getOrThrow
+    current.ack(Timeline, currentFrame.frameId, true, None)
+    equal(current.stream.ready(Timeline), true)
+    current.stream.dispose()
+  },
+)

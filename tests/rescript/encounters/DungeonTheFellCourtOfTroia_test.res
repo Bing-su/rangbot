@@ -16,8 +16,8 @@ let registration = {
   entry
 }
 let document = readDocument(timeline)
-let parsed = TimelineSourceParity.parse({path: "the_fell_court_of_troia.txt", source: original})
-let rows = parsed.rows->Array.filter(row => row.kind == "event")
+let parsed = TimelineSourceParity.parseEvents("the_fell_court_of_troia.txt", original)
+let rows = parsed.rows
 let fresh = createTimeline(document)
 let seal = (frame, atMs, arena) =>
   TimelineReplay.advance(

@@ -10,7 +10,7 @@ let collect = (test: Driver.driver, personal) => {
     300.0,
     tether(~source="40000010", ~target=personal ? "10FF0001" : "10FF0005", ()),
   )->ignore
-  for roundIndex in Int.fromFloat(2.0) to Int.fromFloat(4.0) {
+  for roundIndex in 2 to 4 {
     let index = Int.toFloat(roundIndex)
     test.log(
       300.0 +. index,

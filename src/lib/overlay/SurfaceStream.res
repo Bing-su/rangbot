@@ -100,9 +100,11 @@ let captureDelivery = (sample, sent, received) => {
 
 let response = (reply, status) => reply->Option.forEach(receive => receive(status))
 
+// WebView acknowledgements identify only the channel and frame. A delayed
+// reply from a disposed stream can reach the next listener on this page.
+let serial = ref(0.0)
 let createSurfaceStream = (fail, wake, recorder): stream => {
   let surfaces = Map.make()
-  let serial = ref(0.0)
   let wakeAfterChange = () => wake->Option.forEach(notify => notify())
 
   let disable = surface => {
@@ -141,6 +143,7 @@ let createSurfaceStream = (fail, wake, recorder): stream => {
     }
 
   let receive = (surface, buffer) => {
+    let view = bytes(buffer)
     surfaces
     ->Map.get(surface)
     ->Option.flatMap(state => state.pending)
@@ -148,7 +151,7 @@ let createSurfaceStream = (fail, wake, recorder): stream => {
     surfaces->Map.set(
       surface,
       {
-        buffer: bytes(buffer),
+        buffer: view,
         pending: None,
         dimensions: None,
         empty: false,

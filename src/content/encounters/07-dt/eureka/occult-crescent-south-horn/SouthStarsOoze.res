@@ -264,17 +264,17 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: deadStarsOozeAfterHit_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "dead-stars-ooze-after-dodge",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["A5E3", "A5E4"])},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),
     postRun: deadStarsOozeAfterDodge_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "dead-stars-ooze-clear",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: "Phobos", abilityId: One("A5E6")},
     updateState: deadStarsOozeClear_updateState,
   }),

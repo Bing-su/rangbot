@@ -276,13 +276,15 @@ module EarlyFloors = {
           run.log(100.0, cast(ability, enemy)).alerts,
           [{"messageKey": first, "dueMs": 100, "durationMs": 1500}],
         )
+        let (primary, secondary) = Input.twoTargetRows(ability, enemy, "0012")
         matches(
-          run.log(1500.0, Input.action(ability, enemy, None)),
+          run.log(1500.0, secondary),
           {
             "contentFailures": [],
             "alerts": [{"messageKey": next, "dueMs": 1500, "durationMs": 8000}],
           },
         )
+        equal(run.log(1510.0, primary).alerts, [])
       },
     )
   )
@@ -363,8 +365,10 @@ module MiddleFloors = {
         run.log(800.0, swipe(heading)).alerts,
         [{"messageKey": messageKey, "values": values, "dueMs": 800, "durationMs": 18000}],
       )
-      run.log(1000.0, Input.action("A9A9", boss("면죄된 열의"), None))->ignore
+      let (primary, late) = Input.twoTargetRows("A9A9", boss("면죄된 열의"), "0020")
+      run.log(1000.0, primary)->ignore
       equal(signals(1200.0, headings), [])
+      run.log(1850.0, late)->ignore
       matches(
         run.log(1900.0, swipe(heading)).alerts,
         [{"messageKey": messageKey, "values": values, "dueMs": 1900}],

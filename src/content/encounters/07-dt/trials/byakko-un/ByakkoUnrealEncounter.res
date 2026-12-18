@@ -86,9 +86,9 @@ let encounter = define({
       updateState: ({state}: abilityContext) => {...state, personalFlare: true},
       alert: authoredAlert("awayFromGroup"),
     }),
-    bindAbility({
+    bindExecution({
       id: "white-herald-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("9C1A"), source: "Hakutei"},
       updateState: ({state}: stateContext) => {...state, personalFlare: false},
     }),

@@ -90,6 +90,7 @@ let encounter = define({
   zoneId: Zone("4AF"),
   initialState,
   triggers: [
+    DungeonArena.opening(Many(arenaEvidence->Array.map(arena => arena.room)), initialState),
     ...markerEvidence,
     antivirusCast("immune-response-front", One("8E1A"), callout("global.sides")),
     antivirusCast("immune-response-sides", One("8E1C"), callout("goFront")),
@@ -101,11 +102,12 @@ let encounter = define({
         !Array.some(state.interferons, observer => observer.actorId == event.id),
       updateState: collectInterferon,
       delayMs: Fixed(500.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       postRun: purgeOrder,
     }),
-    bindAbilitySources({
+    bindExecutionSources({
       id: "purge-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["8E1E", "8E1F"]), sources: Many(["Interferon R", "Interferon C"])},
       updateState: ({state}: stateContext) => {...state, interferons: []},
     }),
@@ -125,12 +127,13 @@ let encounter = define({
       eventKind: HeadMarker,
       match: {markerId: One("003E")},
       delayMs: Fixed(500.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       guard: ({state}: stateContext) => !state.markedForDisinfection,
       response: stack(),
     }),
-    bindAbility({
+    bindExecution({
       id: "disinfection-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8E21"), source: antivirus},
       updateState: ({state}: stateContext) => {...state, markedForDisinfection: false},
     }),
@@ -166,15 +169,16 @@ let encounter = define({
     ),
     onActionEffect(
       "eliminator-stack",
-      {abilityId: Many(["8FAA", "8FB2"]), source: eliminator},
+      {abilityId: Many(["8FAA", "8FB2"]), source: eliminator, targetIndex: 0},
       stack(),
     ),
-    bindAbility({
+    bindExecution({
       id: "holo-ark",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8FB5"), source: eliminator},
       updateState: ({state}: stateContext) => {...state, marker00DA: Null.make(Spread)},
       delayMs: Fixed(5000.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       response: aoe(),
     }),
     eliminatorCast("impact", One("8FBA"), knockback()),

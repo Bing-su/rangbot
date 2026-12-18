@@ -30,12 +30,9 @@ let checkedEntries = (directory, identity: identity) => {
   let files = Map.make()
   addFiles(files, directory, "")
   files->Map.delete("manifest.json")->ignore
+  requirePayload(files)
   let entries = sortedFiles(files)
-  if (
-    !(files->Map.has("web/index.html")) ||
-    !(files->Map.has("Rangbot.ActPlugin.dll")) ||
-    fileHashes(entries) != manifest.files
-  ) {
+  if fileHashes(entries) != manifest.files {
     JsError.throwWithMessage("Windows inputs are incomplete or changed since the build.")
   }
   entries->Array.push(("manifest.json", toBytes(json)))

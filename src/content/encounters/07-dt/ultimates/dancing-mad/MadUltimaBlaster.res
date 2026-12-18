@@ -71,9 +71,9 @@ let slapHappy_postRun = ({event}: context) =>
   Rules.alert(event.abilityId == "BAE6" ? "slapHappyRight" : "slapHappyLeft")
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "umbra-smash-early",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: chaos, abilityId: Many(["BAFD", "BAFE"])},
     condition: inP3,
     delayMs: Fixed(10000.0),

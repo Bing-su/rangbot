@@ -62,6 +62,36 @@ let loaderSource =
   ";\n" ++
   "import { load } from \"#src/compiler/BundledContent.res.js\";\n" ++ "export const loadEncounterAssets = directory => load(globals, encounters, directory);\n"
 
+// The runtime imports generated modules, but the build compiles sibling assets
+// from source directories. Never publish a bundle with different inventories.
+let encounterDirectories = paths => {
+  let files = Set.fromArray(paths)
+  let directories = Set.make()
+  paths->Array.forEach(path => {
+    let directory = normalizePath(dirname(path))
+    if path->String.endsWith("Encounter.res") {
+      if directories->Set.has(directory) {
+        JsError.throwWithMessage("Multiple encounter modules in " ++ directory)
+      }
+      directories->Set.add(directory)
+      if !(files->Set.has(path ++ ".js")) {
+        JsError.throwWithMessage("Missing compiled encounter: " ++ path ++ ".js")
+      }
+    } else if (
+      path->String.endsWith("Encounter.res.js") &&
+        !(files->Set.has(path->String.slice(~start=0, ~end=-3)))
+    ) {
+      JsError.throwWithMessage("Stale compiled encounter: " ++ path)
+    }
+  })
+  paths->Array.forEach(path => {
+    if !(directories->Set.has(normalizePath(dirname(path)))) {
+      JsError.throwWithMessage("Missing *Encounter.res beside " ++ path)
+    }
+  })
+  directories->Set.values->Array.fromIterator->sorted
+}
+
 let loadAll = (context, contentRoot) => {
   let read = file => {
     watch(context, file)
@@ -74,12 +104,12 @@ let loadAll = (context, contentRoot) => {
     })
   let globals = sources(join(contentRoot, "global"))
   let directories =
-    glob("encounters/**/*Encounter.res", {cwd: contentRoot})
-    ->Array.map(file => normalizePath(dirname(file)))
-    ->Set.fromArray
-    ->Set.values
-    ->Array.fromIterator
-    ->sorted
+    glob(
+      "encounters/**/{*Encounter.res,*Encounter.res.js,en.toml,ko.toml,timeline.kdl}",
+      {cwd: contentRoot},
+    )
+    ->Array.map(normalizePath)
+    ->encounterDirectories
   let entries = directories->Array.map(entry => {
     let directory = "./" ++ entry
     let folder = join(contentRoot, directory)

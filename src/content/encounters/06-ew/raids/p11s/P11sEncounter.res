@@ -243,9 +243,9 @@ let rules =
       match: {abilityId: Many(["81EC", "81ED"]), source: boss},
       postRun: warnDivisive,
     }),
-    bindAbility({
+    bindExecution({
       id: "divisive-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("81EE")},
       suppressMs: Fixed(5000.0),
       postRun: warnDivisiveFollowup,
@@ -259,9 +259,9 @@ let rules =
       match: {target: "Arcane Cylinder"},
       postRun: warnLightstream,
     }),
-    bindAbility({
+    bindExecution({
       id: "lightstream-resolve",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8207"), source: "Arcane Cylinder"},
       condition: hasCylinders,
       updateState: clearCylinders,

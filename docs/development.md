@@ -61,16 +61,18 @@ bun run test run --coverage
 
 [`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. The portable projects run on .NET 11. The ACT plugin and smoke tool target .NET Framework 4.8. The web and ACT builds are independent.
 
-| Command                                        | Result                                                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `bun run build`                                | Production web bundle in `dist/`                                                             |
-| `bun run build:host`                           | Portable host library in Release configuration                                               |
-| `bun run build:act`                            | Merged ACT DLL and native loaders without web assets                                         |
-| `bun run build:windows`                        | Fresh web and ACT outputs with licenses and manifest in `artifacts/windows-inputs/<commit>/` |
-| `bun run package:windows`                      | ZIP and checksum from that exact directory, without recompiling                              |
-| `bun run check:dotnet` and `bun run check:act` | Compile and check formatting for each solution without running tests                         |
-| `bun run test:host`                            | Host checks and packet replay through the ReScript engine                                    |
-| `bun run test:content`                         | Content tests alone. Use `bun run check:content` to include static checks.                   | Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks. |
+| Command                                        | Result                                                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `bun run build`                                | Production web bundle in `dist/`                                                            |
+| `bun run build:host`                           | Portable host library in Release configuration                                              |
+| `bun run build:act`                            | Merged ACT DLL and native loaders without web assets                                        |
+| `bun run build:windows`                        | Fresh web and ACT outputs with licenses and manifest in `artifacts/windows-inputs/<label>/` |
+| `bun run package:windows`                      | ZIP and checksum from that exact directory, without recompiling                             |
+| `bun run check:dotnet` and `bun run check:act` | Compile and check formatting for each solution without running tests                        |
+| `bun run test:host`                            | Host checks and packet replay through the ReScript engine                                   |
+| `bun run test:content`                         | Content tests alone. Use `bun run check:content` to include static checks.                  |
+
+Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks.
 
 `bun run check` runs the ReScript compiler and checks canonical formatting across application code, scripts and tests. Vite+ type-checks [vite.config.ts](../vite.config.ts) and [playwright.config.ts](../playwright.config.ts) and checks formatting across the remaining project files. Run `bun run format` to apply formatting. The `rescript_format` step in hk also checks changed ReScript files.
 
@@ -125,7 +127,7 @@ bun run build:windows
 bun run package:windows
 ```
 
-For a tagged build, append `--release v2026.11.26` to **both** commands from a clean checkout of the tag. Both output directories use the version as their label for tags and the full commit ID otherwise. A development build can include uncommitted edits. The packager checks the revision, version, file list and hashes against the build manifest, then writes `artifacts/windows/<label>/`. Move any existing output directory aside before repeating that step. Keep the build directory unchanged until packaging completes.
+For a tagged build, append `--release v2026.11.26` to **both** commands from a clean checkout of the tag. Both output directories use the version as their label for tags and the full commit ID otherwise. A development build can include uncommitted edits. The packager checks the revision, version, file list and hashes against the build manifest, then writes `artifacts/windows/<label>/`. Both steps require a nonempty plugin DLL, web entry point, native WebView2 loaders for x86, x64 and ARM64, the project license, third-party attributions and WebView2 notices. Paths that differ only in case cannot coexist in the package. Move any existing output directory aside before repeating that step. Keep the build directory unchanged until packaging completes.
 
 ZIP entries use stable ordering and a fixed local calendar date. The packager copies the merged DLL and license files unchanged. ILRepack can produce different DLL metadata on each build, so use the checksum distributed with the specific ZIP.
 
@@ -188,7 +190,9 @@ Install the default browser test runtime with `bunx playwright install --only-sh
 
 Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The bundle stores parameter lists only for messages that take arguments. On first access the loader restores the full contract from the merged English catalog keys. Each encounter stores its timeline plan as a separate DEFLATE stream inside the bundled data. Reading settings translations leaves the plan compressed. The first timeline access inflates and caches it synchronously. The development server reads the catalogs on first access and compiles message contracts and timelines on demand. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same registered triggers and encounter order.
 
-The registry reads encounter metadata up front and binds each encounter's rules and assets on first use. The ACT handshake prepares the rules before subscribing to ordered input. Compilation validates message references in both languages. Live output initializes and caches each encounter's translator on first use, so the first timeline row or alert can render and speak on the same input that produces it.
+The [Vite content loader](../src/compiler/ViteContent.res) checks that each encounter directory has exactly one entry source and its generated module. It also rejects orphaned catalogs and timelines. If a rename leaves a stale module, check the source filename and run `bun run rescript clean` followed by `bun run rescript build`. Keep the source, both catalogs and any timeline together.
+
+The registry reads encounter metadata up front and binds each encounter's rules and assets on first use. The ACT handshake prepares the rules before subscribing to ordered input. Binding validates declared message references in both languages. Run `bun run check:content` to exercise registered encounters and translation checks. Live output initializes and caches each encounter's translator on first use, so the first timeline row or alert can render and speak on the same input that produces it.
 
 ```sh
 bun run build --mode runtime-content --outDir .cache/content-comparison/baseline
@@ -232,12 +236,14 @@ Review the draft, then copy or merge what is useful into maintained content. Kee
 
 ## Replay recording envelope
 
+The [host](../dotnet/Rangbot.ActPlugin/GameInputSession.cs) assigns a fresh source ID on each page start. During a [live subscription](../src/lib/live/LiveConnection.res), only the first `inputStarted` for an ID starts a session. Ordered messages with a valid foreign source ID are ignored before payload decoding. An invalid or absent ID still fails input validation.
+
 The [recording schema and recorder](../src/engine/ReplayRecording.res) own the versioned envelope, validation and retention limits. See [recording and exporting](ui-settings.md#diagnostics-and-recovery) and [local replay inspection](ui-settings.md#local-replay-inspection) for the user workflow.
 
 - Start at router creation and keep the full prefix of ordered observations, including ticks, gaps and unavailable query replies. Start a fresh recording for source, manual context, content language or registered content changes. Automatic game-log language observations stay in the recording as ordered `logLanguageChanges`. Both inspection and timeline seeking apply them before the indexed input through `replay.recordedInputs`.
 - The [input ordering rules](../src/engine/input/InputOrder.res) use JavaScript numbers for safe integer sequences and elapsed milliseconds. An explicit `sourceLost` closes the recording. A later input fails playback at its index and leaves earlier diagnostics available. A missing sequence causes a recoverable discontinuity.
 - Keep `overlayEvent.payload` as a string to preserve large JSON integer tokens, and preserve the original query IDs and sample times. The recorder strips imported log payloads while retaining their ordering metadata for replay.
-- Use [`replay.runRecording(availableEncounters, recording)`](../src/engine/Replay.res) to validate input and restore the full encounter order. Query invocation offsets depend on that order, including encounters inactive in the recorded zone.
+- Use [`Replay.runRecording(availableEncounters, recording)`](../src/engine/Replay.res) to validate input and restore the full encounter order. Query invocation offsets depend on that order, including encounters inactive in the recorded zone.
 - The [build fingerprint](../scripts/BuildRevision.res) identifies web source and content. Replay executes the current code, so a changed fingerprint or changed query scheduling can prevent a comparison from reproducing historical output.
 
 The [live connection tests](../tests/rescript/unit/LiveConnection_test.res) cover synthetic capture and replay through JSON round trips. Windows WebView2 download behavior requires a host check.

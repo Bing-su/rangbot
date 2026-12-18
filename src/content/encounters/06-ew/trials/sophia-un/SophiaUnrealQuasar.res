@@ -206,9 +206,9 @@ let rules = [
       | Some(wave) => resolveBlueCast(state, wave, world.actor(event.sourceId).id->Option.getOr(""))
       },
   }),
-  bindAbility({
+  bindExecution({
     id: "clear-quasar-tethers",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7DA3")},
     updateState: ({state}: Data.stateContext) => {...state, quasar: Null.null},
   }),

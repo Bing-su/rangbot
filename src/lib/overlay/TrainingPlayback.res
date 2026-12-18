@@ -78,6 +78,3 @@ let formatClock = milliseconds => {
   let pad = value => value->Float.toString->String.padStart(2, "0")
   pad(minutes) ++ ":" ++ pad(seconds -. minutes *. 60.0)
 }
-
-let alertRemaining = (elapsedMs, dueMs, durationMs) =>
-  durationMs->Option.getOr(4000.0) -. (elapsedMs -. dueMs)

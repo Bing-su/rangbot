@@ -143,7 +143,7 @@ let encounter = define({
       "infirm-soul",
       {abilityId: One("ABC9"), source},
       callout("awayFromTanks"),
-      ~condition=({world}: worldContext) => !world.player.isRole("tank", None),
+      ~condition=({world}: worldContext) => ActorView.isKnownNonTank(world.player),
       ~delayMs=Fixed(3000.0),
     ),
     bindAbility({

@@ -221,8 +221,26 @@ check("another-mount-rokkon", "uses the configured role-priority alternative for
         ],
       )
       partial(
-        run.log(2500.0, Input.action(first, moko, None)).alerts,
+        run.log(
+          2500.0,
+          Input.action(
+            first,
+            moko,
+            Some({actionSequence: "41", targetIndex: 1.0, targetCount: 2.0}),
+          ),
+        ).alerts,
         [{"messageKey": "kasumiFollowup", "values": {"direction": "right", "color": "blue"}}],
+      )
+      equal(
+        run.log(
+          3600.0,
+          Input.action(
+            first,
+            moko,
+            Some({actionSequence: "41", targetIndex: 0.0, targetCount: 2.0}),
+          ),
+        ).alerts,
+        [],
       )
       partial(
         run.log(4000.0, Input.action(second, moko, None)).alerts,

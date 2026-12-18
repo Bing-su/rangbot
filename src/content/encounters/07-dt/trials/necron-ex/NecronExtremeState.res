@@ -8,7 +8,7 @@ type state = {
   circleCasts: int,
   cropActors: dict<PositionEvidence.reference>,
   cropOrder: array<string>,
-  macabreTowers: int,
+  macabreReminderHits: array<string>,
 }
 type context = {state: state}
 type cast = {abilityId: string}
@@ -24,5 +24,5 @@ let initialState = () => {
   circleCasts: 0,
   cropActors: Dict.make(),
   cropOrder: [],
-  macabreTowers: 0,
+  macabreReminderHits: [],
 }

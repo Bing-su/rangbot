@@ -35,6 +35,26 @@ let tether = (id, from: Input.actor, to: Input.actor) => {
       to.name,
     )}:0000:0000:${id}:0000:0000:0000`
 }
+check("p12s", "a duplicate wing hit cannot advance a fresh wing sequence", () => {
+  let run = setup()
+  let first = Input.cast("82E8", athena, None, None)
+  let hit = Input.action(
+    "82E8",
+    athena,
+    Some({actionSequence: "BB", targetIndex: 1.0, targetCount: 8.0}),
+  )
+  run.log(100.0, first)->ignore
+  run.log(150.0, mark("01A9", ~target=athena, ()))->ignore
+  run.log(7200.0, hit)->ignore
+  run.log(95000.0, first)->ignore
+  run.log(95100.0, mark("01A7", ~target=athena, ()))->ignore
+  equal(run.log(95200.0, hit).alerts, [])
+  partial(
+    run.log(102100.0, Input.action("82E8", athena, None)).alerts,
+    [{"messageKey": "wingMove.swap"}],
+  )
+})
+
 check("p12s", "uses the anchored wing sides and the first surviving row of each wing hit", () => {
   let run = setup()
   partial(
@@ -449,4 +469,20 @@ check("p12s", "keeps both original spread deadlines while the second mark is act
   run.log(300.0, Input.gain("DFA", athena, player, Some("00"), Some(15.0)))->ignore
   partial(run.tick(6800.0).alerts, [{"messageKey": "spreadLater"}])
   partial(run.tick(11300.0).alerts, [{"messageKey": "global.spread"}])
+})
+
+check("p12s", "collects one tower partner at the first third-round deadline", () => {
+  let run = setup()
+  run.log(100.0, engrave("01"))->ignore
+  run.log(200.0, engrave("02"))->ignore
+  run.log(300.0, engrave("03"))->ignore
+  let tower = Input.gain("DFB", athena, player, Some("00"), Some(12.0))
+  run.log(400.0, tower)->ignore
+  run.log(500.0, tower)->ignore
+  run.log(600.0, Input.gain("DFC", athena, buddy, Some("00"), Some(12.0)))->ignore
+  partial(
+    run.tick(700.0).alerts,
+    [{"messageKey": "engravementTowerOnYou", "values": {"partner": buddy.name}}],
+  )
+  equal(run.tick(800.0).alerts, [])
 })

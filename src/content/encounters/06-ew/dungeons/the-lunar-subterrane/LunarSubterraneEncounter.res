@@ -157,7 +157,11 @@ let encounter = define({
       spread(),
       ~condition=isTarget,
     ),
-    onActionEffect("antipodal-assault", {abilityId: One("38FC"), source: durante}, stack()),
+    onActionEffect(
+      "antipodal-assault",
+      {abilityId: One("38FC"), source: durante, targetIndex: 0},
+      stack(),
+    ),
     onActionExecution(
       "hard-slash",
       {abilityId: One("88C0"), source: durante},
@@ -167,9 +171,9 @@ let encounter = define({
     duranteCast("twilight-phase", One("8CD8"), callout("global.sides")),
     duranteCast("dark-impact", One("88BA"), callout("global.getBehindAndOut")),
     duranteCast("arcane-edge", One("88C2"), tankBuster()),
-    bindAbility({
+    bindExecution({
       id: "first-unsplit-explosion",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("88BE"), source: orb},
       updateState: ({nowMs, state}: stateTime) => {
         ...state,
@@ -177,9 +181,9 @@ let encounter = define({
         laterFounts: false,
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "later-fount-evidence",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["8C41", "88BD"]), source: durante},
       updateState: ({state}: stateContext) => {
         ...state,
@@ -196,9 +200,9 @@ let encounter = define({
         fountAtMs: Null.make(nowMs +. event.castTimeMs),
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "forsaken-fount-effect",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("88BB"), source: durante},
       updateState: ({nowMs, state}: stateTime) => {...state, fountAtMs: Null.make(nowMs)},
       delayMs: Fixed(1000.0),

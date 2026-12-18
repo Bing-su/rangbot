@@ -109,7 +109,7 @@ module Lunar = {
         let rotationId = boss ++ "/rotation"
         let rows = fixture.rows->Array.map(row => remapIds(row, sigil))
         let terminal = rows->Array.find(row => row.atMs == repeat)
-        let jump: Source.jump = {kind: "forcejump", target: jumpTarget(start)}
+        let jump: Source.jump = {kind: ForceJump, target: jumpTarget(start)}
         let fields = Dict.fromArray([("id", [id]), ("source", [source])])
         let signal: Source.sourceSignal = {kind: "Ability", fields}
         equal(terminal->Option.flatMap(row => row.jump), Some(jump))

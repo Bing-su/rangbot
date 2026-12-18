@@ -4,14 +4,14 @@ module Runtime = TimelineRuntime
 type fixture = {
   document: TimelinePlan.timeline,
   rows: array<Source.sourceRow>,
-  diagnostics: array<unknown>,
+  diagnostics: array<TimelineParser.diagnostic>,
 }
 type section = {id: string, origin: float, end: float}
-external jumpTarget: float => unknown = "%identity"
+let jumpTarget = time => TimelineParser.Time(time)
 external runtimeFrame: SessionTimelineCues.frame => TimelineState.frame = "%identity"
 
 let load = (name, authored, source) => {
-  let (rows, diagnostics) = Source.parseEvents(name ++ ".txt", source)
+  let {Source.rows: rows, diagnostics} = Source.parseEvents(name ++ ".txt", source)
   {document: TimelineDocument.read(Text(authored)), rows, diagnostics}
 }
 

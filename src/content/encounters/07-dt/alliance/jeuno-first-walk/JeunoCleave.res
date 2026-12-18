@@ -10,11 +10,11 @@ let rules = (
   ~markerId,
   ~durationMs,
   ~field: RaidCollector.field<Data.state, Data.cleave>,
-  ~afterCall=state => state,
+  ~onClose=state => state,
   ~suppressMs=?,
   (),
 ) => {
-  let attack: castMatch = {source, abilityId: One(abilityId)}
+  let attack: executionMatch = {source, abilityId: One(abilityId)}
   [
     bindMarker({
       id: id ++ "-collect",
@@ -31,7 +31,7 @@ let rules = (
     bindAbility({
       id: id ++ "-call",
       eventKind: StartsUsing,
-      match: attack,
+      match: asCastMatch(attack),
       suppressMs: ?(suppressMs->Option.map(ms => Fixed(ms))),
       delayMs: Fixed(500.0),
       task: {policy: KeepPending},
@@ -41,7 +41,7 @@ let rules = (
         let personal = field.read(state).targets->Array.some(world.player.matches)
         let key = personal ? "global.tankCleaveOnYou" : id ++ "-call.avoidCleave"
         {
-          state: field.write(state, Data.emptyCleave)->afterCall,
+          state: field.write(state, Data.emptyCleave)->onClose,
           alerts: [authoredAlert(key, ~options=Data.alertFor(durationMs))],
         }
       },
@@ -51,7 +51,7 @@ let rules = (
       eventKind: ActionExecution,
       match: attack,
       condition: ({state}: Data.stateContext) => !field.read(state).pending,
-      updateState: ({state}: Data.stateContext) => field.write(state, Data.emptyCleave),
+      updateState: ({state}: Data.stateContext) => field.write(state, Data.emptyCleave)->onClose,
     }),
   ]
 }

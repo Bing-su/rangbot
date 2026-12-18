@@ -151,9 +151,9 @@ let encounter = define({
     cue("dimensional-collapse", cues.collapse, 10000.0, authoredAlert("baitGravity")),
     cue("light-of-ascalon", cues.light, 5000.0, authoredAlert("lightOfAscalon", ~options=info)),
     cue("ultimate-end", cues.ultimateEnd, 6000.0, authoredAlert("global.bigAoe", ~options=info)),
-    bindAbility({
+    bindExecution({
       id: "intermission",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["89BA", "89BB"]), source: boss},
       condition: ({state}: stateContext) => state.phase < 2,
       updateState: ({state}: stateContext) => {...state, phase: 2},

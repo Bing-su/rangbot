@@ -17,9 +17,9 @@ let doorPhases = matchAbility([
 let cloneFreshness: Evidence.options = {maxAgeMs: 1000.0}
 let cloneTiming: Evidence.timing = {maxAgeMs: 1000.0, timeoutMs: 500.0}
 
-let firstParadeigma = bindPositionCast({
+let firstParadeigma = bindPositionExecution({
   id: "paradeigma-clones",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: One("8314"), source: "Thymou Idea"},
   condition: ({state}: cloneContext) => state.paradeigma == 1,
   delayMs: Fixed(500.0),

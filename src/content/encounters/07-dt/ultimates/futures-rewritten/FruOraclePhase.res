@@ -40,9 +40,9 @@ let observeOracle = ({event, state}: context) => {
   oracle: phases.get(event.abilityId)->Option.orElse(current(state))->Null.fromOption,
 }
 
-let phaseHit = bindAbility({
+let phaseHit = bindExecution({
   id: "oracle-phase-hit",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {
     abilityId: Many(["9D49", "9D4A", "9D4D", "9D68", "9D36", "9D6D", "9D6A", "9D72", "9D28"]),
   },

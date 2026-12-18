@@ -104,9 +104,9 @@ let encounter = define({
       match: {instanceContentTextId: One("4C41")},
       response: aoe(),
     }),
-    bindAbility({
+    bindExecution({
       id: "supreme-selenomancy",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("B169"), source},
       suppressMs: Fixed(5000.0),
       updateState: ({state}: stateContext) => {...state, moonlight: emptyMoonlight()},

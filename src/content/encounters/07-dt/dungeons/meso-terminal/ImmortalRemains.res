@@ -5,7 +5,7 @@ type state = MesoTerminalState.state
 type stateContext = {state: state}
 type bombardmentContext = {state: state, query: option<Query.outcome>}
 type ability = {abilityId: string}
-type effectContext = {event: ability}
+type executionContext = {event: ability}
 type orientation = {heading: float, y: float}
 type orientationContext = {event: orientation, state: state}
 
@@ -83,11 +83,11 @@ let rules = [
     alert: authoredAlert("global.stackMarker"),
   }),
   cast("memory-of-the-pyre", One("AB30"), tankBuster()),
-  bindAbility({
+  bindExecution({
     id: "turmoil",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["AB26", "AB27"]), source: remains},
-    postRun: ({event}: effectContext) => {
+    postRun: ({event}: executionContext) => {
       alerts: [authoredAlert(event.abilityId == "AB26" ? "direction.E" : "direction.W")],
     },
   }),
@@ -98,6 +98,7 @@ let rules = [
     condition: afterStorm,
     guard: afterStorm,
     suppressMs: Fixed(1000.0),
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     request: _ => Some(preservedTerrors),
     postRun: ({query, state}: bombardmentContext) => {
       state: {...state, bombardmentSide: terrorSide(query)->Null.fromOption},
@@ -109,6 +110,7 @@ let rules = [
     match: {effectId: One("9F8")},
     condition: afterStorm,
     guard: afterStorm,
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     delayMs: Fixed(1000.0),
     suppressMs: Fixed(1000.0),
     postRun: ({state}: bombardmentContext) => {
@@ -120,11 +122,12 @@ let rules = [
       {state: finishBombardment(state), alerts: [alert]}
     },
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "impression-bombardment",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("AB29"), source: remains},
     updateState: ({state}: bombardmentContext) => finishBombardment(state),
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     delayMs: Fixed(1000.0),
     suppressMs: Fixed(1000.0),
     request: _ => Some(preservedTerrors),
@@ -146,9 +149,9 @@ let rules = [
     match: {abilityId: One("AB21"), source: remains},
     updateState: clearLightning,
   }),
-  bindAbility({
+  bindExecution({
     id: "keraunography-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B078"), source: remains},
     updateState: clearLightning,
   }),
@@ -162,6 +165,7 @@ let rules = [
     id: "keraunography",
     eventKind: StartsUsing,
     match: {abilityId: One("AB25"), source: remains},
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),
     postRun: warnLightning,

@@ -99,8 +99,8 @@ Preserve historical wording, punctuation, alternative order and local/shared mes
 
 | Check                           | Coverage                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------- |
-| `verifyContent.inspect`         | Declared alert/speech keys and timeline collision rejection                     |
-| `verifyContent.inspectTimeline` | Unmatched visible event, phase and option names, including inactive paths       |
+| `VerifyContent.inspect`         | Declared alert/speech keys and timeline collision rejection                     |
+| `VerifyContent.inspectTimeline` | Unmatched visible event, phase and option names, including inactive paths       |
 | `content.inspectParameters`     | Required parameters across alternatives and static references                   |
 | `content.inspectRules`          | Order conflicts on authored inputs and intermediate replacement results         |
 | Registration/compiler           | Missing catalogs, malformed final patterns, reference and name expansion errors |

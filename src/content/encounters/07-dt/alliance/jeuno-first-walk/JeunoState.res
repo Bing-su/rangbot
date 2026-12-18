@@ -3,8 +3,9 @@ open EncounterDefinition
 type cleave = {targets: array<string>, pending: bool}
 let emptyCleave = {targets: [], pending: false}
 
+type breath = {key: string, direction: Null.t<string>}
 type state = {
-  dragonBreathDirection: Null.t<string>,
+  breath: Null.t<breath>,
   spike: cleave,
   splitter: cleave,
   rage: cleave,
@@ -14,7 +15,7 @@ type state = {
 }
 
 let initialState = () => {
-  dragonBreathDirection: Null.null,
+  breath: Null.null,
   spike: emptyCleave,
   splitter: emptyCleave,
   rage: emptyCleave,

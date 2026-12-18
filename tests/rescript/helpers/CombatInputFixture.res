@@ -96,6 +96,15 @@ let action = (ability, source, options) => {
   fields->Array.join("|")
 }
 
+let twoTargetRows = (ability, source, actionSequence) => {
+  let row = (targetIndex, target) =>
+    action(ability, source, Some({actionSequence, targetIndex, targetCount: 2.0, target}))
+  (
+    row(0.0, {id: "10000011", name: "First Player"}),
+    row(1.0, {id: "10000012", name: "Second Player"}),
+  )
+}
+
 let nameToggle = (actor, toggle) =>
   [
     "34",
@@ -114,14 +123,3 @@ let zone = (sequence, elapsedMs, zoneId): zone => {
   elapsedMs,
   zoneId,
 }
-
-type api = {
-  action: (string, actor, option<aim>) => string,
-  cast: (string, actor, option<actor>, option<castOptions>) => string,
-  gain: (string, actor, actor, option<string>, option<float>) => string,
-  log: (float, float, string) => log,
-  nameToggle: (actor, string) => string,
-  tick: (float, float) => tick,
-  zone: (float, float, string) => zone,
-}
-let combatInput: api = {action, cast, gain, log, nameToggle, tick, zone}

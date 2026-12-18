@@ -56,9 +56,9 @@ let encounter = TraverseFloor.restarting(
       match: {id: One("AF37")},
       postRun: hedgeWarning,
     }),
-    bindAbility({
+    bindExecution({
       id: "hedge-cleanup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("AF36"), source},
       updateState: _ => initialState(),
     }),

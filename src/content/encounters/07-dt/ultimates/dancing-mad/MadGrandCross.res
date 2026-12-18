@@ -298,9 +298,9 @@ let shriekReminder = early =>
     )
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "grand-cross-opening",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: kefka, abilityId: One("C2DC")},
     condition: grandCrossOpening_condition,
     updateState: grandCrossOpening_updateState,
@@ -364,9 +364,9 @@ let rules = [
     condition: inP4,
     postRun: grandCrossFlood_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "grand-cross-short",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: neoExdeath, abilityId: Many(["C394", "C395"])},
     condition: inP4,
     suppressMs: Fixed(100000.0),

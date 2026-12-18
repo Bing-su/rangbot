@@ -276,7 +276,14 @@ let readPositionReply = rawMessage =>
     }
   }
 
-let listenInput = (receive, onConnecting, startRequest) =>
+type inputListener = {
+  acceptsSource: (string, string) => bool,
+  receive: input => unit,
+  onConnecting: unit => unit,
+  startRequest: unit => bool,
+}
+
+let listenInput = ({acceptsSource, receive, onConnecting, startRequest}: inputListener) =>
   switch postingBridge() {
   | None => () => ()
   | Some(bridge) =>
@@ -284,6 +291,7 @@ let listenInput = (receive, onConnecting, startRequest) =>
       let raw = data(event)
       switch safeParse(codecs.inputEnvelope, raw).data {
       | None => ()
+      | Some({kind, sourceId: id}) if !acceptsSource(kind, id) => ()
       | Some(envelope) =>
         let input = if envelope.kind == HostCodecs.inputStartKind {
           safeParse(codecs.start, raw).data
@@ -348,17 +356,21 @@ let connectSurfaces = (receive: receiveShared, acknowledge: acknowledge, fail) =
             fail()
           } else {
             let previous = buffers->Map.get(surface)
-            buffers->Map.set(surface, buffer)
-            try {
-              receive(surface, buffer)
-            } catch {
-            | _ => fail()
-            }
-            previous->Option.forEach(old => {
-              if old !== buffer {
-                releaseBuffer(old)
+            if previous->Option.mapOr(true, old => old !== buffer) {
+              try {
+                receive(surface, buffer)
+              } catch {
+              | error =>
+                releaseBuffer(buffer)
+                throw(error)
               }
-            })
+              if disconnected.contents {
+                releaseBuffer(buffer)
+              } else {
+                buffers->Map.set(surface, buffer)
+                previous->Option.forEach(releaseBuffer)
+              }
+            }
           }
         } catch {
         | _ => fail()
@@ -395,7 +407,7 @@ type client = {
   connectSurfaces: (receiveShared, acknowledge, unit => unit) => unit => unit,
   postSurface: frame => option<bool>,
   listen: (counts => unit) => unit => unit,
-  listenInput: (input => unit, unit => unit, unit => bool) => unit => unit,
+  listenInput: inputListener => unit => unit,
   listenOverlay: (bool => unit) => unit => unit,
   listenPacketCapture: (packetCapture => unit, packetReplay => unit) => unit => unit,
   listenPluginLog: (array<pluginEntry> => unit) => unit => unit,

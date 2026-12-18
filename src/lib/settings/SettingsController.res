@@ -37,7 +37,6 @@ type runtimeState = {
   sizeFailed: bool,
   settingsFailed: bool,
   settingsApplyFailed: bool,
-  settingsWritable: bool,
 }
 type state = {...editable, ...runtimeState}
 
@@ -118,8 +117,8 @@ external withGeometry: (dict<unit>, state, Geometry.geometry) => state = "assign
 @val @scope("Object") external withControls: (dict<unit>, methods, controls) => actions = "assign"
 @val @scope("Object") external withGetters: (actions, getters) => controller = "defineProperties"
 @val @scope("Object") external copyOptions: (dict<unit>, dict<string>) => dict<string> = "assign"
-@val @scope("globalThis") external getStorageReader: Storage.storageReader = "localStorage"
-@val @scope("globalThis") external getStorageWriter: Storage.storageWriter = "localStorage"
+@val @scope("globalThis") external localStorage: Storage.storage = "localStorage"
+
 external geometryState: state => Geometry.geometry = "%identity"
 external hostSurface: surface => Host.positionable = "%identity"
 external viewSurface: Host.positionable => surface = "%identity"
@@ -331,7 +330,14 @@ let overlayControls = (store: Store.t<state, unit>, options: options, saveSettin
         receiveScale(false)
       }
       [OverlayPreview.Timeline, OverlayPreview.Alerts]->Array.forEach(surface => {
-        if Geometry.forSurface(state.surfacePositions, surface)->Option.isSome {
+        let editing =
+          Geometry.forSurface(state.surfacePositioning, surface) ||
+          state.positioningPending->Option.mapOr(false, pending => pending.surface == surface)
+        let positioned = Geometry.forSurface(state.surfacePositions, surface)->Option.isSome
+        let resized =
+          Geometry.forSurface(state.surfaceSizes, surface) !=
+            Geometry.forSurface(SurfaceOptions.surfaceSize.defaults, surface)
+        if !editing && (positioned || resized) {
           restoreSurface(surface)->ignore
         }
       })
@@ -428,7 +434,6 @@ let create = (options: options): controller => {
       sizeFailed: false,
       settingsFailed: false,
       settingsApplyFailed: false,
-      settingsWritable: false,
     },
   )
   let store: Store.t<state, unit> = Store.create(initial)
@@ -440,17 +445,16 @@ let create = (options: options): controller => {
     }
     update(state => {...state, settingsFailed: true})
   }
+  let storage = Storage.create(() => localStorage)
   let loadSettings = () => {
-    switch Storage.load(() => getStorageReader) {
+    switch storage.load() {
     | Loaded({value}) | Missing({value}) =>
       let preferences = editable(value)
       update(state => {
         let restored = withPreferences(Dict.make(), state, preferences)
-        {...restored, settingsWritable: true, settingsFailed: false}
+        {...restored, settingsFailed: false}
       })
-    | Unsupported(_) | Invalid(_) | Error(_) =>
-      update(state => {...state, settingsWritable: false})
-      failSettings()
+    | Unsupported(_) | Invalid(_) | Error(_) => failSettings()
     }
   }
 
@@ -485,7 +489,7 @@ let create = (options: options): controller => {
       overlayPosition: ?state.surfacePositions.timeline,
       alertsPosition: state.surfacePositions.alerts,
     }
-    if !state.settingsWritable || !Storage.save(() => getStorageWriter, value) {
+    if !storage.save(value) {
       failSettings()
       false
     } else {
@@ -598,6 +602,3 @@ let create = (options: options): controller => {
     },
   )
 }
-
-type api = {create: options => controller}
-let settingsController: api = {create: create}

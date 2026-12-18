@@ -189,7 +189,7 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: One("8DAA"), source: boss},
     delayMs: Fixed(9500.0),
-    task: {cancelOn: {triggerId: One("fluffle-up")}},
+    task: {cancelOn: {triggerId: Many(["fluffle-up", "arena-opening"])}},
     postRun: ({state}: stateContext) => {
       state: {...state, cleaves: Dict.make(), tethers: [], followup: []},
       alerts: [advice(Move, state.followup)],

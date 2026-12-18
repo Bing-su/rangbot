@@ -141,10 +141,16 @@ check("valigarmanda-ex", "uses only the extra cast's position for the first feat
         run.log(600.0, Input.action("985A", sphere, None)).alerts,
         [{"messageKey": secondKey, "dueMs": 600.0, "durationMs": 9000.0}],
       )
-      let aoe = Input.action("985A", sphere, None)->String.replaceRegExp(/^21\|/, "22|")
-      equal(run.log(700.0, aoe).alerts, [])
+      let aoe = (sequence, index) =>
+        Input.action(
+          "985A",
+          sphere,
+          Some({actionSequence: sequence, targetIndex: index, targetCount: 2.0}),
+        )
+      equal(run.log(700.0, aoe("8100", 0.0)).alerts, [])
+      equal(run.log(1600.0, aoe("8100", 1.0)).alerts, [])
       partial(
-        run.log(1600.0, aoe).alerts,
+        run.log(1600.0, aoe("8101", 0.0)).alerts,
         [{"messageKey": secondKey, "dueMs": 1600.0, "durationMs": 9000.0}],
       )
     },
@@ -304,3 +310,39 @@ check(
     },
   )
 )
+
+check("valigarmanda-ex", "consumes the avalanche direction once per Spikesicle execution", () => {
+  let run = driver()
+  run.log(100.0, Input.cast("8FD1", boss, None, None))->ignore
+  run.log(200.0, "257 101:800375A9:00200010:03:F3:0000")->ignore
+  let (primary, secondary) = Input.twoTargetRows("8FF2", boss, "1234")
+  run.log(300.0, secondary)->ignore
+  run.log(310.0, primary)->ignore
+  run.log(320.0, Input.action("8FD1", boss, None))->ignore
+  partial(run.tick(5300.0).alerts, [{"messageKey": "avalancheLeft"}])
+  equal(run.tick(5310.0).alerts, [])
+})
+
+[
+  ("Storm cast", Input.cast("95C3", boss, None, None)),
+  ("Storm recovery", Input.action("95C3", boss, None)),
+  ("Wrath cast", Input.cast("9007", boss, None, None)),
+  ("Wrath recovery", Input.action("9007", boss, None)),
+]->Array.forEach(((name, boundary)) =>
+  check("valigarmanda-ex", "retires pending ice guidance at " ++ name, () => {
+    let run = driver()
+    run.log(100.0, Input.cast("8FD1", boss, None, None))->ignore
+    run.log(300.0, Input.action("8FF2", boss, None))->ignore
+    run.log(5300.0, boundary)->ignore
+    equal(run.tick(5300.0).alerts, [])
+  })
+)
+
+check("valigarmanda-ex", "does not resolve storm spheres after Wrath begins", () => {
+  let run = driver()
+  run.log(100.0, Input.action("95C3", boss, None))->ignore
+  run.log(500.0, addSphere("40000020", "96", "102.5", ()))->ignore
+  run.log(1000.0, Input.cast("9007", boss, None, None))->ignore
+  run.log(1100.0, Input.action("95C3", boss, None))->ignore
+  equal(run.tick(1500.0).alerts, [])
+})

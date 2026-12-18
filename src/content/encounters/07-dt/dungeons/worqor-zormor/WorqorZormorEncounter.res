@@ -38,6 +38,7 @@ let windKnockback = (id, delayMs, key) =>
     eventKind: MapEffect,
     match: {flags: tileFlags, location: One("1D")},
     delayMs: Fixed(delayMs),
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     alert: authoredAlert(key, ~options=info),
   })
 
@@ -46,6 +47,7 @@ let encounter = define({
   zoneId: Zone("4A9"),
   initialState: WorqorState.initialState,
   triggers: [
+    DungeonArena.opening(Many(["1188", "118D", "118E"]), WorqorState.initialState),
     bindSystemLog({
       id: "observe-arena-opening",
       eventKind: SystemLogMessage,
@@ -95,16 +97,16 @@ let encounter = define({
       One("8DD9"),
       callout("stackThree", ~options={...info, durationMs: 6000.0}),
     ),
-    bindAbility({
+    bindExecution({
       id: "arcane-stomp",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8DDF"), source: gurfurlur},
       updateState: ({state}: stateContext) => {...state, pastFirstTiles: true},
       alert: authoredAlert("absorbOrbs", ~options={...info, durationMs: 20000.0}),
     }),
-    bindAbility({
+    bindExecution({
       id: "first-tiles-ended",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8DDB"), source: gurfurlur},
       updateState: ({state}: stateContext) => {...state, pastFirstTiles: true},
     }),
@@ -115,6 +117,7 @@ let encounter = define({
       condition: ({state}: stateContext) => !state.seenWater && !state.pastFirstTiles,
       updateState: ({state}: stateContext) => {...state, seenWater: true},
       delayMs: Fixed(2000.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       alert: authoredAlert("knockbackFromWest", ~options={durationMs: 7000.0}),
     }),
     bindMapEffect({
@@ -124,6 +127,7 @@ let encounter = define({
       condition: ({state}: stateContext) => !state.seenFire && !state.pastFirstTiles,
       updateState: ({state}: stateContext) => {...state, seenFire: true},
       delayMs: Fixed(2000.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       alert: authoredAlert("towardFireThenSpread", ~options={durationMs: 9000.0}),
     }),
     bindMapEffect({

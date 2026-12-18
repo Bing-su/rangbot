@@ -95,9 +95,9 @@ let rules = [
     postRun: futureOrPast_postRun,
   }),
   onCast("p2-light-of-judgment", {source: kefka, abilityId: One("BABD")}, bigAoe()),
-  bindAbility({
+  bindExecution({
     id: "trine-start",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: kefka, abilityId: One("BADF")},
     condition: trineStart_condition,
     updateState: trineStart_updateState,

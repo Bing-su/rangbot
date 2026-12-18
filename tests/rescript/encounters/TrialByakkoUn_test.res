@@ -111,9 +111,14 @@ check("byakko-un", "withholds the delayed get-under call while marked for White 
   partial(run.log(200.0, marker("0057", player)).alerts, [{"messageKey": "awayFromGroup"}])
   run.log(300.0, clap)->ignore
   equal(run.tick(400.0).alerts, [])
-  run.log(450.0, Input.action("9C1A", tiger, None))->ignore
+  let (first, late) = Input.twoTargetRows("9C1A", tiger, "1234")
+  run.log(450.0, first)->ignore
   run.log(500.0, clap)->ignore
   partial(run.tick(600.0).alerts, [{"messageKey": "global.getUnder", "dueMs": 600.0}])
+  run.log(700.0, marker("0057", player))->ignore
+  run.log(750.0, late)->ignore
+  run.log(800.0, clap)->ignore
+  equal(run.tick(900.0).alerts, [])
 })
 
 check(

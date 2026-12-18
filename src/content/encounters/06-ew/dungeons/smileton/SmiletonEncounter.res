@@ -119,10 +119,10 @@ let encounter = define({
           ? {...state, color: Null.null}
           : state,
     }),
-    bindAbility({
+    bindExecution({
       // Retire the preceding preparation even when its cast and impact were missed.
       id: "lines-of-fire",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("6735"), source: face},
       updateState: prepareColor,
     }),

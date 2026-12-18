@@ -25,17 +25,16 @@ let schedules: array<sourceSchedule> = [
 ]
 schedules->Array.forEach(({end, start: origin, step, ?omit}) =>
   check("lapis-manalis", `preserves the source schedule for ${step}`, () => {
-    let parsed = TimelineSourceParity.parse({path: "lapis_manalis.txt", source: upstream})
+    let parsed = TimelineSourceParity.parseEvents("lapis_manalis.txt", upstream)
     equal(parsed.diagnostics, [])
     let rows =
       parsed.rows->Array.filter(
         row =>
-          row.kind == "event" &&
           row.atMs >= origin &&
           row.atMs < end &&
-          row.signal->Option.map(signal => signal.TimelineSourceParity.kind) !=
+          row.signal->Option.map(signal => signal.TimelineParser.kind) !=
             Some("SystemLogMessage") &&
-          row.signal->Option.map(signal => signal.TimelineSourceParity.kind) != Some("GameLog"),
+          row.signal->Option.map(signal => signal.TimelineParser.kind) != Some("GameLog"),
       )
     let phase = document.phases->Array.find(({id}) => id == step)
     if phase == None {

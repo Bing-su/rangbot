@@ -60,9 +60,9 @@ let rules = [
     condition: ({state}: context<count>) => state.expectedBlasts > 0,
     postRun: collectBlasts,
   }),
-  bindAbility({
+  bindExecution({
     id: "wicked-cannon",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["4E40", "9BBE", "9A2F", "9BAC", "92AE", "92AF"]), source: boss},
     suppressMs: Fixed(1000.0),
     postRun: advance,

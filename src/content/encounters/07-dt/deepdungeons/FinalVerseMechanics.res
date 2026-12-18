@@ -113,9 +113,9 @@ let comboTriggers = (definition, stateAccess: comboState<'state>) => {
       {abilityId: Many(ballCasts), source: grief},
       callout("global.move"),
     ),
-    bindAbilitySources({
+    bindExecutionSources({
       id: "combo-cleanup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {
         abilityId: Many([bladeFinisher, bladeFirst.followup.ball, bladeFirst.followup.chains]),
         sources: bosses,

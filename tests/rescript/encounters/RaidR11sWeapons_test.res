@@ -151,7 +151,6 @@ check("r11s-weapons", "preserves all six ultimate delays, durations and movement
     (9100.0, 5100.0, "weaponBait"),
   ]
   timings->Array.forEachWithIndex(((delay, durationMs, messageKey), ordinal) => {
-    let _index = Int.toFloat(ordinal)
     let observed = test.log(
       at.contents,
       control(

@@ -18,17 +18,6 @@ type icons = {
   cancel: BaseTabs.element,
 }
 
-module Button = {
-  @module("@base-ui/react/button") @react.component
-  external make: (
-    ~disabled: bool,
-    ~className: string,
-    ~render: React.element=?,
-    ~onClick: unit => unit,
-    ~children: React.element,
-  ) => React.element = "Button"
-}
-
 let buttonClass = "inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
 
 @react.component
@@ -80,7 +69,7 @@ let make = (
           {rows
           ->Array.map(((surface, id, label, _, _)) => {
             let selected = state.selectedSurface == surface
-            <Button
+            <BaseButton
               key=id
               render={<button type_="button" ariaPressed={selected ? #"true" : #"false"} />}
               className={buttonClass ++ " w-full " ++ (selected ? "bg-accent" : "hover:bg-accent")}
@@ -88,7 +77,7 @@ let make = (
               onClick={() => select(surface)}
             >
               {React.string(label)}
-            </Button>
+            </BaseButton>
           })
           ->React.array}
         </div>
@@ -118,16 +107,16 @@ let make = (
           ->React.array}
         </fieldset>
         <div className="flex flex-wrap items-start gap-2">
-          <Button
+          <BaseButton
             className={buttonClass ++ " border hover:bg-accent"}
             disabled={!canControl || training || busy}
             onClick=preview
           >
             {icons.preview}
             {React.string(text("overlay.previewInGame"))}
-          </Button>
+          </BaseButton>
           <div className="flex min-w-[min(12rem,100%)] flex-1 flex-wrap items-center gap-2">
-            <Button
+            <BaseButton
               className={buttonClass ++ " min-w-48 bg-primary text-primary-foreground hover:bg-primary/90"}
               disabled={!canControl || training || positionPending}
               onClick=togglePositioning
@@ -136,9 +125,9 @@ let make = (
               {React.string(
                 text(positioning ? "overlay.position.done" : "overlay.position.moveResize"),
               )}
-            </Button>
+            </BaseButton>
             {if busy {
-              <Button
+              <BaseButton
                 className={buttonClass ++ " border hover:bg-accent"}
                 disabled={positionPending &&
                 !SurfacePosition.needsCancel(state.positioningPending, positioning)}
@@ -146,7 +135,7 @@ let make = (
               >
                 {icons.cancel}
                 {React.string(text("common.cancel"))}
-              </Button>
+              </BaseButton>
             } else {
               React.null
             }}

@@ -7,9 +7,7 @@ type roleMessage = {role: string}
 type missingMessage = {key: string}
 
 @module("../../assets/rangbot.svg") external logo: string = "default"
-@send external getFixedT: (Runtime.i18n, string) => LocalizedText.t = "getFixedT"
-
-let alertDurationMs = LiveOutput.alertDurationMs
+let alertDurationMs = AlertPresentation.defaultDurationMs
 @new @scope("Intl") external numberFormat: string => numberFormat = "NumberFormat"
 
 @val @scope("document") external documentRoot: Dom.element = "documentElement"
@@ -186,11 +184,7 @@ let make = (~options: Runtime.options) => {
     ~subscribe=output.subscribe,
     ~getSnapshot=output.getSnapshot,
   )
-  let locale = runtime.locale()
-  let uiLanguage = locale.uiLanguage
-  let contentLanguage = locale.contentLanguage
-  let translator = options.i18n
-  let translate = React.useMemo2(() => getFixedT(translator, uiLanguage), (translator, uiLanguage))
+  let {uiLanguage, contentLanguage, translate} = runtime.locale()
   let text = key => LocalizedText.text(translate, key)
   let page = model.primaryTab
   let encounterTab = model.encounterTab

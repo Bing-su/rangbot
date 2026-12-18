@@ -243,9 +243,9 @@ let rules = [
       }
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "gale-clones",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(cloneDirections.keys), source: "Golbez's Shadow"},
     postRun: clones,
   }),
@@ -269,9 +269,9 @@ let rules = [
     match: {abilityId: galeIds, source: "Gale Sphere"},
     postRun: collectSpheres,
   }),
-  bindAbility({
+  bindExecution({
     id: "gale-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: galeIds, source: "Gale Sphere"},
     condition: ({state}: Data.context) => state.galeSafeSpots->Array.length > 0,
     suppressMs: Fixed(1000.0),

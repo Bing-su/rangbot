@@ -208,6 +208,3 @@ let read = line =>
   | ProtocolLogReader.Ignored(_) => {parsed: ignored(), record: None}
   | ProtocolLogReader.Invalid(_) => {parsed: invalid(), record: None}
   }
-
-type input = {read: string => read}
-let logInput: input = {read: read}

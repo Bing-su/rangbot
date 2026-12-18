@@ -338,3 +338,19 @@ check("field-hunts", "uses only song evidence from the current Raintriller", () 
     },
   )
 )
+
+check("field-hunts", "a late stock target cannot replace Ihnuxokiy's newer attack", () => {
+  let boss = actor("이누쇼키", ())
+  let (first, late) = Input.twoTargetRows("9B62", boss, "0012")
+  let {current} = runHunt(
+    "dt-hunt-ihnuxokiy",
+    [
+      Replay.raw(log(2.0, 100.0, first)),
+      Replay.raw(log(3.0, 200.0, Input.action("9B63", boss, None))),
+      Replay.raw(log(4.0, 250.0, late)),
+      Replay.raw(cast(5.0, 300.0, "9B94", boss.name, ())),
+      Replay.raw(Driver.wire(Input.tick(6.0, 2300.0))),
+    ],
+  )
+  partial(current.alerts, [{"messageKey": "smogSequence", "values": {"stock": "in"}}])
+})

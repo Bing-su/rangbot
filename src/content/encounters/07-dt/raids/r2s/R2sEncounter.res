@@ -46,9 +46,9 @@ let rules =
       delayMs: Fixed(1500.0),
       postRun: showStored("reminder.middle", Info),
     }),
-    bindAbility({
+    bindExecution({
       id: "beeline-resolve",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["9186", "9B0C"]), source: "Honey B. Lovely"},
       postRun: showStored("resolve.middle", Alert),
     }),
@@ -64,9 +64,9 @@ let rules =
       delayMs: Fixed(1500.0),
       postRun: showStored("reminder.out", Info),
     }),
-    bindAbility({
+    bindExecution({
       id: "twist-resolve",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["9187", "9B0D"]), source: "Honey B. Lovely"},
       postRun: showStored("resolve.out", Alert),
     }),

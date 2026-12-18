@@ -187,16 +187,16 @@ let rules = [
     suppressMs: Fixed(15000.0),
     postRun: prepareBrand,
   }),
-  bindAbility({
+  bindExecution({
     id: "flamespire-brand-first-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7D18"), source: boss},
     suppressMs: Fixed(5000.0),
     postRun: brandImpact,
   }),
-  bindAbility({
+  bindExecution({
     id: "flamespire-brand-second-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7D1C"), source: boss},
     suppressMs: Fixed(5000.0),
     updateState: ({state}: Data.context) => {

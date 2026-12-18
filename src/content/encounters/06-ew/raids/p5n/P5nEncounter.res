@@ -128,9 +128,9 @@ let encounter = define({
       match: {abilityId: Many(["76E7", "76EA"]), source},
       postRun: topazCluster,
     }),
-    bindAbility({
+    bindExecution({
       id: "clear-topaz-cluster",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("76E6"), source},
       updateState: ({state}: stateContext) => {...state, clusterRay: Null.null},
     }),

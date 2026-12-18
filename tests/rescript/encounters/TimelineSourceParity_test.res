@@ -70,7 +70,7 @@ let fights: array<simple> = [
 
 fights->Array.forEach(({fixture, title, rows: selection}) =>
   Vitest.verify(fixture ++ " " ++ title, () => {
-    let (rows, diagnostics) = expected(fixture)
+    let {Source.rows: rows, diagnostics} = expected(fixture)
     Vitest.expect(diagnostics)->Vitest.equal([])
     let phase =
       document(fightSources, "/src/content/encounters/06-ew/raids/", fixture)
@@ -242,7 +242,7 @@ let dungeons: array<dungeon> = [
 
 dungeons->Array.forEach(dungeon => {
   let {fixture, arenas} = dungeon
-  let (rows, diagnostics) = expected(dungeon.source->Option.getOr(fixture))
+  let {Source.rows: rows, diagnostics} = expected(dungeon.source->Option.getOr(fixture))
   let phases = document(dungeonSources, "/src/content/encounters/07-dt/dungeons/", fixture)
   arenas->Array.forEach(({id, origin, loopStart, loopEnd}) =>
     Vitest.verify(

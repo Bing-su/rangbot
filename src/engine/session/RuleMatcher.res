@@ -208,11 +208,3 @@ let matchingEvent = (log, execution, matcher: matcher) =>
   (matcher.eventKind == "ActionExecution" ? execution : log)->Option.filter(event =>
     matches(event, matcher)
   )
-
-type api = {
-  matcherSchema: schema<matcher>,
-  chatSubscriptions: matcher => array<TimelineSubscription.chatRule>,
-  matches: (event, matcher) => bool,
-  matchingEvent: (option<event>, option<event>, matcher) => option<event>,
-}
-let encounterLogRule: api = {chatSubscriptions, matcherSchema, matches, matchingEvent}

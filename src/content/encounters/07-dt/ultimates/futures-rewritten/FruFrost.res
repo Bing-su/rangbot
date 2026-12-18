@@ -51,9 +51,16 @@ let routineStarts = [
 let casts = matchAbility(routineStarts)
 let impacts = matchAbility(routineStarts->Array.concat([("9D21", Finished), ("9D22", Finished)]))
 
+let frostOrder = [Diamond, Mirror, Rampant, Finished]
 let enterRoutine = (state: state, mechanic) => {
   // The impact can recover a missed cast or confirm a routine already collecting targets.
-  if state.frost.mechanic->Null.toOption == Some(mechanic) {
+  if (
+    state.frost.mechanic
+    ->Null.toOption
+    ->Option.mapOr(false, current =>
+      frostOrder->Array.indexOf(current) >= frostOrder->Array.indexOf(mechanic)
+    )
+  ) {
     state
   } else {
     update(state, {...initialFrost(), mechanic: Null.make(mechanic)})
@@ -68,7 +75,7 @@ let observeRoutine = (table: matchTable<frostMechanic>) =>
     }
 
 let enterDiamond = ({state}: context) => enterRoutine(state, Diamond)
-let diamondDust: castMatch = {source: frost, abilityId: One("9D05")}
+let diamondDust: executionMatch = {source: frost, abilityId: One("9D05")}
 
 let inMechanic = mechanic =>
   ({state}: context) => state.frost.mechanic->Null.toOption == Some(mechanic)
@@ -80,9 +87,9 @@ let frostRoutines = [
     match: {abilityId: Many(casts.keys)},
     updateState: observeRoutine(casts),
   }),
-  bindAbility({
+  bindExecution({
     id: "frost-routine-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(impacts.keys)},
     updateState: observeRoutine(impacts),
   }),
@@ -267,13 +274,13 @@ let rules = frostRoutines->Array.concat([
   bindAbility({
     id: "diamond-dust",
     eventKind: StartsUsing,
-    match: diamondDust,
+    match: asCastMatch(diamondDust),
     response: bigAoe(),
     updateState: enterDiamond,
   }),
-  bindAbility({
+  bindExecution({
     id: "diamond-dust-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: diamondDust,
     updateState: enterDiamond,
   }),
@@ -298,9 +305,9 @@ let rules = frostRoutines->Array.concat([
     condition: inMechanic(Diamond),
     postRun: assignFrigidStone,
   }),
-  bindAbility({
+  bindExecution({
     id: "heavenly-strike",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("9D07")},
     suppressMs: Fixed(1000.0),
     postRun: warnHeavenlyStrike,
@@ -367,9 +374,9 @@ let rules = frostRoutines->Array.concat([
     condition: inMechanic(Rampant),
     postRun: assignRampantPuddles,
   }),
-  bindAbility({
+  bindExecution({
     id: "light-rampant-middle-tower",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: "Holy Light", abilityId: One("9D1B")},
     condition: firstMiddleTower,
     postRun: warnMiddleTower,

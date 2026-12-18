@@ -245,3 +245,21 @@ check("shaaloani", "drops only the removed march direction from a sequence", () 
   equal(at(frames, 5).SessionFrame.alerts, [])
   partial(current.alerts, [{"messageKey": "march", "values": {"direction": "backward"}}])
 })
+
+check("shaaloani", "a late Spit Tail row cannot trigger the next turn early", () => {
+  let (first, late) = Input.twoTargetRows("96EB", yehehe, "0022")
+  let {current} = runHunt(
+    "dt-hunt-yehehetoauapyo",
+    [
+      Replay.raw(log(2.0, 100.0, Input.gain("FBD", yehehe, yehehe, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.gain("FC0", yehehe, yehehe, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.cast("96EB", yehehe, None, None))),
+      Replay.raw(log(5.0, 1800.0, first)),
+      Replay.raw(Driver.wire(Input.tick(6.0, 2800.0))),
+      Replay.raw(log(7.0, 3000.0, Input.cast("96EB", yehehe, None, None))),
+      Replay.raw(log(8.0, 3050.0, late)),
+      Replay.raw(Driver.wire(Input.tick(9.0, 4050.0))),
+    ],
+  )
+  equal(current.alerts, [])
+})

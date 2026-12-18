@@ -24,9 +24,9 @@ let rules = [
       ],
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "adds-cleared-progress",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("67E9"), source: Data.zodiark},
     // Successful adds follow four Paradeigmas, the first Styx, and the first Adikia.
     updateState: ({state}: Data.context) => {

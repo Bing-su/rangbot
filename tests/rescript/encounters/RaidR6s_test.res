@@ -225,7 +225,7 @@ check("r6s", "stops cloud rotation advice after the fifth explosion", () => {
     100.0,
     "AddCombatant 03:40000020:Tempest Piece:00:64:0000:00::13827:0:100:100:0:0:0:0:110:90:0:0",
   )->ignore
-  for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(5.0) {
+  for roundIndex in 1 to 5 {
     let explosion = Int.toFloat(roundIndex)
     run.log(
       explosion *. 1000.0,

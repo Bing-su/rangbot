@@ -1,34 +1,50 @@
-type storageReader = {getItem: string => Nullable.t<string>}
-type storageWriter = {setItem: (string, string) => unit}
-
+type storage = {
+  getItem: string => Nullable.t<string>,
+  setItem: (string, string) => unit,
+}
 type saved = SettingsCodec.saved
-type loadResult = SettingsCodec.load
+type baseline = Blocked | Writable(option<string>)
+type t = {load: unit => SettingsCodec.load, save: saved => bool}
 
-let decode = SettingsCodec.decode
-let encode = SettingsCodec.encode
-
-@send external read: (storageReader, string) => Nullable.t<string> = "getItem"
-@send external write: (storageWriter, string, string) => unit = "setItem"
+@send external read: (storage, string) => Nullable.t<string> = "getItem"
+@send external write: (storage, string, string) => unit = "setItem"
 
 let key = "rangbot.settings"
-let load = getStorage =>
-  try {
-    read(getStorage(), key)->Nullable.toOption->decode
-  } catch {
-  | _ => SettingsCodec.Error({})
+let create = (getStorage): t => {
+  let baseline = ref(Blocked)
+  let load = () => {
+    baseline := Blocked
+    try {
+      let raw = read(getStorage(), key)->Nullable.toOption
+      let result = SettingsCodec.decode(raw)
+      switch result {
+      | Loaded(_) | Missing(_) => baseline := Writable(raw)
+      | Invalid(_) | Unsupported(_) | Error(_) => ()
+      }
+      result
+    } catch {
+    | _ => SettingsCodec.Error({})
+    }
   }
+  let save = value =>
+    switch baseline.contents {
+    | Blocked => false
+    | Writable(expected) =>
+      try {
+        let encoded = SettingsCodec.encode(value)
+        let storage = getStorage()
 
-let save = (getStorage, value) =>
-  try {
-    let encoded = encode(value)
-    write(getStorage(), key, encoded)
-    true
-  } catch {
-  | _ => false
-  }
-
-type api = {
-  load: (unit => storageReader) => loadResult,
-  save: (unit => storageWriter, saved) => bool,
+        // Another window may have replaced or deleted the document since load.
+        if read(storage, key)->Nullable.toOption != expected {
+          false
+        } else {
+          write(storage, key, encoded)
+          baseline := Writable(Some(encoded))
+          true
+        }
+      } catch {
+      | _ => false
+      }
+    }
+  {load, save}
 }
-let settingsStore: api = {load, save}

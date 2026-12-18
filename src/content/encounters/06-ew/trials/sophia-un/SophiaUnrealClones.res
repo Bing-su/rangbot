@@ -186,9 +186,9 @@ let rules = [
     match: {abilityId: One("7DA4"), source: Data.sophia},
     postRun: resolveExecute,
   }),
-  bindAbility({
+  bindExecution({
     id: "execute-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7DA4"), source: Data.sophia},
     updateState: ({state, nowMs}: Data.stateTime) =>
       switch state.clones->Null.toOption {

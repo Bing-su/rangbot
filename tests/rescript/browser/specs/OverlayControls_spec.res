@@ -544,3 +544,35 @@ verify(
     await warning->Expect.target->Expect.count(0)
   }),
 )
+
+verify(
+  "reconnect restores resized windows and skips a surface being positioned",
+  withPage(async page => {
+    await openApp(page)
+    await live(page)
+    await surface(page, "Alerts")
+    await edit(widthInput(page), "640")
+    await reports(page, "rangbot:position:alerts:set:430,30,640,440")
+    await refresh(page)
+    await surface(page, "Alerts")
+    await widthInput(page)->Expect.target->Expect.hasValue("640")
+    await send(
+      page,
+      {
+        "kind": "positionStatus",
+        "surface": "timeline",
+        "enabled": false,
+        "position": {"left": 120, "top": 80},
+        "size": {"width": 380, "height": 440},
+      },
+    )
+    await bounds(page, Timeline, true, 700, 500)
+    await send(page, {"kind": "inputStarted", "sourceId": "reconnect"})
+    await reports(page, "rangbot:position:alerts:set:430,30,640,440")
+    let messages = await Host.surfaceMessages(page)
+    Expect.equal(
+      messages->Array.some(text => text->String.startsWith("rangbot:position:set:")),
+      false,
+    )
+  }),
+)

@@ -55,6 +55,7 @@ let encounter = define({
   zoneId: Zone("50C"),
   initialState: MesoTerminalState.initialState,
   triggers: [
+    DungeonArena.opening(Many(["1496", "1497", "1498"]), MesoTerminalState.initialState),
     cast("medicine-field", One("AB16"), aoe()),
     cast("biochemical-front", One("AB1A"), getBehind()),
     bindCastExtra({
@@ -84,6 +85,7 @@ let encounter = define({
       id: "sterile-spheres",
       eventKind: StartsUsing,
       match: {abilityId: One("AB1D"), source: chirurgeon},
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       delayMs: Fixed(1000.0),
       suppressMs: Fixed(1000.0),
       postRun: resolveSpheres,
@@ -126,6 +128,7 @@ let encounter = define({
       {abilityId: One("AA47")},
       callout("avoidFlails", ~options=info),
       ~condition=({state, world, event}) => isAssignedExecutioner(state, world, event.sourceId),
+      ~task={cancelOn: DungeonArena.cancelOnOpening},
       ~delayMs=1000.0,
     ),
     bindCombatant({

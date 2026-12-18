@@ -106,9 +106,3 @@ let appendExecution = (entries, frame: SessionFrame.t, time, recordExecution) =>
     )
   }
 }
-
-type append = (array<entry>, kind, float, option<string>) => array<entry>
-type appendAlert = (array<alert>, alert) => array<alert>
-type appendExecution = (array<entry>, SessionFrame.t, float, option<bool>) => array<entry>
-type api = {append: append, appendAlert: appendAlert, appendExecution: appendExecution}
-let diagnostics: api = {append, appendAlert, appendExecution}

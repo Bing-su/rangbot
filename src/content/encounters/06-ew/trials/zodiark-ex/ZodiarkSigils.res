@@ -178,9 +178,9 @@ let rules = [
     suppressMs: Fixed(500.0),
     postRun: resolveSigils,
   }),
-  bindAbility({
+  bindExecution({
     id: "green-laser-second",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One(greenBeam), source: "Arcane Sigil"},
     condition: ({state}: Data.context) => state.firstLaser != Null.null,
     suppressMs: Fixed(1000.0),

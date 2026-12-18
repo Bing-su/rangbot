@@ -41,9 +41,9 @@ check(
   "smileton",
   "preserves source timings, visible rows, and clock-only syncs in each step",
   () => {
-    let parsed = TimelineSourceParity.parse({path: "smileton.txt", source: sourceTimeline})
+    let parsed = TimelineSourceParity.parseEvents("smileton.txt", sourceTimeline)
     equal(parsed.diagnostics, [])
-    let rows = parsed.rows->Array.filter(row => row.kind == "event")
+    let rows = parsed.rows
     let schedule: array<sourceSchedule> = [
       {id: "face/opening", start: 1000000.0, end: 1063800.0, replaced: [1000000.0]},
       {id: "face/rotation", start: 1063800.0, end: 2000000.0, replaced: [1063800.0, 1150400.0]},

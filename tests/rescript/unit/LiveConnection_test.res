@@ -119,7 +119,7 @@ let log = (live, sequence, at, body, ~sourceId="live", ()) =>
       "line": Input.log(sequence, at, body).line,
     },
   )
-let reply = (live, sequence, at, sampledAtMs) =>
+let replyTo = (live, requestId, sequence, at, sampledAtMs) =>
   send(
     live,
     {
@@ -127,13 +127,15 @@ let reply = (live, sequence, at, sampledAtMs) =>
       "sourceId": "live",
       "sequence": sequence,
       "elapsedMs": at,
-      "requestId": "2:0",
+      "requestId": requestId,
       "result": {
         "kind": "positions",
         "positions": [{"actorId": "10FF0001", "sampledAtMs": sampledAtMs, "x": 1, "y": 2}],
       },
     },
   )
+
+let reply = (live, sequence, at, sampledAtMs) => replyTo(live, "2:0", sequence, at, sampledAtMs)
 
 let setup = (~encounters=[], ~onFrame=() => (), ()): live => {
   fakeTimers({toFake: ["setInterval", "clearInterval", "performance"]})
@@ -366,6 +368,108 @@ test("keeps recording through an equivalent context update and ignores foreign s
   tick(live, 2.0, ())
   expectStatus(live, Recording)
   equal(recordedInputs(live)->Array.length, 2)
+  live.stop()
+})
+
+type reminderContext = {event: ActionExecutions.fields}
+
+[
+  (true, 100.0, true),
+  (false, 100.0, true),
+  (true, 0.0, true),
+  (false, 0.0, true),
+  (false, 100.0, false),
+]->Array.forEach(((boundaryFirst, delay, accepted)) => {
+  let order = boundaryFirst ? "before" : "after"
+  let status = accepted ? "accepted" : "rejected"
+  test(
+    `replays a ${Float.toString(delay)}ms reminder with the ${status} boundary ${order} it`,
+    () => {
+      let reminder = raw({
+        "id": "reminder",
+        "scope": "territory",
+        "on": {"eventKind": "ActionExecution", "match": {"abilityId": ["1234", "1235"]}},
+        "delayMs": ({event}: reminderContext) => event.abilityId == "1235" ? delay : 100.0,
+        "task": {"policy": "keepPending", "cancelOn": {"triggerId": "restart"}},
+        "alert": {"messageKey": "due"},
+      })
+      let restart = raw({
+        "id": "restart",
+        "condition": _ => accepted,
+        "scope": "territory",
+        "on": {"eventKind": "ActionExecution", "match": {"abilityId": "1235"}},
+      })
+      let rules = boundaryFirst ? [restart, reminder] : [reminder, restart]
+      let encounters = [route("round", {"zoneId": "123", "encounterLogRules": rules})]
+      let live = setup(~encounters, ())
+      arm(live)
+      start(live, ())
+      zone(live, 1.0, "123", ())
+      let boss: Input.actor = {id: "40000001", name: "Boss"}
+      let (first, late) = Input.twoTargetRows("1235", boss, "42")
+      log(live, 2.0, 10.0, Input.action("1234", boss, None), ())
+      log(live, 3.0, 110.0, first, ())
+      tick(live, 4.0, ~at=110.0, ())
+      log(live, 5.0, 120.0, late, ())
+      if accepted && delay > 0.0 {
+        log(live, 6.0, 130.0, Input.action("1234", boss, None), ())
+      } else {
+        tick(live, 6.0, ~at=130.0, ())
+      }
+      tick(live, 7.0, ~at=210.0, ())
+      tick(live, 8.0, ~at=240.0, ())
+      live.connection.stopRecording()
+      let replayed = Replay.runRecording(encounters, raw(recorded(live)))
+      replayed.frames->Vitest.expect->strictly(acceptedFrames(live))
+      let alerts = replayed.frames->Array.flatMap(frame => frame.state.session.alerts)
+      let expectedSequence = !accepted ? 4.0 : delay == 0.0 ? 3.0 : 7.0
+      let emitted =
+        replayed.frames->Array.filter(frame => frame.state.session.alerts->Array.length > 0)
+      equal(emitted->Array.map(frame => frame.input.sequence), [expectedSequence])
+      partial(alerts, [{"messageKey": "due", "dueMs": accepted ? 110.0 +. delay : 110.0}])
+      equal(alerts->Array.length, 1)
+      live.stop()
+    },
+  )
+})
+
+test("replaces a pending position query at a restart and rejects its stale reply in replay", () => {
+  let query = raw({
+    "id": "observe",
+    "scope": "territory",
+    "on": {"eventKind": "gameLog", "match": {"code": "0038", "text": ["query", "restart"]}},
+    "task": {"policy": "keepPending", "cancelOn": {"triggerId": "restart"}},
+    "request": () => {"actorIds": ["10FF0001"], "maxAgeMs": 10, "timeoutMs": 1000},
+    "alert": {"messageKey": "queried"},
+  })
+  let restart = raw({
+    "id": "restart",
+    "scope": "territory",
+    "on": {"eventKind": "gameLog", "match": {"code": "0038", "text": "restart"}},
+  })
+  let encounters = [route("query", {"zoneId": "123", "encounterLogRules": [query, restart]})]
+  let live = setup(~encounters, ())
+  arm(live)
+  start(live, ())
+  zone(live, 1.0, "123", ())
+  log(live, 2.0, 1.0, "ChatLog 00:0038::query", ())
+  log(live, 3.0, 10.0, "ChatLog 00:0038::restart", ())
+  equal(live.posted->Array.includes("rangbot:cancel-position-query:live|2:0"), true)
+  equal(live.posted->Array.includes("rangbot:query-positions:live|3|3:0|10|1010|0||10FF0001"), true)
+  replyTo(live, "2:0", 4.0, 12.0, 12.0)
+  replyTo(live, "3:0", 5.0, 14.0, 14.0)
+  live.connection.stopRecording()
+  let recording = recorded(live)
+  let replayed = Replay.runRecording(encounters, raw(recording))
+  replayed.frames->Vitest.expect->strictly(acceptedFrames(live))
+  partial(
+    replayed.frames->Array.flatMap(frame => frame.state.session.alerts),
+    [{"messageKey": "queried", "dueMs": 14}],
+  )
+  let inputs = Replay.recordedInputs((recording :> Replay.inputs))
+  let beforeRestart = replayed.frames->Array.get(1)->Option.getOrThrow
+  let resumed = inputs.step(beforeRestart.state, 2)
+  resumed->Vitest.expect->strictly(replayed.frames->Array.get(2)->Option.getOrThrow)
   live.stop()
 })
 
@@ -1000,3 +1104,86 @@ test("a frame callback can stop the connection without restoring the session", (
   equal(live.connection.observed.processedThrough, None)
   equal(timerCount(), 0)
 })
+
+test("duplicate starts cannot replace a live recording or reset its input sequence", () => {
+  let live = setup()
+  openRecording(live)
+  let before = live.connection.getSnapshot()
+  send(live, {"kind": "inputStarted", "sourceId": "live", "logLanguage": "ja"})
+  equal(live.connection.getSnapshot() === before, true)
+  equal(live.connected.contents, 1)
+  tick(live, 2.0, ())
+  expectStatus(live, Recording)
+  equal(recordedInputs(live)->Array.map(event => event.sequence), [1.0, 2.0])
+  live.stop()
+})
+
+test("late starts from replaced and lost sources cannot steal the next recording", () => {
+  let live = setup()
+  start(live, ())
+  start(live, ~sourceId="second", ())
+  send(live, {"kind": "sourceLost", "sourceId": "second", "sequence": 1, "elapsedMs": 1})
+  arm(live)
+  start(live, ())
+  expectStatus(live, Armed)
+  start(live, ~sourceId="third", ())
+  tick(live, 1.0, ~sourceId="third", ())
+  equal(recorded(live).sourceId, "third")
+  equal(live.connected.contents, 3)
+  live.stop()
+})
+
+test("malformed foreign input cannot disconnect the current recording or cancel its query", () => {
+  let encounters = [queryRoute("query", ~warning=true, ())]
+  let live = setup(~encounters, ())
+  arm(live)
+  start(live, ())
+  zone(live, 1.0, "123", ())
+  log(live, 2.0, 1.0, "ChatLog 00:0038::query", ())
+  let snapshot = live.connection.getSnapshot()
+  send(live, {"kind": "tick", "sourceId": "other", "sequence": "invalid"})
+  send(
+    live,
+    {
+      "kind": "positionQueryResult",
+      "sourceId": "old",
+      "sequence": 3,
+      "elapsedMs": 2,
+      "payload": "{",
+    },
+  )
+  equal(live.connection.getSnapshot() === snapshot, true)
+  equal(live.posted->Array.includes("rangbot:cancel-position-query:live|2:0"), false)
+  reply(live, 3.0, 3.0, 3.0)
+  live.connection.stopRecording()
+  let replayed = Replay.runRecording(encounters, raw(recorded(live)))
+  replayed.frames->Vitest.expect->strictly(acceptedFrames(live))
+  partial(replayed.current.session.alerts, [{"messageKey": "queried", "dueMs": 3}])
+  live.stop()
+})
+
+[
+  ("missing source", Replay.raw({"kind": "tick", "sequence": 2, "elapsedMs": 2})),
+  ("empty source", Replay.raw({"kind": "tick", "sourceId": "", "sequence": 2, "elapsedMs": 2})),
+  (
+    "invalid position payload from the current source",
+    Replay.raw({
+      "kind": "positionQueryResult",
+      "sourceId": "live",
+      "sequence": 2,
+      "elapsedMs": 2,
+      "payload": "{",
+    }),
+  ),
+]->Array.forEach(((reason, input)) =>
+  test("stops recording on malformed input with " ++ reason, () => {
+    let live = setup()
+    openRecording(live)
+    live.send(input)
+    equal(live.connection.failed, true)
+    equal(lastKind(live), Diagnostic.InputError)
+    expectStatus(live, Stopped)
+    equal(recordedInputs(live)->Array.length, 1)
+    live.stop()
+  })
+)

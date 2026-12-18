@@ -271,9 +271,9 @@ let rules = [
   explosionTowers,
   fireBreathPuddles,
   tetherBaitPuddles,
-  bindAbility({
+  bindExecution({
     id: "arena-tethers-reset",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B442"), source: "The Tyrant"},
     condition: arenaTethersReset_condition,
     suppressMs: Fixed(9999000.0),

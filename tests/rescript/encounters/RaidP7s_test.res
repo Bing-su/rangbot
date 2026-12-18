@@ -20,7 +20,7 @@ let minotaurTether = (targetId, ~tetherId="0039", ()) => {
 }
 check("p7s", "uses the two ID-ordered birds at the Forbidden Fruit deadline", () => {
   let run = enter()
-  for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(13.0) - 1 {
+  for roundIndex in 0 to 13 - 1 {
     let index = Int.toFloat(roundIndex)
     let id = hex(1073741840.0 +. index)->String.toUpperCase
     run.log(

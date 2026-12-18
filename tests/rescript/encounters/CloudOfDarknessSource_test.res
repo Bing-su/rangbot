@@ -9,7 +9,7 @@ external source: string = "default"
 external authored: string = "default"
 
 let phases = Source.phases(authored)
-let (rows, diagnostics) = Source.parseEvents("cloud_of_darkness_chaotic.txt", source)
+let {Source.rows: rows, diagnostics} = Source.parseEvents("cloud_of_darkness_chaotic.txt", source)
 let spans: array<span> = [
   {id: "diamond-one/opening", origin: 0.0, first: 1.0, last: 79000.0},
   {id: "diamond-one/opening/pattern/flare", origin: 100000.0, first: 100001.0, last: 205499.0},
@@ -39,10 +39,10 @@ spans->Array.forEach(({id, origin, first, last}) =>
         if (
           row.Source.atMs < first ||
           row.atMs > last ||
-          (id->String.endsWith("/opening") && jump == Some("jump"))
+          (id->String.endsWith("/opening") && jump == Some(TimelineParser.Jump))
         ) {
           None
-        } else if jump == Some("forcejump") || row.atMs == 935200.0 {
+        } else if jump == Some(TimelineParser.ForceJump) || row.atMs == 935200.0 {
           Some({...row, signal: None})
         } else {
           Some(row)

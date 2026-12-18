@@ -331,9 +331,9 @@ let rules = [
     match: {abilityId: One("7925")},
     updateState: rememberInitial,
   }),
-  bindAbility({
+  bindExecution({
     id: "vent-later-collect",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["7923", "7924"])},
     updateState: rememberLater,
   }),

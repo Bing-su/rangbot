@@ -11,7 +11,7 @@ let boss: Input.actor = {id: "40000001", name: "Shantotto the Demon"}
     run.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0.0, "zoneId": "558"}))->ignore
     setup->Option.forEach(line => run.log(100.0, line)->ignore)
     run.log(200.0, Input.cast("C418", boss, None, None))->ignore
-    for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(hits) - 1 {
+    for roundIndex in 0 to Int.fromFloat(hits) - 1 {
       let index = Int.toFloat(roundIndex)
       let ability = index == 0.0 ? "C419" : "C41A"
       run.log(1000.0 +. index *. 2000.0, Input.cast(ability, boss, None, None))->ignore

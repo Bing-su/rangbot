@@ -10,7 +10,7 @@ type ketuduke = Fight.ketuduke
 let source = "Ketuduke"
 let crystalsMatch: combatantMatch = {npcNameId: One("12607")}
 let bubbleNet: effectMatch = {effectId: Many(["ECC", "E9F"])}
-let hydroBuff: castMatch = {abilityId: Many(["8AB8", "8AB4"]), source}
+let hydroBuff: executionMatch = {abilityId: Many(["8AB8", "8AB4"]), source}
 
 type axes = {horizontal: array<Fight.crystal>, vertical: array<Fight.crystal>}
 let crystalAxes = (crystals: array<Fight.crystal>): option<axes> => {
@@ -336,7 +336,7 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
     bindAbility({
       id: "hydro-buff",
       eventKind: StartsUsing,
-      match: hydroBuff,
+      match: asCastMatch(hydroBuff),
       postRun: hydroBuff_postRun,
     }),
     bindExecution({
@@ -351,9 +351,9 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
       match: {abilityId: Many(["8C6D", "8AB5"]), source},
       updateState: hydroDoubleSecondBuff_updateState,
     }),
-    bindAbility({
+    bindExecution({
       id: "hydro-double-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(hydroHits.keys), source},
       condition: hydroDoubleFollowup_condition(hydroHits),
       suppressMs: Fixed(10000.0),
@@ -378,9 +378,9 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
       match: {abilityId: Many(twintides.keys), source},
       postRun: twintides_postRun(twintides),
     }),
-    bindAbility({
+    bindExecution({
       id: "twintides-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One(idFor("8ABC")), source},
       suppressMs: Fixed(5000.0),
       postRun: twintidesFollowup_postRun,

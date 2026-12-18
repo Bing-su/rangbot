@@ -152,15 +152,15 @@ let rules = [
     condition: hasFirst,
     postRun: warnPreview,
   }),
-  bindAbility({
+  bindExecution({
     id: "wing-after-hit",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(firstCasts->Array.concat(middleCasts)), source: athena},
     postRun: warnAfterHit,
   }),
-  bindAbility({
+  bindExecution({
     id: "wing-third-formation",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(finalCasts), source: athena},
     condition: inTwoA,
     suppressMs: Fixed(1000.0),

@@ -50,12 +50,13 @@ let getI18n = ContentRuntime.lazyI18n("en", () => {
   }
 })
 let live = BrowserAppFixture.encounter(live)
-let entries: array<Runtime.contentEntry> = if alternate {
-  [
-    {id: "primary", encounter: BrowserAppFixture.encounter({"zoneId": "124"}), getI18n},
-    {id: "alternate", encounter: live, getI18n},
-  ]
+let entry = (id, encounter): Runtime.contentEntry => {
+  route: EncounterRegistry.lazyRoute(id, None, () => encounter),
+  getI18n,
+}
+let entries = if alternate {
+  [entry("primary", BrowserAppFixture.encounter({"zoneId": "124"})), entry("alternate", live)]
 } else {
-  [{id: "primary", encounter: live, getI18n}]
+  [entry("primary", live)]
 }
 let () = await BrowserAppFixture.mount(entries)

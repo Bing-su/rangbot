@@ -152,7 +152,7 @@ let executionAbilityIds = (encounter: Frame.encounter) => {
 }
 
 let defaultContext: contextInput = {logLanguage: "unknown"}
-let create = (input, inputContext): Frame.t => {
+let create = (input, inputContext: option<contextInput>): Frame.t => {
   let encounter = ZodSchema.parse(SessionCodecs.sessionSchemas.encounterSchema, input)
   let structured = structured(encounter)
   let prepared = contexts(inputContext->Option.getOr(defaultContext), encounter)
@@ -234,10 +234,3 @@ let createAlert = (dueMs, messageKey, template: ruleTemplate, instruction) => {
   set("speechKey", template.speechKey->Option.map(property))
   finishAlert({dueMs, instruction, messageKey}, fields)
 }
-
-type api = {
-  create: (unknown, option<contextInput>) => Frame.t,
-  createContexts: (contextInput, Frame.encounter) => contexts,
-  createAlert: (float, string, ruleTemplate, option<Task.instruction>) => Frame.alert,
-}
-let sessionState: api = {create, createAlert, createContexts: contexts}

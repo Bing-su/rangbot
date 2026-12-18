@@ -394,3 +394,11 @@ check("r10s", "matches localized bosses and rejects an unrelated source", () => 
     )
   })
 )
+
+check("r10s", "calls the second Alley-oop hit once across target rows", () => {
+  let run = driver()
+  run.log(100.0, cast("B381", ()))->ignore
+  let (primary, secondary) = Input.twoTargetRows("B5E0", blue, "1212")
+  partial(run.log(200.0, secondary).alerts, [{"messageKey": "moveAway"}])
+  equal(run.log(210.0, primary).alerts, [])
+})

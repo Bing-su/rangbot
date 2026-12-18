@@ -14,15 +14,6 @@ type player = {isRole: string => bool}
 type world = {player: player}
 type towerContext = {world: world}
 
-type skyruinMatch = {abilityId: abilities}
-type skyruinHandler = {match: skyruinMatch, updateState: skyruinContext => state}
-type skyruinEvents = {
-  @as("StartsUsing") start: skyruinHandler,
-  @as("ActionEffect") effect: skyruinHandler,
-}
-let bindSkyruin = (rule: matchedEventGroup<sourceCastMatch, skyruinEvents>) =>
-  bindMatchedEventGroup(rule)
-
 let boss = "Valigarmanda"
 let cast = castFrom(boss)
 let sphere = "Arcane Sphere"
@@ -57,13 +48,12 @@ let encounter = define({
   zoneId: Zone("4AB"),
   initialState,
   triggers: [
-    bindSkyruin({
+    observeCastAndExecution({
       id: "skyruin-phase",
-      match: {source: boss},
-      events: {
-        start: {match: {abilityId: Many(["95C2", "8D41"])}, updateState: observeSkyruin},
-        effect: {match: {abilityId: Many(["8D43", "8D42"])}, updateState: observeSkyruin},
-      },
+      source: boss,
+      castAbilityId: Many(["95C2", "8D41"]),
+      actionAbilityId: Many(["8D43", "8D42"]),
+      updateState: observeSkyruin,
     }),
     cast("strangling-coil", One("8D3F"), callout("donut", ~options={durationMs: 6500.0})),
     cast("slithering-strike", One("8D3D"), callout("outOfMelee", ~options={durationMs: 6500.0})),
@@ -160,7 +150,7 @@ let encounter = define({
     cast("ruin-foretold", One("9691"), aoe()),
     onActionEffect(
       "calamitous-cry-stack",
-      {abilityId: Many(["87A2", "6854"]), source: boss},
+      {abilityId: Many(["87A2", "6854"]), source: boss, targetIndex: 0},
       stack(~options=info, ()),
     ),
     ...tulidisaster,

@@ -37,8 +37,10 @@ let interferon = (actorId, npcNameId) =>
       let recovery = run.log(10000.0, hit->String.replaceRegExp(/^21\|/, lineType ++ "|"))
       equal(observedPhase(recovery), Some("eliminator/arena"))
       equal(remaining(run, "/holo-ark-31573"), Some(9900.0))
+      run.log(10020.0, hit)->ignore
       equal(run.tick(14999.0).alerts, [])
       partial(run.tick(15000.0).alerts, [{"messageKey": "global.aoe", "dueMs": 15000.0}])
+      equal(run.tick(15020.0).alerts, [])
       run.log(20000.0, "SystemLogMessage 29:80000001:7DE:0:0:0")->ignore
       equal(run.upcoming(), [])
     },
@@ -171,4 +173,30 @@ verify("uses the active arena to distinguish tankbuster and spread on marker 00D
     run.log(300.0, "SystemLogMessage 29:80000001:7DE:0:0:0")->ignore
     equal(run.log(400.0, marker("00DA", player)).alerts, [])
   })
+)
+
+verify("a new opening cancels a queued Holo Ark but the seal confirmation preserves it", () => {
+  let run = enter(None)
+  let hit = () => Input.action("8FB5", {id: "40000001", name: "Eliminator"}, None)
+  run.log(1000.0, hit())->ignore
+  run.log(2000.0, "SystemLogMessage 29:80000001:7DC:0:1193:F")->ignore
+  equal(run.tick(6000.0).alerts, [])
+  run.log(16000.0, hit())->ignore
+  run.log(17000.0, "SystemLogMessage 29:80000001:7DD:0:1193:0")->ignore
+  partial(run.tick(21000.0).alerts, [{"messageKey": "global.aoe"}])
+})
+
+check(
+  "alexandria",
+  "eliminator-stack names only the primary target even when it arrives last",
+  () => {
+    let run = enter(None)
+    let (primary, secondary) = Input.twoTargetRows(
+      "8FAA",
+      {id: "40000001", name: "Eliminator"},
+      "1010",
+    )
+    equal(run.log(1000.0, secondary).alerts, [])
+    partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
+  },
 )

@@ -407,3 +407,28 @@ check("futures-rewritten", "drops pending Light Rampant Banish after intermissio
   run.log(300.0, Input.action("9D21", shiva, None))->ignore
   equal(run.tick(700.0).alerts, [])
 })
+
+check(
+  "futures-rewritten",
+  "late Diamond Dust recovery cannot erase a newer Rampant assignment",
+  () => {
+    let run = enter()
+    run.log(100.0, Input.cast("9D05", shiva, None, None))->ignore
+    run.log(1000.0, Input.cast("9D14", shiva, None, None))->ignore
+    run.log(1100.0, marker("0177", local.id, local.name))->ignore
+    run.log(1200.0, Input.action("9D05", shiva, None))->ignore
+    partial(
+      run.log(1300.0, marker("0177", tank.id, tank.name)).alerts,
+      [{"messageKey": "rampantPuddle"}],
+    )
+  },
+)
+
+check("futures-rewritten", "a late Rampant target cannot reopen towers after exit", () => {
+  let run = enter()
+  let (first, late) = Input.twoTargetRows("9D14", shiva, "BE91")
+  run.log(100.0, first)->ignore
+  run.log(200.0, Input.action("9D21", shiva, None))->ignore
+  run.log(300.0, late)->ignore
+  equal(run.log(400.0, Input.action("9D1B", light, None)).alerts, [])
+})

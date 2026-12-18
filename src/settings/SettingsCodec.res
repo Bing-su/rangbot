@@ -112,11 +112,3 @@ let decode = raw =>
     }
   }
 let encode = input => parse(settingsSchema, input)->stringifyToml
-
-type api = {
-  decode: option<string> => load,
-  defaults: saved,
-  encode: unknown => string,
-  version: int,
-}
-let settings: api = {decode, defaults, encode, version}

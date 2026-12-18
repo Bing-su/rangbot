@@ -37,17 +37,6 @@ type icons = {
   restart: BaseTabs.element,
 }
 
-module Button = {
-  @module("@base-ui/react/button") @react.component
-  external make: (
-    ~render: React.element,
-    ~disabled: bool,
-    ~className: string,
-    ~onClick: unit => unit,
-    ~children: React.element,
-  ) => React.element = "Button"
-}
-
 type display = {playback: TrainingPlayback.state, frame: option<OverlayPreview.frame>}
 
 let buttonStyle = "inline-flex items-center justify-center rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
@@ -225,7 +214,7 @@ let make = (~port: port, ~label: string => string, ~contentLanguage: string, ~ic
         | Speech => "training.scene.speech"
         }
         let selected = state.scene == value
-        <Button
+        <BaseButton
           key
           className={buttonStyle ++
           " min-h-9 w-full px-3 " ++ (selected ? "bg-secondary" : "hover:bg-accent")}
@@ -234,36 +223,36 @@ let make = (~port: port, ~label: string => string, ~contentLanguage: string, ~ic
           onClick={() => restart(value)}
         >
           {React.string(label(key))}
-        </Button>
+        </BaseButton>
       })
       ->React.array}
     </div>
     <div className="flex max-w-4xl flex-wrap items-center gap-3">
       <div className="flex flex-wrap gap-2">
-        <Button
+        <BaseButton
           className={buttonStyle ++ " size-9 bg-primary text-primary-foreground hover:bg-primary/90"}
           disabled={!prepared}
           render={<button type_="button" title=toggleLabel ariaLabel=toggleLabel />}
           onClick=toggle
         >
           {playing ? icons.pause : icons.play}
-        </Button>
-        <Button
+        </BaseButton>
+        <BaseButton
           className={buttonStyle ++ " size-9 border hover:bg-accent"}
           disabled={!prepared}
           render={<button type_="button" title=restartLabel ariaLabel=restartLabel />}
           onClick={() => restart(state.scene)}
         >
           {icons.restart}
-        </Button>
-        <Button
+        </BaseButton>
+        <BaseButton
           className={buttonStyle ++ " min-h-9 min-w-32 border px-3 hover:bg-accent"}
           disabled={!TrainingPlayback.active(state)}
           render={<button type_="button" />}
           onClick={() => stop(~updateDisplay=true)}
         >
           {React.string(label("training.stop"))}
-        </Button>
+        </BaseButton>
       </div>
     </div>
     {switch display.frame {

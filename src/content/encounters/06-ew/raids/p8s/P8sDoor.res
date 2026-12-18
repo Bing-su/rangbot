@@ -7,8 +7,8 @@ let source = Fight.source
 let executionKey = Fight.executionKey
 let personal = Fight.personal
 
-let flare: castMatch = {abilityId: One("72CE"), source}
-let uplift: castMatch = {abilityId: One("7935"), source}
+let flare: executionMatch = {abilityId: One("72CE"), source}
+let uplift: executionMatch = {abilityId: One("7935"), source}
 let byAbility = (event: event) => event.abilityId
 
 let warnPinion = ({state, event}: context): decision<state> => {
@@ -163,7 +163,7 @@ let rules =
     bindAbility({
       id: "uplift-personal",
       eventKind: ActionEffect,
-      match: uplift,
+      match: asCastMatch(uplift),
       condition: personal,
       postRun: warnUplift,
     }),
@@ -183,7 +183,7 @@ let rules =
     bindAbility({
       id: "hemitheos-flare-hit",
       eventKind: ActionEffect,
-      match: flare,
+      match: asCastMatch(flare),
       postRun: flareHit,
     }),
     bindAbility({

@@ -737,3 +737,38 @@ verify(
     await Expect.poll(frame)->pollGreater(second)
   }),
 )
+
+let changeBrowserLanguage: string => unit = %raw(`language => {
+  Object.defineProperty(navigator, 'languages', { configurable: true, value: [language] });
+  window.dispatchEvent(new Event('languagechange'));
+}`)
+
+verify(
+  "follows system language changes without replacing manual preferences",
+  withPage(async page => {
+    await Page.goto(page, "/")
+    let root = Page.locate(page, "html")
+    await root->Expect.target->Expect.attribute("lang", "en")
+    await Page.evaluateWith(page, changeBrowserLanguage, "ko-KR")
+    await root->Expect.target->Expect.attribute("lang", "ko")
+    await openTab(page, "앱 설정")
+    await choose(page, "화면 언어", "한국어")
+    await Page.evaluateWith(page, changeBrowserLanguage, "en-US")
+    await root->Expect.target->Expect.attribute("lang", "ko")
+    await choose(page, "화면 언어", "시스템 언어")
+    await root->Expect.target->Expect.attribute("lang", "en")
+  }),
+)
+
+verify(
+  "preserves settings replaced by another window while audio preferences are open",
+  withPage(async page => {
+    await Page.goto(page, "/")
+    await Page.role(page, "tab", "Audio")->Locator.click
+    let raw = "version = 99\nprivate = true"
+    await Page.evaluateWith(page, save, raw)
+    await Locator.click(toggle(page, "Speech"))
+    await text(page, storageWarning)
+    await Expect.poll(() => Page.evaluate(page, stored))->Expect.pollSame(raw)
+  }),
+)

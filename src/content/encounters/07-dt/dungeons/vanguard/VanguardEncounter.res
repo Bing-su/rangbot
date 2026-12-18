@@ -8,11 +8,14 @@ let protectorCast = castFrom("Protector")
 let zander = "Zander the Snakeskinner"
 let zanderCast = castFrom(zander)
 
+let initialState = () => {seenFirstRush: false}
+
 let encounter = define({
   id: "dt-dungeon-vanguard",
   zoneId: Zone("4AE"),
-  initialState: () => {seenFirstRush: false},
+  initialState,
   triggers: [
+    DungeonArena.opening(Many(["1333", "1334", "1335"]), initialState),
     commanderCast("commander-electrowave", One("8EDB"), aoe()),
     commanderCast(
       "enhanced-mobility-corners",
@@ -44,6 +47,7 @@ let encounter = define({
       {effectId: One("EDA")},
       stopMoving(~options={countdownMs: 5000.0, durationMs: 5000.0}, ()),
       ~leadMs=5000.0,
+      ~cancelOn=DungeonArena.cancelOnOpening,
     ),
     protectorCast("tracking-bolt", One("91E4"), spread()),
     protectorCast("heavy-blast-cannon", One("91E1"), stack()),

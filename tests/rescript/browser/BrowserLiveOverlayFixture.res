@@ -19,15 +19,6 @@ type rule = {
   alert: alert,
 }
 type encounter = {zoneId: string, timeline: string, encounterLogRules: array<rule>}
-type lazyEntry = {id: string, getI18n: unit => Runtime.i18n}
-type encounterGetter = {
-  get: unit => EncounterRegistry.encounter,
-  enumerable: bool,
-  configurable: bool,
-}
-@val @scope("Object")
-external bindEncounter: (lazyEntry, @as("encounter") _, encounterGetter) => Runtime.contentEntry =
-  "defineProperty"
 
 let query = Browser.query()
 let scene = SceneFixture.scene
@@ -105,36 +96,35 @@ let liveCatalogs: ContentCatalog.catalogs = {
     ],
   ),
 }
-let entry = bindEncounter(
-  {id: "primary", getI18n: ContentRuntime.lazyI18n("en", () => liveCatalogs)},
-  {
-    get: () => {
-      if Browser.has(Browser.query(), "invalid-content") {
-        JsError.throwWithMessage("Encounter trigger IDs must be nonempty and unique")
-      }
-      primary
-    },
-    enumerable: true,
-    configurable: true,
-  },
-)
+let entry: Runtime.contentEntry = {
+  route: EncounterRegistry.lazyRoute("primary", None, () => {
+    if Browser.has(Browser.query(), "invalid-content") {
+      JsError.throwWithMessage("Encounter trigger IDs must be nonempty and unique")
+    }
+    primary
+  }),
+  getI18n: ContentRuntime.lazyI18n("en", () => liveCatalogs),
+}
 let entries = if Browser.has(query, "multiple") {
   [
     entry,
     {
-      Runtime.id: "field-watcher",
-      encounter: BrowserAppFixture.encounter({
-        "zoneId": "123",
-        "resetOn": [{"eventKind": "gameLog", "match": {"code": "0038", "text": "clearSecondary"}}],
-        "encounterLogRules": [
-          {
-            "id": "field-alert",
-            "scope": "encounter",
-            "on": {"eventKind": "StartsUsing", "match": {"abilityId": "ABCD"}},
-            "alert": {"messageKey": "sceneDescription"},
-          },
-        ],
-      }),
+      Runtime.route: EncounterRegistry.lazyRoute("field-watcher", None, () =>
+        BrowserAppFixture.encounter({
+          "zoneId": "123",
+          "resetOn": [
+            {"eventKind": "gameLog", "match": {"code": "0038", "text": "clearSecondary"}},
+          ],
+          "encounterLogRules": [
+            {
+              "id": "field-alert",
+              "scope": "encounter",
+              "on": {"eventKind": "StartsUsing", "match": {"abilityId": "ABCD"}},
+              "alert": {"messageKey": "sceneDescription"},
+            },
+          ],
+        })
+      ),
       getI18n: ContentRuntime.lazyI18n("en", () =>
         ContentCatalog.readCatalogs({
           en: "[messages]\nsceneDescription=\"Field watcher: stay clear\"",

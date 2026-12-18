@@ -57,11 +57,3 @@ let unchecked = [
   "Observation-dependent bounds, transitions, clocks and occurrence execution",
   "ACT signal availability and ECMAScript regex equivalence with btimeline's regress engine",
 ]
-
-type documentApi = {
-  compile: (string, option<TimelineKdl.node => unit>) => TimelineCompiler.plan,
-  read: source => TimelineCompiler.plan,
-  unchecked: array<string>,
-}
-
-let timelineDocument: documentApi = {compile, read: readPlan, unchecked}

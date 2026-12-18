@@ -2,7 +2,7 @@ open EncounterDefinition
 module Spheres = ValigarmandaSpheres
 module Compass = CompassGeometry
 
-type phase = | @as("start") Start | @as("storm") Storm | @as("ice") Ice
+type phase = | @as("start") Start | @as("storm") Storm | @as("ice") Ice | @as("wrath") Wrath
 type avalanche = | @as("frontRight") FrontRight | @as("backLeft") BackLeft
 type stormDebuff = | @as("ice") IceDebuff | @as("lightning") LightningDebuff
 type state = {
@@ -46,12 +46,19 @@ let puddlePositions = positions("8FC5", "8FC9", "8FCD")
 let avalanchePositions = positions("8FC6", "8FCA", "8FCE")
 let icePositions = positions("8FC8", "8FCC", "8FD0")
 
-let observeSkyruin = ({state, event}: castContext) => {
-  let phase = event.abilityId == "95C3" ? Storm : Ice
-  phase == state.phase
-    ? state
-    : {...state, phase, occupiedLanes: [], avalanche: Null.null, iceNorthSpheres: []}
-}
+let phaseActions = matchAbility([("95C3", Storm), ("8FD1", Ice), ("9007", Wrath)])
+let observePhase = ({state, event}: castContext) =>
+  switch phaseActions.get(event.abilityId) {
+  | Some(phase) if phase != state.phase && state.phase != Wrath => {
+      ...state,
+      phase,
+      occupiedLanes: [],
+      avalanche: Null.null,
+      iceNorthSpheres: [],
+    }
+  | _ => state
+  }
+let inIce = ({state}: context) => state.phase == Ice
 
 let shapeWarning = (place, followup) =>
   authoredAlert(place ++ followup, ~options={durationMs: 7000.0})
@@ -157,8 +164,8 @@ let rules =
     observeCastAndExecution({
       id: "skyruin-phase",
       source: boss,
-      castAbilityId: Many(["95C3", "8FD1"]),
-      updateState: observeSkyruin,
+      castAbilityId: Many(phaseActions.keys),
+      updateState: observePhase,
     }),
     bindMapEffect({
       id: "spikesicle",
@@ -253,9 +260,9 @@ let rules =
       ~delayMs=5000.0,
       ~suppressMs=99999000.0,
     ),
-    bindAbility({
+    bindExecution({
       id: "post-feather-spread",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8FDF"), source: boss},
       postRun: ({state}: context) => spreadTile(state.firstStormDebuff->Null.toOption, 10000.0),
     }),
@@ -285,9 +292,9 @@ let rules =
       suppressMs: Fixed(2000.0),
       postRun: stormSpheres,
     }),
-    bindAbility({
+    bindExecution({
       id: "post-sphere-spread",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("985A"), source: sphere},
       suppressMs: Fixed(1000.0),
       postRun: ({state}: context) => {
@@ -344,12 +351,13 @@ let rules =
       condition: ({state}: sphereContext) => state.phase == Ice,
       postRun: iceSpheres,
     }),
-    bindAbility({
+    bindExecution({
       id: "spikesicle-avalanche",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8FF2"), source: boss},
-      condition: ({state}: context) => state.phase == Ice,
+      condition: inIce,
       delayMs: Fixed(5000.0),
+      guard: inIce,
       postRun: ({state}: context) => avalancheDodge(state),
     }),
     bindAbility({
@@ -363,9 +371,9 @@ let rules =
         | Some(place) => {alerts: [shapeWarning(place, "")]}
         },
     }),
-    bindAbility({
+    bindExecution({
       id: "ice-spheres-avalanche",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8FC2"), source: sphere},
       condition: ({state}: context) =>
         state.phase == Ice && state.iceNorthSpheres->Array.length == 2,

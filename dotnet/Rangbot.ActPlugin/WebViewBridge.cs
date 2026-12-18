@@ -76,23 +76,31 @@ internal sealed partial class Host
 
         public void Dispose()
         {
+            ReleaseSurfaces();
+            view.Dispose();
+        }
+
+        private void ReleaseBuffer(CoreWebView2SharedBuffer buffer)
+        {
+            try { buffer.Dispose(); }
+            catch (Exception) { diagnostics.WriteLog("error", "overlay", "SURFACE_RELEASE_FAILED"); }
+        }
+
+        private void ReleaseSurfaces()
+        {
             foreach (CoreWebView2SharedBuffer buffer in buffers.Values)
             {
-                buffer.Dispose();
+                ReleaseBuffer(buffer);
             }
-
             buffers.Clear();
-            view.Dispose();
+            presentedFrames.Clear();
+            pixelCopies.Clear();
+            unavailablePositions.Clear();
         }
 
         private void ConnectSurfaces(CoreWebView2 core)
         {
-            foreach (CoreWebView2SharedBuffer previous in buffers.Values)
-            {
-                previous.Dispose();
-            }
-
-            buffers.Clear(); presentedFrames.Clear(); unavailablePositions.Clear();
+            ReleaseSurfaces();
             foreach (string surface in new[] { "timeline", "alerts", "diagnostic" })
             {
                 try
@@ -107,7 +115,7 @@ internal sealed partial class Host
                     if (buffers.TryGetValue(surface, out CoreWebView2SharedBuffer? buffer))
                     {
                         buffers.Remove(surface);
-                        buffer.Dispose();
+                        ReleaseBuffer(buffer);
                     }
                     diagnostics.WriteLog("error", "overlay", "DIAGNOSTIC_SURFACE_CONNECT_FAILED");
                 }
@@ -312,6 +320,7 @@ internal sealed partial class Host
                     try { ConnectSurfaces(core); }
                     catch (Exception)
                     {
+                        ReleaseSurfaces();
                         host.ClearOverlay(force: true);
                         diagnostics.WriteLog("error", "overlay", "SURFACE_CONNECT_FAILED");
                     }

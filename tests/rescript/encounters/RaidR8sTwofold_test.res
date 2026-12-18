@@ -196,3 +196,14 @@ check("r8s-twofold", "a position reply from an earlier Twofold cannot set the ne
   equal(reply.alerts, [])
   partial(run.session.sharedState, {"twofoldSide": Null.null, "twofoldYou": Null.null})
 })
+
+check("r8s-twofold", "a delayed target row cannot advance the pass wave twice", () => {
+  let (run, boss) = driver()
+  let (first, late) = Input.twoTargetRows("A472", boss, "1234")
+  run.log(200.0, point(player.id, 75.0, 110.0))->ignore
+  run.log(300.0, first)->ignore
+  partial(run.session.sharedState, {"twofoldWave": 1})
+  run.log(1900.0, point(player.id, 75.0, 110.0))->ignore
+  run.log(2000.0, late)->ignore
+  partial(run.session.sharedState, {"twofoldWave": 1})
+})

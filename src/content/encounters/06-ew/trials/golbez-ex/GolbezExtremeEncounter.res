@@ -93,9 +93,9 @@ let rules = [
       alerts: [authoredAlert(opening(state.shadow), ~options={durationMs: 4000.0})],
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "shadow-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("86E7"), source: boss},
     suppressMs: Fixed(5000.0),
     postRun: ({state}: Data.context) => {
@@ -143,9 +143,9 @@ let rules = [
     match: {markerId: Many(["01D9", "01DA"])},
     postRun: dragonDescent,
   }),
-  bindAbility({
+  bindExecution({
     id: "dragon-descent-resolution",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8498"), source: "Shadow Dragon"},
     updateState: ({state}: Data.context) => {...state, descentTargets: []},
   }),

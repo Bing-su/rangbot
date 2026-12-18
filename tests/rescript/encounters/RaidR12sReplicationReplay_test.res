@@ -435,7 +435,7 @@ check(
     `detects and replays every ${strategy} assignment from protocol evidence`,
     async () => {
       let i18n = await ContentRuntime.createI18n("ko", registration.catalogs)
-      for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(8.0) - 1 {
+      for roundIndex in 0 to 8 - 1 {
         let playerIndex = Int.toFloat(roundIndex)
         let run = Driver.runEncounter(
           EncounterCompiler.unknown(registration.encounter),

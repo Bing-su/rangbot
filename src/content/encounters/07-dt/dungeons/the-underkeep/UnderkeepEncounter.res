@@ -95,11 +95,12 @@ let resolveBisector = ({event, world, state, capture, query}: bisectorContext): 
   }
 }
 
-let bisector = bindPositionCast({
+let bisector = bindPositionExecution({
   id: "sector-bisector",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: Many(["A89B", "A89C"]), source: soldier},
   suppressMs: Fixed(8000.0),
+  task: {cancelOn: DungeonArena.cancelOnOpening},
   capture: ({event, state}: bisectorContext) => {
     clone: state.tethers->Dict.get(event.sourceId)->Option.getOr(Null.null),
   },
@@ -158,9 +159,9 @@ let coordinateMarch = ({state}: stateContext): decision<state> => {
 }
 
 let moveAfter = (id, match, reason) =>
-  bindAbility({
+  bindExecution({
     id,
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match,
     condition: ({state}: stateContext) => state.moveAfter->Null.toOption == Some(reason),
     updateState: ({state}: stateContext) => {...state, moveAfter: Null.null},
@@ -172,6 +173,7 @@ let encounter = define({
   zoneId: Zone("4F2"),
   initialState,
   triggers: [
+    DungeonArena.opening(Many(["1433", "1435", "1436"]), initialState),
     gargantCast("chilling-chirp", One("A633"), aoe()),
     gargantCast("almighty-racket", One("A632"), getBehind()),
     bindExtraControl({
@@ -204,6 +206,7 @@ let encounter = define({
       eventKind: StartsUsing,
       match: {abilityId: One("A64C"), source: soldier},
       delayMs: Fixed(500.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       postRun: resolveOrderedFire,
     }),
     bindTether({
@@ -257,6 +260,7 @@ let encounter = define({
       eventKind: StartsUsing,
       match: {abilityId: One("A611"), source: valia},
       delayMs: Fixed(500.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       postRun: coordinateMarch,
     }),
     moveAfter("move-after-wall-laser", {abilityId: One("A87A"), source: turret}, Laser),

@@ -99,9 +99,9 @@ let rules = [
       !(state.eclipse.locations->Array.includes(event.location)),
     postRun: recordStars,
   }),
-  bindAbility({
+  bindExecution({
     id: "eclipse-explosion",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("67E7"), source: Data.zodiark},
     condition: ({state}: Data.context) => state.eclipse.explosions < 3,
     suppressMs: Fixed(2000.0),

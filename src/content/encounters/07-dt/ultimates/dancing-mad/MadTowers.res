@@ -109,17 +109,17 @@ let rules = [
     condition: imageTowerEntities_condition,
     updateState: imageTowerEntities_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "image-tower-pulse-reference",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: image, abilityId: One("BAA9")},
     condition: inP1,
     suppressMs: Fixed(1000.0),
     updateState: imageTowerPulseReference_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "image-tower-wave-cannon-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: image, abilityId: One("BAA8")},
     condition: imageTowerWaveCannonResolved_condition,
     updateState: imageTowerWaveCannonResolved_updateState,

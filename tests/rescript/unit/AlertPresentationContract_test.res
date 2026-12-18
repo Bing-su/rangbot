@@ -211,7 +211,7 @@ Vitest.verify("announces the latest text once when an alert changes before prese
         "instruction": None,
         "messageKey": "right",
         "speechKey": "right",
-        "durationMs": 1500.0,
+        "durationMs": 1600.0,
         "values": dict{"player": "Alisaie"},
         "outputId": "direction",
         "sound": None,
@@ -251,5 +251,24 @@ Vitest.verify(
     let presented = Alert.presentAlerts(retained, changes)
     equal(presented.visible->Array.map(Alert.messageKey), ["old", "old", "new"])
     equal(presented.announce->Array.map(Alert.messageKey), ["new"])
+  },
+)
+
+Vitest.verify(
+  "a silent correction cannot extend a queued announcement beyond its original expiry",
+  () => {
+    let first = {...alert(100.0, "left"), durationMs: 200.0, speechKey: "left"}
+    let correction = {...alert(250.0, "right"), durationMs: 3000.0}
+    let result = Alert.presentAlerts(
+      [],
+      [upsert(Emitted, "direction", first), upsert(Updated, "direction", correction)],
+    )
+    partial(
+      result.announce,
+      [{"messageKey": "right", "speechKey": "right", "dueMs": 100, "durationMs": 200}],
+    )
+    equal(result.announce->Array.filter(Alert.activeAt(300.0, _)), [])
+    equal(result.visible->Array.filter(Alert.activeAt(300.0, _))->Array.length, 1)
+    strict(result.visible, [withOwner(correction, "direction")])
   },
 )

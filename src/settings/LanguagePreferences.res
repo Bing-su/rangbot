@@ -50,6 +50,9 @@ let fromBrowser: browserLanguages = locales =>
   })
   ->Option.getOr((English: display))
 
+@val @scope("navigator") external languages: array<string> = "languages"
+let browserLanguage = () => (fromBrowser(languages) :> string)
+
 let resolveLogLanguage = (selection, detected) =>
   selection == FollowPlugin
     ? detected->Option.map(localeName)->Option.getOr("unknown")

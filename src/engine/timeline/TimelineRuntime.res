@@ -34,7 +34,7 @@ let limits: t<TimelineUpcoming.options> = strict({
 let project = (frame, options: TimelineUpcoming.options) =>
   TimelineUpcoming.project(frame, parse(limits, options))
 let upcoming = (frame, maxRows) => project(frame, {horizonMs: 3_600_000.0, maxRows}).rows
-let create = (document, bindings, options: option<creation>) =>
+let create = (document, bindings: option<bindingInputs>, options: option<creation>) =>
   TimelineExecution.create(
     document,
     TimelinePlan.readBindings(document, bindings->Option.getOr([])),
@@ -46,15 +46,3 @@ let step = (previous, observation, options) =>
     parse(input, observation),
     options->Option.getOr(({}: TimelineExecution.stepOptions)),
   )
-
-type api = {
-  create: (TimelinePlan.timeline, option<bindingInputs>, option<creation>) => TimelineState.frame,
-  step: (
-    TimelineState.frame,
-    unknown,
-    option<TimelineExecution.stepOptions>,
-  ) => TimelineState.frame,
-  upcoming: (TimelineState.frame, float) => array<TimelineState.upcomingRow>,
-  project: (TimelineState.frame, TimelineUpcoming.options) => TimelineUpcoming.forecast,
-}
-let timelineRuntime: api = {create, step, upcoming, project}

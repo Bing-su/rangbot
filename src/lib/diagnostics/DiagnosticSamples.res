@@ -13,10 +13,6 @@ type input = {
 
 @get external id: EncounterRegistry.registration => string = "id"
 @get external encounter: EncounterRegistry.registration => SessionFrame.encounter = "encounter"
-@get external kind: SettingsStore.loadResult => string = "kind"
-@get external rawSettings: SettingsStore.loadResult => string = "raw"
-@get external value: SettingsStore.loadResult => SettingsStore.saved = "value"
-
 let size = (dimensions: dimension): values =>
   dict{
     "width": number(dimensions.width),
@@ -102,29 +98,45 @@ let sourceLoss = () =>
   )
 
 let roundTrip = () => {
-  let baseline = SettingsStore.decode(None)
-  if kind(baseline) != "missing" {
-    JsError.throwWithMessage("Missing settings defaults")
-  }
-  let baseline = value(baseline)
   let stored = ref(Nullable.null)
-  let save = SettingsStore.save(() => {
-    {setItem: (_key, value) => stored := Nullable.make(value)}
-  }, {...baseline, contentLanguage: "ko", logLanguage: FollowPlugin, uiLanguage: "en"})
-  let restored = SettingsStore.load(() => {{getItem: _ => stored.contents}})
-  let denied = SettingsStore.save(() => JsError.throwWithMessage("Storage unavailable"), baseline)
-  let legacyRaw = "version = 1\nuiLanguage = \"ko\""
-  let legacy = SettingsStore.decode(Some(legacyRaw))
-  let languages =
-    kind(restored) == "loaded" && {
-        let restored = value(restored)
-        restored.uiLanguage == "en" &&
-        restored.contentLanguage == "ko" &&
-        restored.logLanguage == FollowPlugin
+  let writable = ref(true)
+  let storage = SettingsStore.create(() => {
+    getItem: _ => stored.contents,
+    setItem: (_, value) => {
+      if !writable.contents {
+        JsError.throwWithMessage("Storage unavailable")
       }
+      stored := Nullable.make(value)
+    },
+  })
+  let baseline = switch storage.load() {
+  | Missing({value}) => value
+  | _ => JsError.throwWithMessage("Missing settings defaults")
+  }
+  let save = storage.save({
+    ...baseline,
+    contentLanguage: "ko",
+    logLanguage: FollowPlugin,
+    uiLanguage: "en",
+  })
+  let languages = switch storage.load() {
+  | Loaded({value}) =>
+    value.uiLanguage == "en" && value.contentLanguage == "ko" && value.logLanguage == FollowPlugin
+  | _ => false
+  }
+  writable := false
+  let denied = storage.save(baseline)
+  writable := true
+  let legacyRaw = "version = 1\nuiLanguage = \"ko\""
+  stored := Nullable.make(legacyRaw)
+  let preserved = switch storage.load() {
+  | Unsupported({raw}) =>
+    raw == legacyRaw && !storage.save(baseline) && stored.contents == Nullable.make(legacyRaw)
+  | _ => false
+  }
   dict{
     "denied": flag(denied),
-    "unsupportedPreserved": flag(kind(legacy) == "unsupported" && rawSettings(legacy) == legacyRaw),
+    "unsupportedPreserved": flag(preserved),
     "languagesIndependent": flag(languages),
     "save": flag(save),
   }

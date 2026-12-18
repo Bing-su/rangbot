@@ -18,7 +18,7 @@ check(
       None,
       None,
     )
-    for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(8.0) - 1 {
+    for roundIndex in 0 to 8 - 1 {
       let index = Int.toFloat(roundIndex)
       let current = run.log(11000.0 +. index *. 1200.0, Input.cast("BBE2", boss, None, None))
       equal(current.alerts, [])
@@ -52,6 +52,35 @@ check(
 
 check(
   "r12s-idyllic",
+  "counts a pair once across late targets without suppressing the next pair",
+  () => {
+    let run = Driver.runEncounter(
+      EncounterCompiler.unknown(registration.encounter),
+      inputs(),
+      None,
+      None,
+    )
+    run.tick(10000.0)->ignore
+    run.log(11000.0, Input.action("B4F2", boss, None))->ignore
+    run.log(12200.0, Input.cast("BBE2", boss, None, None))->ignore
+    let clone: Input.actor = {id: "40000010", name: "Lindschrat"}
+    let hit = (sequence, index) =>
+      Input.action(
+        "B519",
+        clone,
+        Some({actionSequence: sequence, targetIndex: index, targetCount: 2.0}),
+      )
+    run.log(13400.0, hit("1001", 1.0))->ignore
+    partial(run.session.sharedState, {"idyllic": {"pair": 1.0}})
+    equal(run.log(14500.0, hit("1001", 0.0)).alerts, [])
+    partial(run.session.sharedState, {"idyllic": {"pair": 1.0}})
+    run.log(14600.0, hit("1002", 0.0))->ignore
+    partial(run.session.sharedState, {"idyllic": {"pair": 2.0}})
+  },
+)
+
+check(
+  "r12s-idyllic",
   "recovers the sixth vision from Temporal Curtain without replaying earlier warnings",
   () => {
     let run = Driver.runEncounter(
@@ -70,10 +99,17 @@ check(
       {"vision": 6.0},
     )
     run.log(12100.0, Input.action("B51C", boss, None))->ignore
+    let hit = index =>
+      Input.action(
+        "BBE2",
+        boss,
+        Some({actionSequence: "9001", targetIndex: index, targetCount: 2.0}),
+      )
     partial(
-      run.log(13000.0, Input.action("BBE2", boss, None)).alerts,
+      run.log(13000.0, hit(1.0)).alerts,
       [{"messageKey": "idyllicStackCardinals", "dueMs": 13000.0}],
     )
+    equal(run.log(14100.0, hit(0.0)).alerts, [])
   },
 )
 
@@ -313,7 +349,7 @@ check(
 
 let completeModel = (~first=0.0, ()) => {
   let collection = ref(Idyllic.initialIdyllic().collection)
-  for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(8.0) - 1 {
+  for roundIndex in 0 to 8 - 1 {
     let index = Int.toFloat(roundIndex)
     let actor = slot(index)
     collection := Replication.collectClone(collection.contents, actor)
@@ -377,9 +413,9 @@ check(
   "announces current and next personal assignments for all eight players and four pairs",
   () => {
     let state = completeModel()
-    for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(4.0) - 1 {
+    for roundIndex in 0 to 4 - 1 {
       let pair = roundIndex
-      for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(8.0) - 1 {
+      for roundIndex in 0 to 8 - 1 {
         let player = Int.toFloat(roundIndex)
         let current = Idyllic.visionFour({...state, pair}, Some(slot(player).playerId))
         let personal = mod(Int.fromFloat(player), 4) == pair

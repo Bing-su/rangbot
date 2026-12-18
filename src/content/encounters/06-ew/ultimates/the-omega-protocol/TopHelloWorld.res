@@ -258,9 +258,9 @@ let rules = [
     match: rotMatch,
     updateState: forgetRot,
   }),
-  bindAbility({
+  bindExecution({
     id: "rot-pass-or-get",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["7B5F", "7B60"]), source: omega},
     condition: rotPassOrGet_condition,
     suppressMs: Fixed(1000.0),

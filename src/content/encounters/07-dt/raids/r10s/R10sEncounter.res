@@ -201,9 +201,9 @@ let rules =
       condition: alleyOopFirstHit_condition,
       postRun: alleyOopFirstHit_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "alley-oop-second-hit",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["B5E0", "B5DD"]), source: "Deep Blue"},
       condition: alleyOopSecondHit_condition,
       postRun: alleyOopSecondHit_postRun,

@@ -36,6 +36,12 @@ type getter = {get: unit => Null.t<reference>, enumerable: bool, configurable: b
 type getterFields = {reference: getter}
 type t = {...methods, reference: Null.t<reference>}
 
+let isKnownNonTank = (actor: t) =>
+  switch actor.role(None) {
+  | Some("healer" | "dps") => true
+  | _ => false
+  }
+
 @val @scope("Object")
 external withReference: (methods, getterFields) => t = "defineProperties"
 let jobResult = (observation, elapsedMs, maxAgeMs) => {

@@ -143,9 +143,9 @@ let rules = [
     task: {policy: ReplacePending, cancelOn: {triggerId: One("spinner")}},
     postRun: ({state, world}: acceleratedSpinner) => useSpinner(state, world),
   }),
-  bindAbility({
+  bindExecution({
     id: "start-hydrostasis",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7A3A"), source: nymeia},
     updateState: ({state}: Data.stateContext) => {...state, hydro: [], pendingHydro: Null.null},
   }),
@@ -192,9 +192,9 @@ let rules = [
       }
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "hydrostasis-opening-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7A3D"), source: nymeia},
     updateState: ({state}: Data.stateContext) => {
       ...state,

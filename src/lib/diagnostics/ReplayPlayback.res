@@ -13,16 +13,6 @@ let formatTime = milliseconds => {
   pad(minutes) ++ ":" ++ pad(seconds) ++ "." ++ Float.toString(tenths)
 }
 
-module Button = {
-  @module("@base-ui/react/button") @react.component
-  external make: (
-    ~disabled: bool=?,
-    ~className: string,
-    ~onClick: unit => unit,
-    ~children: React.element,
-  ) => React.element = "Button"
-}
-
 type labels = {
   title: string,
   toggle: string,
@@ -48,14 +38,14 @@ let make = (
   <section ariaLabelledby="replay-timeline-title" className="min-w-0 space-y-3 border-y py-3">
     <h3 id="replay-timeline-title" className="font-semibold"> {React.string(labels.title)} </h3>
     <div className="flex flex-wrap items-center gap-2">
-      <Button disabled={firstTimelineMs >= endMs} className=buttonClass onClick=toggle>
+      <BaseButton disabled={firstTimelineMs >= endMs} className=buttonClass onClick=toggle>
         {toggleIcon}
         {React.string(labels.toggle)}
-      </Button>
-      <Button className=buttonClass onClick={() => seek(firstTimelineMs)}>
+      </BaseButton>
+      <BaseButton className=buttonClass onClick={() => seek(firstTimelineMs)}>
         {restartIcon}
         {React.string(labels.restart)}
-      </Button>
+      </BaseButton>
       <span className="text-muted-foreground tabular-nums">
         {React.string(formatTime(position) ++ " / " ++ formatTime(endMs))}
       </span>

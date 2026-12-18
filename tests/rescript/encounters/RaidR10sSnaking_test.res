@@ -9,7 +9,7 @@ let openingDriver = () => {
   check("r10s-snaking", `establishes the opening with a ${kind} before any flags`, () => {
     let test = driver()
     test.log(100.0, kind == "cast" ? cast("B5D9", ()) : action("B5D9", ~source=red, ()))->ignore
-    for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(5.0) {
+    for roundIndex in 1 to 5 {
       let round = Int.toFloat(roundIndex)
       test.log(round *. 1000.0, mapEffect("00200010", ()))->ignore
       test.log(round *. 1000.0 +. 1.0, action("B5D9", ~source=red, ()))->ignore
@@ -30,7 +30,7 @@ let openingDriver = () => {
       let test = driver()
       test.log(0.0, "260 104:1:1:1:1")->ignore
       let locale = await ContentRuntime.createI18n(language, registration.catalogs)
-      for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(6.0) {
+      for roundIndex in 1 to 6 {
         let round = Int.toFloat(roundIndex)
         test.log(round *. 1000.0, mapEffect("00200010", ()))->ignore
         test.log(round *. 1000.0 +. 1.0, action("B5D9", ~source=red, ()))->ignore
@@ -177,8 +177,7 @@ check(
       test.log(nextAt(), mapEffect(water, ()))->ignore
       test.log(nextAt(), mapEffect(fire, ()))
     }
-    for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(4.0) {
-      let _count = Int.toFloat(roundIndex)
+    for _round in 1 to 4 {
       partial(pair("00200010", ()).alerts, [{"messageKey": "snakingPair"}])
     }
     partial(pair("00800040", ~fire="20001000", ()).alerts, [{"messageKey": "snakingPair"}])
@@ -216,8 +215,7 @@ check(
         clock := clock.contents +. 1.0
         clock.contents
       }
-      for roundIndex in Int.fromFloat(1.0) to Int.fromFloat(4.0) {
-        let _round = Int.toFloat(roundIndex)
+      for _round in 1 to 4 {
         let first = waterFirst ? "00200010" : "20001000"
         let second = waterFirst ? "20001000" : "00200010"
         test.log(nextAt(), mapEffect(first, ()))->ignore

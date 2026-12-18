@@ -169,20 +169,3 @@ let observeLog = (previous, event, receipt: receipt) =>
       }
     }
   }
-
-type queries = {
-  empty: state,
-  establishPlayer: (state, string, float) => state,
-  observeLog: (state, event, receipt) => state,
-  observePlayer: (state, string, int, receipt, source) => state,
-  observeRoster: (state, roster, receipt) => state,
-  withdrawRoster: (state, option<issue>) => state,
-}
-let actorJobs: queries = {
-  empty,
-  establishPlayer,
-  observeLog,
-  observePlayer,
-  observeRoster,
-  withdrawRoster,
-}

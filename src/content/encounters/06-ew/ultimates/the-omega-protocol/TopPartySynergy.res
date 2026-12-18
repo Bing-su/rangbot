@@ -173,9 +173,9 @@ let rules = [
     condition: synergyClones_condition,
     updateState: synergyClones_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "party-synergy",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7B3E"), source: omega},
     delayMs: Fixed(5500.0),
     guard: TopPhases.through(P2),

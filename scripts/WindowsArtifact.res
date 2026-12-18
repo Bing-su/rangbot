@@ -139,6 +139,39 @@ let addFiles = (files, directory, prefix) =>
     }
   })
 
+@get external byteLength: bytes => int = "byteLength"
+let nativeLoaders =
+  ["win-x64", "win-x86", "win-arm64"]->Array.map(platform =>
+    "runtimes/" ++ platform ++ "/native/WebView2Loader.dll"
+  )
+
+let requirePayload = files => {
+  let required =
+    [
+      "Rangbot.ActPlugin.dll",
+      "web/index.html",
+      "LICENSE.md",
+      "licenses/third-party-attributions.md",
+      "licenses/webview2-LICENSE.txt",
+      "licenses/webview2-NOTICE.txt",
+    ]->Array.concat(nativeLoaders)
+  required->Array.forEach(path => {
+    if files->Map.get(path)->Option.mapOr(true, bytes => byteLength(bytes) == 0) {
+      JsError.throwWithMessage("Windows inputs are incomplete: missing or empty " ++ path)
+    }
+  })
+  // CI assembles the ZIP on Linux, but ACT reads it on a case-insensitive volume.
+  let paths = Map.make()
+  files->Map.forEachWithKey((_, path) => {
+    let key = path->String.toLowerCase
+    switch paths->Map.get(key) {
+    | Some(other) =>
+      JsError.throwWithMessage("Conflicting Windows paths: " ++ other ++ " and " ++ path)
+    | None => paths->Map.set(key, path)
+    }
+  })
+}
+
 let sha256 = bytes => hash()->updateHash(bytes)->digest
 
 let inputDirectory = label => join(join(root, "artifacts/windows-inputs"), label)

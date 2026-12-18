@@ -377,7 +377,6 @@ let stepObserved = (previous: state, observation: state, event) => {
 let setContext = (current: state, context) =>
   updateContext(Dict.make(), current, SessionInitialize.contexts(context, current.encounter))
 
-type constructor = (unknown, option<context>) => state
 type upcoming = (state, option<float>) => array<TimelineUpcoming.previewRow>
 let upcoming: upcoming = (current: state, limit) =>
   current.structured->Option.mapOr([], structured =>
@@ -390,14 +389,3 @@ let display = (current: state) =>
   current.structured->Option.mapOr([], structured =>
     TimelineDisplay.timelineDisplay(structured.frame)
   )
-type api = {
-  create: constructor,
-  setContext: (state, context) => state,
-  step: (state, unknown) => state,
-  stepPrepared: (state, Input.t) => state,
-  stepObserved: (state, state, Input.t) => state,
-  upcoming: upcoming,
-  display: state => array<TimelineDisplay.displayRow>,
-}
-
-let session: api = {create, setContext, step, stepPrepared, stepObserved, upcoming, display}

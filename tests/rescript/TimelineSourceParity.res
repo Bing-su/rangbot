@@ -1,11 +1,10 @@
 module Timeline = TimelineScopes
 
-type sourceSignal = {kind: string, fields: dict<array<string>>}
-type jump = {kind: string, target: unknown}
+type sourceSignal = TimelineParser.signal
+type jump = TimelineParser.jump
 
 type sourceRow = {
   id: string,
-  kind: string,
   name: string,
   atMs: float,
   durationMs: float,
@@ -16,9 +15,8 @@ type sourceRow = {
   visible: bool,
 }
 
-type parsed = {rows: array<sourceRow>, diagnostics: array<unknown>}
-type source = {path: string, source: string}
-type document = {phases: array<Timeline.phase>}
+type parsed = {rows: array<sourceRow>, diagnostics: array<TimelineParser.diagnostic>}
+type document = TimelinePlan.timeline
 type comparedSignal = {
   kind: string,
   fields: dict<array<string>>,
@@ -36,13 +34,21 @@ type body = {events: array<Timeline.event>, syncs: array<Timeline.timedSignal>}
 type stepBounds = {opening: string, rotation: string, origin: float, start: float, end: float}
 type stepExit = {from: string, atMs: float}
 
-@module("$project/scripts/cactbot/TimelineParser.res.js")
-external parse: source => parsed = "parseTimeline"
-external timelineDetails: TimelineCompiler.plan => document = "%identity"
-let read = text => TimelineDocument.readPlan(Text(text))->timelineDetails
+let parseEvents = (path, source) => {
+  let {rows, diagnostics} = TimelineParser.parseTimeline({path, source})
+  let rows = rows->Array.filterMap(row =>
+    switch row {
+    | Event({id, name, atMs, durationMs, beforeMs, afterMs, signal, jump, visible}) =>
+      Some({id, name, atMs, durationMs, beforeMs, afterMs, signal, jump, visible})
+    | Marker(_) | Hide(_) => None
+    }
+  )
+  {rows, diagnostics}
+}
+
+let read = text => TimelineDocument.readPlan(Text(text))
 external phaseBody: Timeline.phase => body = "%identity"
 external loopBody: Timeline.loop => body = "%identity"
-external startTarget: float => unknown = "%identity"
 
 type authored = Timeline.signal
 type phases = array<Timeline.phase>
@@ -141,10 +147,6 @@ let repeatingStepMatches = (
   }
 }
 
-let parseEvents = (path, source) => {
-  let result = parse({path, source})
-  (result.rows->Array.filter(row => row.kind == "event"), result.diagnostics)
-}
 let phases = authored => read(authored).phases
 let jumpsToStart = (row: sourceRow) =>
-  row.jump->Option.mapOr(false, jump => jump.target === startTarget(0.0))
+  row.jump->Option.mapOr(false, jump => jump.target == Time(0.0))

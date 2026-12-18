@@ -260,9 +260,9 @@ let rules = [
     condition: crystallizePurpleHourglass_condition,
     postRun: crystallizePurpleHourglass_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "crystallize-cleanse",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("9D55")},
     condition: crystallizeActive,
     suppressMs: Fixed(1000.0),

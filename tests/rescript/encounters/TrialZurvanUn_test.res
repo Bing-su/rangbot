@@ -228,6 +228,22 @@ check(
   )
 )
 
+check("zurvan-un", "a repeated Wave Cannon row cannot clear the next Demon’s Claw", () => {
+  let run = driver()
+  let hit = Input.action(
+    "857B",
+    boss,
+    Some({actionSequence: "A1", targetIndex: 1.0, targetCount: 8.0}),
+  )
+  run.log(10000.0, hit)->ignore
+  run.log(56800.0, Input.cast("857A", boss, Some(other), None))->ignore
+  run.log(56900.0, hit)->ignore
+  partial(
+    run.log(63900.0, Input.cast("857B", boss, Some(boss), None)).alerts,
+    [{"messageKey": "global.stackOnPlayer", "values": {"player": other.name}}],
+  )
+})
+
 check(
   "zurvan-un",
   "stacks on the last Demon's Claw target unless the player is stunned in the stack",
@@ -392,5 +408,59 @@ checkAsync(
         [{"messageKey": "checkSeal", "severity": "alert"}],
       )
     },
+  )
+})
+
+check(
+  "zurvan-un",
+  "keeps the first assigned buddy and announces the first color once per seal",
+  () => {
+    let run = driver()
+    run.log(100.0, tether("0005", other, player))->ignore
+    equal(run.log(150.0, tether("0005", player, other)).alerts, [])
+    run.log(200.0, Input.gain("477", boss, player, Some("00"), Some(60.0)))->ignore
+    run.log(300.0, Input.gain("478", boss, player, Some("00"), Some(60.0)))->ignore
+    partial(run.tick(2200.0).alerts, [{"messageKey": "fireOnYou"}])
+    equal(run.tick(2300.0).alerts, [])
+    run.log(3200.0, Input.gain("477", boss, player, Some("00"), Some(57.0)))->ignore
+    equal(run.tick(5200.0).alerts, [])
+    partial(
+      run.log(41000.0, Input.cast("857D", boss, None, None)).alerts,
+      [{"messageKey": "sealFire", "values": {"buddy": other.name}}],
+    )
+  },
+)
+
+check("zurvan-un", "an interrupted seal cannot bring the next color cue forward", () => {
+  let run = driver()
+  run.log(100.0, Input.gain("477", boss, player, Some("00"), Some(60.0)))->ignore
+  run.log(400.0, Input.action("857D", boss, None))->ignore
+  run.log(800.0, Input.gain("478", boss, player, Some("00"), Some(60.0)))->ignore
+  equal(run.tick(2100.0).alerts, [])
+  partial(run.tick(2800.0).alerts, [{"messageKey": "iceOnYou"}])
+})
+
+check("zurvan-un", "fresh assignments win after both Broken Seal signals are lost", () => {
+  let run = driver()
+  run.log(100.0, tether("0005", other, player))->ignore
+  run.log(200.0, Input.gain("477", boss, player, Some("00"), Some(60.0)))->ignore
+  run.tick(2200.0)->ignore
+  run.log(67000.0, Input.gain("478", boss, player, Some("00"), Some(60.0)))->ignore
+  run.log(67100.0, tether("0005", another, player))->ignore
+  partial(run.tick(69000.0).alerts, [{"messageKey": "iceOnYou"}])
+  partial(
+    run.log(108900.0, Input.cast("857D", boss, None, None)).alerts,
+    [{"messageKey": "sealIce", "values": {"buddy": another.name}}],
+  )
+})
+
+check("zurvan-un", "a new tether alone cannot inherit an expired color", () => {
+  let run = driver()
+  run.log(200.0, Input.gain("477", boss, player, Some("00"), Some(60.0)))->ignore
+  run.tick(2200.0)->ignore
+  run.log(67000.0, tether("0005", another, player))->ignore
+  partial(
+    run.log(108900.0, Input.cast("857D", boss, None, None)).alerts,
+    [{"messageKey": "checkSeal"}],
   )
 })

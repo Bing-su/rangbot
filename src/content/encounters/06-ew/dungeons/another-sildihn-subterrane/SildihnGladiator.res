@@ -186,9 +186,9 @@ let visageOpening_updateState = accursedVisage =>
     },
   }
 let accursedVisageImpact = accursedVisage =>
-  bindAbility({
+  bindExecution({
     id: "accursed-visage-impact",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One(accursedVisage), source: gladiator},
     condition: ({state}: context) => !state.gladiator.accursedVisage,
     updateState: ({state}: context) => {
@@ -304,9 +304,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: Many(firstRush)},
       postRun: rushOfMight_postRun(firstRush),
     }),
-    bindAbility({
+    bindExecution({
       id: "rush-of-might-through",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One(idFor("765B")), source: gladiator},
       suppressMs: Fixed(1000.0),
       updateState: rushOfMightThrough_updateState,
@@ -315,7 +315,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     bindAbility({
       id: "sculptor-passion",
       eventKind: ActionEffect,
-      match: {abilityId: One("6854"), source: gladiator},
+      match: {abilityId: One("6854"), source: gladiator, targetIndex: 0},
       postRun: sculptorPassion_postRun,
     }),
     onCast("mighty-smite", {abilityId: One(idFor("7672")), source: gladiator}, tankBuster()),
@@ -349,9 +349,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: Many(rings), source: gladiator},
       postRun: ringOfMight_postRun(rings),
     }),
-    bindAbility({
+    bindExecution({
       id: "curse-reminder",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(rings), source: gladiator},
       suppressMs: Fixed(1000.0),
       postRun: curseReminder_postRun,

@@ -126,3 +126,24 @@ check(
     equal(run.tick(110500.0).alerts, [])
   },
 )
+
+check("aglaia", "names only the primary target at the first Far-flung Fire deadline", () => {
+  let run = pull()
+  let (primary, secondary) = Input.twoTargetRows("73AC", nald, "0012")
+  run.log(91000.0, secondary)->ignore
+  run.log(91100.0, Input.cast("73AB", naldthal, None, None))->ignore
+  run.log(91400.0, primary)->ignore
+  partial(
+    run.tick(91500.0).alerts,
+    [{"messageKey": "lineStackOn", "values": {"player": "First Player"}}],
+  )
+  equal(run.tick(91900.0).alerts, [])
+})
+
+check("aglaia", "keeps the stack generic when only a secondary target is known", () => {
+  let run = pull()
+  let (_, secondary) = Input.twoTargetRows("73AC", nald, "0013")
+  run.log(91000.0, Input.cast("73AB", naldthal, None, None))->ignore
+  run.log(91100.0, secondary)->ignore
+  partial(run.tick(91600.0).alerts, [{"messageKey": "lineStack"}])
+})

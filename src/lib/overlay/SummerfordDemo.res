@@ -58,9 +58,7 @@ let create = scene => {
     visible :=
       presented.visible
       ->Array.concat(emitted->Array.filter(AlertPresentation.canDisplay))
-      ->Array.filter(alert =>
-        elapsedMs < AlertPresentation.dueMs(alert) +. alert.durationMs->Option.getOr(4000.0)
-      )
+      ->Array.filter(AlertPresentation.activeAt(elapsedMs, _))
     emitted->Array.concat(presented.announce)
   }
   {

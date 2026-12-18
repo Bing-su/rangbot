@@ -82,11 +82,6 @@ and start = request => {
         next()
       }
     }
-    let timer = setTimeout(
-      // A silent service failure must not retry a callout that may have played.
-      () => finish(now() >= request.expiresAt ? Expired : Failed, true),
-      Math.min(3000.0, Math.max(0.0, request.expiresAt -. now())),
-    )
     setLanguage(utterance, request.language)
     on(utterance, "start", () => {
       currentUtterance(utterance)->Option.forEach(current => {
@@ -105,6 +100,11 @@ and start = request => {
     })
     on(utterance, "end", () => finish(Ended, false))
     on(utterance, "error", () => finish(Failed, false))
+    let timer = setTimeout(
+      // A silent service failure must not retry a callout that may have played.
+      () => finish(now() >= request.expiresAt ? Expired : Failed, true),
+      Math.min(3000.0, Math.max(0.0, request.expiresAt -. now())),
+    )
     active := Some({request, utterance, timer, started: false})
     speakUtterance(synthesis, utterance)
   } catch {
@@ -163,12 +163,3 @@ let speak = (text, language, options: options) => {
 let available = () => availableService->Option.isSome
 let canPreview = () =>
   available() && active.contents->Option.isNone && pending.contents->Array.length == 0
-
-type api = {
-  available: unit => bool,
-  cancel: unit => unit,
-  cancelOwner: string => unit,
-  canPreview: unit => bool,
-  speak: (string, string, options) => unit,
-}
-let speech: api = {available, cancel, cancelOwner, canPreview, speak}

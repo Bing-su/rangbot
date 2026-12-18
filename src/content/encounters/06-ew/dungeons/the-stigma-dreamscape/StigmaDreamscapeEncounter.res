@@ -118,10 +118,10 @@ let encounter = define({
     }),
     lambdaCast("wheel", One("63B5"), tankBuster()),
     lambdaCast("atomic-flame", One("63B4"), aoe()),
-    bindAbility({
+    bindExecution({
       // Other dragons also appear outside this arena. Only Stigma-4's casts confirm engagement.
       id: "stigma-engaged",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["6435", "6429", "6C4B"]), source: stigma},
       updateState: ({event}: engageContext) => {stigmaActorId: Null.make(event.sourceId)},
     }),

@@ -313,8 +313,11 @@ check(
       equal(run.log(at, shadow).alerts, [])
     })
     partial(run.log(500.0, shadow).alerts, [{"messageKey": "moveToWhite", "dueMs": 500.0}])
-    run.log(600.0, Input.action("B169", boss, None))->ignore
+    let (first, late) = Input.twoTargetRows("B169", boss, "1234")
+    run.log(600.0, first)->ignore
     partial(run.log(700.0, shadow).alerts, [{"messageKey": "moveToWhite", "dueMs": 700.0}])
+    run.log(5700.0, late)->ignore
+    equal(run.log(5800.0, lit).alerts, [])
   },
 )
 

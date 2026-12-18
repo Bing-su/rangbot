@@ -187,7 +187,7 @@ let encounter = define({
       suppressMs: Fixed(1000.0),
       postRun: forgedTrack,
     }),
-    onActionEffect("dutys-edge", {abilityId: One("8AEF"), source: boss}, stack()),
+    onActionEffect("dutys-edge", {abilityId: One("8AEF"), source: boss, targetIndex: 0}, stack()),
     bindAbility({
       id: "half-full",
       eventKind: StartsUsing,

@@ -1,7 +1,7 @@
 open EncounterDefinition
 module Data = NecronExtremeState
 
-type player = {id: option<string>, matches: option<string> => bool, isRole: string => bool}
+type player = ActorView.t
 type world = {player: player}
 type blueMarker = {data0?: string}
 type blueContext = {event: blueMarker, world: world}
@@ -9,7 +9,7 @@ type playerContext = {state: Data.state, world: world, event: targetEvent}
 let initialState = Data.initialState
 
 let tankOrShockwaveTarget = ({event, world}: blueContext) =>
-  world.player.matches(event.data0) || world.player.isRole("tank")
+  world.player.matches(event.data0) || world.player.isRole("tank", None)
 
 let coldGrip = ({event}: Data.castContext): decision<Data.state> => {
   let key = event.abilityId == "AE0A" ? "middleThenEast" : "middleThenWest"
@@ -41,11 +41,25 @@ let grandCross = ({state, event, world}: playerContext): decision<Data.state> =>
     }
   }
 
-let countTower = ({state}: playerContext) => {...state, macabreTowers: state.macabreTowers + 1}
-let personal = ({event, world}: playerContext) => world.player.matches(Some(event.targetId))
-let needsTower = (context: playerContext) => personal(context) && context.state.macabreTowers < 4
-let canSoak = ({state, world}: playerContext) =>
-  state.macabreTowers < 2 || !world.player.isRole("tank")
+type towerHit = {...ActionExecutions.fields, targetId: string}
+type towerContext = {state: Data.state, world: world, event: towerHit}
+let towerKey = (event: towerHit) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
+
+// Only the first three personal hits lead to another tower. Other targets
+// can arrive first and repeated rows must not advance the player's count.
+let needsTower = ({state, world, event}: towerContext) =>
+  world.player.matches(Some(event.targetId)) &&
+  state.macabreReminderHits->Array.length < 3 &&
+  !(state.macabreReminderHits->Array.includes(towerKey(event)))
+
+let countTower = ({state, event}: towerContext) => {
+  ...state,
+  macabreReminderHits: [...state.macabreReminderHits, towerKey(event)],
+}
+
+let canSoak = ({state, world}: towerContext) =>
+  state.macabreReminderHits->Array.length < 2 || ActorView.isKnownNonTank(world.player)
 
 let rules =
   [
@@ -120,17 +134,11 @@ let rules =
     ),
     onCast("mass-macabre", {abilityId: One("AE33")}, callout("towerPreposition", ~options=info)),
     bindAbility({
-      id: "mass-macabre-counter",
-      eventKind: ActionEffect,
-      match: {abilityId: One("AF13")},
-      condition: personal,
-      updateState: countTower,
-    }),
-    bindAbility({
       id: "mass-macabre-next",
       eventKind: ActionEffect,
       match: {abilityId: One("AF13")},
       condition: needsTower,
+      updateState: countTower,
       delayMs: Fixed(4000.0),
       guard: canSoak,
       alert: authoredAlert("soakNextTower"),

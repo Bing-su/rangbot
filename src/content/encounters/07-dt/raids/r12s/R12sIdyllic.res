@@ -292,9 +292,9 @@ let visionFourPairs_postRun = ({state, world}: context) =>
 let matchesClone = (world: Fight.world, sourceId, expected) =>
   expected->Null.toOption->Option.mapOr(false, world.actor(Some(sourceId)).matches)
 
-let temporalEight_rule = Instanced.abilityDecision({
+let temporalEight_rule = Instanced.executionDecision({
   id: "temporal-eight",
-  eventKind: ActionEffect,
+  eventKind: ActionExecution,
   match: {abilityId: One("B51D"), source: "Lindschrat"},
   condition: ({state, event, world}: context) =>
     matchesClone(world, event.sourceId, state.idyllic.actors.ew) ||
@@ -353,15 +353,15 @@ let visionEightCleaves_postRun = ({state}: context): Rules.result =>
   })
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "idyllic-vision-progress",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["BE95", "B4F2", "B51C", "B4EC"]), source: "Lindwurm"},
     updateState: idyllicVisionProgress_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "idyllic-final-vision-progress",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B51E"), source: "Lindschrat"},
     updateState: idyllicFinalVisionProgress_updateState,
   }),
@@ -384,9 +384,9 @@ let rules = [
     updateState: idyllicActors_updateState,
     postRun: idyllicActors_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "vision-four-pairs",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["B519", "B517"]), source: "Lindschrat"},
     condition: visionFourPairs_condition,
     suppressMs: Fixed(1000.0),
@@ -401,17 +401,17 @@ let rules = [
     updateState: temporalSeven_updateState,
     postRun: temporalSeven_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "vision-six-stacks",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("BBE2"), source: "Lindwurm"},
     condition: visionSixStacks_condition,
     suppressMs: Fixed(1000.0),
     postRun: visionSixStacks_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "vision-eight-cleaves",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("BE5D"), source: "Lindwurm"},
     condition: visionEightCleaves_condition,
     postRun: visionEightCleaves_postRun,

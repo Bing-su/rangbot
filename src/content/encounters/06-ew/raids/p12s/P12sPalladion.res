@@ -142,9 +142,9 @@ let rules = [
     match: {npcNameId: One("12378")},
     updateState: rememberClone,
   }),
-  bindAbility({
+  bindExecution({
     id: "palladion-jumps",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("82F3"), source: athena},
     condition: waitingForJumps,
     updateState: startJumps,

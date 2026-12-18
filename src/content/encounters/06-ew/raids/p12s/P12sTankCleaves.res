@@ -24,7 +24,7 @@ let warnFirstCleaves = ({state, event, world}: context): decision<state> => {
   {state: {...state, glaukopis}, alerts: [alert]}
 }
 
-let secondCleave: castMatch = {abilityId: One("82FD"), source: athena}
+let secondCleave: executionMatch = {abilityId: One("82FD"), source: athena}
 let awaitingSecond = ({state}: context) =>
   state.glaukopis
   ->Null.toOption
@@ -106,7 +106,7 @@ let rules = [
   bindAbility({
     id: "glaukopis-second",
     eventKind: ActionEffect,
-    match: secondCleave,
+    match: asCastMatch(secondCleave),
     updateState: rememberSecond,
   }),
   bindMarkerObserver({

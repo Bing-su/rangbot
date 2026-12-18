@@ -23,7 +23,7 @@ let sableKey = (event: sable) =>
   ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
 let sableThread = ({state, event, world}: sableContext): decision<state> => {
-  let count = state.sableExecutions->Array.length == 0 ? 6.0 : 7.0
+  let count = state.sableCount == 1 ? 6.0 : 7.0
   let values = dict{"count": Numeric(count)}
   let key = if world.player.matches(event.targetId) {
     "lineStackOnYou"
@@ -34,7 +34,7 @@ let sableThread = ({state, event, world}: sableContext): decision<state> => {
     "lineStack"
   }
   {
-    state: {...state, sableExecutions: state.sableExecutions->Array.concat([sableKey(event)])},
+    state: {...state, pendingSable: Null.null},
     alerts: [authoredAlert(key)->withValues(values)],
   }
 }
@@ -122,12 +122,27 @@ let encounter = define({
     cue("big-bang-cue", "fight/opening/big-bang-1581", authoredAlert("global.spread")),
     cue("big-crunch-cue", "fight/opening/big-crunch-2880", authoredAlert("global.spread")),
     onGainsEffect("abyssal-nox", {effectId: One("6E9")}, callout("healToFull"), ~suppressMs=5000.0),
+    bindExecution({
+      id: "sable-thread-start",
+      eventKind: ActionExecution,
+      match: {abilityId: One("8AEF"), source: boss},
+      updateState: ({state, event}: sableContext) => {
+        ...state,
+        sableCount: state.sableCount + 1,
+        pendingSable: Null.make(sableKey(event)),
+      },
+    }),
+    bindExecution({
+      id: "sable-thread-damage",
+      eventKind: ActionExecution,
+      match: {abilityId: One("8B38"), source: boss},
+      updateState: ({state}: Data.context) => {...state, pendingSable: Null.null},
+    }),
     bindAbility({
       id: "sable-thread",
       eventKind: ActionEffect,
-      match: {abilityId: One("8AEF"), source: boss},
-      condition: ({state, event}: sableContext) =>
-        !(state.sableExecutions->Array.includes(sableKey(event))),
+      match: {abilityId: One("8AEF"), source: boss, targetIndex: 0},
+      condition: ({state, event}: sableContext) => state.pendingSable == Null.make(sableKey(event)),
       postRun: sableThread,
     }),
     bindMarker({
@@ -148,9 +163,9 @@ let encounter = define({
           : [authoredAlert("tankBusters", ~options=info)],
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "dark-matter-cleanup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8B84"), source: boss},
       suppressMs: Fixed(5000.0),
       updateState: ({state}: Data.context) => {

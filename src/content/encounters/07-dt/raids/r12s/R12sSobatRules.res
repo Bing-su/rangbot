@@ -67,9 +67,9 @@ let rules = [
     postRun: doubleSobatTurn_postRun,
   }),
   snakingKick,
-  bindAbility({
+  bindExecution({
     id: "grotesquerie-turn",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B4EA"), source: "Lindwurm"},
     suppressMs: Fixed(9999000.0),
     postRun: grotesquerieTurn_postRun,

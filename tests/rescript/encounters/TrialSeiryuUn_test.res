@@ -226,3 +226,16 @@ check("seiryu-un", "only player marks count toward the four Serpent Ascending as
   partial(run.log(500.0, marker("10000005")).alerts, [{"messageKey": "getSupportTower"}])
   equal(run.log(600.0, marker(player.id)).alerts, [])
 })
+
+check(
+  "seiryu-un",
+  "keeps the personal swap without a contradictory warning when job is unknown",
+  () => {
+    let run = driver(~job=0.0, ())
+    partial(
+      run.log(100.0, Input.cast("ABC9", boss, Some(player), None)).alerts,
+      [{"messageKey": "tankSwap"}],
+    )
+    equal(run.tick(3100.0).alerts, [])
+  },
+)

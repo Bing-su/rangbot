@@ -252,7 +252,7 @@ check(
   "r12s-slaughtershed",
   "rearms the same immunity and sequence rules across three Slaughtershed occurrences",
   () => {
-    let rounds = Array.fromInitializer(~length=Int.fromFloat(3.0), ordinal => {
+    let rounds = Array.fromInitializer(~length=3, ordinal => {
       let round = Int.toFloat(ordinal)
 
       let at = round *. 29000.0
@@ -369,4 +369,25 @@ check(
       equal(current.contentFailures, [])
     },
   )
+)
+
+check(
+  "r12s-slaughtershed",
+  "a late knockback target cannot restore a consumed plan or repeat immunity",
+  () => {
+    let (first, late) = Input.twoTargetRows("B4CC", boss, "0201")
+    let run = Driver.runEncounter(
+      EncounterCompiler.unknown(registration.encounter),
+      beginning,
+      Some("r12s"),
+      uptime(true),
+    )
+    run.log(100.0, first)->ignore
+    run.log(300.0, action("B4CF"))->ignore
+    run.log(1200.0, late)->ignore
+    partial(run.session.sharedState, {"slaughterDodge": Null.null})
+    equal(run.log(1300.0, action("B4D4")).alerts, [])
+    partial(run.tick(11600.0).alerts, [{"messageKey": "global.knockback"}])
+    equal(run.tick(12700.0).alerts, [])
+  },
 )

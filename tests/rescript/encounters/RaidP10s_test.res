@@ -54,6 +54,19 @@ check(
   },
 )
 
+check("p10s", "a later target of the previous spread cannot consume the next Bonds plan", () => {
+  let run = pull()
+  let hit = index =>
+    Input.action("82A2", boss, Some({actionSequence: "0042", targetIndex: index, targetCount: 8.0}))
+  run.log(114800.0, Input.cast("82A1", boss, None, None))->ignore
+  run.log(145800.0, hit(0.0))->ignore
+  run.log(177000.0, Input.cast("82A1", boss, None, None))->ignore
+  run.log(203900.0, Input.gain("DDE", boss, me, Some("00"), Some(23.0)))->ignore
+  run.log(203900.0, Input.gain("DDF", boss, other, Some("00"), Some(20.0)))->ignore
+  run.log(204000.0, hit(1.0))->ignore
+  partial(run.tick(218900.0).alerts, [{"messageKey": "partnersThenSpread"}])
+})
+
 check("p10s", "skips a resolved follow-up if the first Bonds impact row is absent", () => {
   let run = pull()
   run.log(114800.0, Input.cast("82A1", boss, None, None))->ignore

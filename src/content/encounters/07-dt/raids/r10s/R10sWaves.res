@@ -44,9 +44,9 @@ let sickSwell_postRun = ({event, state}: context): decision<state> => {
 }
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "wave-end",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B5CE"), source: "Deep Blue"},
     updateState: waveEnd_updateState,
   }),

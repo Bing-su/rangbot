@@ -141,3 +141,15 @@ verify("reads a replica position arriving during the collection delay", () => {
   ])
   partial(result.session.alerts, [{"messageKey": "midnightCombo", "values": {"safe": "Cardinals"}}])
 })
+
+verify("does not repeat Midnight's second burst when a late target follows suppression", () => {
+  let (first, late) = Input.twoTargetRows("962B", Raid.boss, "01FA")
+  let result = run([
+    line(100.0, cast("9AB9")),
+    line(200.0, cast("962B")),
+    pause(400.0),
+    line(2000.0, first),
+  ])
+  partial(result.session.alerts, [{"messageKey": "starMechanicspread"}])
+  equal(result.log(3100.0, late).alerts, [])
+})

@@ -1,6 +1,5 @@
 type alert = SessionFrame.alert
 
-let dueMs = (alert: alert) => alert.dueMs
 let messageKey = (alert: alert) => alert.messageKey
 let speechKey = (alert: alert) => alert.speechKey
 
@@ -20,6 +19,11 @@ type severityOrder = {alarm: int, alert: int, info: int}
 
 let severityOrder = {alarm: 0, alert: 1, info: 2}
 
+let defaultDurationMs = 4000.0
+let duration = (alert: alert) => alert.durationMs->Option.getOr(defaultDurationMs)
+let remainingMs = (elapsedMs, alert) => duration(alert) -. (elapsedMs -. alert.dueMs)
+let activeAt = (elapsedMs, alert) => remainingMs(elapsedMs, alert) > 0.0
+
 let canDisplay = (alert: alert) => alert.display != Some(false)
 
 let updateAnnouncement = (announcements, id, alert, operation) => {
@@ -33,13 +37,20 @@ let updateAnnouncement = (announcements, id, alert, operation) => {
     announcements
     ->Map.get(id)
     ->Option.forEach(queued => {
-      // Speak the latest text while keeping the first announcement's expiry and audio.
+      // A silent correction can shorten the audio window, but cannot revive expired speech.
       let text = switch speechKey(queued) {
       | Some(key) if key == messageKey(queued) => Some(messageKey(alert))
       | text => text
       }
       // The engine also attaches fields outside the presentation contract.
-      let updated = {...alert, dueMs: queued.dueMs, speechKey: ?text, sound: ?queued.sound}
+      let durationMs = min(duration(queued), remainingMs(queued.dueMs, alert))
+      let updated = {
+        ...alert,
+        dueMs: queued.dueMs,
+        durationMs,
+        speechKey: ?text,
+        sound: ?queued.sound,
+      }
       announcements->Map.set(id, updated)
     })
   }

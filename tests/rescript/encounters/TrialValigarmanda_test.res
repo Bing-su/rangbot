@@ -202,8 +202,11 @@ check(
   () => {
     let run = driver()
     run.log(100.0, Input.cast("95C2", boss, None, None))->ignore
+    let (storm, late) = Input.twoTargetRows("8D43", boss, "1234")
+    run.log(150.0, storm)->ignore
     run.log(200.0, sphere("40000012", "87.5", ()))->ignore
     run.log(300.0, Input.cast("8D41", boss, None, None))->ignore
+    run.log(350.0, late)->ignore
     partial(
       run.log(400.0, sphere("40000013", "87.5", ())).alerts,
       [{"messageKey": "dodgeStarLines", "dueMs": 400.0}],
@@ -251,5 +254,16 @@ check(
     run.log(22000.0, Input.cast("8D65", boss, None, None))->ignore
     run.log(23000.0, wipe)->ignore
     equal(run.tick(45000.0).alerts, [])
+  },
+)
+
+check(
+  "valigarmanda",
+  "calamitous-cry-stack names only the primary target even when it arrives last",
+  () => {
+    let run = driver()
+    let (primary, secondary) = Input.twoTargetRows("87A2", boss, "1010")
+    equal(run.log(1000.0, secondary).alerts, [])
+    partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
   },
 )

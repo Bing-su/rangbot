@@ -4,7 +4,8 @@ type lane = | @as("north") North | @as("middle") Middle | @as("south") South
 type target = {id: string, name: string}
 type state = {
   phase: phase,
-  sableExecutions: array<string>,
+  sableCount: int,
+  pendingSable: Null.t<string>,
   blasts: dict<CompassGeometry.point>,
   blastWave: int,
   busters: array<string>,
@@ -22,7 +23,8 @@ type castContext = {state: state, event: cast}
 let boss = "Zeromus"
 let initialState = () => {
   phase: OnePhase,
-  sableExecutions: [],
+  sableCount: 0,
+  pendingSable: Null.null,
   blasts: Dict.make(),
   blastWave: 0,
   busters: [],

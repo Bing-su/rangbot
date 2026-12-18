@@ -52,7 +52,7 @@ let warnMustard = ({state, world}: context): decision<state> => {
   }
 }
 
-let mustardDamage: castMatch = {abilityId: Many(["961F", "9620"]), source: "Wicked Thunder"}
+let mustardDamage: executionMatch = {abilityId: Many(["961F", "9620"]), source: "Wicked Thunder"}
 
 let registerMustard = ({state, event}: context) => {
   let action = (event :> ActionExecutions.fields)
@@ -208,7 +208,7 @@ let rules = [
   bindAbility({
     id: "mustard-collect",
     eventKind: ActionEffect,
-    match: mustardDamage,
+    match: asCastMatch(mustardDamage),
     updateState: collectMustard,
   }),
   bindExecution({
@@ -273,9 +273,9 @@ let rules = [
     {abilityId: Many(["95F9", "95FA", "95FB"]), source: "Wicked Thunder"},
     bigAoe(),
   ),
-  bindAbility({
+  bindExecution({
     id: "sword-quiver-safe",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["95F9", "95FA", "95FB"]), source: "Wicked Thunder"},
     postRun: warnSword,
   }),

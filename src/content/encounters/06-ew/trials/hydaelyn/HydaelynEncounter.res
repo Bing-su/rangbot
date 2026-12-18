@@ -42,9 +42,9 @@ let encounter = define({
   initialState: resetCrystal,
   triggers: [
     cast("radiance", Many(["65D7", "65D8", "65D0"]), aoe()),
-    bindAbility({
+    bindExecution({
       id: "crystallize",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["659C", "659E"]), source},
       suppressMs: Fixed(1000.0),
       postRun: ({event}: crystalContext) => {
@@ -79,9 +79,9 @@ let encounter = define({
         resolveMantle(state, event.count == "1B5" ? GetIn : GetOut),
     }),
     cast("mousas-scorn", One("65D6"), sharedTankBuster()),
-    bindAbility({
+    bindExecution({
       id: "exodus",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("65BB"), source},
       delayMs: Fixed(5000.0),
       task: {policy: KeepPending},

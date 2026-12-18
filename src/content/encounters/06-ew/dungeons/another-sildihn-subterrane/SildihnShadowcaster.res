@@ -305,9 +305,9 @@ let rules = (idFor: CriterionActions.idFor) => [
     callout("firstCut"),
     ~condition=fifthBrandFirstCut_condition,
   ),
-  bindAbility({
+  bindExecution({
     id: "fifth-brand-wave",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One(idFor("74BB")), source: infernBrand},
     condition: fifthBrandWave_condition,
     suppressMs: Fixed(1000.0),

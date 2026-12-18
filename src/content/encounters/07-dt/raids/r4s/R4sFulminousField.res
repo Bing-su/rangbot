@@ -13,7 +13,7 @@ let warnSpread = ({state, event}: context): decision<state> =>
     {state: {...state, fieldHits}, alerts}
   }
 
-let conductionHit: castMatch = {abilityId: One("98CE"), source: boss}
+let conductionHit: executionMatch = {abilityId: One("98CE"), source: boss}
 
 // Open a packet once per helper execution. Later victims can only fill that packet.
 let registerPacket = ({state, event, world}: context) =>
@@ -89,7 +89,7 @@ let rules = [
   bindAbility({
     id: "conduction-collect",
     eventKind: ActionEffect,
-    match: conductionHit,
+    match: asCastMatch(conductionHit),
     updateState: rememberVictim,
   }),
 ]

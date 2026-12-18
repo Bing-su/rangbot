@@ -72,18 +72,18 @@ let encounter = define({
         {...state, breath: {...state.breath, heads}}
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "opening-centering",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("6485"), source: ladon, phase: "ladon/first"},
       updateState: ({nowMs, state}: stateTime) => {
         ...state,
         breath: {...state.breath, openingCenterAtMs: Null.make(nowMs)},
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "pyric-breath",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("6485"), source: ladon},
       delayMs: Fixed(2000.0),
       suppressMs: Fixed(5000.0),

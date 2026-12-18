@@ -83,3 +83,12 @@ check("hydaelyn", "cancels the delayed Exodus raidwide at a wipe", () => {
   driver.tick(5100.0)->ignore
   equal(driver.alerts, [])
 })
+
+check("hydaelyn", "late Exodus rows cannot schedule a second raidwide", () => {
+  let {driver} = setup()
+  let (first, second) = Input.twoTargetRows("65BB", boss, "89")
+  driver.log(100.0, second)->ignore
+  equal(driver.tick(5100.0).alerts->Array.length, 1)
+  driver.log(5200.0, first)->ignore
+  equal(driver.tick(10200.0).alerts, [])
+})

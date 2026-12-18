@@ -157,9 +157,9 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={...info, durationMs: 7000.0})]}
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "coil",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["B11B", "B11C"]), source: boss},
       delayMs: Fixed(3000.0),
       task: phaseTwoCancellation,

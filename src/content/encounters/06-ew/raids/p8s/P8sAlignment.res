@@ -139,9 +139,9 @@ let rules = [
     match: {effectId: One("9F8"), count: Many(firstEffects.keys)},
     postRun: warnFirst,
   }),
-  bindAbility({
+  bindExecution({
     id: "alignment-second",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(shownEffects.keys), source},
     suppressMs: Fixed(8000.0),
     postRun: warnSecond,

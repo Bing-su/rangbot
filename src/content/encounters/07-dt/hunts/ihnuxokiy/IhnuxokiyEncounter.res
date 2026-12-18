@@ -25,9 +25,9 @@ let encounter = HuntCasts.encounter(
       One("9B5D"),
       callout("global.getBehind", ~options={durationMs: 8000.0}),
     ),
-    bindAbility({
+    bindExecution({
       id: "stock",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["9B62", "9B63"]), source},
       updateState: ({state, event}: abilityContext) => {
         ...state,

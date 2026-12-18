@@ -210,11 +210,12 @@ checkAsync("matches the current diagnostic request and removes the response list
 let input = () => {
   let transport = install()
   let received = []
-  let stop = Host.listenInput(
-    event => received->Array.push(Replay.raw(event))->ignore,
-    () => (),
-    () => true,
-  )
+  let stop = Host.listenInput({
+    receive: event => received->Array.push(Replay.raw(event))->ignore,
+    onConnecting: () => (),
+    startRequest: () => true,
+    acceptsSource: (_, _) => true,
+  })
   (transport.target, received, stop)
 }
 let last = values => values->Array.at(-1)
@@ -340,6 +341,7 @@ check("releases rejected and replaced surface buffers exactly once", () => {
   let replacement = makeBuffer(5760000)
   deliverBuffer(transport.target, invalid)
   deliverBuffer(transport.target, first)
+  deliverBuffer(transport.target, first)
   deliverBuffer(transport.target, replacement)
   equal(failures.contents, 1)
   equal(received->Array.length, 2)
@@ -372,4 +374,29 @@ check("continues releasing the other surfaces when a native release fails", () =
   equal(releases.contents, 2)
   equal(failures.contents, 1)
   equal(transport.removed.contents, 2)
+})
+
+check("releases a rejected replacement without invalidating the last accepted buffer", () => {
+  let released = []
+  let transport = install(~releaseBuffer=buffer => released->Array.push(buffer), ())
+  let failures = ref(0)
+  let first = makeBuffer(5760000)
+  let rejected = makeBuffer(5760000)
+  let stop = Host.connectSurfaces(
+    (_, buffer) => {
+      if buffer === rejected {
+        JsError.throwWithMessage("Cannot acquire replacement")
+      }
+    },
+    (_, _, _, _) => (),
+    () => failures := failures.contents + 1,
+  )
+  deliverBuffer(transport.target, first)
+  deliverBuffer(transport.target, rejected)
+  equal(failures.contents, 1)
+  equal(released->Array.length, 1)
+  equal(at(released, 0) === rejected, true)
+  stop()
+  equal(released->Array.length, 2)
+  equal(at(released, 1) === first, true)
 })

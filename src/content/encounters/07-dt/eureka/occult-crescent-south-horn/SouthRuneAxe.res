@@ -209,9 +209,9 @@ let magitaurRuneSecondReminder_postRun = ({state, nowMs, world}: context): Rules
   }
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "magitaur-rune-axe",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: "Magitaur", abilityId: One("A24F")},
     suppressMs: Fixed(1000.0),
     updateState: magitaurRuneAxe_updateState,
@@ -229,9 +229,9 @@ let rules = [
     match: {markerId: Many([bigMark, smallMark])},
     postRun: magitaurRuinousRuneMarks_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "magitaur-rune-lanceblow-preview",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: "Magitaur", abilityId: One("A251")},
     suppressMs: Fixed(1000.0),
     postRun: magitaurRuneLanceblowPreview_postRun,
@@ -242,9 +242,9 @@ let rules = [
     match: {source: "Magitaur", abilityId: One("A250")},
     postRun: magitaurRuneSmallHits_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "magitaur-rune-second-reminder",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: "Magitaur", abilityId: Many(["A24D", "A24E"])},
     postRun: magitaurRuneSecondReminder_postRun,
   }),

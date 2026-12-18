@@ -9,7 +9,7 @@ external authored: string = "default"
 external copyFields: (dict<unit>, dict<array<string>>) => dict<array<string>> = "assign"
 
 let phases = Source.phases(authored)
-let (rows, diagnostics) = Source.parseEvents("dancing_mad.txt", source)
+let {Source.rows: rows, diagnostics} = Source.parseEvents("dancing_mad.txt", source)
 let nativeEntryTimes = Set.fromArray([
   0.0,
   197500.0,

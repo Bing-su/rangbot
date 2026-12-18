@@ -14,9 +14,9 @@ let enter = () => {
 }
 check("p7n", "retains each original source block and the two precast routes between blocks", () => {
   let document = readDocument(authored)
-  let parsed = TimelineSourceParity.parse({path: "p7n.txt", source})
+  let parsed = TimelineSourceParity.parseEvents("p7n.txt", source)
   equal(parsed.diagnostics, [])
-  let rows = parsed.rows->Array.filter(row => row.kind == "event")
+  let rows = parsed.rows
   [
     ("fight/opening", 0.0, 400000.0),
     ("fight/forbidden-fruit", 400000.0, 1000000.0),
@@ -46,7 +46,7 @@ check("p7n", "retains each original source block and the two precast routes betw
       rows
       ->Array.filter(
         ({jump}) =>
-          jump->Option.map(jump => jump.TimelineSourceParity.target) == Some(Replay.raw(target)),
+          jump->Option.map(jump => jump.TimelineParser.target) == Some(TimelineParser.Time(target)),
       )
       ->Array.map(
         row => {

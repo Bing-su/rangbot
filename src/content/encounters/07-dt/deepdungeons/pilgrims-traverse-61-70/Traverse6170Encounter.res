@@ -57,9 +57,9 @@ let collectSwipe = ({event, state}: swipeContext): decision<state> => {
 }
 
 let followup = (id, abilityId, firstId, firstKey, secondKey, durationMs) =>
-  bindAbility({
+  bindExecution({
     id,
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId, source},
     postRun: ({event}: castContext) => {
       let key = event.abilityId == firstId ? firstKey : secondKey
@@ -128,9 +128,9 @@ let encounter = TraverseFloor.restarting(
     followup("eye-direction", eye, "A99A", "dodgeClockwise", "dodgeCounterclockwise", 20000.0),
     cast("disorienting-groan", One("A9A7"), knockback()),
     cast("2000-mina-swing", One("A9A5"), callout("global.getOut")),
-    bindAbility({
+    bindExecution({
       id: "octuple-swipe-cleanup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("A9A9"), source},
       updateState: _ => initialState(),
     }),

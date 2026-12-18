@@ -100,7 +100,9 @@ let promathiaPlatformDriver = () => {
       "job": 24.0,
     }),
   )->ignore
-  let first = run.request(Some(run.log(100.0, Input.action("C4A7", promathia, None))))
+  let (primary, secondary) = Input.twoTargetRows("C4A7", promathia, "0010")
+  let first = run.request(Some(run.log(100.0, secondary)))
+  equal(run.log(110.0, primary).positionRequests, [])
   run.reply(
     150.0,
     first,
@@ -203,7 +205,7 @@ check(
     let run = driver()
     let boss: Input.actor = {id: "40000001", name: "Shantotto the Demon"}
     run.log(100.0, Input.cast("C418", boss, None, None))->ignore
-    for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(4.0) - 1 {
+    for roundIndex in 0 to 4 - 1 {
       let index = Int.toFloat(roundIndex)
       run.log(
         200.0 +. index *. 1000.0,
@@ -212,7 +214,7 @@ check(
     }
     run.log(5000.0, Input.action("C41B", boss, None))->ignore
     run.log(10000.0, Input.cast("C418", boss, None, None))->ignore
-    for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(6.0) - 1 {
+    for roundIndex in 0 to 6 - 1 {
       let index = Int.toFloat(roundIndex)
       let ability = index == 0.0 ? "C419" : "C41A"
       run.log(11000.0 +. index *. 2000.0, Input.cast(ability, boss, None, None))->ignore
@@ -421,9 +423,12 @@ check("windurst-third-walk", "keeps Penance active until five seconds after the 
   let boss: Input.actor = {id: "40000001", name: "Promathia"}
   let link: Input.actor = {id: "40000002", name: "Link Of Promathia"}
   run.log(100.0, Input.cast("C49C", link, None, None))->ignore
-  run.log(200.0, Input.action("C492", boss, None))->ignore
+  let (primary, secondary) = Input.twoTargetRows("C492", boss, "0011")
+  run.log(200.0, primary)->ignore
+  run.log(210.0, secondary)->ignore
   run.log(5000.0, Input.action("C49C", link, None))->ignore
   partial(run.tick(6200.0).alerts, [{"messageKey": "bastionLasers"}])
+  equal(run.tick(6210.0).alerts, [])
   run.tick(10000.0)->ignore
   run.log(12000.0, Input.action("C492", boss, None))->ignore
   partial(run.tick(18000.0).alerts, [{"messageKey": "bastion"}])
@@ -522,3 +527,40 @@ check(
     )
   })
 )
+
+check("windurst-third-walk", "the explosion closes a delayed Wheel before its reminder", () => {
+  let run = driver()
+  let boss: Input.actor = {id: "40000001", name: "Promathia"}
+  run.log(100.0, Input.action("C491", boss, None))->ignore
+  run.log(6100.0, Input.action("C493", boss, None))->ignore
+  equal(run.tick(6100.0).alerts, [])
+})
+
+check("windurst-third-walk", "a missed Blessing hit cannot direct the next Bastion", () => {
+  let run = driver()
+  let boss: Input.actor = {id: "40000001", name: "Promathia"}
+  run.log(100.0, Input.cast("C491", boss, None, None))->ignore
+  run.log(200.0, Input.action("C491", boss, None))->ignore
+  run.log(300.0, Input.cast("C497", boss, None, None))->ignore
+  partial(run.tick(6200.0).alerts, [{"messageKey": "wheelRight"}])
+  run.log(10900.0, Input.action("C493", boss, None))->ignore
+  run.log(13800.0, Input.action("C492", boss, None))->ignore
+  partial(run.tick(19800.0).alerts, [{"messageKey": "bastion"}])
+})
+
+check("windurst-third-walk", "an older Blessing cleanup preserves the new safe side", () => {
+  let run = driver()
+  run.log(1000.0, Input.action("C491", promathia, None))->ignore
+  run.log(1500.0, Input.action("C496", promathia, None))->ignore
+  run.log(4000.0, Input.cast("C497", promathia, None, None))->ignore
+  partial(run.tick(7000.0).alerts, [{"messageKey": "wheelRight"}])
+})
+
+check("windurst-third-walk", "an older Penance cleanup preserves the new lasers", () => {
+  let run = driver()
+  let link: Input.actor = {id: "40000002", name: "Link Of Promathia"}
+  run.log(1000.0, Input.action("C491", promathia, None))->ignore
+  run.log(1500.0, Input.action("C49C", link, None))->ignore
+  run.log(4000.0, Input.cast("C49C", link, None, None))->ignore
+  partial(run.tick(7000.0).alerts, [{"messageKey": "wheelLasers"}])
+})

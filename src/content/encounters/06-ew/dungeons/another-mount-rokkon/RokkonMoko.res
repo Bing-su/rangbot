@@ -159,9 +159,9 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
       match: {effectId: One("B9A"), count: Many(counts)},
       postRun: tripleKasumi_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "triple-kasumi-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(hits.keys), source: boss},
       suppressMs: Fixed(1000.0),
       postRun: tripleKasumiFollowup_postRun(hits),
@@ -187,9 +187,9 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
       suppressMs: Fixed(1000.0),
       postRun: mokoInvocation_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "moko-invocation-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many([idFor("85DC"), idFor("85DD")])},
       suppressMs: Fixed(1000.0),
       postRun: mokoInvocationFollowup_postRun,

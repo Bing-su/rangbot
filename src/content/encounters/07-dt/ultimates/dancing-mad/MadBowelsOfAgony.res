@@ -220,24 +220,24 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: boaElementResolution_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "boa-next-long-crystal",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: chaos, abilityId: Many(["BAF3", "BAF6"])},
     condition: boaNextLongCrystal_condition,
     suppressMs: Fixed(100000.0),
     postRun: boaNextLongCrystal_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "boa-shockwave-complete",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: chaos, abilityId: One("BAFF")},
     condition: inP3,
     updateState: boaShockwaveComplete_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "boa-next-wind",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: chaos, abilityId: Many(["BAF3", "BAF6"])},
     condition: boaNextWind_condition,
     suppressMs: Fixed(100000.0),

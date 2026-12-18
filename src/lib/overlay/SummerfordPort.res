@@ -3,7 +3,6 @@ type options = OverlayModel.options
 type catalogs = ContentCatalog.catalogs
 type catalog = OverlayModel.catalog
 type numberFormat = OverlayModel.numberFormat
-type alert = OverlayModel.alert
 
 @scope("Intl") @new external createNumberFormat: string => numberFormat = "NumberFormat"
 
@@ -14,9 +13,7 @@ let openPainter = PreviewPainter.openPainter
 let owner = "summerford-demo"
 
 let announce = (alerts, catalog, language, elapsedMs, speechEnabled, soundEnabled, failed) => {
-  let remaining = (alert: alert) =>
-    TrainingPlayback.alertRemaining(elapsedMs, alert.dueMs, alert.durationMs)
-  let active = alerts->Array.filter(alert => remaining(alert) > 0.0)
+  let active = alerts->Array.filter(AlertPresentation.activeAt(elapsedMs, _))
   if speechEnabled {
     active->Array.forEach(alert =>
       alert.speechKey->Option.forEach(key => {
@@ -32,7 +29,7 @@ let announce = (alerts, catalog, language, elapsedMs, speechEnabled, soundEnable
             language,
             {
               owner: Some(owner),
-              expiresAt: now() +. remaining(alert),
+              expiresAt: now() +. AlertPresentation.remainingMs(elapsedMs, alert),
               onError: failed,
             },
           )

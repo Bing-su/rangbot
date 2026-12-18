@@ -222,9 +222,9 @@ let rules = [
     eventKind: HeadMarker,
     postRun: marker,
   }),
-  bindAbility({
+  bindExecution({
     id: "pathogenic-cells-counter",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7865"), source},
     suppressMs: Fixed(1000.0),
     postRun: countCells,

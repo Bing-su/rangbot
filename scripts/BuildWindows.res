@@ -22,18 +22,13 @@ let readPayload = (build, web, webViewPackage) => {
     ("LICENSE.md", read(join(root, "LICENSE.md"))),
   ])
   // Keep the native SDK layout used by the plugin.
-  ["win-x64", "win-x86", "win-arm64"]->Array.forEach(platform => {
-    let name = "runtimes/" ++ platform ++ "/native/WebView2Loader.dll"
-    files->Map.set(name, read(join(build, name)))
-  })
+  nativeLoaders->Array.forEach(name => files->Map.set(name, read(join(build, name))))
   addFiles(files, web, "web")
-  if !(files->Map.has("web/index.html")) {
-    JsError.throwWithMessage("Missing web application.")
-  }
   addFiles(files, join(root, "docs/licenses"), "licenses")
   ["LICENSE.txt", "NOTICE.txt"]->Array.forEach(name =>
     files->Map.set("licenses/webview2-" ++ name, read(join(webViewPackage, name)))
   )
+  requirePayload(files)
   files
 }
 

@@ -17,7 +17,7 @@ type ordealContext = {
   query: option<Evidence.outcome>,
 }
 
-let ordealMatch: castMatch = {abilityId: One("80E9"), source: Data.boss}
+let ordealMatch: executionMatch = {abilityId: One("80E9"), source: Data.boss}
 // Match the timeline's default sync allowance around the predicted end of the cast.
 let impactAllowanceMs = 2500.0
 let clockwise = "00020001"
@@ -142,7 +142,7 @@ let rules = [
   bindPositionCast({
     id: "ordeal-of-purgation",
     eventKind: StartsUsing,
-    match: ordealMatch,
+    match: asCastMatch(ordealMatch),
     updateState: ({nowMs, event, state}: ordealContext) => {
       ...state,
       ordeal: state.ordeal + 1,

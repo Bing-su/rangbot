@@ -2,35 +2,37 @@ open EncounterDefinition
 module Data = JeunoState
 
 type snapshot = {heading: CompassGeometry.logCoordinate}
-type breathEvent = {sourceSnapshot: snapshot}
+type breathStart = {state: Data.state, event: ActionExecutions.fields}
+type breathEvent = {...ActionExecutions.fields, sourceSnapshot: snapshot}
 type breathContext = {state: Data.state, event: breathEvent}
 
 let boss = "Fafnir The Forgotten"
 let cast = castFrom(boss)
-let directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+
+let breathMatch: executionMatch = {source: boss, abilityId: One("9F6E")}
+let clearBreath = (state: Data.state) => {...state, breath: Null.null}
 
 let captureBreath = ({state, event}: breathContext): decision<Data.state> => {
-  // The action snapshot has the new heading. The cast can retain the previous one.
-  switch event.sourceSnapshot.heading {
-  | CompassGeometry.Blank(_) => {
-      state: {...state, dragonBreathDirection: Null.null},
-      diagnostic: InsufficientEvidence,
+  // Only the action snapshot has the new heading. A second target may fill a blank.
+  switch state.breath->Null.toOption {
+  | Some(breath)
+    if breath.direction == Null.null &&
+      breath.key == ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields)) =>
+    switch event.sourceSnapshot.heading {
+    | CompassGeometry.Blank(_) => {diagnostic: InsufficientEvidence}
+    | Measured(heading) =>
+      let safe = CompassGeometry.direction8(CompassGeometry.headingBearingRadians(heading))
+      {state: {...state, breath: Null.make({...breath, direction: Null.make(safe)})}}
     }
-  | Measured(heading) =>
-    let direction = Math.round(4.0 -. 4.0 *. heading /. Math.Constants.pi)
-    let index = Float.mod(Float.mod(direction, 8.0) +. 8.0, 8.0)
-    let safe = if index >= 0.0 && index < 8.0 {
-      directions->Array.get(Float.toInt(index))->Null.fromOption
-    } else {
-      Null.null
-    }
-    {state: {...state, dragonBreathDirection: safe}}
+  | _ => {}
   }
 }
 
 let touchdown = ({state}: Data.stateContext): decision<Data.state> => {
   let options = Data.alertFor(7000.0)
-  let cue = switch state.dragonBreathDirection->Null.toOption {
+  let cue = switch state.breath
+  ->Null.toOption
+  ->Option.flatMap(breath => breath.direction->Null.toOption) {
   | None => authoredAlert("global.getOut", ~options)
   | Some(safeDir) =>
     authoredAlert(
@@ -38,7 +40,7 @@ let touchdown = ({state}: Data.stateContext): decision<Data.state> => {
       ~options={...options, values: dict{"safeDir": safeDir}},
     )
   }
-  {alerts: [cue]}
+  {state: clearBreath(state), alerts: [cue]}
 }
 
 let rules = [
@@ -48,15 +50,29 @@ let rules = [
     One("A09A"),
     callout("common.goFront", ~options=Data.alertFor(7000.0)),
   ),
-  cast(
-    "fafnir-dragon-breath-call",
-    One("9F6E"),
-    callout("common.getUnder", ~options=Data.infoFor(7000.0)),
-  ),
+  bindAbility({
+    id: "fafnir-dragon-breath-call",
+    eventKind: StartsUsing,
+    match: asCastMatch(breathMatch),
+    updateState: ({state}: Data.stateContext) => clearBreath(state),
+    alert: authoredAlert("common.getUnder", ~options=Data.infoFor(7000.0)),
+  }),
+  bindExecution({
+    id: "fafnir-dragon-breath-start",
+    eventKind: ActionExecution,
+    match: breathMatch,
+    updateState: ({state, event}: breathStart) => {
+      ...state,
+      breath: Null.make({
+        Data.key: ActionExecutions.actionExecutionKey(event),
+        direction: Null.null,
+      }),
+    },
+  }),
   bindAbility({
     id: "fafnir-dragon-breath-store",
     eventKind: ActionEffect,
-    match: {source: boss, abilityId: One("9F6E")},
+    match: asCastMatch(breathMatch),
     postRun: captureBreath,
   }),
   bindAbility({
@@ -134,7 +150,7 @@ let rules = [
       read: state => state.spike,
       write: (state, spike) => {...state, spike},
     },
-    ~afterCall=state => {...state, dragonBreathDirection: Null.null},
+    ~onClose=clearBreath,
     (),
   ),
 )

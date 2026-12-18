@@ -191,9 +191,9 @@ let rules = [
     request: doomCleanse_request,
     postRun: doomCleanse_postRun,
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "missing-dooms",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B4F6")},
     condition: missingDooms_condition,
     suppressMs: Fixed(9999000.0),

@@ -75,6 +75,26 @@ verify("recovers at Arcane Stomp without assuming a recurring Sledgehammer is th
   partial(run.log(3000.0, mapEffect("19")).alerts, [{"messageKey": "fireKnockbackFromEast"}])
 })
 
+verify("warns once per Arcane Stomp even when the second target arrives first", () => {
+  let run = enter(None)
+  let hit = (sequence, index, target) =>
+    Input.action(
+      "8DDF",
+      gurfurlur,
+      Some({
+        actionSequence: sequence,
+        targetIndex: index,
+        targetCount: 2.0,
+        target,
+      }),
+    )
+  let first: Input.actor = {id: "10000011", name: "First Player"}
+  let second: Input.actor = {id: "10000012", name: "Second Player"}
+  partial(run.log(2000.0, hit("0012", 1.0, second)).alerts, [{"messageKey": "absorbOrbs"}])
+  equal(run.log(2010.0, hit("0012", 0.0, first)).alerts, [])
+  partial(run.log(30000.0, hit("0013", 0.0, first)).alerts, [{"messageKey": "absorbOrbs"}])
+})
+
 verify("keeps both original wind tile warning deadlines", () => {
   let run = enter(None)
   run.log(1000.0, mapEffect("1D"))->ignore
@@ -200,3 +220,28 @@ verify("uses a generic dodge and clears the previous reminder when the next wave
     )
   })
 )
+
+verify("a new opening resets Gurfurlur tiles and cancels both previous wind deadlines", () => {
+  let run = enter(None)
+  let opening = "SystemLogMessage 29:80000001:7DC:0:118E:F"
+  run.log(100.0, opening)->ignore
+  run.log(60000.0, Input.action("8DDB", gurfurlur, None))->ignore
+  run.log(90000.0, mapEffect("1D"))->ignore
+  run.log(91000.0, opening)->ignore
+  equal(run.tick(94000.0).alerts, [])
+  run.log(106000.0, "SystemLogMessage 29:80000001:7DD:0:118E:0")->ignore
+  equal(run.tick(110400.0).alerts, [])
+  equal(run.log(110800.0, mapEffect("1A")).alerts, [])
+  partial(run.tick(112800.0).alerts, [{"messageKey": "towardFireThenSpread"}])
+})
+
+verify("the seal confirmation preserves an observed Crystalline Storm", () => {
+  let run = enter(None)
+  let boss: Input.actor = {id: "40000002", name: "Kahderyor"}
+  let shot = Input.cast("8DBC", boss, None, None)
+  run.log(1000.0, Input.cast("8DBE", boss, None, None))->ignore
+  run.log(15000.0, "SystemLogMessage 29:80000001:7DD:0:118D:0")->ignore
+  partial(run.log(16000.0, shot).alerts, [{"messageKey": "stackDonutsInLines"}])
+  run.log(20000.0, "SystemLogMessage 29:80000001:7DC:0:118D:F")->ignore
+  partial(run.log(21000.0, shot).alerts, [{"messageKey": "stackDonutsInHole"}])
+})

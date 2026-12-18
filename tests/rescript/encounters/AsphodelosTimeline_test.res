@@ -68,7 +68,7 @@ let repeatSchedule = (
     rowsIn(rows, first, Float.Constants.positiveInfinity)->withoutTransition(first),
   )
   let sourceJump = rows->Array.find(row => row.atMs == last)->Option.flatMap(row => row.jump)
-  let expected: Source.jump = {kind: "jump", target: jumpTarget(first)}
+  let expected: Source.jump = {kind: Jump, target: jumpTarget(first)}
   equal(sourceJump, Some(expected))
   equal(
     phase(fixture, "fight/rotation").enter->Array.map(Source.authoredSignal),

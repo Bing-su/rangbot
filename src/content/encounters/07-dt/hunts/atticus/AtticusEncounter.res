@@ -15,7 +15,7 @@ let cast = castFrom(source)
 let initialState = () => {yells: [], collectFromMs: 0.0}
 let breathWarningDelayMs = 200.0
 let castDirections = matchAbility([("985B", "front"), ("985C", "right"), ("985D", "left")])
-let breathMatch: castMatch = {abilityId: Many(castDirections.keys), source}
+let breathMatch: executionMatch = {abilityId: Many(castDirections.keys), source}
 
 // Each trio uses distinct dialogue IDs. Two orders can share the opening line.
 let orders = [
@@ -133,7 +133,7 @@ let encounter = HuntCasts.encounter(
     bindAbility({
       id: "breath-route",
       eventKind: StartsUsing,
-      match: breathMatch,
+      match: asCastMatch(breathMatch),
       delayMs: Fixed(breathWarningDelayMs),
       postRun: ({state, event, nowMs}: context<ability>) => {
         ...breathWarning(state.yells, castDirections.get(event.abilityId)),
@@ -144,9 +144,9 @@ let encounter = HuntCasts.encounter(
         },
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "clear-breaths",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: breathMatch,
       updateState: _ => initialState(),
     }),

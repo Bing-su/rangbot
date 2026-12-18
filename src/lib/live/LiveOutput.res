@@ -39,11 +39,6 @@ type snapshot = {get: unit => state, enumerable: bool, configurable: bool}
 external withSnapshot: (methods, @as("state") _, snapshot) => controller = "defineProperty"
 @val @scope("Date") external dateNow: unit => float = "now"
 @val @scope("performance") external now: unit => float = "now"
-let alertDurationMs = 4000.0
-let activeAt = elapsedMs =>
-  alert =>
-    elapsedMs -. Presentation.dueMs(alert) <
-      alert.SessionFrame.durationMs->Option.getOr(alertDurationMs)
 let display = Presentation.canDisplay
 let create = (options: options) => {
   let initial: state = {alerts: [], recentAlerts: [], soundFailed: false, speechFailed: false}
@@ -75,10 +70,7 @@ let create = (options: options) => {
         | ContentRuntime.Missing(_) => failSpeech()
         | ContentRuntime.Translated({text, language}) =>
           store.patch({speechFailed: false})
-          let remaining =
-            alert.SessionFrame.durationMs->Option.getOr(alertDurationMs) -.
-              (elapsedMs -.
-              Presentation.dueMs(alert))
+          let remaining = Presentation.remainingMs(elapsedMs, alert)
           Speech.speak(
             text,
             language,
@@ -113,7 +105,7 @@ let create = (options: options) => {
       }
       let presented = Presentation.presentAlerts(retained, session.alertChanges)
       let allowAudio = options.demoFrame()->Option.isNone && options.preferences.audioEnabled
-      let active = activeAt(elapsedMs)
+      let active = Presentation.activeAt(elapsedMs, _)
       let visible =
         presented.visible->Array.concat(session.alerts->Array.filter(display))->Array.filter(active)
       store.patch({alerts: visible})

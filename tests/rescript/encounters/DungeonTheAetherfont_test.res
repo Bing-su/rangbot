@@ -70,9 +70,9 @@ let seal = param1 => dict{"id": "7DC", "param1": param1}
 rotations->Array.forEach(scenario =>
   check("the-aetherfont", `preserves ${scenario.boss}'s source rows and clock corrections`, () => {
     let {boss, origin, first, repeat, end, anchor} = scenario
-    let parsed = TimelineSourceParity.parse({path: "aetherfont.txt", source: sourceTimeline})
+    let parsed = TimelineSourceParity.parseEvents("aetherfont.txt", sourceTimeline)
     equal(parsed.diagnostics, [])
-    let rows = parsed.rows->Array.filter(row => row.kind == "event")
+    let rows = parsed.rows
     let opening = document.phases->Array.find(({id}) => id == `${boss}/opening`)
     let rotation = document.phases->Array.find(({id}) => id == `${boss}/rotation`)
     if opening == None || rotation == None {

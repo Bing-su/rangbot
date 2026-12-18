@@ -31,6 +31,7 @@ let encounter = define({
   zoneId: Zone("4B4"),
   initialState,
   triggers: [
+    DungeonArena.opening(Many(["13F2", "13F3", "13F4"]), initialState),
     leonoggCast("leonogg-malicious-mist", One("8EB1"), aoe()),
     onActionExecution(
       "falling-nightmare",
@@ -78,15 +79,15 @@ let encounter = define({
       },
     }),
     traumereiCast("traumerei-malicious-mist", One("9130"), callout("bleedAoe", ~options=info)),
-    bindAbility({
+    bindExecution({
       id: "alternating-lines-next",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["9119", "911C"]), source: traumerei},
       updateState: ({state}: stateContext) => {...state, solidLinesNext: false},
     }),
-    bindAbility({
+    bindExecution({
       id: "solid-lines-next",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("910D"), source: traumerei},
       updateState: ({state}: stateContext) => {...state, solidLinesNext: true},
     }),
@@ -111,6 +112,10 @@ let encounter = define({
           {alerts: [authoredAlert(key, ~options=info)]}
         },
     }),
-    onActionEffect("ghostcrusher", {abilityId: One("9118"), source: traumerei}, stack()),
+    onActionEffect(
+      "ghostcrusher",
+      {abilityId: One("9118"), source: traumerei, targetIndex: 0},
+      stack(),
+    ),
   ],
 })

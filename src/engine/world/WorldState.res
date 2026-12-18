@@ -313,28 +313,3 @@ let queries = (current: t, elapsedMs, sequenceFloor): queries => {
       StatusEffects.latestApplication(effects(current), id, ids),
   })
 }
-
-type api = {
-  combatTransition: (t, option<float>) => option<transition>,
-  clearPlayer: (t, identity) => t,
-  empty: t,
-  observe: (t, source, option<message>) => t,
-  observeActor: (t, event, receipt) => t,
-  observeLocalJob: (t, int, receipt, ActorJobs.source) => t,
-  observePartyList: (t, receipt, event) => t,
-  observePlayer: (t, option<string>, playerReceipt) => t,
-  queries: (t, float, option<float>) => queries,
-  withdrawRoster: (t, receipt, option<string>) => t,
-}
-let world: api = {
-  combatTransition,
-  clearPlayer,
-  empty,
-  observe,
-  observeActor,
-  observeLocalJob,
-  observePartyList,
-  observePlayer,
-  queries,
-  withdrawRoster,
-}

@@ -98,7 +98,7 @@ let cancel = (target: t, event, task: Task.t) =>
   | _ => false
   }
 
-let commitTask = (target: t, task: Task.t, base) =>
+let commitTask = (target: t, replacements, task: Task.t, base) =>
   switch Transition.plan(
     target.logRuleTasks,
     task,
@@ -106,7 +106,17 @@ let commitTask = (target: t, task: Task.t, base) =>
     task.dueMs == target.elapsedMs,
     Outputs.maximumOwnedEntries,
   ) {
-  | KeepExisting => Some(base)
+  | KeepExisting(previous) =>
+    // A later rule on this input may cancel the old deadline. Keep the first
+    // new admission available until we know whether that happens.
+    if (
+      task.sequence != previous.sequence &&
+      cancellation(previous)->Option.flatMap(cancel => cancel.triggerId)->Option.isSome &&
+      !(replacements->Map.has(previous))
+    ) {
+      replacements->Map.set(previous, task)
+    }
+    Some(base)
   | AtCapacity =>
     Effects.report(target, task.rule, "invalidResult")
     None
@@ -117,7 +127,7 @@ let commitTask = (target: t, task: Task.t, base) =>
     executeTask(target, {task, base, pending, active: owns(target, task.ownerId)}, None)
   }
 
-let commitRoundTask = (target: t, task: Task.t, base) =>
+let commitRoundTask = (target: t, replacements, task: Task.t, base) =>
   switch (task.rule.task->Option.flatMap(rule => rule.oncePerRound), task.roundGroup) {
   | (Some(true), Some(group)) =>
     let key = encode([jsonString(task.stateKey), jsonMaybeString(task.taskKey)])
@@ -125,23 +135,31 @@ let commitRoundTask = (target: t, task: Task.t, base) =>
     | Unavailable => None
     | AlreadyScheduled => Some(base)
     | Reserved({rounds}) =>
-      let committed = commitTask(target, task, base)
+      let committed = commitTask(target, replacements, task, base)
       if committed->Option.isSome {
         target.rounds = rounds
       }
       committed
     }
-  | _ => commitTask(target, task, base)
+  | _ => commitTask(target, replacements, task, base)
   }
 
-let acceptBoundaries = (target: t, rule) => {
+let settleScheduled = (target: t, task) => {
+  if target.logRuleTasks->Array.includes(task) {
+    target.logRuleTasks = target.logRuleTasks->Array.filter(pending => pending !== task)
+    settle(target, task, None)
+  }
+}
+
+let acceptBoundaries = (target: t, replacements, rule) => {
   let id = Task.triggerId(rule)
   SessionRoundWork.acceptBoundary(target, id)->Array.forEach(task =>
     Effects.trace(target, task, "cancel", "roundClosed", target.elapsedMs)
   )
   if target.cancellationTriggers->Set.has(id) {
+    let immediate = []
     target.logRuleTasks =
-      target.logRuleTasks->Array.filter(task => {
+      target.logRuleTasks->Array.filterMap(task => {
         let ids = cancellation(task)->Option.flatMap(cancel => cancel.triggerId)
 
         // Same-input admissions belong to the new invocation.
@@ -149,17 +167,28 @@ let acceptBoundaries = (target: t, rule) => {
           Some(task.sequence) == target.sequence ||
             !(ids->Option.mapOr(false, ids => ids->Array.includes(id)))
         ) {
-          true
+          Some(task)
         } else {
           Effects.trace(target, task, "cancel", "trigger", target.elapsedMs)
-          false
+          let replacement: option<Task.t> = replacements->Map.get(task)
+          switch replacement {
+          | Some(next) if next.dueMs == target.elapsedMs => immediate->Array.push(next)->ignore
+          | _ => ()
+          }
+          replacement
         }
       })
+    // Publish the queue before an immediate callback can cancel or enqueue work.
+    immediate->Array.sort((left, right) =>
+      RuleSchedule.compare(Task.timing(left), Task.timing(right))
+    )
+    immediate->Array.forEach(settleScheduled(target, _))
   }
 }
 
 let accept = (
   target: t,
+  replacements,
   rule: Task.definition,
   order,
   ownerId,
@@ -199,6 +228,7 @@ let accept = (
         }
         commitRoundTask(
           target,
+          replacements,
           task,
           {localState: result.localState, sharedState: result.sharedState},
         )->Option.forEach(committed => {
@@ -214,7 +244,7 @@ let accept = (
               },
             )
           }
-          acceptBoundaries(target, rule)
+          acceptBoundaries(target, replacements, rule)
         })
       | _ => ()
       }
@@ -268,6 +298,7 @@ let receive = (target: t, rootId, phase) =>
         !cancel(target, row, task) &&
         !(execution->Option.mapOr(false, event => cancel(target, event, task)))
       )
+    let replacements = Map.make()
     target.encounter.encounterLogRules->Array.forEachWithIndex((rule, order) => {
       let owner = switch rule.scope {
       | "encounter" => rootId
@@ -286,6 +317,7 @@ let receive = (target: t, rootId, phase) =>
         let roundGroup = admission == Rounds.Active ? rule.groupId : None
         accept(
           target,
+          replacements,
           rule,
           Int.toFloat(order),
           owner,
@@ -324,13 +356,6 @@ let receiveQuery = (target: t, event: SessionInput.t) => {
       }
     | _ => ()
     }
-  }
-}
-
-let settleScheduled = (target: t, task) => {
-  if target.logRuleTasks->Array.includes(task) {
-    target.logRuleTasks = target.logRuleTasks->Array.filter(pending => pending !== task)
-    settle(target, task, None)
   }
 }
 

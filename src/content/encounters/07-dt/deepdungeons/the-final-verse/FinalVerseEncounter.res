@@ -110,9 +110,9 @@ let observeWall = ({event, state}: context<CompassGeometry.point>): decision<sta
   }
 
 let positionTriggers = [
-  bindAbility({
+  bindExecution({
     id: "abyssal-blaze-front-back",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["AC2A", "AC2C"]), source: Mechanics.grief},
     postRun: ({event, state}: context<cast>) => {
       let frontBack = event.abilityId == "AC2A" ? "front" : "back"
@@ -122,9 +122,9 @@ let positionTriggers = [
       }
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "abyssal-blaze-left-right",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["AC2B", "AC2D"]), source: Mechanics.grief},
     updateState: ({state}: context<cast>) => {
       ...state,
@@ -176,9 +176,9 @@ let positionTriggers = [
     condition: ({state}: context<CompassGeometry.point>) => !state.wallResolved,
     postRun: observeWall,
   }),
-  bindAbility({
+  bindExecution({
     id: "bounds-of-sin-walls-cleanup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("AC34"), source: Mechanics.eater},
     updateState: ({state}: context<cast>) => {...state, firstWall: Null.null, wallResolved: false},
   }),

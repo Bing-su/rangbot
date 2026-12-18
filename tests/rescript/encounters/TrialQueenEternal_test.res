@@ -207,24 +207,31 @@ check(
   "uses a personal levitation buff first and earlier system notices on subsequent Castellation casts",
   () => {
     let run = driver()
-    let castle = Input.action("8F05", boss, None)->String.replaceRegExp(/^21\|/, "22|")
+    let (first, late) = Input.twoTargetRows("8F05", boss, "0011")
     equal(run.log(100.0, "SystemLogMessage 29:80000000:2940:0:0:0").alerts, [])
     partial(
       run.log(200.0, Input.gain("EE6", boss, player, None, None)).alerts,
       [{"messageKey": "floating", "dueMs": 200.0}],
     )
-    partial(run.log(300.0, castle).alerts, [{"messageKey": "middleWindows", "dueMs": 300.0}])
+    partial(run.log(300.0, first).alerts, [{"messageKey": "middleWindows", "dueMs": 300.0}])
     partial(
       run.log(400.0, "SystemLogMessage 29:80000000:2940:0:0:0").alerts,
       [{"messageKey": "falling", "dueMs": 400.0}],
     )
     equal(run.log(450.0, Input.gain("EE6", boss, player, None, None)).alerts, [])
-    partial(run.log(500.0, castle).alerts, [{"messageKey": "groundWindows", "dueMs": 500.0}])
+    equal(run.log(480.0, late).alerts, [])
+    partial(
+      run.log(500.0, Input.action("8F05", boss, None)).alerts,
+      [{"messageKey": "groundWindows", "dueMs": 500.0}],
+    )
     partial(
       run.log(600.0, "SystemLogMessage 29:80000000:2941:0:0:0").alerts,
       [{"messageKey": "floating", "dueMs": 600.0}],
     )
-    partial(run.log(700.0, castle).alerts, [{"messageKey": "middleWindows", "dueMs": 700.0}])
+    partial(
+      run.log(700.0, Input.action("8F05", boss, None)).alerts,
+      [{"messageKey": "middleWindows", "dueMs": 700.0}],
+    )
   },
 )
 

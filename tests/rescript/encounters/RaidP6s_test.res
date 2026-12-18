@@ -261,3 +261,14 @@ check("p6s", "does not call a stack without a local player at the deadline", () 
   run.log(100.0, Input.cast("7880", boss, Some(other), None))->ignore
   equal(run.tick(600.0).alerts, [])
 })
+
+check("p6s", "counts Pathogenic Cells once even when a victim arrives after suppression", () => {
+  let run = enter()
+  let (first, second) = Input.twoTargetRows("7865", boss, "89")
+  partial(run.log(100.0, second).alerts, [{"messageKey": "cellCounter", "values": {"num": 1.0}}])
+  equal(run.log(1200.0, first).alerts, [])
+  partial(
+    run.log(1800.0, Input.action("7865", boss, None)).alerts,
+    [{"messageKey": "cellCounter", "values": {"num": 2.0}}],
+  )
+})

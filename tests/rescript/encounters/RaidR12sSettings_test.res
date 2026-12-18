@@ -21,8 +21,8 @@ check(
       equal(actual->Dict.get(ContentOptions.fields(option).id), Some(defaults(option)))
     )
     let configuration: R12sState.options = authoredOptions(actual)
-    let _replication: R12sReplicationModel.strategy = configuration.replication2Strategy
-    let _uptime: bool = configuration.uptimeKnockbackStrat
+    equal(configuration.replication2Strategy, R12sReplicationModel.NoneSelected)
+    equal(configuration.uptimeKnockbackStrat, false)
   },
 )
 

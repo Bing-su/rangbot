@@ -208,3 +208,10 @@ verify("a new Mustard cast cancels the old deadline and opens a fresh collection
   equal(result.tick(300.0).alerts, [])
   partial(result.tick(400.0).alerts, [{"messageKey": "mustardGet"}])
 })
+
+verify("calls Sword Quiver safe spots once for a multi-target execution", () => {
+  let (first, late) = Input.twoTargetRows("95F9", Raid.boss, "2211")
+  let result = run([line(100.0, late)])
+  partial(result.session.alerts, [{"messageKey": "swordSidesBack"}])
+  equal(result.log(110.0, first).alerts, [])
+})

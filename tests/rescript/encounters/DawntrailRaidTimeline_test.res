@@ -3,7 +3,7 @@ module Runtime = TimelineState
 type raid = {
   name: string,
   rows: array<Source.sourceRow>,
-  diagnostics: array<unknown>,
+  diagnostics: array<TimelineParser.diagnostic>,
   document: Source.document,
 }
 type projected = {eventId: string, remainingMs: float}
@@ -17,18 +17,15 @@ let authored: dict<string> = %raw(
   "import.meta.glob('/src/content/encounters/07-dt/raids/{r1n,r1s,r2s,r3s,r5s,r6s,r7s,r8s,r10n,r11n,r12n}/timeline.kdl', {eager: true, query: '?raw', import: 'default'})"
 )
 
-external plan: Source.document => TimelinePlan.timeline = "%identity"
-@module("#src/engine/timeline/TimelineRuntime.res.js") @scope("timelineRuntime")
-external create: Source.document => Runtime.frame = "create"
-@module("#src/engine/timeline/TimelineRuntime.res.js") @scope("timelineRuntime")
-external project: (Runtime.frame, TimelineUpcoming.options) => TimelineUpcoming.forecast = "project"
+let create = document => TimelineRuntime.create(document, None, None)
+let project = TimelineRuntime.project
 let advance = (frame, atMs, kind, fields) =>
   TimelineReplay.advance(frame, atMs, Some(kind), Some(fields))
 
 let load = name => {
   let path = name ++ ".txt"
   let source = sources->Dict.get("/tests/fixtures/cactbot/" ++ path)->Option.getOrThrow
-  let (rows, diagnostics) = Source.parseEvents(path, source)
+  let {Source.rows: rows, diagnostics} = Source.parseEvents(path, source)
   let kdl =
     authored
     ->Dict.get("/src/content/encounters/07-dt/raids/" ++ name ++ "/timeline.kdl")
@@ -65,7 +62,7 @@ let authoredEvent = (event: TimelineScopes.event, offset): Source.comparedRow =>
   durationMs: event.durationMs,
   syncs: event.syncs->Array.map(sync => authoredSync(sync, offset)),
 }
-let eventDefinitions = raid => TimelinePlan.definitions(plan(raid.document))
+let eventDefinitions = raid => TimelinePlan.definitions(raid.document)
 let relocatedEvents = (raid, offset) =>
   eventDefinitions(raid)->Array.map(event => authoredEvent(event, offset(event)))
 let inLoop = (event: TimelineScopes.event) => event.id->String.includes("/loop/")

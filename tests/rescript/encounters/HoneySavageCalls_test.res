@@ -90,9 +90,15 @@ let only = events => run(events)->keys
   })
 )
 [("9186", "middle"), ("9187", "out")]->Array.forEach(((id, direction)) =>
-  verify("uses a generic followup without stored evidence for " ++ id, () =>
-    equal(only([line(100.0, hit(id))]), ["resolve." ++ direction ++ ".none"])
-  )
+  verify("uses one generic followup without stored evidence for " ++ id, () => {
+    let (first, second) = Input.twoTargetRows(id, queen, "0014")
+    let result = run([line(100.0, second), line(110.0, first)])
+    equal(
+      alerts(result, 2)->Array.map(alert => alert.SessionFrame.messageKey),
+      ["resolve." ++ direction ++ ".none"],
+    )
+    equal(keys(result), [])
+  })
 )
 verify("delays the first heart call and suppresses later stacks in that beat", () => {
   let result = run([

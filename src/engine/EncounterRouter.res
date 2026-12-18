@@ -92,4 +92,3 @@ let router: api = {
   timeline: (state, options) => RoutedTimeline.routeTimeline(timelineProjection(state), options),
   setContext: Routed.updateContext,
 }
-let contentOwner = RoutedTimeline.contentOwner

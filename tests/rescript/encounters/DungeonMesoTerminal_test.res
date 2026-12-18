@@ -26,6 +26,22 @@ let extra = (id, x, y, ~heading=0.0, ()) =>
   })
 )
 
+verify("warns once per Turmoil even if a secondary target arrives first", () => {
+  let run = enter(None)
+  let hit = (index, target) =>
+    Input.action(
+      "AB26",
+      remains,
+      Some({actionSequence: "001A", targetCount: 2.0, targetIndex: index, target}),
+    )
+  partial(run.log(1000.0, hit(1.0, ally)).alerts, [{"messageKey": "direction.E"}])
+  equal(run.log(1010.0, hit(0.0, player)).alerts, [])
+  partial(
+    run.log(2000.0, Input.action("AB27", remains, None)).alerts,
+    [{"messageKey": "direction.W"}],
+  )
+})
+
 verify("uses two unique sphere positions at the original one-second deadline", () => {
   let run = enter(None)
   let cast = Input.cast("AB1D", surgeon, None, None)
@@ -207,4 +223,20 @@ verify("recognizes a Hellmaker by its NPC base ID for DPS", () => {
     ).alerts,
     [{"messageKey": "killAdds"}],
   )
+})
+
+verify("a fresh arena opening cancels outstanding work from the previous pull", () => {
+  let run = enter(None)
+  run.log(1000.0, Input.action("AB29", remains, None))->ignore
+  run.log(1500.0, "SystemLogMessage 29:80000001:7DC:0:1498:F")->ignore
+  equal(run.tick(2000.0).positionRequests, [])
+})
+
+verify("late Impression rows cannot request a second position sample", () => {
+  let run = enter(None)
+  let (primary, late) = Input.twoTargetRows("AB29", remains, "1234")
+  run.log(1000.0, primary)->ignore
+  run.request(Some(run.tick(2000.0)))->ignore
+  run.log(4000.0, late)->ignore
+  equal(run.tick(5000.0).positionRequests, [])
 })

@@ -1,23 +1,30 @@
 open EncounterDefinition
 
 type element = | @as("fire") Fire | @as("ice") Ice
-type seal = {buddy: Null.t<string>, element: Null.t<element>}
+type seal = {expiresAtMs: float, buddy: Null.t<string>, element: Null.t<element>}
 type waveTarget = {id: string, name: string}
 type state = {waveTarget: Null.t<waveTarget>, coolFlameOnYou: bool, sealAssignment: seal}
-type stateContext = {state: state}
+type stateContext = {nowMs: float, state: state}
 type world = targetWorld
 type waveContext = {state: state, world: world, event: Responses.target}
 type tetherEvent = {sourceId: string, targetId: string, source: string, target: string}
-type tetherContext = {state: state, world: world, event: tetherEvent}
+type tetherContext = {nowMs: float, state: state, world: world, event: tetherEvent}
 type effect = {effectId: string, targetId: string}
-type effectContext = {state: state, world: targetWorld, event: effect}
+type effectContext = {nowMs: float, state: state, world: targetWorld, event: effect}
 type markerContext = {state: state, world: targetWorld, event: targetEvent}
 type diveContext = {state: state, world: targetWorld, event: Responses.target}
 
 let boss = "Zurvan"
 let cast = castFrom(boss)
 let diveStack = Responses.responses.stack(None)
-let emptySeal: seal = {buddy: Null.null, element: Null.null}
+let emptySeal: seal = {expiresAtMs: 0.0, buddy: Null.null, element: Null.null}
+// Broken Seal resolves within 45s. If both signals are lost, expire before
+// the next Infinite Fire/Ice assignment (at least 66s between rounds).
+let currentSeal = (state, nowMs) =>
+  nowMs < state.sealAssignment.expiresAtMs
+    ? state.sealAssignment
+    : {...emptySeal, expiresAtMs: nowMs +. 60000.0}
+
 let openingCutters = [64, 105, 219, 280]
 let laterCutters = [
   617,
@@ -117,9 +124,9 @@ let guideDive = (context: diveContext): decision<state> =>
     ? {state: {...context.state, coolFlameOnYou: false}}
     : diveStack.evaluate({world: context.world, event: context.event})->responseDecision
 
-let guideSeal = ({state}: stateContext): decision<state> => {
+let guideSeal = ({state, nowMs}: stateContext): decision<state> => {
   let next = {...state, sealAssignment: emptySeal}
-  let assignment = state.sealAssignment
+  let assignment = currentSeal(state, nowMs)
   let alert = switch (assignment.buddy->Null.toOption, assignment.element->Null.toOption) {
   | (Some(buddy), Some(element)) =>
     let message = element == Fire ? "sealFire" : "sealIce"
@@ -154,9 +161,9 @@ let encounter = define({
       match: {abilityId: One("857B"), source: boss},
       postRun: guideCannon,
     }),
-    bindAbility({
+    bindExecution({
       id: "wave-cannon-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("857B"), source: boss},
       updateState: ({state}: stateContext) => {...state, waveTarget: Null.null},
     }),
@@ -177,9 +184,9 @@ let encounter = define({
       updateState: ({state}: markerContext) => {...state, coolFlameOnYou: true},
       alert: authoredAlert("demonicSpread"),
     }),
-    bindAbility({
+    bindExecution({
       id: "cool-flame-boundary",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["855F", "857E"]), source: boss},
       updateState: clearFlame,
     }),
@@ -214,29 +221,33 @@ let encounter = define({
       id: "infinite-tether",
       eventKind: Tether,
       match: {id: Many(["0005", "0008"])},
-      condition: ({event, world}: tetherContext) =>
-        world.player.matches(Some(event.sourceId)) || world.player.matches(Some(event.targetId)),
-      postRun: ({event, state, world}: tetherContext) => {
+      condition: ({event, state, world, nowMs}: tetherContext) =>
+        currentSeal(state, nowMs).buddy == Null.null &&
+          (world.player.matches(Some(event.sourceId)) ||
+          world.player.matches(Some(event.targetId))),
+      postRun: ({event, state, world, nowMs}: tetherContext) => {
         let name = world.player.matches(Some(event.sourceId)) ? event.target : event.source
         let buddy = name == "" ? Null.null : Null.make(name)
         let alert =
           name == ""
             ? authoredAlert("tethered")
             : authoredAlert("tetherBuddy", ~options={values: dict{"buddy": name}})
-        {state: {...state, sealAssignment: {...state.sealAssignment, buddy}}, alerts: [alert]}
+        {state: {...state, sealAssignment: {...currentSeal(state, nowMs), buddy}}, alerts: [alert]}
       },
     }),
     bindEffect({
       id: "infinite-debuff",
       eventKind: GainsEffect,
       match: {effectId: Many(["477", "478"])},
-      condition: ({event, world}: effectContext) =>
-        isTarget({event: {targetId: event.targetId}, world}),
+      condition: ({event, state, world, nowMs}: effectContext) =>
+        currentSeal(state, nowMs).element == Null.null &&
+          isTarget({event: {targetId: event.targetId}, world}),
       delayMs: Fixed(2000.0),
-      updateState: ({event, state}: effectContext) => {
+      task: {cancelOn: {triggerId: Many(["broken-seal", "broken-seal-resolved"])}},
+      updateState: ({event, state, nowMs}: effectContext) => {
         ...state,
         sealAssignment: {
-          ...state.sealAssignment,
+          ...currentSeal(state, nowMs),
           element: Null.make(event.effectId == "477" ? Fire : Ice),
         },
       },
@@ -254,9 +265,9 @@ let encounter = define({
       match: {abilityId: One("857D"), source: boss},
       postRun: guideSeal,
     }),
-    bindAbility({
+    bindExecution({
       id: "broken-seal-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("857D"), source: boss},
       updateState: ({state}: stateContext) => {...state, sealAssignment: emptySeal},
     }),

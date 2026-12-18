@@ -47,16 +47,16 @@ let previous = (result: Driver.driver) =>
 verify(
   "advances one blast per multi-target hit and changes severity only when changing sides",
   () => {
-    let action = hit("92AF")
+    let (first, late) = Input.twoTargetRows("92AF", Fixture.boss, "0012")
     let result = run([
       line(100.0, cast("92AD")),
       line(200.0, gain("2D3")),
       line(300.0, gain("2D3")),
       line(400.0, gain("2D4")),
-      line(1000.0, action),
-      line(1001.0, action),
-      line(2100.0, action),
-      line(3200.0, action),
+      line(1000.0, first),
+      line(2050.0, late),
+      line(2100.0, hit("92AF")),
+      line(3200.0, hit("92AF")),
     ])
     partial(
       alerts(result, 8),

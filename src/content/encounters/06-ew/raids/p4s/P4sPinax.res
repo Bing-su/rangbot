@@ -212,9 +212,9 @@ let rules =
       condition: Data.personal,
       postRun: roleCall,
     }),
-    bindAbility({
+    bindExecution({
       id: "directors-belone",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("69E6"), source},
       delayMs: Fixed(1400.0),
       suppressMs: Fixed(1000.0),

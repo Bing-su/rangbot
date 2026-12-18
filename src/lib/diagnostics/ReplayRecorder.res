@@ -21,17 +21,6 @@ type labels = {
   failed: string,
 }
 
-module Button = {
-  @module("@base-ui/react/button") @react.component
-  external make: (
-    ~disabled: bool=?,
-    ~render: React.element,
-    ~className: string,
-    ~onClick: unit => unit,
-    ~children: React.element,
-  ) => React.element = "Button"
-}
-
 let outline = "inline-flex min-h-9 max-w-full items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium whitespace-normal outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
 
 type exportStatus = Idle | Saving | Failed
@@ -84,18 +73,18 @@ let make = (
   let hasBytes = recording.bytes > 0
   <section className="space-y-2 border-b pb-3" ariaLabel={labels.title}>
     <div className="flex flex-wrap gap-2">
-      <Button disabled=active render={<button type_="button" />} className=outline onClick=arm>
+      <BaseButton disabled=active render={<button type_="button" />} className=outline onClick=arm>
         {radio}
         {React.string(labels.arm)}
-      </Button>
+      </BaseButton>
       {if active {
-        <Button render={<button type_="button" />} className=outline onClick=stop>
+        <BaseButton render={<button type_="button" />} className=outline onClick=stop>
           {React.string(labels.stop)}
-        </Button>
+        </BaseButton>
       } else {
         React.null
       }}
-      <Button
+      <BaseButton
         disabled={status == Saving || !hasBytes}
         render={<button type_="button" ariaDescribedby="replay-raw-warning" />}
         className=outline
@@ -103,16 +92,16 @@ let make = (
       >
         {download}
         {React.string(labels.save)}
-      </Button>
+      </BaseButton>
       {if active || hasBytes {
-        <Button
+        <BaseButton
           disabled={status == Saving}
           render={<button type_="button" />}
           className="min-h-9 rounded-md px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           onClick=discard
         >
           {React.string(labels.discard)}
-        </Button>
+        </BaseButton>
       } else {
         React.null
       }}

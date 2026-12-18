@@ -12,7 +12,7 @@ let matches = (incoming, other) =>
   incoming.stateKey == other.stateKey && incoming.taskKey == other.taskKey && !independent(other)
 
 type plan<'task> =
-  | KeepExisting
+  | KeepExisting('task)
   | AtCapacity
   | RunNow({pending: array<'task>})
   | Schedule({pending: array<'task>})
@@ -24,19 +24,23 @@ let enqueue = (pending, task, limit) =>
 // the queue without publishing it until immediate callbacks and outputs succeed.
 let plan = (tasks, task, slotOf, immediate, limit) => {
   let incoming = slotOf(task)
-  let pending = if independent(incoming) {
-    tasks
-  } else {
-    tasks->Array.filter(other => !matches(incoming, slotOf(other)))
-  }
-  if incoming.policy == Some(KeepPending) && pending->Array.length != tasks->Array.length {
-    KeepExisting
-  } else if immediate {
-    RunNow({pending: pending})
-  } else {
-    switch enqueue(pending, task, limit) {
-    | None => AtCapacity
-    | Some(next) => Schedule({pending: next})
+  let competes = other => matches(incoming, slotOf(other))
+  let existing = incoming.policy == Some(KeepPending) ? tasks->Array.find(competes) : None
+  switch existing {
+  | Some(previous) => KeepExisting(previous)
+  | None =>
+    let pending = if independent(incoming) || incoming.policy == Some(KeepPending) {
+      tasks
+    } else {
+      tasks->Array.filter(other => !competes(other))
+    }
+    if immediate {
+      RunNow({pending: pending})
+    } else {
+      switch enqueue(pending, task, limit) {
+      | None => AtCapacity
+      | Some(next) => Schedule({pending: next})
+      }
     }
   }
 }

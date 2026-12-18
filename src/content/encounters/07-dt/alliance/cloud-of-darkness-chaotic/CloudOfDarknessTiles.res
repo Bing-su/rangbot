@@ -46,7 +46,7 @@ let evidenceView = (value: evidenceWorld) => (value :> Evidence.world)
 
 let boss = Data.boss
 let shadow = "Stygian Shadow"
-let thirdArtMatch: castMatch = {abilityId: Many(["9E20", "9E23"]), source: shadow}
+let thirdArtMatch: executionMatch = {abilityId: Many(["9E20", "9E23"]), source: shadow}
 let artMarkers = Map.fromArray([
   ("00EF", Data.RightSwipe),
   ("00F0", Data.LeftSwipe),
@@ -102,7 +102,7 @@ let thirdArt = (id, delayMs, postRun) =>
   bindPositionCast({
     id,
     eventKind: StartsUsing,
-    match: thirdArtMatch,
+    match: asCastMatch(thirdArtMatch),
     condition: sameOuterSide,
     capture: ({world}: tileCast): playerCapture => {player: world.player.reference},
     guard: ({world, capture}: tileCast) => world.player.matchesReference(capture.player),
@@ -122,9 +122,9 @@ let outerDarkness = (id, eventKind, outerDarkness) =>
 let rules = [
   outerDarkness("outer-darkness-gain", GainsEffect, true),
   outerDarkness("outer-darkness-lose", LosesEffect, false),
-  bindPositionCast({
+  bindPositionExecution({
     id: "tile-side",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["9E08", "9E2E"])},
     suppressMs: Fixed(1000.0),
     task: {cancelOn: {triggerId: One("looming-chaos")}},
@@ -249,9 +249,9 @@ let rules = [
       ],
     }
   }),
-  bindAbility({
+  bindExecution({
     id: "third-art-cleanup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: thirdArtMatch,
     updateState: ({event, state}: tileCast) => {
       let arts = Dict.copy(state.arts)

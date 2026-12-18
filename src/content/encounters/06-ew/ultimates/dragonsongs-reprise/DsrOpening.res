@@ -82,9 +82,9 @@ let rules = [
     condition: doorMarkers_condition,
     postRun: doorMarkers_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "adelphel-actor",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("62D2"), source: adelphel},
     updateState: adelphelActor_updateState,
   }),

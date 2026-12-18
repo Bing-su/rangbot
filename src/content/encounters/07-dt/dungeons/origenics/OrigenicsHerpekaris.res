@@ -71,21 +71,23 @@ let rules = [
     {abilityId: One("9421"), source: boss},
     spread(),
     ~condition=isTarget,
+    ~task={cancelOn: DungeonArena.cancelOnOpening},
     ~delayMs=Fixed(3000.0),
   ),
   cast("venomspill-right", Many(["924B", "8E66"]), goLeft()),
   cast("venomspill-left", Many(["8E64", "8E65"]), goRight()),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "sweeps-first",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: sweepIds, source: boss},
     suppressMs: Fixed(10000.0),
     postRun: firstSweep,
   }),
-  bindAbility({
+  bindExecution({
     id: "sweeps-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: sweepIds, source: boss},
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     delayMs: Fixed(7100.0),
     suppressMs: Fixed(10000.0),
     postRun: followup,

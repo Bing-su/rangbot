@@ -194,9 +194,9 @@ let encounter = define({
       suppressMs: Fixed(60000.0),
       postRun: crystalOfLight,
     }),
-    bindAbility({
+    bindExecution({
       id: "exodus",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("6B55"), source},
       delayMs: Fixed(5000.0),
       task: {policy: KeepPending},
@@ -234,9 +234,9 @@ let encounter = define({
       match: {abilityId: One("65B8"), source},
       postRun: spectrum,
     }),
-    bindAbility({
+    bindExecution({
       id: "equinox-resolution",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("65C3"), source},
       updateState: ({state}: context) => {...state, crystal: Null.null},
     }),

@@ -85,7 +85,7 @@ let sniperTarget = (index): Input.actor => {
           "payload": Driver.json({
             "type": "PartyChanged",
             "party": Array.fromInitializer(
-              ~length=Int.fromFloat(8.0),
+              ~length=8,
               ordinal => {
                 let index = Int.toFloat(ordinal)
 
@@ -351,14 +351,17 @@ check(
     () => {
       let run = start()
       run.log(100.0, Input.cast("7B40", omega, None, None))->ignore
-      run.log(1000.0, Input.action("7B3E", omega, None))->ignore
+      let (first, late) = Input.twoTargetRows("7B3E", omega, "7B31")
+      run.log(1000.0, first)->ignore
       run.log(2000.0, memory("40000015", firstClone, 4.0, 105.0, 90.0))->ignore
       run.log(2010.0, memory("40000016", secondClone, 3.0, 95.0, 110.0))->ignore
+      run.log(2100.0, late)->ignore
       equal(run.tick(6499.0).alerts, [])
       partial(
         run.tick(6500.0).alerts,
         [{"messageKey": "blizzardStrength", "severity": "alert", "dueMs": 6500.0}],
       )
+      equal(run.tick(7600.0).alerts, [])
     },
   )
 )
@@ -436,7 +439,7 @@ check("the-omega-protocol", "calls inside first for two Cosmo Arrow casters with
       partial(run.tick(1182330.0).alerts, [{"messageKey": "arrowInFirst"}])
       run.log(1187300.0, Input.action("7BA3", alphaOmega, None))->ignore
       let dodges = omitLast ? 5.0 : 6.0
-      for roundIndex in Int.fromFloat(0.0) to Int.fromFloat(dodges) - 1 {
+      for roundIndex in 0 to Int.fromFloat(dodges) - 1 {
         let index = Int.toFloat(roundIndex)
         run.log(1188800.0 +. index *. 1350.0, Input.action("7BA4", alphaOmega, None))->ignore
       }
@@ -666,3 +669,22 @@ check("the-omega-protocol", "skips a cleared local regression and a removed Late
   partial(run.tick(601.0).alerts, [{"messageKey": "defamation.red"}])
   equal(run.tick(6450.0).alerts, [])
 })
+
+check(
+  "the-omega-protocol",
+  "counts Arrow dodges by execution even across the suppression boundary",
+  () => {
+    let run = start()
+    run.log(100.0, Input.cast("7BA3", alphaOmega, None, None))->ignore
+    run.log(170.0, Input.cast("7BA3", omega, None, None))->ignore
+    partial(run.tick(200.0).alerts, [{"messageKey": "arrowInFirst"}])
+    let (first, late) = Input.twoTargetRows("7BA4", alphaOmega, "AAAA")
+    run.log(6000.0, first)->ignore
+    equal(run.log(7100.0, late).alerts, [])
+    partial(
+      run.log(7350.0, Input.action("7BA4", alphaOmega, None)).alerts,
+      [{"messageKey": "arrowOutWait"}],
+    )
+    equal(run.log(8700.0, Input.action("7BA4", alphaOmega, None)).alerts, [])
+  },
+)

@@ -1,6 +1,7 @@
 open EncounterDefinition
 
 type stackColor = {orange: bool, atMs: float}
+type pendingLine = {key: string, primary: Null.t<string>}
 type state = {
   cleaves: dict<bool>,
   seenBeacon: bool,
@@ -8,7 +9,7 @@ type state = {
   smelting: bool,
   arrow: bool,
   stackColor: Null.t<stackColor>,
-  lineExecution: Null.t<string>,
+  line: Null.t<pendingLine>,
 }
 type stateContext = {state: state}
 type stateTime = {state: state, nowMs: float}
@@ -41,7 +42,7 @@ let initialState = (): state => {
   smelting: false,
   arrow: false,
   stackColor: Null.null,
-  lineExecution: Null.null,
+  line: Null.null,
 }
 
 let setPersonalCleave = (state, id, personal) => {
@@ -120,19 +121,35 @@ let hearthAbove = ({state, event, nowMs}: abilityContext): decision<state> => {
   {state: confirmColor(state, orange, nowMs), alerts: [alert]}
 }
 
-let lineKey = (event: line) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
+type lineStart = {state: state, event: ActionExecutions.fields, nowMs: float}
+let collectPrimary = ({state, event}: lineContext) =>
+  switch state.line->Null.toOption {
+  | Some(line)
+    if line.primary == Null.null &&
+      line.key == ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields)) => {
+      ...state,
+      line: Null.make({...line, primary: Null.make(event.target)}),
+    }
+  | _ => state
+  }
 
-let farFlungFire = ({state, event, nowMs}: lineContext): decision<state> =>
+let farFlungFire = ({state, nowMs}: lineStart): decision<state> => {
+  let primary = state.line->Null.toOption->Option.flatMap(line => line.primary->Null.toOption)
+  let next = {...state, stackColor: Null.null, line: Null.null}
   switch state.stackColor->Null.toOption {
   | Some(color) if nowMs -. color.atMs <= lineWaitMs *. 2.0 =>
-    let key = event.target == "" ? "lineStack" : "lineStackOn"
-    let alerts = color.orange
-      ? [authoredAlert(key, ~options={values: dict{"player": event.target}})]
-      : []
-    {state: {...state, stackColor: Null.null}, alerts}
-  | _ => {diagnostic: InsufficientEvidence}
+    let alerts = if !color.orange {
+      []
+    } else {
+      switch primary {
+      | None | Some("") => [authoredAlert("lineStack")]
+      | Some(player) => [authoredAlert("lineStackOn", ~options={values: dict{"player": player}})]
+      }
+    }
+    {state: next, alerts}
+  | _ => {state: next, diagnostic: InsufficientEvidence}
   }
+}
 
 let encounter = define({
   id: "ew-alliance-aglaia",
@@ -232,18 +249,24 @@ let encounter = define({
       match: {abilityId: Many(["73CA", "73CC", "73CB", "741B"]), source: naldthal},
       postRun: hearthAbove,
     }),
-    bindAbility({
+    // Nald's first hit starts the wait for Nald'thal's color, regardless of target order.
+    bindExecution({
       id: "far-flung-fire",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("73AC"), source: "Nald"},
-      condition: ({state, event}: lineContext) =>
-        state.lineExecution->Null.toOption != Some(lineKey(event)),
-      updateState: ({state, event}: lineContext) => {
+      updateState: ({state, event}: lineStart) => {
         ...state,
-        lineExecution: Null.make(lineKey(event)),
+        line: Null.make({key: ActionExecutions.actionExecutionKey(event), primary: Null.null}),
       },
+      task: {policy: ReplacePending},
       delayMs: Fixed(lineWaitMs),
       postRun: farFlungFire,
+    }),
+    bindAbility({
+      id: "far-flung-fire-primary",
+      eventKind: ActionEffect,
+      match: {abilityId: One("73AC"), source: "Nald", targetIndex: 0},
+      updateState: collectPrimary,
     }),
     naldthalCast("blue-quadrant", Many(["73BF", "741D"]), callout("blueQuadrant", ~options=flames)),
     naldthalCast(

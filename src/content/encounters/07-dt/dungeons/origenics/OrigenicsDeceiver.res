@@ -103,9 +103,9 @@ let rules = [
     match: {id: One("8E4A")},
     updateState: collectTurret,
   }),
-  bindAbility({
+  bindExecution({
     id: "laser-lash",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8E4A"), source: boss},
     suppressMs: Fixed(2000.0),
     postRun: ({state}: stateContext) => {alerts: [laserLash(state)]},
@@ -115,12 +115,13 @@ let rules = [
     id: "surge-far-north",
     eventKind: StartsUsing,
     match: {abilityId: One("8E0F"), source: boss},
+    task: {cancelOn: DungeonArena.cancelOnOpening},
     delayMs: Fixed(2500.0),
     postRun: recoverFarNorth,
   }),
-  bindAbility({
+  bindExecution({
     id: "surge-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8E0F"), source: boss},
     updateState: ({state}: stateContext) => {
       ...state,

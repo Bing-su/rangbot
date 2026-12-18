@@ -195,7 +195,7 @@ let warnActTwo = ({state, event, world}: Data.context): decision<state> => {
   }
 }
 
-let impulse: castMatch = {abilityId: One("6A1C"), source}
+let impulse: executionMatch = {abilityId: One("6A1C"), source}
 let countImpulse = ({state, event}: Data.context) => {
   ...state,
   impulses: NumberedHits.record(state.impulses, Data.executionKey(event)),
@@ -316,7 +316,7 @@ let rules = [
   bindAbility({
     id: "fleeting-impulse",
     eventKind: ActionEffect,
-    match: impulse,
+    match: asCastMatch(impulse),
     condition: Data.personal,
     postRun: warnImpulse,
   }),

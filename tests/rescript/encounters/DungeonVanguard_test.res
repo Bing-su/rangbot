@@ -138,4 +138,20 @@ verify("warns only the Acceleration Bomb target five seconds before expiry", () 
       },
     ],
   )
+  run.log(20000.0, Input.gain("EDA", boss, player, Some("00"), Some(15.0)))->ignore
+  run.log(22000.0, "SystemLogMessage 29:80000001:7DC:0:1334:F")->ignore
+  equal(run.tick(30000.0).alerts, [])
 })
+
+verify(
+  "the countdown resets Rush without an unseal, the seal confirmation keeps progression",
+  () => {
+    let run = enter(None)
+    let rush = Input.cast("8ED9", {id: "40000001", name: "Vanguard Sentry R8"}, None, None)
+    run.log(1000.0, rush)->ignore
+    run.log(2000.0, "SystemLogMessage 29:80000001:7DC:0:1333:F")->ignore
+    partial(run.log(4000.0, rush).alerts, [{"messageKey": "dodgeNorthSouth"}])
+    run.log(17000.0, "SystemLogMessage 29:80000001:7DD:0:1333:0")->ignore
+    partial(run.log(18000.0, rush).alerts, [{"messageKey": "spreadAndDodgeGrid"}])
+  },
+)

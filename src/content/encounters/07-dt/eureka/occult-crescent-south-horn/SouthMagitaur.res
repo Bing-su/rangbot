@@ -88,9 +88,9 @@ let magitaurLancelight_postRun = ({state}: context): decision<state> => {
 
 let rules = [
   onCast("magitaur-unsealed-aura", {source: magitaur, abilityId: One("A264")}, aoe()),
-  bindAbility({
+  bindExecution({
     id: "magitaur-auto-attack-bait",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: magitaur, abilityId: Many(["A241", "A242"])},
     postRun: magitaurAutoAttackBait_postRun,
   }),

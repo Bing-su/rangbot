@@ -131,9 +131,9 @@ let rules = [
     match: {abilityId: Many(combinationCasts.keys), source: boss},
     postRun: warnCombination,
   }),
-  bindAbility({
+  bindExecution({
     id: "roundhouse",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["8238", "8239"]), source: boss},
     suppressMs: Fixed(15000.0),
     postRun: warnRoundhouse,

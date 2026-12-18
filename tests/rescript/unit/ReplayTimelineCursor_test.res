@@ -178,3 +178,19 @@ Vitest.verify(
     })
   },
 )
+
+Vitest.verify("a seek during playback notification stops the previous timer", () => {
+  withPlayback(playback => {
+    let unsubscribe = playback.subscribe(
+      () => {
+        if playback.getSnapshot().playing {
+          playback.seek(6510.0)
+        }
+      },
+    )
+    playback.toggle()
+    unsubscribe()
+    advance(500.0)
+    partial(playback.getSnapshot(), {"positionMs": 6510.0, "playing": false})
+  })
+})

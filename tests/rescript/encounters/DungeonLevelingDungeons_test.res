@@ -477,9 +477,9 @@ let vanaspatiRows: array<sourceBounds> = [
   ]: array<sourceCase>
 )->Array.forEach(({fixture, source, document, bounds}) =>
   check("leveling-dungeons", `preserves scheduled rows from ${Driver.text(fixture)}`, () => {
-    let parsed = TimelineSourceParity.parse({path: fixture, source})
+    let parsed = TimelineSourceParity.parseEvents(fixture, source)
     equal(parsed.diagnostics, [])
-    let events = parsed.rows->Array.filter(row => row.kind == "event")
+    let events = parsed.rows
     bounds->Array.forEach(
       ((id, start, end, origin, controls)) => {
         let phase = document.phases->Array.find(candidate => candidate.TimelineScopes.id == id)

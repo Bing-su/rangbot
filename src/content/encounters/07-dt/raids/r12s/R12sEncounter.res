@@ -149,9 +149,9 @@ let rules =
       condition: curtainCallBurstingCollect_condition,
       updateState: curtainCallBurstingCollect_updateState,
     }),
-    bindAbility({
+    bindExecution({
       id: "ravenous-reach-2",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["B49A", "B49B"]), source: "Lindwurm"},
       condition: ravenousReachTwo_condition,
       postRun: ravenousReachTwo_postRun,

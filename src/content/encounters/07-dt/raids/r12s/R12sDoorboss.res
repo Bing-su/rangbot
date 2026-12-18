@@ -258,16 +258,16 @@ let rules = [
     postRun: blobSafePatterns_postRun,
   }),
   grotesquerie_rule,
-  bindAbility({
+  bindExecution({
     id: "ravenous-reach-one",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["B49A", "B49B"]), source: "Lindwurm"},
     condition: ravenousReachOne_condition,
     postRun: ravenousReachOne_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "act-one-safe-spots",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("B49D"), source: "Lindwurm"},
     delayMs: Fixed(300.0),
     suppressMs: Fixed(9999000.0),

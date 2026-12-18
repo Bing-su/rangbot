@@ -195,9 +195,10 @@ check("golbez-ex", "consumes Azdaja's Shadow when advancing the front-back seque
     [{"messageKey": "backFrontSpread"}],
   )
   partial(
-    run.log(10000.0, Input.action("86E7", boss, None)).alerts,
+    run.log(10000.0, Input.action("86E7", boss, Some({actionSequence: "42"}))).alerts,
     [{"messageKey": "frontSpread"}],
   )
+  equal(run.log(16000.0, Input.action("86E7", boss, Some({actionSequence: "42"}))).alerts, [])
   partial(
     run.log(20000.0, Input.cast("86E7", boss, None, None)).alerts,
     [{"messageKey": "backThenFront"}],

@@ -36,7 +36,7 @@ let source = "Asura"
 let cast = castFrom(source)
 let center: Compass.point = {x: 100.0, y: 100.0}
 let iconForCast = matchAbility([("8C81", Out), ("8C83", In), ("8C85", Sides)])
-let iconography: castMatch = {abilityId: Many(iconForCast.keys), source}
+let iconography: executionMatch = {abilityId: Many(iconForCast.keys), source}
 let markerTiming: Evidence.timing = {maxAgeMs: 1000.0, timeoutMs: 800.0}
 
 let iconKey = icon =>
@@ -126,13 +126,13 @@ let encounter = define({
       id: "rotation-image",
       eventKind: StartsUsing,
       // Both observed and timed entries can establish the rotation before this cast.
-      match: {...iconography, phase: "fight/rotation"},
+      match: {...asCastMatch(iconography), phase: "fight/rotation"},
       updateState: markJump,
     }),
     bindAbility({
       id: "iconography",
       eventKind: StartsUsing,
-      match: iconography,
+      match: asCastMatch(iconography),
       postRun: ({event, state}: abilityContext) =>
         switch iconForCast.get(event.abilityId) {
         | None => {}

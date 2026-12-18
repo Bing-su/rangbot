@@ -21,7 +21,7 @@ type markerContext = {event: targetEvent, world: targetWorld, state: state}
 
 let source = "Rubicante"
 let cast = castFrom(source)
-let purgation: castMatch = {abilityId: Many(["7CC4", "80E8"]), source}
+let purgation: executionMatch = {abilityId: Many(["7CC4", "80E8"]), source}
 let impactAllowanceMs = 2500.0
 let lineDirection = matchLocations([
   ("05", "N"),
@@ -69,7 +69,7 @@ let encounter = define({
     bindAbility({
       id: "ordeal-of-purgation",
       eventKind: StartsUsing,
-      match: purgation,
+      match: asCastMatch(purgation),
       updateState: ({event, state, nowMs}: castContext) => {
         let impactDeadlineMs = nowMs +. event.castTimeMs +. impactAllowanceMs
         {...state, purgationCast: Null.make({abilityId: event.abilityId, impactDeadlineMs})}

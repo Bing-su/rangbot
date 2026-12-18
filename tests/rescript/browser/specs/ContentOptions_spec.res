@@ -26,6 +26,12 @@ let selectR12s = async (page, width) => {
   let search = Page.role(page, "textbox", "Find an encounter")
   let navigation = Page.role(page, "navigation", "Choose encounter")
   let result = navigation->Locator.byRole("button", {name: Pattern(/Lindwurm/)})
+  if width == 1024 {
+    await Locator.fill(search, "R 12 S")
+    await result->Expect.target->Expect.visible
+    await Locator.fill(search, "R12SS")
+    await result->Expect.target->Expect.hidden
+  }
   await Locator.fill(search, width == 320 ? "린드블룸" : "R12S")
   await result
   ->Locator.byText(Label("Dawntrail / Raids"), {exact: true})

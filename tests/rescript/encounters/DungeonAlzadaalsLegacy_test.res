@@ -5,8 +5,8 @@ external original: string = "default"
 external timeline: string = "default"
 let registration = registration("ew-dungeon-alzadaals-legacy")
 let document = readDocument(timeline)
-let parsed = TimelineSourceParity.parse({path: "alzadaals_legacy.txt", source: original})
-let rows = parsed.rows->Array.filter(row => row.kind == "event")
+let parsed = TimelineSourceParity.parseEvents("alzadaals_legacy.txt", original)
+let rows = parsed.rows
 let fresh = createTimeline(document)
 let project = frame => TimelineRuntime.project(frame, {horizonMs: 30000.0, maxRows: 30.0}).rows
 type rotation = {

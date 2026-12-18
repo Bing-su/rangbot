@@ -34,7 +34,7 @@ type routes = array<Router.route>
 @val @scope("Object")
 external withIterator: (methods, symbol, symbolMethod) => generator = "defineProperty"
 external raw: 'a => unknown = "%identity"
-let run = (encounter, input, context): directRun => {
+let run = (encounter, input: unknown, context): directRun => {
   let events = ZodSchema.parse(ReplayCodecs.replayInputs, input)
   let current = ref(CombatSession.create(encounter, context))
   let frames = events->Array.map(event => {
@@ -44,7 +44,7 @@ let run = (encounter, input, context): directRun => {
   {current: current.contents, frames}
 }
 
-let runOrdered = (encounter, sourceId, input, context): orderedRun => {
+let runOrdered = (encounter, sourceId, input: array<'event>, context): orderedRun => {
   let events = ZodSchema.parse(ReplayCodecs.replayInputs, raw(input))
   let current = ref(InputAdapter.create(encounter, sourceId, context))
   let frames = events->Array.map(event => {
@@ -54,7 +54,7 @@ let runOrdered = (encounter, sourceId, input, context): orderedRun => {
   })
   {current: current.contents, frames}
 }
-let runRouted = (encounters, sourceId, input, context): routedRun => {
+let runRouted = (encounters, sourceId, input: array<'event>, context): routedRun => {
   let events = ZodSchema.parse(ReplayCodecs.replayInputs, raw(input))
   let current = ref(Router.create(encounters, sourceId, context))
   let frames = events->Array.map(event => {
@@ -167,24 +167,10 @@ let recordingFrames = (encounters, recording: Recording.recording) => {
   generator
 }
 
-let runRecording = (encounters, input): routedRun => {
+let runRecording = (encounters, input: unknown): routedRun => {
   let reader = openRecording(encounters, Recording.read(input))
   let frames = Array.fromInitializer(~length=reader.inputs.length, _ =>
     (reader.next()->Option.getOrThrow).frame
   )
   {current: reader.current(), frames}
 }
-
-type direct = (unknown, unknown, option<ReplayRecording.context>) => directRun
-type ordered = (unknown, string, array<unknown>, option<ReplayRecording.context>) => orderedRun
-type routed = (routes, string, array<unknown>, option<ReplayRecording.context>) => routedRun
-
-type api = {
-  run: direct,
-  runOrdered: ordered,
-  runRouted: routed,
-  runRecording: (routes, unknown) => routedRun,
-  recordingFrames: (routes, Recording.recording) => generator,
-  recordedInputs: inputs => cursor,
-}
-let replay: api = {run, runOrdered, runRouted, runRecording, recordingFrames, recordedInputs}

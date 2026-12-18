@@ -333,7 +333,20 @@ let createLiveConnection = (): t => {
         false
       }
     }
+    // The host allocates a fresh ID for every page start. Remember retired
+    // IDs across reconnects, but never carry them into a new subscription.
+    let startedSources = Set.make()
+    let acceptsSource = (kind, id) =>
+      switch kind {
+      | "inputStarted" => !(startedSources->Set.has(id))
+      | "inputConfigError" => true
+      | _ =>
+        state.contents->Option.mapOr(false, current =>
+          current.sourceId == id && observed.contents.lostSource != Some(id)
+        )
+      }
     let connect = (sourceId, logLanguage) => {
+      startedSources->Set.add(sourceId)
       detectedLogLanguage := logLanguage
       connectingSince := None
       options.diagnostic(DiagnosticRecord.Connected, None)
@@ -442,18 +455,12 @@ let createLiveConnection = (): t => {
       | Some("inputStarted") =>
         let input = asStart(incoming)
 
-        // A lost source cannot restore territory state or keep the connection alive.
-        if observed.contents.lostSource != Some(input.sourceId) {
-          revision := revision.contents +. 1.0
-          connect(input.sourceId, input.logLanguage->Option.flatMap(Nullable.toOption))
-        }
+        revision := revision.contents +. 1.0
+        connect(input.sourceId, input.logLanguage->Option.flatMap(Nullable.toOption))
       | Some(_) =>
         let event = asInput(incoming)
         switch state.contents {
-        | Some(current)
-          if current.sourceId == event.sourceId &&
-            observed.contents.lostSource != Some(event.sourceId) =>
-          // Ignore other sources before invalidating the pending image for this source.
+        | Some(current) =>
           revision := revision.contents +. 1.0
           try {
             applyRecord(current, event)
@@ -515,15 +522,16 @@ let createLiveConnection = (): t => {
       }
     }
     let stopHost = HostClient.hostClient.listen(value => transaction(() => heartbeat(value)))
-    let stopInput = HostClient.hostClient.listenInput(
-      event => transaction(() => receive(event)),
-      () =>
+    let stopInput = HostClient.hostClient.listenInput({
+      acceptsSource,
+      receive: event => transaction(() => receive(event)),
+      onConnecting: () =>
         transaction(() => {
           connectingSince := Some(now())
           options.diagnostic(DiagnosticRecord.Connecting, None)
         }),
-      request,
-    )
+      startRequest: request,
+    })
     let watchdog = setInterval(() => transaction(checkTimeout), 250)
     let stop = () => {
       if !stopped.contents {

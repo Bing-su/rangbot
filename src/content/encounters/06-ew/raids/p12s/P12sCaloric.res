@@ -159,9 +159,9 @@ let rules = [
     condition: firstRound,
     postRun: rememberBuff,
   }),
-  bindAbility({
+  bindExecution({
     id: "caloric-first-assignment",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("8338"), source: pallas},
     condition: firstRound,
     delayMs: Fixed(2000.0),

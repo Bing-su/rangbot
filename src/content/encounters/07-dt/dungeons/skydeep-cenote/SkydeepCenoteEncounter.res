@@ -107,6 +107,7 @@ let encounter = define({
   zoneId: Zone("4AA"),
   initialState,
   triggers: [
+    DungeonArena.opening(Many(["13A7", "13A8", "13A9"]), initialState),
     onCast("immersion", {abilityId: One("8F83"), source: featherRay}, aoe()),
     onHeadMarker(
       "nuisance-wave",
@@ -196,6 +197,7 @@ let encounter = define({
       eventKind: ActionExecution,
       match: {abilityId: maulwork, source: maulskull},
       delayMs: Fixed(10000.0),
+      task: {cancelOn: DungeonArena.cancelOnOpening},
       postRun: ({event, state}: context<ability>) => {
         let key = middleShatter(event.abilityId) ? "global.sides" : "getMiddle"
         {state: {...state, seenShatter: true}, alerts: [authoredAlert(key)]}

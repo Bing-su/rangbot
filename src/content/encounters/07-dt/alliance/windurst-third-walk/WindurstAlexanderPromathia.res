@@ -95,9 +95,9 @@ let eternityCall = (observations: array<Data.puddle>) => {
 
 let spearCast: castMatch = {abilityId: One("C3DF"), source: Data.alexander}
 let explosionCast: castMatch = {abilityId: One("C490"), source: Data.promathia}
-let wheelBastion: castMatch = {abilityId: Many(["C491", "C492"]), source: Data.promathia}
-let blessing: castMatch = {abilityId: Many(["C496", "C497"]), source: Data.promathia}
-let penance: castMatch = {abilityId: One("C49C"), source: "Link Of Promathia"}
+let wheelBastion: executionMatch = {abilityId: Many(["C491", "C492"]), source: Data.promathia}
+let blessing: executionMatch = {abilityId: Many(["C496", "C497"]), source: Data.promathia}
+let penance: executionMatch = {abilityId: One("C49C"), source: "Link Of Promathia"}
 
 let collectSpear = ({event, state}: extra) => {
   if state.spears->Array.some(spear => spear.sourceId == event.sourceId) {
@@ -174,48 +174,55 @@ let rules = [
   bindAbility({
     id: "wheel-bastion-start",
     eventKind: StartsUsing,
-    match: wheelBastion,
+    match: asCastMatch(wheelBastion),
     updateState: ({state}: Data.context) => {...state, wheelBastionActive: true},
   }),
-  bindAbility({
+  bindExecution({
     id: "wheel-bastion-end",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["C493", "C494"]), source: Data.promathia},
-    updateState: ({state}: Data.context) => {...state, wheelBastionActive: false},
+    updateState: ({state}: Data.context) => {
+      ...state,
+      wheelBastionActive: false,
+      blessingSafe: Null.null,
+    },
   }),
   bindAbility({
     id: "penance-start",
     eventKind: StartsUsing,
-    match: penance,
+    match: asCastMatch(penance),
     suppressMs: Fixed(5000.0),
     updateState: ({state}: Data.context) => {...state, penanceActive: true},
   }),
-  bindAbility({
+  bindExecution({
     id: "penance-end",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: penance,
     delayMs: Fixed(5000.0),
     suppressMs: Fixed(5000.0),
+    task: {cancelOn: {triggerId: One("penance-start")}},
     postRun: ({state}: Data.context) => {state: {...state, penanceActive: false}},
   }),
   bindAbility({
     id: "malevolent-blessing",
     eventKind: StartsUsing,
-    match: blessing,
+    match: asCastMatch(blessing),
     postRun: malevolentBlessing,
   }),
-  bindAbility({
+  bindExecution({
     id: "malevolent-blessing-end",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: blessing,
     delayMs: Fixed(5000.0),
+    task: {cancelOn: {triggerId: Many(["malevolent-blessing", "wheel-bastion-end"])}},
     postRun: ({state}: Data.context) => {state: {...state, blessingSafe: Null.null}},
   }),
-  bindAbility({
+  bindExecution({
     id: "wheel-bastion",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: wheelBastion,
     delayMs: Fixed(6000.0),
+    task: {cancelOn: {triggerId: One("wheel-bastion-end")}},
     postRun: wheelCue,
   }),
   bindAbility({

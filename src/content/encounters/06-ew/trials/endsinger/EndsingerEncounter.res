@@ -196,9 +196,9 @@ let encounter = define({
       match: {abilityId: One("6B58"), source},
       updateState: later,
     }),
-    bindAbility({
+    bindExecution({
       id: "confirm-later-stage",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["6B58", "6B5B"]), source},
       updateState: later,
     }),

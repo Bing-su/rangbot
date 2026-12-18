@@ -195,9 +195,9 @@ let rules =
       match: {abilityId: One("829D"), source: boss},
       postRun: warnMeltdown,
     }),
-    bindAbility({
+    bindExecution({
       id: "meltdown-resolved",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("829E"), source: boss},
       updateState: clearMeltdown,
     }),

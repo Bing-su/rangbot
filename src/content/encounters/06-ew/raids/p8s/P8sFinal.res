@@ -8,8 +8,8 @@ let initialState = Fight.initialState
 let executionKey = Fight.executionKey
 let personal = Fight.personal
 
-let dominionHit: castMatch = {abilityId: One("79DB"), source}
-let tyrantsFire: castMatch = {abilityId: One("75F0"), source}
+let dominionHit: executionMatch = {abilityId: One("79DB"), source}
+let tyrantsFire: executionMatch = {abilityId: One("75F0"), source}
 
 let towerPartners = ({state, world}: context, hit) =>
   if hit {
@@ -157,7 +157,7 @@ let rules =
     bindAbility({
       id: "tyrant-fire-personal",
       eventKind: ActionEffect,
-      match: tyrantsFire,
+      match: asCastMatch(tyrantsFire),
       condition: personal,
       postRun: warnFire,
     }),
@@ -178,13 +178,13 @@ let rules =
     bindAbility({
       id: "deformation-collect",
       eventKind: ActionEffect,
-      match: dominionHit,
+      match: asCastMatch(dominionHit),
       condition: newDeformation,
       updateState: rememberDeformation,
     }),
-    bindAbility({
+    bindExecution({
       id: "deformation-waves",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: dominionHit,
       condition: inDominion,
       delayMs: Fixed(500.0),

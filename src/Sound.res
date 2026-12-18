@@ -74,6 +74,8 @@ let play = async (cue, onFailure, ownerId) => {
   let request = generation.contents
   let report = () => {
     if request == generation.contents {
+      // The media error event and play() rejection can describe the same failure.
+      cancel()
       onFailure()
     }
   }

@@ -51,7 +51,7 @@ checkAsync("p9n", "tells players to move away from Comet Burst", async () => {
 )
 
 check("p9n", "retains both mage blocks, source syncs and the conditional repeat", () => {
-  let parsed = TimelineSourceParity.parse({path: "p9n.txt", source})
+  let parsed = TimelineSourceParity.parseEvents("p9n.txt", source)
   equal(parsed.diagnostics, [])
   let opening = document.phases->Array.get(0)
   let rotation = document.phases->Array.get(1)
@@ -59,10 +59,8 @@ check("p9n", "retains both mage blocks, source syncs and the conditional repeat"
     JsError.throwWithMessage("Expected an opening and a rotation")
   }
   let rows =
-    parsed.rows
-    ->Array.filter(row => row.kind == "event")
-    ->Array.filter(row =>
-      row.jump->Option.map(jump => jump.TimelineSourceParity.target) != Some(Replay.raw(0.0))
+    parsed.rows->Array.filter(row =>
+      row.jump->Option.map(jump => jump.TimelineParser.target) != Some(TimelineParser.Time(0.0))
     )
   scheduleMatches(rows->Array.filter(({atMs}) => atMs < 304300.0), opening, 0.0)->ignore
   scheduleMatches(

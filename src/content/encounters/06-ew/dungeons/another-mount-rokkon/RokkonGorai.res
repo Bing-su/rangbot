@@ -289,9 +289,9 @@ let rules = (idFor: CriterionActions.idFor) => [
     suppressMs: Fixed(10000.0),
     postRun: scurryingSparks_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "sparks-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many([idFor("8505"), idFor("8506")])},
     suppressMs: Fixed(1000.0),
     postRun: sparksFollowup_postRun,

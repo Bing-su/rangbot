@@ -244,9 +244,9 @@ let marbleRainBlizzardCount_updateState = ({state}: context) => {
 }
 
 let rules = [
-  bindAbility({
+  bindExecution({
     id: "marble-imitation-rain-count",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {source: marbleDragon, abilityId: One("7687")},
     suppressMs: Fixed(1000.0),
     updateState: marbleImitationRainCount_updateState,
@@ -258,9 +258,9 @@ let rules = [
     condition: marbleRainCrossSpawn_condition,
     postRun: marbleRainCrossSpawn_postRun,
   }),
-  bindPositionCastDecision({
+  bindPositionExecutionDecision({
     id: "marble-rain-cross-query",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7797"), source: marbleDragon},
     condition: marbleRainCrossQuery_condition,
     suppressMs: Fixed(1000.0),
@@ -269,9 +269,9 @@ let rules = [
     request: marbleRainCrossQuery_request,
     postRun: marbleRainCrossQuery_postRun,
   }),
-  bindAbilityDecision({
+  bindExecutionDecision({
     id: "marble-rain-cross-pattern",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7797"), source: marbleDragon},
     condition: marbleRainCrossPattern_condition,
     delayMs: Fixed(puddleDeadlineMs),

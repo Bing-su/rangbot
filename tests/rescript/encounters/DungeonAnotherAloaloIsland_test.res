@@ -56,8 +56,14 @@ let issuedPreviews = (changes: array<SessionFrame.alertChange>) =>
         ],
       )
       partial(
-        run.log(6000.0, Input.action(hit, ketuduke, None)).alerts,
+        run.log(6000.0, Input.action(hit, ketuduke, Some({actionSequence: "AA"}))).alerts,
         [{"messageKey": "twintidesFollowup", "dueMs": 6000.0, "values": {"range": second}}],
+      )
+      run.log(14000.0, Input.cast(cast, ketuduke, None, None))->ignore
+      equal(run.log(14500.0, Input.action(hit, ketuduke, Some({actionSequence: "AA"}))).alerts, [])
+      partial(
+        run.log(18000.0, Input.action(hit, ketuduke, None)).alerts,
+        [{"messageKey": "twintidesFollowup", "values": {"range": second}}],
       )
     },
   )

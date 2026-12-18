@@ -66,15 +66,15 @@ let rules = [
     suppressMs: Fixed(1000.0),
     updateState: changePhase,
   }),
-  bindAbility({
+  bindExecution({
     id: "phase-two",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("A82D"), source: boss},
     updateState: enterTwo,
   }),
-  bindAbility({
+  bindExecution({
     id: "circuit-end",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("A45A"), source: boss},
     condition: inChampion,
     updateState: endCircuit,

@@ -285,3 +285,10 @@ check("zoraal-ja", "late Bitter Reaping targets do not join the next pair", () =
     [{"messageKey": "global.tankBusterOnPlayer", "values": {"player": "Third"}}],
   )
 })
+
+check("zoraal-ja", "dutys-edge names only the primary target even when it arrives last", () => {
+  let run = driver()
+  let (primary, secondary) = Input.twoTargetRows("8AEF", boss, "1010")
+  equal(run.log(1000.0, secondary).alerts, [])
+  partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
+})

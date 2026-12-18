@@ -118,9 +118,9 @@ let encounter = define({
     }),
     gravity("2940", false, "falling"),
     gravity("2941", true, "floating"),
-    bindAbility({
+    bindExecution({
       id: "castellation",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8F05")},
       postRun: ({state}: stateContext) => {
         let key = state.floating ? "middleWindows" : "groundWindows"

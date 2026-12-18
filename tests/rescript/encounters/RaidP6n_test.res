@@ -73,7 +73,7 @@ check(
   "preserves the source schedule and observes the later raidwide before repeating",
   () => {
     let document = readDocument(authored)
-    let parsed = TimelineSourceParity.parse({path: "p6n.txt", source})
+    let parsed = TimelineSourceParity.parseEvents("p6n.txt", source)
     equal(parsed.diagnostics, [])
     let opening = document.phases->Array.get(0)
     let rotation = document.phases->Array.get(1)
@@ -81,10 +81,8 @@ check(
       JsError.throwWithMessage("Expected an opening and a rotation")
     }
     let rows =
-      parsed.rows
-      ->Array.filter(row => row.kind == "event")
-      ->Array.filter(row =>
-        row.jump->Option.map(jump => jump.TimelineSourceParity.target) != Some(Replay.raw(0.0))
+      parsed.rows->Array.filter(row =>
+        row.jump->Option.map(jump => jump.TimelineParser.target) != Some(TimelineParser.Time(0.0))
       )
     scheduleMatches(rows->Array.filter(({atMs}) => atMs < 360200.0), opening, 0.0)->ignore
     scheduleMatches(
