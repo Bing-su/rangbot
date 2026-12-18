@@ -20,22 +20,47 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
+## ReScript and React
+
+ReScript modules under `src/` share one namespace. Prefix encounter modules with the encounter ID, as in [R12sMeteor](../src/content/encounters/07-dt/raids/r12s/R12sMeteor.res). Keep timeline rows in KDL. [EncounterDefinition](../src/content/EncounterDefinition.res) registers complete ReScript encounter modules through the shared content compiler. [R12sSobat](../src/content/encounters/07-dt/raids/r12s/R12sSobat.res) shows ReScript cast triggers bound through the shared content compiler.
+
+For immediate triggers, delayed tasks and position replies, [the session](../src/engine/session/SessionRules.res) supplies the current owner and state. [RuleTransition](../src/engine/session/RuleTransition.res) selects which [validated callbacks](../src/engine/session/RuleCallbacks.res) to run. [Rule effects](../src/engine/session/RuleEffects.res) prepare the entire alert batch before replacing pending work or publishing outputs.
+
+| Module                                                         | Responsibility                                                  |
+| -------------------------------------------------------------- | --------------------------------------------------------------- |
+| [BranchWindow](../src/engine/timeline/BranchWindow.res)        | Evaluate branch conditions                                      |
+| [TimelineSync](../src/engine/timeline/TimelineSync.res)        | Select clock corrections                                        |
+| [SessionLifecycle](../src/engine/session/SessionLifecycle.res) | Decide when to reset an encounter or retain pending mechanics   |
+| [MechanicRounds](../src/engine/session/MechanicRounds.res)     | Open and close rounds and reserve tasks that run once per round |
+| [RuleSchedule](../src/engine/session/RuleSchedule.res)         | Calculate deadlines, order due tasks and decide when to retry   |
+| [RuleTransition](../src/engine/session/RuleTransition.res)     | Select trigger continuations and merge completed state updates  |
+
+The Bun scripts compile ReScript before starting Vite, checks and tests. The dev server recompiles changes to ReScript sources before reloading. Run `bun run rescript build` before invoking engine scripts directly on a fresh checkout. Edit the `.res` sources and keep generated `.res.js` files out of Git. The build fingerprint includes the sources and `rescript.json`. Imports prefixed with `#src/` resolve through `package.json` in both Vite and the standalone Bun tools.
+
+[The web entry point](../src/Main.res) mounts the [ReScript application view](../src/lib/shell/App.res) in React. [The application runtime](../src/lib/shell/Runtime.res) owns the host connection, output, and cleanup. [EncounterPage](../src/lib/encounters/EncounterPage.res) renders the encounter settings. [DiagnosticsPage](../src/lib/diagnostics/DiagnosticsPage.res) loads when the Diagnostics tab opens.
+
+The sidebar and nested panels use [BaseTabs](../src/ui/BaseTabs.res). Use the shared [select](../src/ui/SettingSelect.res), [switch](../src/ui/SwitchControl.res), and [button](../src/ui/BaseButton.res) for controls. [The settings controller](../src/lib/settings/SettingsController.res) owns committed values and reports persistence failures. React subscribes to its snapshots and those of the [live output](../src/lib/live/LiveOutput.res) and [diagnostic controller](../src/lib/diagnostics/DiagnosticController.res).
+
+The [diagnostic timeline](../src/lib/timeline/TimelineList.res) measures its own width and uses [TimelineLayout](../src/lib/timeline/TimelineLayout.res) to fit rows and branch lanes. [OverlayPreview](../src/lib/overlay/OverlayPreview.res) uses the local canvas painter for training and replay. The [live surface controller](../src/lib/overlay/LiveSurfaceController.res) owns host delivery and cancellation. Both canvas paths use the shared drawing code and [frame timing](../src/lib/overlay/OverlayClock.res). [ConnectionPolicy](../src/lib/live/ConnectionPolicy.res) owns status selection, timeout and reconnect decisions. The [live connection controller](../src/lib/live/LiveConnection.res) schedules the watchdog, manages subscriptions and publishes one snapshot per update. [ReplayRecorder](../src/lib/diagnostics/ReplayRecorder.res) subscribes to recording state and cancels export when the tab closes.
+
+[ReplayInspectionView](../src/lib/diagnostics/ReplayInspectionView.res) and [ReplayPlayback](../src/lib/diagnostics/ReplayPlayback.res) render the replay inspection tab in React. [The file inspection controller](../src/lib/diagnostics/ReplayFileInspection.res) validates recordings and stops publishing when the user cancels or replaces a file. [ReplayTimeline](../src/lib/diagnostics/ReplayTimeline.res) retains checkpoints for seeking. [ReplayPlaybackStore](../src/lib/diagnostics/ReplayPlaybackStore.res) schedules the recorded cursor independently of canvas rendering.
+
+[SummerfordScenario](../src/lib/overlay/SummerfordScenario.res) owns the training commands and scene checkpoints. [SummerfordTraining](../src/lib/overlay/SummerfordTraining.res) uses [TrainingPlayback](../src/lib/overlay/TrainingPlayback.res) to advance the training clock and handle play, pause, and restart. The host receives the same frame shown in the browser preview. [TimelineDelivery](../src/lib/overlay/TimelineDelivery.res) calculates delivery statistics for both live and training frames.
+
 ## Commands
 
 Run commands from the repository root. Use `bun run` to list scripts, [package.json](../package.json) for their definitions, and the [verification table](#verification-by-change) to choose checks for a change.
 
 ```sh
-bun run test run src/content/authoring.test.ts
+bun run test run tests/rescript/content/AuthoringCallbacks_test.res.js
 bun run test run --coverage
 ```
 
 [`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks.
 
-`vp check` and `vp lint` use the Oxlint and tsrs versions bundled with `vite-plus`. When upgrading Vite+, match the direct `@oxlint/plugins` dependency used by the local lint rules to the bundled version.
+`bun run check` compiles and checks ReScript formatting, then runs the Vite+ formatter and Oxlint for tooling and project files.
 
 The cactbot importer runs under Node.js and uses TypeScript 7.1's synchronous API to inspect source in memory. If Bun redirects `node` to its own runtime, the importer starts Node.js from the remaining entries on `PATH`.
-
-`check` uses the same `tsrs` version as Vite+ for Svelte type diagnostics. With TypeScript 7.1 installed, `svelte-check-native` 1.18.0 enters content mapper mode and selects `typescript` before it consults `SVN_ENGINE`. The check script sets `TSGO_BIN` explicitly to select tsrs and check generated TypeScript for Svelte components. Component warnings come from the installed Svelte compiler.
 
 ## ACT dependency isolation
 
@@ -91,7 +116,7 @@ On Windows or Linux, run `bun run package:windows` to build a development ZIP un
 
 Add interface copy to the matching screen tables in [English](../src/locales/en.toml) and [Korean](../src/locales/ko.toml). Use nested tables for scene names, statuses or related messages. Keep both files in the same section order and add context comments when the same word can mean different things.
 
-English defines the keys. An omitted Korean entry falls back to English. Unknown Korean keys, empty messages and mismatched interpolation variables fail validation. Translators can reorder variables to suit the sentence. Run `bun run test run src/i18n.test.ts` to check the catalogs.
+English defines the keys. An omitted Korean entry falls back to English. Unknown Korean keys, empty messages and mismatched interpolation variables fail validation. Translators can reorder variables to suit the sentence. Run `bun run test run tests/rescript/unit/AppLocalization_test.res.js` to check the catalogs.
 
 ## Repository layout
 
@@ -111,44 +136,44 @@ English defines the keys. An omitted Korean entry falls back to English. Unknown
 
 Combat decisions use the engine's logical clock. Keep rendering, timers, storage and host communication at the edges so live input and replay exercise the same logic. Validate external data at boundaries and report unavailable evidence explicitly.
 
-Position queries use source-clock deadlines and opaque request IDs. Keep deadlines, freshness requirements, cancellation and correlation consistent across the [web sender](../src/host/host-client.ts), [C# request parser](../dotnet/Rangbot.Host/Input/PositionQueryRequest.cs) and [shared input fixtures](../tests/fixtures/position-query-input.json). See [actor and query evidence](content-authoring.md#actor-and-query-evidence) for content behavior.
+Position queries use source-clock deadlines and opaque request IDs. Keep deadlines, freshness requirements, cancellation and correlation consistent across the [web sender](../src/host/HostClient.res), [C# request parser](../dotnet/Rangbot.Host/Input/PositionQueryRequest.cs) and [shared input fixtures](../tests/fixtures/position-query-input.json). See [actor and query evidence](content-authoring.md#actor-and-query-evidence) for content behavior.
 
 ## Tests and dependencies
 
 The optional source-runtime comparison runs against a cactbot checkout at the revision listed in the [third-party attributions](licenses/third-party-attributions.md#cactbot).
 
 ```sh
-CACTBOT_SOURCE=/path/to/cactbot bun run test --run tests/unit/content/cactbot-runtime-parity.test.ts
+CACTBOT_SOURCE=/path/to/cactbot bun run test run tests/rescript/content/CactbotUpstreamParity_test.res.js
 ```
 
-Without `CACTBOT_SOURCE`, the ordinary suite runs and skips the external comparison. Use a clean checkout of the pinned cactbot revision. The [parity cases](../tests/unit/content/cactbot-runtime-parity.test.ts) validate the checkout and exercise upstream `PopupText` with synthetic logs and mocked measurements. Their assertions describe scenario coverage and intentional differences. Timeline forecasts, real audio and Windows memory acquisition require separate checks.
+Without `CACTBOT_SOURCE`, the ordinary suite runs and skips the external comparison. Use a clean checkout of the pinned cactbot revision. The [parity cases](../tests/rescript/content/CactbotUpstreamParity_test.res) validate the checkout and exercise upstream `PopupText` with synthetic logs and mocked measurements. Their assertions describe scenario coverage and intentional differences. Timeline forecasts, real audio and Windows memory acquisition require separate checks.
 
 Add regression cases for changed behavior, including failure and cancellation paths. Use recorded, redacted fixtures for protocol evidence and fast-check for invariants across valid sequences. Generate bounded inputs, and derive expected results independently of the production algorithm. Preserve a failing property's counterexample, seed, path and dependency version; convert it into a permanent regression before removing reproduction overrides.
 
-Tests under `src/content/encounters/` share modules inside each Vitest worker. Create a fresh session for each scenario. Put tests that mock modules or change globals with the isolated tests under `tests/unit/content/`.
+Tests under `tests/rescript/encounters/` share modules inside each Vitest worker. Create a fresh session for each scenario. Put tests that change globals under `tests/rescript/content/` or `tests/rescript/unit/`, where Vitest isolates each suite.
 
-Playwright builds the application into `.cache/playwright-dist` and uses that build for regular app tests. Fixture pages and checks that inspect Vite source modules use the development server.
+Playwright runs the compiled ReScript suites under `tests/rescript/browser/specs/`. It builds the application into `.cache/playwright-dist` for regular app tests. Fixture pages and checks that inspect Vite source modules use the development server.
 
 Install the default browser test runtime with `bunx playwright install --only-shell chromium`, then run `bun run test:browser`. For UI mode, install full Chromium with `bunx playwright install chromium` and run `bun run test:browser --ui`. UI mode uses the development server so reruns pick up source edits.
 
 ### Compare content compilation modes
 
-Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The development server reads the catalogs on first access and compiles message contracts and timelines when preparing combat content. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same TypeScript triggers and encounter order.
+Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The development server reads the catalogs on first access and compiles message contracts and timelines when preparing combat content. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same registered triggers and encounter order.
 
 The registry reads encounter metadata up front and binds each encounter's rules and assets on first use. The ACT handshake prepares the rules before subscribing to ordered input. Compilation validates message references in both languages. Live output initializes and caches each encounter's translator on first use, so the first timeline row or alert can render and speak on the same input that produces it.
 
 ```sh
 bun run build --mode runtime-content --outDir .cache/content-comparison/baseline
 bun run build --outDir .cache/content-comparison/precompiled
-bun scripts/compare-content-startup.ts .cache/content-comparison/baseline .cache/content-comparison/precompiled
-bun run test run src/compiler/bundled-content.test.ts
+bun run measure:startup .cache/content-comparison/baseline .cache/content-comparison/precompiled
+bun run test run tests/rescript/content/BundledContentAssets_test.res.js
 ```
 
-The [startup benchmark](../scripts/compare-content-startup.ts) reports time to render the Encounter tab and output sizes for both builds. Use its output for the sample counts and timings.
+The [startup benchmark](../scripts/CompareContentStartup.res) reports time to render the Encounter tab and output sizes for both builds. Use its output for the sample counts and timings.
 
 To open a fixture manually, start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open a page such as `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
 
-When updating Vite+, align its Vite alias, the Vitest override and coverage package with the installed toolchain. Use project shadcn-svelte controls; generated components stay under `src/lib/shadcn` and remain subject to formatting and Svelte checks. UI message changes update both catalogs and the schema in [i18n.ts](../src/i18n.ts).
+When updating Vite+, align its Vite alias, the Vitest override and coverage package with the installed toolchain. Update both catalogs when changing UI text. [AppI18n](../src/AppI18n.res) loads the catalogs and validates message placeholders.
 
 ## Import tooling
 
@@ -179,14 +204,15 @@ Review the draft, then copy or merge what is useful into maintained content. Kee
 
 ## Replay recording envelope
 
-The [recording schema and recorder](../src/engine/replay-recording.ts) own the versioned envelope, validation and retention limits. See [recording and exporting](ui-settings.md#diagnostics-and-recovery) and [local replay inspection](ui-settings.md#local-replay-inspection) for the user workflow.
+The [recording schema and recorder](../src/engine/ReplayRecording.res) own the versioned envelope, validation and retention limits. See [recording and exporting](ui-settings.md#diagnostics-and-recovery) and [local replay inspection](ui-settings.md#local-replay-inspection) for the user workflow.
 
 - Start at router creation and keep the full prefix of ordered observations, including ticks, gaps and unavailable query replies. Start a fresh recording for source, manual context, content language or registered content changes. Automatic game-log language observations stay in the recording as ordered `logLanguageChanges`. Both inspection and timeline seeking apply them before the indexed input through `replay.recordedInputs`.
+- The [input ordering rules](../src/engine/input/InputOrder.res) use JavaScript numbers for safe integer sequences and elapsed milliseconds. An explicit `sourceLost` closes the recording. A later input fails playback at its index and leaves earlier diagnostics available. A missing sequence causes a recoverable discontinuity.
 - Keep `overlayEvent.payload` as a string to preserve large JSON integer tokens, and preserve the original query IDs and sample times. The recorder strips imported log payloads while retaining their ordering metadata for replay.
-- Use [`replay.runRecording(availableEncounters, recording)`](../src/engine/replay.ts) to validate input and restore the full encounter order. Query invocation offsets depend on that order, including encounters inactive in the recorded zone.
-- The [build fingerprint](../scripts/build-revision.ts) identifies web source and content. Replay executes the current code, so a changed fingerprint or changed query scheduling can prevent a comparison from reproducing historical output.
+- Use [`replay.runRecording(availableEncounters, recording)`](../src/engine/Replay.res) to validate input and restore the full encounter order. Query invocation offsets depend on that order, including encounters inactive in the recorded zone.
+- The [build fingerprint](../scripts/BuildRevision.res) identifies web source and content. Replay executes the current code, so a changed fingerprint or changed query scheduling can prevent a comparison from reproducing historical output.
 
-The [live connection tests](../src/lib/live/live-connection.test.ts) cover synthetic capture and replay through JSON round trips. Windows WebView2 download behavior requires a host check.
+The [live connection tests](../tests/rescript/unit/LiveConnection_test.res) cover synthetic capture and replay through JSON round trips. Windows WebView2 download behavior requires a host check.
 
 ## Documentation maintenance
 

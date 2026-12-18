@@ -4,9 +4,9 @@ This reference covers persisted settings and version handling. See the [settings
 
 ## Format
 
-Settings are versioned TOML stored under `rangbot.settings` in the plugin's WebView2 profile. The codec in [settings.ts](../src/settings/settings.ts) defines the current version, accepted fields, defaults and validation. Treat its decoded value as the source of truth; a hand-written partial document is not necessarily a valid settings file.
+Settings are versioned TOML stored under `rangbot.settings` in the plugin's WebView2 profile. The codec in [SettingsCodec.res](../src/settings/SettingsCodec.res) defines the current version, accepted fields, defaults and validation. Treat its decoded value as the source of truth; a hand-written partial document is not necessarily a valid settings file.
 
-The persisted version belongs to the settings schema. Coordinates are signed so that a window can sit on a monitor left of or above the primary display. Each surface has its own geometry and visibility preferences. Encounter strategies are stored as [encounter-qualified string values](../src/settings/trigger-options.ts).
+The persisted version belongs to the settings schema. Coordinates are signed so that a window can sit on a monitor left of or above the primary display. Each surface has its own geometry and visibility preferences. Encounter strategies are stored as [encounter-qualified string values](../src/settings/ContentOptions.res).
 
 For example, an existing decoded document may contain the following position table. This is an excerpt, not a complete settings file:
 
@@ -18,9 +18,9 @@ top = 45
 
 New settings use `uiLanguage = "system"` and `contentLanguage = "followUi"`. Explicit English and Korean choices stay fixed. Game-log language defaults to `logLanguage = "followPlugin"`. The only manual choices are `ko` and `en`. The previous version 12 default `unknown` is normalized to `followPlugin` on read. The live context uses `unknown` until the active source reports a locale. A saved or detected language does not establish regional packet support. Hiding a game overlay does not stop the ACT tab or combat audio from receiving live output.
 
-A supported profile without `alertOutput` uses the [alert output default](../src/settings/alert-output.ts) and retains its saved speech, effect and overlay preferences.
+A supported profile without `alertOutput` uses the [alert output default](../src/settings/AlertOutput.res) and retains its saved speech, effect and overlay preferences.
 
-Version 12 profiles saved before timeline preferences were added load without migration. Missing timeline preferences use the [timeline defaults](../src/lib/overlay/timeline-options.ts). Invalid values still fail validation.
+Version 12 profiles saved before timeline preferences were added load without migration. Missing timeline preferences use the [timeline defaults](../src/settings/TimelinePreferences.res). Invalid values still fail validation.
 
 ## Decode and version handling
 

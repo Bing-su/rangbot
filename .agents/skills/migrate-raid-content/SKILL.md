@@ -1,6 +1,6 @@
 ---
 name: migrate-raid-content
-description: Migrate cactbot raid timelines and triggers to Rangbot KDL, TypeScript, and TOML, or review and fix migrated behavior, translations, recovery anchors, regressions, and readability.
+description: Migrate cactbot raid timelines and triggers to Rangbot KDL, ReScript, and TOML, or review and fix migrated behavior, translations, recovery anchors, regressions, and readability.
 ---
 
 # Migrate raid content
@@ -48,7 +48,7 @@ Assemble registered [encounter files](../../../docs/content-authoring.md#encount
 ## 4. Validate the migration
 
 1. Update the §2 criteria and cases when implementation or review changes behavior, evidence rules, or output lifetime. Rerun the cases against the migrated encounter. Compare source schedule rows and syncs separately from executed `enter`, `when`, and `after` behavior. Check that an unselected route produces no cue and that reset or exit cancels pending work where applicable.
-2. Verify rendered timeline alternatives and affected display and speech output in English and Korean. When a warning is refined, assert what stays visible and which speech is emitted after the update. Check or add encounter IDs in `src/content/timeline-review.test.ts` and scenarios in `src/content/alert-review.test.ts`. The timeline suite checks Korean labels, so verify English labels separately. Review interpolation and intentional snapshot changes.
+2. Verify rendered timeline alternatives and affected display and speech output in English and Korean. When a warning is refined, assert what stays visible and which speech is emitted after the update. Check or add encounter IDs in `tests/rescript/content/TimelineTranslationReview_test.res` and scenarios in `tests/rescript/content/AlertTranslationReview_test.res`. The timeline suite checks Korean labels, so verify English labels separately. Review interpolation and intentional snapshot changes.
 3. Run targeted tests and the [development checks for the changed layers](../../../docs/development.md#verification-by-change). For [shared timeline contracts](references/raid-lessons.md#additional-validation-tools-and-evidence-limits), compare Rangbot and btimeline with the same boundary inputs. Use the [relevant contract tests](references/raid-lessons.md#when-shared-contracts-are-involved) for shared triggers and queries. See [test refactoring examples](references/raid-lessons.md#state-and-test-refactoring) when moving test responsibilities.
 
 ## 5. Assign post-migration review

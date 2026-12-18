@@ -1,10 +1,10 @@
 # Content translation
 
-This reference owns combat-content catalogs, input matching and output translation. Management UI catalogs have a separate schema in [i18n.ts](../src/i18n.ts). UI, content and game-log language remain independent.
+This reference owns combat-content catalogs, input matching and output translation. Management UI catalogs have a separate schema in [AppI18n.res](../src/AppI18n.res). UI, content and game-log language remain independent.
 
 ## Catalog tables
 
-Encounter catalogs are sibling `en.toml` and `ko.toml` files. The [content API](../src/engine/content.ts) and [compiler](../src/content/compile-encounter.ts) validate and compose them.
+Encounter catalogs are sibling `en.toml` and `ko.toml` files. [ContentCompiler](../src/compiler/ContentCompiler.res) combines them with the shared catalog. [EncounterCompiler](../src/content/EncounterCompiler.res) checks message keys and binds translated filters to encounter rules.
 
 | Table        | Key      | Value / use                                                     |
 | ------------ | -------- | --------------------------------------------------------------- |
@@ -89,11 +89,11 @@ Use a literal term for an exact-name combatant query, never a `[names]` replacem
 
 The root [Tombi configuration](../tombi.toml) attaches a local [catalog schema](../src/engine/content-catalog.schema.json) to combat catalogs, authoring examples and synthetic catalog fixtures. It preserves authored quotes and disables schema-driven key/array sorting. UI translations, replay fixtures and other TOML formats are outside this schema's scope.
 
-Run `tombi lint src/content tests/fixtures/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys, text outside the timeline table, and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/content-catalog.ts` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
+Run `tombi lint src/content tests/fixtures/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys, text outside the timeline table, and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/ContentCatalogSchema.res` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
 
 Run `bun run check:content` after catalog or content changes.
 
-Run `bun run review:translations` to check [Korean timeline labels](../src/content/timeline-review.test.ts) and [English and Korean display and speech output](../src/content/alert-review.test.ts) in representative scenarios. The suites define the cases and approved abbreviations. Timeline review distinguishes a matched rule from complete translation. Alert snapshots distinguish visible text from spoken output. Review differences against the intended wording.
+Run `bun run review:translations` to check [Korean timeline labels](../tests/rescript/content/TimelineTranslationReview_test.res) and [English and Korean display and speech output](../tests/rescript/content/AlertTranslationReview_test.res) in representative scenarios. The suites define the cases and approved abbreviations. Timeline review distinguishes a matched rule from complete translation. Alert snapshots distinguish visible text from spoken output. Review differences against the intended wording.
 
 Preserve historical wording, punctuation, alternative order and local/shared message choices when organizing catalogs. R12S uses matching mechanic comment groups in both languages, with speech variants adjacent to display messages. Keep regex rule order unchanged. Prefer literal TOML strings only where they remove backslash or embedded-quote escaping, and compare parsed values before and after such edits.
 

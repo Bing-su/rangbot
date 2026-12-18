@@ -2348,7 +2348,7 @@ internal static class Program
 
     private static void CheckOverlayInput()
     {
-        // The same fixture exercises C# IPC serialization and TypeScript replay, including intact Int64 source tokens.
+        // The same fixture exercises C# IPC serialization and ReScript replay, including intact Int64 source tokens.
         JsonArray expected = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "overlay-input.json")))!.AsArray();
         long time = 0;
         InputBuffer buffer = new("overlay-fixture", 4, 4096, () => time);

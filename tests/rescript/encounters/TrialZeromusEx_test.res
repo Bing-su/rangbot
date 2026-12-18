@@ -1,0 +1,113 @@
+open EncounterTimelineScenario
+@module("$project/src/content/encounters/06-ew/trials/zeromus-ex/timeline.kdl?raw")
+external authored: string = "default"
+let boss: Input.actor = {id: "40000001", name: "Zeromus"}
+let document = readDocument(authored)
+let enter = () => {
+  let run = createDriver(registration("ew-trial-zeromus-ex"), "zeromus-ex", None, None)
+  run.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "491", "elapsedMs": 0.0}))->ignore
+  run.log(0.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+  run
+}
+let marker = (id, actor, name) => {
+  `TargetIcon 1B:${actor}:${name}:0000:0000:${id}:0000:0000:0000`
+}
+check("zeromus-ex", "restarts the Nostalgia loop at the observed or forced deadline", () => {
+  let rift = TimelineReplay.advance(
+    createTimeline(document),
+    400000.0,
+    Some("StartsUsing"),
+    Some(dict{"id": "8C0D", "source": boss.name}),
+  )
+  equal(rift.TimelineState.phaseId, Some("fight/rift"))
+  equal(
+    TimelineReplay.advance(rift, 514699.0, None, None).TimelineState.phaseId,
+    Some("fight/rift"),
+  )
+  let loop = TimelineReplay.advance(
+    rift,
+    510000.0,
+    Some("Ability"),
+    Some(dict{"id": "8B6B", "source": boss.name}),
+  )
+  equal(loop.TimelineState.phaseId, Some("fight/nostalgia"))
+  contains(
+    TimelineRuntime.project(loop, {horizonMs: 1000.0, maxRows: 10.0}).rows,
+    someObject({"eventId": "fight/nostalgia/bury-1-10239", "remainingMs": 800.0}),
+  )
+  equal(
+    TimelineReplay.advance(rift, 514700.0, None, None).TimelineState.phaseId,
+    Some("fight/nostalgia"),
+  )
+})
+
+check(
+  "zeromus-ex",
+  "uses the actual Dark Beckons target when both buster markers arrive first",
+  () => {
+    let run = enter()
+    run.log(1000.0, marker("016C", "10000004", "TankOne"))->ignore
+    run.log(1001.0, marker("016C", "10000005", "TankTwo"))->ignore
+    contains(
+      run.log(1120.0, marker("003E", "10000002", "StackTarget")).alerts,
+      someObject({"messageKey": "global.stackOnPlayer", "values": {"player": "StackTarget"}}),
+    )
+  },
+)
+
+check("zeromus-ex", "switches stack marker behavior on the surviving Rend the Rift impact", () => {
+  let run = enter()
+  run.log(1000.0, Input.action("8C0D", boss, None))->ignore
+  contains(
+    run.log(3000.0, marker("003E", "10000002", "StackTarget")).alerts,
+    someObject({"messageKey": "global.stackMarker"}),
+  )
+})
+
+check(
+  "zeromus-ex",
+  "retains the first observed Sable Thread targets and ignores a previous cast's later row",
+  () => {
+    let run = enter()
+    let player: Input.actor = {id: "10000001", name: "Player"}
+    let other: Input.actor = {id: "10000002", name: "Other"}
+    partial(
+      run.log(
+        1000.0,
+        Input.action(
+          "8AEF",
+          boss,
+          Some({target: player, actionSequence: "A1", targetIndex: 1.0, targetCount: 2.0}),
+        ),
+      ).alerts,
+      [{"messageKey": "lineStackOnYou", "values": {"count": 6.0}}],
+    )
+    partial(
+      run.log(
+        2000.0,
+        Input.action("8AEF", boss, Some({target: other, actionSequence: "A2"})),
+      ).alerts,
+      [{"messageKey": "lineStackOn", "values": {"count": 7.0, "player": other.name}}],
+    )
+    let trailing = Input.action(
+      "8AEF",
+      boss,
+      Some({target: other, actionSequence: "0000a1", targetIndex: 0.0, targetCount: 2.0}),
+    )
+    equal(run.log(2001.0, trailing).alerts, [])
+  },
+)
+
+check(
+  "zeromus-ex",
+  "alarms the local player to stop all actions three seconds before Acceleration Bomb expires",
+  () => {
+    let run = enter()
+    let player: Input.actor = {id: "10000001", name: "Player"}
+    let other: Input.actor = {id: "10000002", name: "Other"}
+    run.log(1000.0, Input.gain("A61", boss, other, Some("00"), Some(10.0)))->ignore
+    run.log(2000.0, Input.gain("A61", boss, player, Some("00"), Some(10.0)))->ignore
+    equal(run.tick(8999.0).alerts, [])
+    partial(run.tick(9000.0).alerts, [{"messageKey": "global.stopEverything", "severity": "alarm"}])
+  },
+)

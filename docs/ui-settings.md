@@ -99,7 +99,7 @@ Storage failures and invalid settings remain visible. Back up the WebView2 profi
 
 ## Local replay inspection
 
-In **Replay recording**, use **Open recording file** to select a JSON file. Import is limited to 20 MB, allowing whitespace beyond the recorder's compact JSON size. Recordings from another source build can be replayed for comparison, with both fingerprints available in the build notice. Results use the current code and translations. The importer validates the format, encounter registrations and input order. No code is fetched to satisfy a recorded build identity.
+In **Replay recording**, use **Open recording file** to select a JSON file. Import is limited to 20 MB, allowing whitespace beyond the recorder's compact JSON size. Recordings from another source build can be replayed for comparison, with both fingerprints available in the build notice. Results use the current code and translations. The importer validates the format, encounter registrations and input order. If a file contains inputs after the connection ended, inspection stops at the first such input and keeps the results up to disconnection. No code is fetched to satisfy a recorded build identity.
 
 Recordings with a timeline offer **Timeline playback** after inspection. Play, pause or seek with the timeline position slider. A seek rebuilds the displayed state at the selected input time and resets the visual transitions. It restores the current path and repeat without replaying past transition notices. Playback stays inside the inspection panel.
 

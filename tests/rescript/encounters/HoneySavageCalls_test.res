@@ -1,0 +1,275 @@
+module F = LightHeavyweightFixture
+open F
+
+let raid = "r2s"
+let verify = (title, run) => check(raid, title, run)
+let queen = boss("Honey B. Lovely")
+let player = actor("10000001", "Player")
+let partner = actor("10000002", "Partner")
+let cast = (id, ~name=queen.name, ()) => Input.cast(id, boss(name), None, None)
+let hit = id => Input.action(id, queen, None)
+let gain = (id, ~seconds=10.0, ~target=player, ()) =>
+  Input.gain(id, queen, target, Some("00"), Some(seconds))
+let marker = (id, ~target=player, ()) =>
+  `TargetIcon 1B:${target.id}:${target.name}:0000:0000:${id}:0000:0000:0000`
+let line = (atMs, line) => (atMs, Some(line))
+let pause = atMs => (atMs, None)
+let run = events =>
+  withInputs(
+    raid,
+    [zone(1.0, "4CC"), F.player(2.0, 0.0, player.id, player.name)]->Array.concat(
+      scheduled(3, events),
+    ),
+    (),
+  )
+let keys = (result: Driver.driver) => result.session.alerts->Array.map(alert => alert.messageKey)
+let only = events => run(events)->keys
+
+[
+  ("9183", "global.aoe", "info", 3000),
+  ("9C24", "global.aoe", "info", 3000),
+  ("9C25", "global.aoe", "info", 3000),
+  ("9C26", "global.aoe", "info", 3000),
+  ("918F", "global.aoe", "info", 3000),
+  ("91AA", "global.bigAoe", "info", 3000),
+  ("9B7D", "global.getOut", "alert", 3000),
+  ("91AC", "centerstage", "info", 9000),
+  ("91AD", "outerstage", "info", 9000),
+]->Array.forEach(((id, messageKey, severity, durationMs)) =>
+  verify("preserves " ++ id ++ " severity, duration and Korean source matching", () => {
+    [queen.name, "허니 B. 러블리"]->Array.forEach(
+      name => {
+        let result = run([line(100.0, cast(id, ~name, ()))])
+        partial(
+          result.session.alerts,
+          [
+            {
+              "messageKey": messageKey,
+              "speechKey": messageKey,
+              "severity": severity,
+              "durationMs": durationMs,
+            },
+          ],
+        )
+      },
+    )
+    equal(only([line(100.0, cast(id, ~name="Honey BX Lovely", ()))]), [])
+  })
+)
+[
+  ("9185", "partners"),
+  ("9B09", "partners"),
+  ("9184", "spread"),
+  ("9B08", "spread"),
+]->Array.forEach(((storeId, stored)) =>
+  verify("stores " ++ storeId ++ " and reads it at the delayed reminder and resolution", () => {
+    [
+      ("9186", "middle", "global.sides"),
+      ("9B0C", "middle", "global.sides"),
+      ("9187", "out", "getUnder"),
+      ("9B0D", "out", "getUnder"),
+    ]->Array.forEach(
+      ((id, direction, initial)) => {
+        let result = run([
+          line(100.0, cast(id, ())),
+          line(200.0, cast(storeId, ())),
+          pause(1599.0),
+          pause(1600.0),
+          line(5000.0, hit(id)),
+        ])
+        partial(alerts(result, 2), [{"messageKey": initial}])
+        equal(alerts(result, 4), [])
+        partial(
+          alerts(result, 5),
+          [{"messageKey": "reminder." ++ direction ++ "." ++ stored, "severity": "info"}],
+        )
+        equal(keys(result), ["resolve." ++ direction ++ "." ++ stored])
+        equal(result.session.contentFailures, [])
+      },
+    )
+  })
+)
+[("9186", "middle"), ("9187", "out")]->Array.forEach(((id, direction)) =>
+  verify("uses a generic followup without stored evidence for " ++ id, () =>
+    equal(only([line(100.0, hit(id))]), ["resolve." ++ direction ++ ".none"])
+  )
+)
+verify("delays the first heart call and suppresses later stacks in that beat", () => {
+  let result = run([
+    line(10.0, cast("9C24", ())),
+    line(100.0, gain("F52", ())),
+    line(1000.0, gain("F53", ())),
+    pause(17099.0),
+    pause(17100.0),
+    line(18000.0, gain("F54", ())),
+  ])
+  equal(alerts(result, 5), [])
+  partial(alerts(result, 6), [{"messageKey": "heart.one", "dueMs": 17100}])
+  equal(keys(result), [])
+})
+verify(
+  "recovers the second beat's state without consuming suppression on unknown heart stacks",
+  () => {
+    equal(
+      only([
+        line(100.0, gain("F52", ())),
+        line(1000.0, hit("9C25")),
+        line(1100.0, gain("F53", ())),
+      ]),
+      ["heart.oneStart"],
+    )
+    equal(only([line(10.0, cast("9C26", ())), line(100.0, gain("F53", ()))]), [])
+  },
+)
+[("F52", "heart.zero"), ("F53", "heart.oneStart")]->Array.forEach(((effect, key)) =>
+  verify("selects second-beat roles from " ++ effect, () => {
+    let opening = line(10.0, cast("9C25", ()))
+    equal(only([opening, line(100.0, gain(effect, ()))]), [key])
+    equal(only([opening, line(100.0, gain(effect, ~target=partner, ()))]), [])
+  })
+)
+verify("collects both tank markers and consumes the target list before the next call", () => {
+  let result = run([
+    line(100.0, marker("01D7", ~target=partner, ())),
+    line(150.0, marker("01D7", ())),
+    pause(200.0),
+    line(6000.0, marker("01D7", ~target=partner, ())),
+    pause(6100.0),
+  ])
+  partial(alerts(result, 4), [{"messageKey": "global.tankCleaveOnYou"}])
+  equal(keys(result), ["avoidCleave"])
+})
+[(true, "avoidTowers"), (false, "global.getTowers")]->Array.forEach(((marked, expected)) =>
+  verify(
+    "uses the spread markers with the one-heart role (marked=" ++ Bool.toString(marked) ++ ")",
+    () => {
+      let target = marked ? player : partner
+      let result = run([
+        line(10.0, cast("9C25", ())),
+        line(100.0, gain("F53", ())),
+        line(200.0, marker("0203", ~target, ())),
+        pause(300.0),
+        line(1500.0, marker("0203", ~target=partner, ())),
+        pause(1600.0),
+      ])
+      partial(alerts(result, 5), [{"messageKey": expected}])
+      equal(keys(result), [])
+    },
+  )
+)
+verify("keeps puddles personal and suppresses paired stack markers", () => {
+  equal(only([line(100.0, marker("00EA", ~target=partner, ()))]), [])
+  equal(only([line(100.0, marker("00EA", ()))]), ["puddle"])
+  let result = run([
+    line(100.0, marker("0205", ())),
+    line(101.0, marker("0205", ~target=partner, ())),
+    line(1100.0, marker("0205", ())),
+  ])
+  equal(alerts(result, 3), [])
+  equal(keys(result), ["stacks"])
+  equal(only([line(100.0, marker("0103", ()))]), ["global.sharedTankBusterOnYou"])
+})
+[
+  (26.0, "defamationOnYou", "avoidDefamations", 46100.0),
+  (46.0, "avoidDefamations", "defamationOnYou", 26100.0),
+]->Array.forEach(((seconds, first, second, towerAt)) =>
+  verify(
+    "schedules both poison groups and the opposite tower for " ++
+    Float.toString(seconds) ++ " seconds",
+    () => {
+      let opposite = seconds == 26.0 ? 46.0 : 26.0
+      let result = run([
+        line(100.0, gain("F5E", ~seconds, ())),
+        line(110.0, gain("F5E", ~seconds=opposite, ~target=partner, ())),
+        pause(20100.0),
+        pause(26100.0),
+        pause(40100.0),
+        pause(46100.0),
+      ])
+      partial(alerts(result, 4), [{"messageKey": first, "durationMs": 6000}])
+      partial(alerts(result, 6), [{"messageKey": second, "durationMs": 6000}])
+      partial(
+        result.alerts->Array.filter(alert => alert.messageKey == "global.getTowers"),
+        [{"dueMs": towerAt}],
+      )
+    },
+  )
+)
+verify("uses generic defamations when only another player's poison is known", () =>
+  equal(
+    only([line(100.0, gain("F5E", ~seconds=26.0, ~target=partner, ())), pause(20100.0)]),
+    ["defamations"],
+  )
+)
+[12.0, 28.0, 44.0, 62.0]->Array.forEach(seconds =>
+  verify(
+    "pairs alpha and beta by the " ++
+    Float.toString(seconds) ++ "-second duration after all observations arrive",
+    () => {
+      let result = run([
+        line(100.0, gain("F5C", ~seconds, ())),
+        line(200.0, gain("F5D", ~seconds, ~target=partner, ())),
+        pause(seconds *. 1000.0 -. 9900.0),
+      ])
+      partial(
+        result.session.alerts,
+        [{"messageKey": "mergePlayer", "values": {"player": "Partner"}}],
+      )
+      equal(result.session.alerts->Array.length, 1)
+    },
+  )
+)
+verify("identifies the beta player by ID and does not emit the spectator merge", () => {
+  let result = run([
+    line(100.0, gain("F5C", ~seconds=12.0, ~target=partner, ())),
+    line(100.0, gain("F5D", ~seconds=12.0, ())),
+    pause(2100.0),
+  ])
+  partial(result.session.alerts, [{"messageKey": "mergePlayer", "values": {"player": "Partner"}}])
+  equal(result.session.alerts->Array.length, 1)
+})
+verify("announces other pairs and keeps missing partners explicit", () => {
+  let result = run([
+    line(100.0, gain("F5C", ~seconds=12.0, ~target=partner, ())),
+    line(100.0, gain("F5D", ~seconds=12.0, ~target=actor("10000003", "Player"), ())),
+    pause(2100.0),
+  ])
+  partial(
+    result.session.alerts,
+    [{"messageKey": "mergeOthers", "values": {"alpha": "Partner", "beta": "Player"}}],
+  )
+  let missing = run([line(100.0, gain("F5C", ~seconds=12.0, ())), pause(2100.0)])
+  partial(missing.session.alerts, [{"messageKey": "mergePlayer", "values": {"player": "???"}}])
+})
+verify("keeps all four merge deadlines when the eight debuffs arrive together", () => {
+  let events = [12.0, 28.0, 44.0, 62.0]->Array.flatMapWithIndex((seconds, index) => {
+    let index = Int.toString(index)
+    [
+      line(100.0, gain("F5C", ~seconds, ~target=actor("1000001" ++ index, "Alpha " ++ index), ())),
+      line(100.0, gain("F5D", ~seconds, ~target=actor("1000002" ++ index, "Beta " ++ index), ())),
+    ]
+  })
+  let result = run(events->Array.concat([2100.0, 18100.0, 34100.0, 52100.0]->Array.map(pause)))
+  let merges = result.alerts->Array.filter(alert => alert.messageKey == "mergeOthers")
+  equal(
+    merges->Array.map(alert => (alert.dueMs, alert.values)),
+    [
+      (2100.0, {"alpha": "Alpha 0", "beta": "Beta 0"}),
+      (18100.0, {"alpha": "Alpha 1", "beta": "Beta 1"}),
+      (34100.0, {"alpha": "Alpha 2", "beta": "Beta 2"}),
+      (52100.0, {"alpha": "Alpha 3", "beta": "Beta 3"}),
+    ],
+  )
+})
+verify("cancels delayed calls and clears stored mechanics on a wipe", () => {
+  let result = run([
+    line(10.0, cast("9185", ())),
+    line(100.0, cast("9186", ())),
+    line(200.0, gain("F5E", ~seconds=26.0, ())),
+    line(300.0, "Director 21:80034E6C:4000000F:4CC:00:00:00"),
+    pause(50000.0),
+    line(51000.0, hit("9186")),
+  ])
+  equal(alerts(result, 6), [])
+  equal(keys(result), ["resolve.middle.none"])
+})

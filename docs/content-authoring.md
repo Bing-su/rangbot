@@ -1,14 +1,14 @@
 # Content authoring
 
-Use TypeScript for encounter reactions, KDL for predicted timelines and control flow, and TOML for localized content. Live input and replay use the same engine. Runtime loading of external user-authored files is not supported; content is compiled with the project.
+Register encounter reactions in ReScript, write predicted timelines and control flow in KDL, and keep localized content in TOML. Live input and replay use the same engine. Runtime loading of external user-authored files is not supported; content is compiled with the project.
 
-| Reference                                                                   | Owns                                                                     |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| This guide                                                                  | Encounter structure, rule authoring, ownership and verification workflow |
-| [Timeline format](timeline-contract.md)                                     | KDL grammar, synchronization and execution                               |
-| [Translation](translation-contract.md)                                      | Catalog tables, matching, interpolation and fallback                     |
-| [Authoring API](../src/content/api.ts)                                      | Public imports for types, responses, geometry, memory and state updates  |
-| [Checked example](../tests/fixtures/timeline-authoring/trigger-bindings.ts) | Real cue declarations compiled and tested with the project               |
+| Reference                                                                  | Owns                                                                     |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| This guide                                                                 | Encounter structure, rule authoring, ownership and verification workflow |
+| [Timeline format](timeline-contract.md)                                    | KDL grammar, synchronization and execution                               |
+| [Translation](translation-contract.md)                                     | Catalog tables, matching, interpolation and fallback                     |
+| [Authoring API](../src/content/EncounterDefinition.res)                    | Encounter definitions, typed rule bindings and shared responses          |
+| [Checked example](../tests/rescript/fixtures/TimelineAuthoringExample.res) | Real cue declarations compiled and tested with the project               |
 
 ## Encounter files
 
@@ -16,44 +16,32 @@ Place an encounter under `src/content/encounters/<expansion>/<category>/<encount
 
 | File                 | Purpose                                                                     |
 | -------------------- | --------------------------------------------------------------------------- |
-| `encounter.ts`       | Export the result of `defineEncounter(...)` as `encounter`                  |
+| `*Encounter.res`     | Bind a ReScript encounter definition to the engine as `encounter`           |
 | `en.toml`, `ko.toml` | Required sibling catalogs; empty tables are allowed where no text is needed |
 | `timeline.kdl`       | Optional schedule, lifecycle signals, synchronization, phases and branches  |
-| `*.test.ts`          | Encounter-specific replay and regression cases                              |
+| `*_test.res`         | Encounter replay cases under `tests/rescript/encounters/`                   |
 | `assets/`            | Resources used by this encounter, when needed                               |
 
-The [registry](../src/content/registry.ts) discovers `encounter.ts` and supplies the sibling catalogs and timeline. The [content compiler](../src/compiler/compile-content.ts) merges the catalogs with global text, derives message parameters and compiles the optional KDL. This runs in Vite for production builds and during encounter registration on the development server. Trigger binding and i18n use the resulting catalogs directly. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list. Several definitions may operate in the same territory.
+The [registry](../src/content/EncounterRegistry.res) discovers compiled `*Encounter.res` modules and supplies the sibling catalogs and timeline. The [content compiler](../src/compiler/ContentCompiler.res) merges the catalogs with global text, derives message parameters and compiles the optional KDL. This runs in Vite for production builds and during encounter registration on the development server. Trigger binding and i18n use the resulting catalogs directly. Use one entry module per encounter directory. [LunatenderQueenEncounter](../src/content/encounters/06-ew/hunts/lunatender-queen/LunatenderQueenEncounter.res) shows a complete ReScript definition with cast rules and local catalogs. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list. Several definitions may operate in the same territory.
 
-```ts
-import { type EncounterDefinition, defineEncounter } from "$src/content/api";
+In a ReScript encounter, use `onCast` for a fixed response, `bindAbility` for state updates or decisions, and `bindEffect` when the evidence comes from a gained status. `matchAbility` supplies both the validated ability IDs and their lookup values. Keep optional state fields JSON-safe with `Null.t` when the snapshot requires an explicit empty value. See [Sphatika's state updates](../src/content/encounters/06-ew/hunts/sphatika/SphatikaEncounter.res) and [Daivadipa's status decisions](../src/content/encounters/06-ew/hunts/daivadipa/DaivadipaEncounter.res).
 
-// Fictional ability and territory IDs demonstrate a cast-triggered warning.
-export const encounter = defineEncounter({
+```rescript
+open EncounterDefinition
+
+let encounter = define({
   id: "example-cast",
-  zoneId: "123",
+  zoneId: Zone("123"),
+  initialState: () => (),
   triggers: [
-    {
-      id: "cast-warning",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A001" },
-      alert: { messageKey: "move", severity: "alert" },
-    },
+    onCast("cast-warning", {abilityId: One("A001")}, callout("move")),
   ],
-} satisfies EncounterDefinition);
+})
 ```
 
-Add `move` to each catalog's `[messages]`. No KDL timeline or local-player combat flag is required for an ordinary log rule. Import shared authoring types and functions from `$src/content/api`; keep encounter-local helpers/resources in nearby files. Keep host and presentation effects outside content callbacks.
+Add `move` to both catalogs' `[messages]`. An ordinary log rule can execute without a KDL timeline or an in-combat flag. Keep mechanic-specific helpers and resources beside their encounter.
 
-Use `satisfies EncounterTriggers<State>` for a separate trigger array, or `EncounterTriggers<State, Groups>` when it contains event groups. Inline callback types are inferred. For extracted callbacks, `RuleContext<"Tether", State>` supplies the narrowed event and read-only state. `updateState` returns the next snapshot; `postRun` returns a decision. For nested updates, `produce` is optional:
-
-```ts
-import { produce } from "$src/content/api";
-
-// Return a new state while keeping the engine's original snapshot unchanged.
-updateState: ({ state }) => produce(state, (draft) => {
-  draft.flesh.splits += 1;
-}),
-```
+Declare a record type for shared state and type the context parameters of stateful callbacks. `updateState` returns the next snapshot and `postRun` returns a decision. Use record updates for small changes, such as `{...state, flesh: {...state.flesh, splits: state.flesh.splits + 1}}`.
 
 Keep state as serializable data. Actor views and other query objects belong to callbacks; retain IDs and computed assignments in state rather than methods, Map/Set instances or mutable query objects. Pure domain calculations can continue returning their next data directly.
 
@@ -63,7 +51,7 @@ Use stable event IDs when available. String alternatives within one field are OR
 
 | Declaration                                        | Meaning                                                                                 |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `match: { abilityId: ["A001", "A002"] }`           | Either ability                                                                          |
+| `match: {abilityId: Many(["A001", "A002"])}`       | Either ability                                                                          |
 | `match.phase`                                      | Restrict to canonical progression IDs such as `fight/opening` (steps or choice options) |
 | `eventKind: "gameLog"`                             | Require a channel `code` and bounded `match.text`                                       |
 | `match.text: { logText: "start", mode: "suffix" }` | Read aliases from `[logText]`, allowing a character-name prefix                         |
@@ -72,17 +60,23 @@ Use stable event IDs when available. String alternatives within one field are OR
 
 GameLog matching defaults to exact. Other modes must be explicit; use catalog patterns for localized text. [Translation](translation-contract.md#matching-game-input) defines name replacement and KDL `@logText` expansion. The compiled filters are shared with host subscription, so unsupported input requirements fail preparation instead of silently executing a subset.
 
-Use `matchTable("abilityId", [["A001", "left"], ["A002", "right"]])` when a trigger both matches IDs and looks up a value from each ID. The table exposes a nonempty `keys` tuple and `get(id)` for lookup. Tables for `abilityId`, `markerId`, status `count`, and MapEffect `flags` and `location` use the same hexadecimal value comparison as event matchers. Two keys that differ only in case or leading zeroes are an authoring error.
+Use `matchAbility([("A001", "left"), ("A002", "right")])` when a trigger both matches IDs and looks up a value from each ID. The table exposes `keys` for the match and `get(id)` for lookup. Tables for `abilityId`, `markerId`, status `count` and `effectId`, and MapEffect `flags` and `location` use the same hexadecimal value comparison as event matchers. Two keys that differ only in case or leading zeroes are an authoring error.
 
-The log schema marks fields that compare as hexadecimal values, including status `count` and `effectId`, ability IDs, head markers, and actor IDs. Write either `"02"` or `"2"` in a `match` or `cancelOn` filter. Trigger callbacks receive uppercase hexadecimal strings in a consistent form. Status `count` and ability IDs use the shortest spelling, such as `"2"`; head markers use at least four digits and actor IDs use at least eight. Use `matchTable` to look up a value regardless of the spelling of its key. Empty values stay distinct from zero. Name and chat text comparisons use their own matching rules, and GameLog codes retain their host-filter spelling.
+The log schema marks fields that compare as hexadecimal values, including status `count` and `effectId`, ability IDs, head markers, and actor IDs. Write either `"02"` or `"2"` in a `match` or `cancelOn` filter. Trigger callbacks receive uppercase hexadecimal strings in a consistent form. Status `count` and ability IDs use the shortest spelling, such as `"2"`; head markers use at least four digits and actor IDs use at least eight. Use the corresponding match table to look up a value regardless of the spelling of its key. Empty values stay distinct from zero. Name and chat text comparisons use their own matching rules, and GameLog codes retain their host-filter spelling.
 
-Use [`criterionActionTable`](../src/content/criterion-action-table.ts) with explicit pairs when a shared Criterion rule matches and looks up different action IDs in each difficulty. Each row contains the normal ID, the Savage ID, and the mechanic value for both. Spells observed with a common ID can use an ordinary match field.
+Use [`CriterionActions.actionTable`](../src/content/CriterionActions.res) with explicit pairs when a shared Criterion rule matches and looks up different action IDs in each difficulty. Each row contains the normal ID, the Savage ID, and the mechanic value for both. Spells observed with a common ID can use an ordinary match field.
 
-For match-only rules, `criterionActionMap` binds the difficulty to an explicit map of normal and Savage IDs. Its selector accepts only declared pairs. Write a verified common ID directly in the match.
+For match-only rules, use explicit normal and Savage IDs or a verified common ID.
 
-For a simple cast warning, pass a shared response or fixed `callout(...)` to `onCast("actualize", { abilityId: "9398", source: boss }, responses.aoe())`. Pass `{ condition }` as the fourth argument to gate the warning at receipt. Use a trigger object when you need timing, state updates or other hooks.
+For a simple cast warning, use `onCast("actualize", {abilityId: One("9398"), source: boss}, aoe())`. Pass `~options={condition}` to gate the warning at receipt. Use `bindAbility` for timing, state updates and other callbacks.
 
-When several simple casts share a source and receipt condition, bind them once with `const cast = castsFrom(boss, { condition })`. Each `cast(id, abilityId, output)` produces a trigger in declaration order.
+For a delayed `StartsUsing` warning, [RaidTrigger.onCast](../src/content/RaidTrigger.res) accepts a literal source and ability ID. Use `After(100.0)` for a 100 ms delay or `CastEnd` for the observed cast duration. The decision receives the original cast and the world at execution time. Return `Show(alert)` or `MissingEvidence` to record a diagnostic without issuing guidance.
+
+For state-only triggers, [RaidCollector](../src/content/RaidCollector.res) takes a field with `read` and `write` functions that isolate one part of the encounter state. Return a new value when evidence changes and leave earlier snapshots untouched. Use `onMemoryAdd` to read a single combatant addition. For `onGain`, pair each effect ID with its handler and pass `matchEffects` from the content API. The same table supplies the event filter and the handler lookup. See [R12S meteors](../src/content/encounters/07-dt/raids/r12s/R12sMeteor.res).
+
+See [R12S Sadistic Sobat](../src/content/encounters/07-dt/raids/r12s/R12sSobat.res) for a ReScript declaration and its registration.
+
+When several simple casts share a source, use `let cast = castFrom(boss)`. Each `cast(id, abilityId, output)` produces a trigger in declaration order.
 
 Use `ActionEffect` for each affected target and `ActionExecution` for one observation per action. An execution carries the caster and ability fields from the first received 21 or 22 row, including when the first target row is missing. Target fields belong to `ActionEffect`. The same source, ability and packet sequence identify a single action until the next territory entry or source reset. Choosing which executions belong to a mechanic round still belongs to the encounter.
 
@@ -114,55 +108,19 @@ Callbacks are synchronous and receive read-only observations. Return replacement
 | `resolve`                     | Supply values for a static log alert                                              |
 | `postRun`                     | Return a validated decision: output, next state, retractions or task cancellation |
 
-For shared state, give `EncounterDefinition<State>` a concrete state type and definition-level `initialState`. Later rules see committed replacements in declaration order. For example, `updateState: ({ state }) => ({ ...state, count: state.count + 1 })` increments a shared counter.
+Set the encounter-wide state type through `initialState`. Later rules see committed replacements in declaration order.
 
 Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state. A task policy applies to one pending invocation per rule or event group, owner, and instance. Use `task.key` when several pending invocations within that scope need separate identities.
 
-For instance-wide cleanup, return `{ localState: {}, cancelTasks: true }` from `postRun`. This clears that instance's facts and cancels all its pending work, including unnamed tasks and queries, without touching other instances or groups. Use `cancelTasks: ["key"]` to select named tasks instead. For example, R1N's Mouser group joins teleport, cast and actor-lifetime handlers by actor ID: removal cancels the old actor's casts before a replacement actor can provide new tile evidence. Stateless groups can use `EncounterDefinition<SharedState, Groups>` without adding an empty shared-state initializer.
+For instance-wide cleanup, return `{ localState: {}, cancelTasks: true }` from `postRun`. This clears that instance's facts and cancels all its pending work, including unnamed tasks and queries, without touching other instances or groups. Use `cancelTasks: ["key"]` to select named tasks instead. For example, R1N's Mouser group joins teleport, cast and actor-lifetime handlers by actor ID: removal cancels the old actor's casts before a replacement actor can provide new tile evidence.
 
 For an encounter-scoped group with repeating rounds, declare `round: { startOn: "round-opener", endOn: "round-resolution" }`. The names refer to other accepted encounter triggers or groups. `endOn` is optional when the next opener already supplies the boundary. A boundary discards that group's local state and pending tasks or queries. Only a start makes its handlers active. Declare boundary rules before dependent handlers if both can accept the same observation. Each `events` entry can be one handler or an ordered list of handlers of the same event kind. Use named task keys for distinct deadlines in one group. Encounter-wide state and output retractions are controlled separately.
 
 `capture` returns a record of JSON values: strings, finite numbers, booleans, `null`, arrays, and nested records. The engine validates, copies, and deeply freezes it before scheduling; later changes to the returned data cannot change the captured snapshot. Use `null` for absent values rather than sentinel numbers. Functions, actor views, `undefined`, and non-JSON objects are not capture data. Private `localState` and resolved message parameters remain flat string/number records.
 
-Declare a capture on the individual trigger with `satisfies EncounterTrigger<State, Capture>`. A named type, an inline object type, or an entry from a local type map all work. The type name does not need to match the trigger ID.
+Use a typed context with a `capture` field for callbacks that run after receipt. The capture producer returns the declared data. A scheduling callback can read the captured values and an execution callback also sees current state. Use `Fixed(milliseconds)` for constant delays and `Computed(callback)` for relative delays.
 
-```ts
-type Captures = {
-  landing: { castEnd: number };
-};
-
-const landing = {
-  id: "reign-landing",
-  eventKind: "StartsUsing",
-  capture: ({ nowMs, event }) => ({ castEnd: nowMs + event.castTimeMs }),
-  delayMs: ({ capture, nowMs }) => capture.castEnd - nowMs,
-  postRun: ({ capture }) => ({
-    alerts: [callout("warning", { expiresAtMs: capture.castEnd + 3000 })],
-  }),
-} satisfies EncounterTrigger<State, Captures["landing"]>;
-
-const triggers = [
-  landing,
-  { id: "simple-warning", eventKind: "StartsUsing", alert: { messageKey: "warning" } },
-] satisfies EncounterTriggers<State>;
-```
-
-Only capture-consuming declarations need the individual annotation; ordinary triggers need no type-map entries or `null` placeholders. `EncounterTrigger<State>` remains available for the general JSON record contract. A concrete capture shape requires a producer, and optional fields must be omitted when absent rather than set to `undefined`.
-
-For a grouped trigger, annotate each capture-consuming handler inside `events`:
-
-```ts
-StartsUsing: {
-  capture: ({ event }) => ({ castEnd: event.castTimeMs }),
-  delayMs: ({ capture }) => capture.castEnd,
-} satisfies EncounterHandler<State, "StartsUsing", Captures["landing"]>
-```
-
-Use `undefined` as the handler's state type for territory groups. Each handler retains its own event and capture types; `ActionEffect` accepts both action-effect protocol kinds. `EncounterDefinition<State, Groups>` and `EncounterTriggers<State, Groups>` compose these declarations directly, including spreads from other modules. Their second argument maps event-group names to event kinds; no capture map is needed on the collection.
-
-The declared, deeply readonly capture reaches `delayMs`, `guard`, `request`, watch callbacks, task keys/cancellation, `resolve`, `outputId`, `response.evaluate`, and `postRun`, regardless of property order. Receipt hooks still see state/event only. Collection types store the individually checked callbacks without exposing a common capture shape; add the individual annotation before reading capture fields in an inline trigger or handler.
-
-`defineEncounter` checks that the declared options and produced captures satisfy reusable callbacks, including grouped handlers. Use `satisfies` on definitions and extracted trigger lists so TypeScript retains the concrete types for this check. A broad annotation such as `: EncounterDefinition` or `: EncounterTriggers` can erase the types needed to detect a mismatch. Use `EncounterTrigger<State, Capture>` or `EncounterHandler<State, Kind, Capture>` to type an inline callback's capture.
+See [Apocalypse](../src/content/encounters/07-dt/ultimates/futures-rewritten/FruApocalypse.res) for a position request with actor identity captured at receipt. [The Omega Protocol's wave cannon](../src/content/encounters/06-ew/ultimates/the-omega-protocol/TopAlphaOmega.res) shows multiple handlers sharing a round and local state. Keep the event and result types on the individual handler so the compiler checks the fields that each callback actually reads.
 
 | Task policy                | Repeated receipt in the same scope and with the same key, if supplied                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,6 +128,8 @@ The declared, deeply readonly capture reaches `delayMs`, `guard`, `request`, wat
 | `keepPending`              | Keep the existing pending invocation; later receipt hooks still run. After completion/cancellation, another task can be scheduled. |
 
 Use `task: { cancelOn: { triggerId: "phase" } }` to cancel older pending invocations when the named trigger or event group accepts an observation and commits its receipt work. An array of trigger IDs accepts several boundaries. Suppressed, condition-rejected or invalid receipt hooks do not cancel anything. Cancellation occurs at receipt, without waiting for a delayed callback; work admitted by the same input belongs to the new invocation and remains pending. References use the authored trigger/group ID and must exist in the encounter.
+
+An immediate replacement must finish preparing all its alerts before it displaces a pending task. If validation or alert construction fails, the earlier task keeps its original deadline and the failed receipt leaves state unchanged.
 
 With neither a policy nor a key, receipts queue independently, including alongside policy-managed invocations in the same event group. A key without a policy defaults to replacement. Selective cancellation by key applies to explicitly keyed tasks.
 
@@ -203,7 +163,7 @@ Actor views belong to one callback snapshot. After a delay, read a new view. If 
 
 Position samples can include `heading`, `health` and `z`. The `z` field is the actor's height from ACT's `PosZ`. Heading uses ACT radians (south zero, east π/2). Both use the sample's `sampledAtMs`, preserve zero, and are omitted when unavailable or nonfinite. Actor position queries reuse a fresh, complete host snapshot or request a shared memory scan. If it is still stale or missing requested coordinates, acquisition waits for subsequent periodic samples within the original `timeoutMs` budget (clamped by `watch`). The engine reports timeout at that deadline; it rechecks freshness when a reply arrives. A stale actor/NPC reply is traced but keeps the same request pending for subsequent periodic samples. The host stops after the engine accepts a reply and sends cancellation, or when the original deadline or owner ends. Repeated observations of the same host snapshot are not resent; no additional scan frequency is introduced. Consequently, missing evidence can delay a fallback until timeout instead of failing immediately. Keep a generic early warning separate when it must not wait for positional evidence. Use optional `notBeforeMs` to require a sample at or after a mechanic boundary, and `required: ["heading"]`, `["health"]`, or both for actor/NPC queries. Omitted requirements preserve position-only behavior. `missingPositionRequest` forwards its heading and lower-time requirements automatically. These conditions are checked by both host acquisition and engine reply validation. This does not guarantee a sample within a tight age budget. Named-target distance queries retain their separate measurement path and do not wait for periodic actor samples. A delayed actor-dependent calculation must also check actor generation and that its mechanic still owns the result.
 
-Query support depends on the active region/build; a distance result does not establish native heading or HP support. A watch must issue a request on each attempt. Its next interval begins after a reply or attempt timeout, and only successful `until` evaluation runs output/completion hooks. Scope closure, task replacement and source loss cancel it. See the [Summerford implementation](../src/content/encounters/00-misc/summerford-test/encounter.ts) for concrete distance and HP queries; [query schemas](../src/engine/input/position-query.ts) own batch and timing limits.
+Query support depends on the active region/build; a distance result does not establish native heading or HP support. A watch must issue a request on each attempt. Its next interval begins after a reply or attempt timeout, and only successful `until` evaluation runs output/completion hooks. Scope closure, task replacement and source loss cancel it. See the [Summerford implementation](../src/content/encounters/00-misc/summerford-test/SummerfordEncounter.res) for concrete distance and HP queries; [query schemas](../src/engine/input/PositionQuery.res) own batch and timing limits.
 
 NPC discovery uses a positive integer `bnpcId` (for example, `17327`), not an actor ID or BNpcNameID. An empty `positions` result means a valid snapshot contained no matches; an unavailable snapshot or a matching actor with unreadable coordinates yields `unavailable`. Empty results require a batch `sampledAtMs` so their freshness can be checked too. The host supplies this timestamp for every batch; nonempty replay results may instead carry only the individual sample timestamps. The engine checks every supplied timestamp and rejects duplicate actors, mismatched or missing NPC kinds, and stale/future samples. Content must validate the count and layout its mechanic needs; an empty discovery does not prove mechanic completion.
 
@@ -232,21 +192,20 @@ With sound effects enabled, newly displayed alerts are eligible for the cue for 
 
 The engine handles receipt, waiting and completion separately: receipt hooks collect state and capture a snapshot; delayed/query tasks retain that capture; completion evaluates against the logical deadline's state and world. Static alerts, responses and direct decisions become one output batch internally. All alerts are constructed before applying retractions, cancellation or completion state. A failure does not roll back receipt hooks already committed. Return a nonempty diagnostic identifier such as `"insufficientEvidence"` or `"position.beforeWindow"` when evidence is missing; it records a reason without retrying or emitting an alert. Keep names and captured values out of diagnostic identifiers.
 
-Import `responses` from `$src/content/api`. The trigger still owns matching and timing:
+`EncounterDefinition` provides common responses such as `aoe()`, `spread()` and `knockback()`. The declaration still owns matching and timing.
 
-```ts
-// Reuse output selection while keeping the mechanic's fictional cast ID local.
-{
+```rescript
+bindAbility({
   id: "raidwide",
-  eventKind: "StartsUsing",
-  match: { abilityId: "A002" },
-  response: responses.aoe(),
-}
+  eventKind: StartsUsing,
+  match: {abilityId: One("A002")},
+  response: aoe(),
+})
 ```
 
-Browse the [response exports](../src/content/global/responses/index.ts) and [response tests](../src/content/global/responses/responses.test.ts) for available factories and their target/default behavior. Omitted options preserve defaults. Set `speechKey: undefined` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
+Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
 
-For local decisions, `callout("warning", { severity: "info", durationMs: 10000 })` creates an alert with the same display and speech key. Its default is `alert` for 3000 ms; its options accept the decision alert fields, including values and explicit speech suppression.
+For local decisions, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. Its default is `alert` for 3000 ms; its options accept the decision alert fields, including values and explicit speech suppression.
 
 Reuse keys from the [English](../src/content/global/en.toml) and [Korean](../src/content/global/ko.toml) global catalogs when their meaning and wording match. Local message families can reference them with `$t(global.getOut)`. Keep mechanic-specific wording and timing in the encounter.
 
@@ -256,27 +215,27 @@ For receipt-relative warnings, `delayMs: beforeEffectExpires(5000)` warns five s
 
 Geometry exports `cardinals` (N/E/S/W), `intercardinals` (NE/SE/SW/NW), and `isCardinal`. Both lists start at their northernmost clockwise entry; keep mechanic-specific orderings local.
 
-Decision alerts from `postRun`, `response.evaluate` or `watch.onExpire` can use `expiresAtMs` instead of `durationMs` to preserve an absolute end time across delayed queries or sparse input. For example, `callout("warning", { expiresAtMs: originalDueMs + 8000 })` does not receive the default 3000 ms duration. The fields are mutually exclusive. The engine preserves the alert's logical `dueMs` and derives its duration so that `dueMs + durationMs` equals `expiresAtMs`. If the expiry is at or before the current input time, the alert produces neither display nor audio; a keyed replacement retracts its previous output. Valid state updates and task completion still commit. Invalid alert fields still reject the entire decision, including when the alert has expired. Static alerts and timeline cues continue to use relative durations.
+Decision alerts from `postRun`, `response.evaluate` or `watch.onExpire` can use `expiresAtMs` instead of `durationMs` to preserve an absolute end time across delayed queries or sparse input. For example, `authoredAlert("warning", ~options={expiresAtMs: originalDueMs +. 8000.0})` uses the absolute expiry. The fields are mutually exclusive. The engine preserves the alert's logical `dueMs` and derives its duration so that `dueMs + durationMs` equals `expiresAtMs`. If the expiry is at or before the current input time, the alert produces neither display nor audio; a keyed replacement retracts its previous output. Valid state updates and task completion still commit. Invalid alert fields still reject the entire decision, including when the alert has expired. Static alerts and timeline cues continue to use relative durations.
 
-Use `callout("warning", { durationMs: 8000, countdownMs: 5100 })` to display a numeric countdown. Its deadline is the alert's logical due time plus `countdownMs`. The alert's visibility still follows its own duration and lifetime. Set that duration explicitly if the countdown needs to remain visible until zero.
+Use `authoredAlert("warning", ~options={durationMs: 8000.0, countdownMs: 5100.0})` to display a numeric countdown. Its deadline is the alert's logical due time plus `countdownMs`. The alert's visibility still follows its own duration and lifetime. Set that duration explicitly if the countdown needs to remain visible until zero.
 
 ## Coordinates and memory evidence
 
-Content and world share the memory-field readers in `engine/log/memory-fields.ts`: missing and duplicate fields stay unavailable, and finite ACT numbers include exponent notation. Content's `memoryPosition` requires X/Y; a world position observation still requires X/Y/Z/heading from one record. Shared field parsing does not merge partial coordinate updates or relax each consumer's evidence requirements.
+Content and world share the memory-field readers in `engine/log/MemoryFields.res`: missing and duplicate fields stay unavailable, and finite ACT numbers include exponent notation. Content's `memoryPosition` requires X/Y; a world position observation still requires X/Y/Z/heading from one record. Shared field parsing does not merge partial coordinate updates or relax each consumer's evidence requirements.
 
-| Helper                                                        | Contract                                                                                                                       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [`bearingRadians(origin, point)`](../src/content/geometry.ts) | Finite game coordinates: +x east, +y south; north is zero and angles increase clockwise. Coincident points return `undefined`. |
-| `headingBearingRadians(heading)`                              | Converts log heading (south zero, east π/2) into the bearing convention.                                                       |
-| `direction8`, `direction16`                                   | Nearest compass direction; exact half-sector ties turn clockwise.                                                              |
-| `rotate8`, `rotate16`                                         | Integer steps, positive clockwise; `rotate8("N", 2)` is `"E"`.                                                                 |
-| `distance2d`, `directionMessageKey`                           | Planar distance and the corresponding global localized compass key.                                                            |
-| [`readMemoryField(event, key)`](../src/content/memory.ts)     | Distinguishes `missing`, `duplicate`, and `value`, including an empty value.                                                   |
-| `memoryPosition`, `memoryNpcId`                               | Narrow decoders; invalid or duplicate fields return `undefined`. Positions require both coordinates in the same record.        |
+| Helper                                                                | Contract                                                                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`bearingRadians(origin, point)`](../src/content/CompassGeometry.res) | Finite game coordinates: +x east, +y south; north is zero and angles increase clockwise. Coincident points return `undefined`. |
+| `headingBearingRadians(heading)`                                      | Converts log heading (south zero, east π/2) into the bearing convention.                                                       |
+| `direction8`, `direction16`                                           | Nearest compass direction; exact half-sector ties turn clockwise.                                                              |
+| `rotate8`, `rotate16`                                                 | Integer steps, positive clockwise; `rotate8("N", 2)` is `"E"`.                                                                 |
+| `distance2d`, `directionMessageKey`                                   | Planar distance and the corresponding global localized compass key.                                                            |
+| [`readMemoryField(event, key)`](../src/engine/log/MemoryFields.res)   | Distinguishes `missing`, `duplicate`, and `value`, including an empty value.                                                   |
+| `memoryPosition`, `memoryNpcId`                                       | Narrow decoders; invalid or duplicate fields return `undefined`. Positions require both coordinates in the same record.        |
 
-Keep arena centers, exclusion radii and mechanic slot projections local. Use `world.actorPosition(id, { maxAgeMs })` for current actor evidence rather than assembling partial memory deltas. The default `scope: "encounter"` rejects observations from before the latest encounter invalidation with `{ kind: "invalidated", reason: "encounter" }`. It retains pre-pull observations received after that boundary, even when the timeline has not started yet. Sequence numbers distinguish observations received at the same timestamp. Wipes, encounter completion/root replacement, explicit resets and player replacement advance the boundary independently for each session.
+Keep arena centers, exclusion radii and mechanic slot projections local. Use `world.actorPosition(id, {maxAgeMs})` for current actor evidence rather than assembling partial memory deltas. The default `scope: "encounter"` rejects observations from before the latest encounter invalidation with `{ kind: "invalidated", reason: "encounter" }`. It retains pre-pull observations received after that boundary, even when the timeline has not started yet. Sequence numbers distinguish observations received at the same timestamp. Wipes, encounter completion/root replacement, explicit resets and player replacement advance the boundary independently for each session.
 
-Spawn and memory observations retain a complete `x`/`y`/`z` group even when heading is unavailable. `world.actorPosition` therefore returns `heading: number | undefined`; check it before calculating facing. A newer coordinate-only observation replaces the previous pose without borrowing its heading. Partial coordinate deltas do not establish a fresh position.
+Spawn and memory observations retain a complete `x`/`y`/`z` group even when heading is unavailable. `world.actorPosition` therefore returns `heading: option<float>`; check it before calculating facing. A newer coordinate-only observation replaces the previous pose without borrowing its heading. Partial coordinate deltas do not establish a fresh position.
 
 Use `positionEvidence(world, actor, { maxAgeMs, notBeforeMs?, required? }, query)` from the content API to select between encounter-scoped observations and the current callback's validated query result. Use a captured actor reference for delayed work so the lookup rejects reused actor IDs. An actor ID is enough when the current identity is sufficient. The helper returns one complete sample with `sampledAtMs` or `undefined`. Observations win timestamp ties. `required: "heading"` requires a complete heading sample, and `notBeforeMs` is an inclusive lower bound for both sources. `maxAgeMs` applies to world observations. The session validates query freshness against the request's separate budget. Keep task guards, request timing and batch selection explicit in the trigger.
 
@@ -286,7 +245,7 @@ Capture `world.actor(id).reference` when a delayed mechanic depends on that acto
 
 In a request hook, `missingPositionRequest(world, references, evidenceOptions, queryTiming)` selects only actors without usable observed evidence and deduplicates normalized IDs. It returns no request when all evidence is available or any reference is invalid/replaced. Use a guard to drop replaced actors. The observation age/window and host reply age/timeout remain separate explicit budgets; this helper describes a request and never performs I/O.
 
-Use `positionLookup({ maxAgeMs: 1000 })` to share observation criteria across callbacks. Its `sample(world, actor)` accepts an actor ID for current observations. Add `.withQuery({ maxAgeMs: 500, timeoutMs: 500 })` to request evidence for one actor. Pass the captured actor reference to `request(world, capture.actor)` and `sample(world, capture.actor, query)` so both methods check the actor's lifetime against their callback's world snapshot.
+Use `PositionEvidence.positionLookup({maxAgeMs: 1000.0})` to share observation criteria across callbacks. Its `sample(world, actor)` accepts an actor ID for current observations. Add `.withQuery({maxAgeMs: 500.0, timeoutMs: 500.0})` to request evidence for one actor. Pass the captured actor reference to `request(world, capture.actor)` and `sample(world, capture.actor, query)` so both methods check the actor's lifetime against their callback's world snapshot.
 
 Use `world.actorPosition(id, { maxAgeMs, scope: "territory" })` explicitly when field content needs observations across encounter lifetimes. Trigger scope does not select position scope automatically. Territory/source loss still clears the shared evidence; actor removal/reuse and freshness checks apply to both scopes. Neither scope assembles partial memory deltas into a new observation.
 
@@ -300,20 +259,19 @@ Use `displayGroup="name"` on adjacent events in one scope to share a countdown w
 
 Use `audience="tank"`, `audience="healer"`, or `audience="dps"` to add a role label and emphasize the row when the local player matches that role. Use `audience="personal"` for a mechanic each player handles individually. Audience labels preserve the order and visibility of the mechanics.
 
-KDL owns timing/control flow; TypeScript binds warnings to stable event IDs. `on.beforeMs` schedules lead time, while `alert.delayMs` defers delivery after the cue. KDL seconds and TypeScript milliseconds are different units.
+KDL defines timing and control flow. Trigger declarations bind warnings to stable event IDs. `on.beforeMs` schedules lead time, while `alert.delayMs` defers delivery after the cue. KDL uses seconds and reaction declarations use milliseconds.
 
-```ts
-// Warn before this event's predicted occurrence, independently of translated text.
-{
+```rescript
+bindTimelineCue({
   id: "opening-warning",
-  on: { kind: "timelineCue", eventId: "opening-roar", beforeMs: 3000 },
-  alert: { messageKey: "raidwideSoon", severity: "alert" },
-}
+  on: {kind: TimelineCue, eventId: One("opening-roar"), beforeMs: 3000.0},
+  alert: authoredAlert("raidwideSoon"),
+})
 ```
 
-Use [the checked bindings](../tests/fixtures/timeline-authoring/trigger-bindings.ts) with their sibling KDL/catalogs for a complete example. Bind canonical v2 event references; cue lead time cannot precede scope activation. Each loop/reaction occurrence is separate. Preview events reject bindings; shared cue leads must follow choice-window closure. A hidden row can still synchronize and fire cues.
+Use [the checked bindings](../tests/rescript/fixtures/TimelineAuthoringExample.res) with their [KDL and TOML fixtures](../tests/fixtures/timeline-authoring) for a complete example. Bind canonical v2 event references and schedule cue leads at or after scope activation. Each loop and reaction occurrence is separate. Shared cues can fire after the choice window closes. A hidden row can still synchronize and fire cues.
 
-Cue `alert.resolve(world, state)` resolves its declared message and values at the cue deadline, using the same world and committed state as the cue condition. Delay and measured wait defer delivery. Use `satisfies EncounterDefinition<State>` when an inline resolver needs the encounter's state fields. The resolver accepts an absent state and returns the declared message with its values. A measured wait requires both `waitMs` and `elapsedValueKey`. Replay must supply input at wait start and completion.
+Cue `alert.resolve(world, state)` resolves its declared message and values at the cue deadline, using the same world and committed state as the cue condition. Delay and measured wait defer delivery. Type the resolver's state as `option<state>` and return the declared message with its values. A measured wait requires both `waitMs` and `elapsedValueKey`. Replay must supply input at wait start and completion.
 
 An optional cue `condition: ({ state }) => boolean` reads committed encounter state at the cue deadline. Use it for variant-specific advice, such as a warning that depends on the observed Quantum offering total. A false condition skips the alert and leaves the row, sync and cooldown available. Cues crossed by a sparse input see rule work from earlier deadlines and observations available before that input. At the input's own timestamp, a cue sees initial state and receipt-time log rule updates. Scheduled tasks at the exact cue deadline run after the cue.
 
@@ -321,11 +279,11 @@ Use `on.suppressMs` to share a cooldown across the event IDs of one cue rule. A 
 
 ## Diagrams
 
-Import `diagram` from `$src/content/api`. Use `diagram.screen(elements)` for screen-relative guidance or `diagram.arena("right", elements)` to mark the right edge as north. Both create an instruction with a `reference` and an ordered array of `elements`. Coordinates run from 0 to 1 across the displayed square. Set the position of each element as it should appear on screen.
+Use `Diagrams.screen(elements)` for screen-relative guidance or `Diagrams.arena(Right, elements)` to mark the right edge as north. Both create an instruction with a `reference` and an ordered array of `elements`. Coordinates run from 0 to 1 across the displayed square. Set the position of each element as it should appear on screen.
 
-Use `diagram.grid3x3({ row: 2, column: 2, north: "right" })` for the 3×3 preset. Rows run from top to bottom and columns from left to right, both starting at zero. This example highlights the bottom-right cell and places north at the right edge.
+Use `Diagrams.grid3x3({row: 2, column: 2, north: Right})` for the 3×3 preset. Rows run from top to bottom and columns from left to right, both starting at zero. This example highlights the bottom-right cell and places north at the right edge.
 
-Scenes support rectangles, circles, lines, polygons, sectors, embedded images, semantic markers and paths. Sector angles start at the top of the screen and increase clockwise, independently of the arena's north marker. A sector from 315° to 45° spans the top of the screen. Use a circle for a full disk because equal angles are invalid. Markers and paths use safe, danger or neutral roles. Every instruction needs an equivalent localized text message. [Instruction schemas](../src/engine/instruction.ts) own accepted elements, resource bounds and image formats. Network image URLs are rejected. See the [synthetic scene](../tests/fixtures/synthetic-example/scene.ts) for executable data.
+Scenes support rectangles, circles, lines, polygons, sectors, embedded images, semantic markers and paths. Sector angles start at the top of the screen and increase clockwise, independently of the arena's north marker. A sector from 315° to 45° spans the top of the screen. Use a circle for a full disk because equal angles are invalid. Markers and paths use safe, danger or neutral roles. Every instruction needs an equivalent localized text message. [Instruction schemas](../src/engine/Instruction.res) own accepted elements, resource bounds and image formats. Network image URLs are rejected. See the [synthetic scene](../tests/rescript/fixtures/SceneFixture.res) for executable data.
 
 ## Content options
 
@@ -341,21 +299,9 @@ Declare optional `settings` alongside an encounter's triggers. The shared **Enco
 | `unavailableReasonKey` | Optional on an option or choice; disables that control/choice and explains why                                |
 | Storage key            | `encounterId.optionId`, using the existing 64-character key limit; local IDs use letters, digits, `_` and `-` |
 
-For example, a select option `{ id: "strategy", kind: "select", labelKey: "strategy", defaultValue: "south", choices: [{ value: "north", labelKey: "north" }, { value: "south", labelKey: "south" }] }` uses `[settings]` keys `strategy`, `north` and `south`. It can omit `groupId`, and its default need not be `none`.
+Pass an `EncounterSettings.definition` with `Select` and `Toggle` options to `EncounterDefinition.define`. Define labels and choice labels in both catalogs. A callback uses its options through `context.options`; give that record the fields declared by the encounter. Boolean options are booleans at runtime.
 
-Declare `settings` with `as const satisfies ContentSettingsDefinition` and pass it to the encounter. An encounter with inline triggers can use `EncounterDefinition<State, never, typeof settings>`. For a multi-file encounter, bind `type Settings = typeof settings` once and export local `Definition`, `Triggers`, or `Trigger<Capture>` types as needed. Use `satisfies Triggers` on a trigger array and `satisfies Trigger<Capture>` on an independently declared trigger. See the [R12S settings declaration](../src/content/encounters/07-dt/raids/r12s/settings.ts) and [Curtain Call triggers](../src/content/encounters/07-dt/raids/r12s/doorboss-triggers.ts).
-
-In a hook, `context.options.strategy` gives the choice union inferred from the declaration. Boolean options give actual booleans. The compiler checks that the final encounter's settings supply the options required by concretely typed hooks, including group conditions and handlers. Prefer `satisfies` to retain those hook types for this check.
-
-A grouped handler can use both the encounter's options and its own capture. In the group's `events` object, pass the encounter's `Settings` type as the fourth type argument.
-
-```ts
-StartsUsing: {
-  capture: ({ nowMs, event }) => ({ castEnd: nowMs + event.castTimeMs }),
-  delayMs: ({ capture, context, nowMs }) =>
-    context.options.strategy === "north" ? capture.castEnd - nowMs : 0,
-} satisfies EncounterHandler<State, "StartsUsing", { castEnd: number }, Settings>
-```
+See the [R12S settings](../src/content/encounters/07-dt/raids/r12s/LindwurmSettings.res) and [Curtain Call triggers](../src/content/encounters/07-dt/raids/r12s/LindwurmDoorboss.res) for an example.
 
 Compilation validates metadata and translations; sessions add declared defaults for missing values and reject malformed supplied values. Routed encounters resolve their defaults independently. Unrelated stored keys remain intact. UI changes save the candidate first, then commit and propagate it; a failed write preserves the previous selection. Choose strategies before combat; there is no combat-specific pending state or lock.
 
@@ -377,6 +323,6 @@ R9S includes all 25 source reaction declarations and English/Korean text. Its tw
 
 Verification operates on compiled registrations and their composed catalogs. `verifyContent.inspect` reports missing alert/speech keys; `inspectTimeline` reports unmatched visible event labels; translation checks include all authored alternatives and inactive paths. [Translation diagnostics](translation-contract.md#validation) describes coverage and its limits. Replay establishes fixture behavior, not complete encounter or regional support.
 
-The encounter test driver exposes `records`, using the same `executionRecord(frame)` projection as live diagnostic logs: receipt sequence/time, logical rule times, request IDs and issue sequence, alert keys/deadlines, retractions and failures. It omits raw logs, actor names, captured values and world snapshots. Live diagnostics retain the latest 100 normal execution entries and, independently, the latest 100 error/connection/other diagnostic entries and include these records when copied. Tests retain their full frame history. Use `run.request(run.tick(...))` or a saved originating frame to select a query; parameterless `run.request()` requires exactly one request across the scenario and rejects ambiguity. A reply uses the returned request object rather than reconstructing its ID.
+The encounter test driver exposes `records`, using the same `executionRecord(frame)` projection as live diagnostic logs: receipt sequence/time, logical rule times, request IDs and issue sequence, alert keys/deadlines, retractions and failures. It omits raw logs, actor names, captured values and world snapshots. Live diagnostics retain the latest 100 normal execution entries and, independently, the latest 100 error/connection/other diagnostic entries and include these records when copied. Tests retain their full frame history. Use `run.request(Some(run.tick(...)))` or a saved originating frame to select a query; `run.request(None)` requires exactly one request across the scenario and rejects ambiguity. A reply uses the returned request object rather than reconstructing its ID.
 
-Record adapted sources and licenses in the [third-party attributions](licenses/third-party-attributions.md). Test intentional behavior differences and the limits of recovery, including later guidance and its original timing. Label evidence as synthetic, derived from recorded logs, or observed in live ACT. The [registry tests](../src/content/registry.test.ts) demonstrate ordered replay. Pass an explicit log-language context when testing language-dependent rules. See the [Windows guide](windows-act-plugin.md#summerford-test) for live training commands.
+Record adapted sources and licenses in the [third-party attributions](licenses/third-party-attributions.md). Test intentional behavior differences and the limits of recovery, including later guidance and its original timing. Label evidence as synthetic, derived from recorded logs, or observed in live ACT. The [registry tests](../tests/rescript/content/BundledEncounterRegistry_test.res) demonstrate ordered replay. Pass an explicit log-language context when testing language-dependent rules. See the [Windows guide](windows-act-plugin.md#summerford-test) for live training commands.

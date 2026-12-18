@@ -72,7 +72,7 @@ The following empty capture illustrates a complete envelope. Its build/plugin va
 
 Integer fields are JSON numbers. Equivalent integral forms such as `5`, `5.0` and `5e0` have the same meaning.
 
-The [host replay reader](../dotnet/Rangbot.Host/Ffxiv/Packets/PacketCapture.Replay.cs) validates captures for ACT and CLI replay. The [inspection reader](../scripts/packet-captures.ts) validates the same versioned format for offline coverage and comparison. They reject unknown fields, invalid hex, inconsistent header lengths/opcodes, truncated declared prefixes and regressing time. Changes to producer limits must update both host and script validation; do not infer new limits from one sample file.
+The [host replay reader](../dotnet/Rangbot.Host/Ffxiv/Packets/PacketCapture.Replay.cs) validates captures for ACT and CLI replay. The [inspection reader](../scripts/CaptureDocument.res) validates the same versioned format for offline coverage and comparison. They reject unknown fields, invalid hex, inconsistent header lengths/opcodes, truncated declared prefixes and regressing time. Changes to producer limits must update both host and script validation; do not infer new limits from one sample file.
 
 ## Coverage and replay
 

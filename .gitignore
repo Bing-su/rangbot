@@ -109,9 +109,6 @@ jspm_packages/
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/
 
-# TypeScript cache
-*.tsbuildinfo
-
 # Optional npm cache directory
 .npm
 
@@ -159,9 +156,6 @@ dist
 
 # vuepress v2.x temp directory
 .temp
-
-# Sveltekit cache directory
-.svelte-kit/
 
 # vitepress build output
 **/.vitepress/dist
@@ -239,3 +233,12 @@ rustc-ice-*.txt
 #.idea/
 
 agent/
+
+# ReScript compiler output
+/lib/bs/
+/lib/build.lock
+/lib/ocaml/
+/lib/rs/
+/src/**/*.res.js
+/scripts/**/*.res.js
+/tests/rescript/**/*.res.js

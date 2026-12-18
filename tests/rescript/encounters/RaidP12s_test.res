@@ -1,0 +1,361 @@
+open EncounterTimelineScenario
+let athena: Input.actor = {id: "40000001", name: "Athena"}
+let pallas: Input.actor = {id: "40000002", name: "Pallas Athena"}
+let anthropos: Input.actor = {id: "40000003", name: "Anthropos"}
+let clone: Input.actor = {id: "40000004", name: "Hemitheos"}
+let player: Input.actor = {id: "10000001", name: "Player"}
+let buddy: Input.actor = {id: "10000002", name: "Buddy"}
+let registered = registration("ew-raid-p12s")
+let setup = (~options=dict{}, ()) => {
+  let run = createDriver(registered, "p12s", Some("en"), Some(options))
+  run.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "482", "elapsedMs": 0.0}))->ignore
+  run.log(
+    1.0,
+    `ChangePrimaryPlayer 02:${Driver.text(player.id)}:${Driver.text(player.name)}`,
+  )->ignore
+  run
+}
+let mark = (id, ~target=player, ()) => {
+  `TargetIcon 1B:${Driver.text(target.id)}:${Driver.text(
+      target.name,
+    )}:0000:0000:${id}:0000:0000:0000`
+}
+let castAt = (ability, actor: Input.actor, x, y) => {
+  `StartsCasting 14:${Driver.text(actor.id)}:${Driver.text(
+      actor.name,
+    )}:${ability}:Action:E0000000::1.5:${Driver.text(x)}:${Driver.text(y)}:0:0`
+}
+let add = (id, npcBaseId, npcNameId, x, y) => {
+  `AddCombatant 03:${id}:Actor:00:5A:0000:00::${npcNameId}:${npcBaseId}:100:100:0:0:0:0:${Driver.text(
+      x,
+    )}:${Driver.text(y)}:0:0`
+}
+let tether = (id, from: Input.actor, to: Input.actor) => {
+  `Tether 23:${Driver.text(from.id)}:${Driver.text(from.name)}:${Driver.text(to.id)}:${Driver.text(
+      to.name,
+    )}:0000:0000:${id}:0000:0000:0000`
+}
+check("p12s", "uses the anchored wing sides and the first surviving row of each wing hit", () => {
+  let run = setup()
+  partial(
+    run.log(100.0, Input.cast("82E8", athena, None, None)).alerts,
+    [{"messageKey": "wingSide.right"}],
+  )
+  run.log(150.0, mark("01A9", ~target=athena, ()))->ignore
+  run.log(200.0, mark("01A7", ~target=athena, ()))->ignore
+  partial(
+    run.log(250.0, mark("01B2", ~target=athena, ())).alerts,
+    [{"messageKey": "wingAll", "values": {"first": "right", "second": "swap", "third": "stay"}}],
+  )
+  let secondRow: Input.aim = {
+    actionSequence: "800000FF",
+    target: buddy,
+    targetIndex: 1.0,
+    targetCount: 2.0,
+  }
+  partial(
+    run.log(7200.0, Input.action("82E8", athena, Some(secondRow))).alerts,
+    [{"messageKey": "wingMove.swap"}],
+  )
+  equal(
+    run.log(
+      7201.0,
+      Input.action("82E8", athena, Some({actionSequence: ?secondRow.actionSequence})),
+    ).alerts,
+    [],
+  )
+  partial(
+    run.log(10200.0, Input.action("82EA", athena, None)).alerts,
+    [{"messageKey": "wingMove.stay"}],
+  )
+  equal(run.failures, [])
+})
+
+[
+  ("first on me", Some(player), false),
+  ("first on other", Some(({id: "10000003", name: "Other"}: Input.actor)), true),
+  ("missing first", None, false),
+]->Array.forEach(((name, first, swap)) =>
+  check("p12s", `resolves the second Glaukopis hit (${Driver.text(name)})`, () => {
+    let run = setup()
+    run.next(
+      Driver.wire({
+        "kind": "playerSnapshot",
+        "playerId": player.id,
+        "job": JobIds.jobIds.pld->Int.toFloat,
+        "elapsedMs": 2.0,
+      }),
+    )->ignore
+    partial(
+      run.log(94000.0, Input.cast("82FC", athena, Some(player), None)).alerts,
+      [{"messageKey": "global.tankCleaveOnYou"}],
+    )
+    let action: Input.aim = {actionSequence: "B000062A", targetCount: 2.0}
+    if first != None {
+      run.log(
+        100000.0,
+        Input.action("82FD", athena, Some({...action, targetIndex: 0.0, target: ?first})),
+      )->ignore
+    }
+    [100000.0, 100001.0]->Array.forEach(
+      elapsedMs => {
+        run.log(
+          elapsedMs,
+          Input.action("82FD", athena, Some({...action, targetIndex: 1.0, target: buddy})),
+        )->ignore
+      },
+    )
+    equal(run.tick(100099.0).alerts, [])
+    partial(run.tick(100100.0).alerts, swap ? [{"messageKey": "global.tankSwap"}] : [])
+    equal(run.failures, [])
+  })
+)
+
+check("p12s", "proves a swap from a complete single-target Glaukopis hit", () => {
+  let run = setup()
+  run.next(
+    Driver.wire({
+      "kind": "playerSnapshot",
+      "playerId": player.id,
+      "job": JobIds.jobIds.pld->Int.toFloat,
+      "elapsedMs": 2.0,
+    }),
+  )->ignore
+  run.log(94000.0, Input.cast("82FC", athena, Some(player), None))->ignore
+  run.log(100000.0, Input.action("82FD", athena, Some({target: buddy})))->ignore
+  partial(run.tick(100100.0).alerts, [{"messageKey": "global.tankSwap"}])
+})
+
+check(
+  "p12s",
+  "follows the first and second Gaiaochos geometry and consumes each Ultima Blow group",
+  () => {
+    let run = setup()
+    run.log(100.0, Input.cast("8326", pallas, None, None))->ignore
+    partial(
+      run.log(150.0, Input.cast("832F", pallas, None, None)).alerts,
+      [{"messageKey": "stackForTethers", "severity": "info"}],
+    )
+    run.log(200.0, castAt("8330", clone, 100.0, 80.0))->ignore
+    run.log(300.0, castAt("8330", {...clone, id: "40000005"}, 110.0, 80.0))->ignore
+    partial(
+      run.log(400.0, castAt("8330", {...clone, id: "40000006"}, 110.0, 90.0)).alerts,
+      [{"messageKey": "raySafe", "values": {"first": "NW", "second": "SE"}}],
+    )
+    partial(
+      run.log(500.0, Input.cast("8329", pallas, None, None)).alerts,
+      [{"messageKey": "vertical"}],
+    )
+    run.log(800.0, Input.cast("8326", pallas, None, None))->ignore
+    equal(run.log(900.0, Input.cast("832B", pallas, None, None)).alerts, [])
+    partial(
+      run.log(1000.0, tether("0009", buddy, player)).alerts,
+      [
+        {
+          "messageKey": "breakTetherGeocentrism",
+          "values": {"geocentrism": "horizontal", "partner": "Buddy"},
+        },
+      ],
+    )
+    run.log(2000.0, tether("0001", clone, buddy))->ignore
+    run.log(2100.0, tether("0001", anthropos, player))->ignore
+    partial(run.tick(2500.0).alerts, [{"messageKey": "stretchTether", "severity": "info"}])
+    run.log(8000.0, tether("0001", clone, buddy))->ignore
+    partial(run.tick(8500.0).alerts, [{"messageKey": "blockTether"}])
+    equal(run.failures, [])
+  },
+)
+
+check("p12s", "resolves one Superchain opening from the three expected spawn types", () => {
+  let run = setup()
+  run.log(100.0, Input.cast("82DA", athena, None, None))->ignore
+  run.log(200.0, add("40000010", "16178", "12377", 100.0, 98.0))->ignore
+  run.log(201.0, add("40000011", "16179", "12377", 102.0, 98.0))->ignore
+  partial(
+    run.log(202.0, add("40000012", "16176", "12377", 110.0, 90.0)).alerts,
+    [
+      {
+        "messageKey": "chainOneFirst",
+        "values": {"direction": "NE", "proximity": "in", "party": "protean"},
+      },
+    ],
+  )
+  equal(run.failures, [])
+})
+
+[
+  (false, "classicalFirst", 12000.0, "northRow", "S"),
+  (true, "classicalFinal", 7000.0, "middleRow", "N"),
+]->Array.forEach(((noFlip, key, durationMs, row, lean)) =>
+  check(
+    "p12s",
+    `uses the Classical assignment after 8.5 seconds (no flip: ${Driver.text(noFlip)})`,
+    () => {
+      let run = setup(
+        ~options=dict{
+          "ew-raid-p12s.classicalConceptsPairOrder": "xsct",
+          "ew-raid-p12s.classicalConcepts2ActualNoFlip": Driver.text(noFlip),
+        },
+        (),
+      )
+      run.log(100.0, Input.cast("8682", pallas, None, None))->ignore
+      run.log(150.0, mark("01D4", ~target=buddy, ()))->ignore
+      if noFlip {
+        run.log(180.0, Input.cast("8331", pallas, None, None))->ignore
+      }
+      run.log(200.0, Input.cast("8331", pallas, None, None))->ignore
+      run.log(6500.0, mark("0172", ()))->ignore
+      run.log(6510.0, Input.gain("DE8", pallas, player, None, None))->ignore
+      let board = [
+        ["16184", "16183", "16184", "16185"],
+        ["16183", "16185", "16183", "16184"],
+        ["16185", "16184", "16185", "16183"],
+      ]
+      board->Array.forEachWithIndex(
+        (colors, ordinal) => {
+          let rowIndex = Int.toFloat(ordinal)
+          colors->Array.forEachWithIndex(
+            (color, ordinal) => {
+              let column = Int.toFloat(ordinal)
+              let index = rowIndex *. 4.0 +. column
+              let id = hex(1073745920.0 +. index)
+              run.log(
+                6600.0 +. index,
+                add(id, color, "12388", 88.0 +. column *. 8.0, 84.0 +. rowIndex *. 8.0),
+              )->ignore
+            },
+          )
+        },
+      )
+      equal(run.tick(8699.0).alerts, [])
+      partial(
+        run.tick(8700.0).alerts,
+        [
+          {
+            "messageKey": key,
+            "durationMs": durationMs,
+            "values": {"column": "outsideWest", "row": row, "lean": lean},
+          },
+        ],
+      )
+      equal(run.failures, [])
+    },
+  )
+)
+
+check(
+  "p12s",
+  "reports only distinct Caloric transfers and retains Pangenesis' opening color assignment",
+  () => {
+    let run = setup()
+    run.log(100.0, Input.cast("8338", pallas, None, None))->ignore
+    run.log(2000.0, Input.cast("833F", pallas, None, None))->ignore
+    run.log(2100.0, Input.gain("E09", pallas, player, Some("01"), Some(20.0)))->ignore
+    run.log(2110.0, Input.gain("E22", pallas, player, Some("00"), Some(20.0)))->ignore
+    run.log(2120.0, Input.gain("DF8", pallas, player, Some("00"), Some(20.0)))->ignore
+    partial(run.tick(2610.0).alerts, [{"messageKey": "longLight"}])
+    run.log(5000.0, Input.cast("8338", pallas, None, None))->ignore
+    partial(
+      run.log(5200.0, Input.gain("E08", pallas, player, None, None)).alerts,
+      [{"messageKey": "passFire"}],
+    )
+    equal(run.log(5210.0, Input.gain("E08", pallas, player, None, None)).alerts, [])
+    partial(
+      run.log(6200.0, Input.gain("E08", pallas, buddy, None, None)).alerts,
+      [{"messageKey": "moveAway"}],
+    )
+    equal(run.failures, [])
+  },
+)
+
+check("p12s", "selects the first pair of Engravement tower positions after the clone query", () => {
+  let run = setup(~options=dict{"ew-raid-p12s.engravement1DropTower": "quadrant"}, ())
+  let adds = [
+    {...anthropos, id: "40000010"},
+    {...anthropos, id: "40000011"},
+    {...anthropos, id: "40000012"},
+    {...anthropos, id: "40000013"},
+  ]
+  adds->Array.forEachWithIndex((actor, ordinal) => {
+    let index = Int.toFloat(ordinal)
+    run.log(100.0 +. index, tether(index < 2.0 ? "00EA" : "00E9", actor, buddy))->ignore
+  })
+  let actionSequence = "000000A1"
+  run.log(
+    200.0,
+    Input.action("8305", athena, Some({actionSequence, targetIndex: 1.0, targetCount: 2.0})),
+  )->ignore
+  run.log(201.0, Input.action("8305", athena, Some({actionSequence: actionSequence})))->ignore
+  let frame = run.log(500.0, Input.gain("DFB", athena, player, None, None))
+  let request = run.request(Some(frame))
+  partial(request, {"actorIds": adds->Array.map(actor => actor.id)})
+  let positions: array<PositionQueryFields.sample> = [
+    {actorId: "40000010", x: 97.0, y: 75.0, sampledAtMs: 500.0},
+    {actorId: "40000011", x: 125.0, y: 97.0, sampledAtMs: 500.0},
+    {actorId: "40000012", x: 103.0, y: 125.0, sampledAtMs: 500.0},
+    {actorId: "40000013", x: 75.0, y: 103.0, sampledAtMs: 500.0},
+  ]
+  partial(
+    run.reply(501.0, request, PositionQuery.Positions({positions: positions})).alerts,
+    [
+      {
+        "messageKey": "dropTowerTwoSpots",
+        "values": {"color": "light", "first": "SW", "second": "NW"},
+      },
+    ],
+  )
+  equal(run.failures, [])
+})
+
+check(
+  "p12s",
+  "announces each Palladion White Flame group once across interleaved observations",
+  () => {
+    let run = setup()
+    run.log(283000.0, Input.cast("82F5", athena, None, None))->ignore
+    run.tick(285000.0)->ignore
+    partial(
+      run.log(291000.0, Input.action("82EF", anthropos, Some({actionSequence: "1A"}))).alerts,
+      [{"messageKey": "whiteFlameGroup", "values": {"first": 6.0, "second": 8.0}}],
+    )
+    partial(
+      run.log(297000.0, Input.action("82EF", anthropos, Some({actionSequence: "1B"}))).alerts,
+      [{"messageKey": "whiteFlameGroup", "values": {"first": 1.0, "second": 3.0}}],
+    )
+    equal(
+      run.log(297001.0, Input.action("82EF", anthropos, Some({actionSequence: "001a"}))).alerts,
+      [],
+    )
+    partial(
+      run.log(303000.0, Input.action("82EF", anthropos, None)).alerts,
+      [{"messageKey": "whiteFlameGroup", "values": {"first": 2.0, "second": 4.0}}],
+    )
+  },
+)
+
+[
+  ("110", "engravementDropSide", Replay.raw({"color": "light", "spot": "corner"})),
+  ("", "dropTowerColor", Replay.raw({"color": "light"})),
+]->Array.forEach(((targetX, key, values)) =>
+  check(
+    "p12s",
+    `uses the player's Shock coordinate for Engravement (${Driver.text(targetX)})`,
+    () => {
+      let run = setup()
+      run.log(100.0, Input.action("8305", athena, Some({actionSequence: "1A"})))->ignore
+      run.log(200.0, Input.action("8305", athena, None))->ignore
+      run.log(201.0, Input.action("8305", athena, Some({actionSequence: "001a"})))->ignore
+      run.log(300.0, Input.action("8305", athena, None))->ignore
+      run.log(400.0, Input.gain("DFB", athena, player, None, None))->ignore
+      run.log(450.0, castAt("82F1", anthropos, 75.0, 97.0))->ignore
+      let fields = Input.action("8312", athena, Some({target: player}))->String.split("|")
+      fields->Array.setUnsafe(LogLineDefinitions.fieldIndex("21", "x"), "100")
+      fields->Array.setUnsafe(LogLineDefinitions.fieldIndex("21", "targetX"), targetX)
+      partial(
+        run.log(500.0, fields->Array.join("|")).alerts,
+        [{"messageKey": key, "values": values}],
+      )
+      equal(run.failures, [])
+    },
+  )
+)

@@ -1,0 +1,211 @@
+open EncounterDefinition
+module Fight = LindwurmState
+module Meteor = R12sMeteor
+module Rules = LindwurmRules
+type context = Fight.context
+type state = Fight.state
+type guidanceContext = Fight.queried<Fight.guidance>
+type announced = {announced: int}
+
+let meteorField: RaidCollector.field<state, Meteor.state> = {
+  read: state => state.meteor,
+  write: (state, meteor) => {...state, meteor},
+}
+external memoryCollector: RaidCollector.memoryTrigger<state, MemoryFields.event> => trigger =
+  "%identity"
+external effectCollector: RaidCollector.effectTrigger<state, array<string>> => trigger = "%identity"
+let effects = handlers => {
+  let entries = matchEffects(handlers)
+  {RaidCollector.keys: entries.keys, get: entries.get}
+}
+let meteorPattern =
+  Meteor.meteorPattern(
+    meteorField,
+    MemoryFields.memoryNpcId,
+    MemoryFields.memoryNumber,
+  )->memoryCollector
+let meteorStatus = Meteor.meteorStatus(meteorField, effects)->effectCollector
+
+external towerKey: Meteor.towerAssignment => string = "%identity"
+external directionKey: Meteor.direction => string = "%identity"
+
+let towerAssignment = (state: state, world: Fight.world) =>
+  Meteor.towerAssignment(state.meteor, () => Fight.completeParty(world), world.player.matches)
+
+let personalLightTowerGuidance_condition = (context: context) =>
+  context.state.idyllic.vision->Null.toOption == Some(3) && Fight.isYou(context)
+let personalLightTowerGuidance_postRun = _ => Rules.infoAlert("idyllicFireEarthTowerLater")
+let lightTowerGuidance_rule = Rules.localEffect({
+  id: "light-tower-guidance",
+  eventKind: GainsEffect,
+  match: {effectId: One("1044")},
+  condition: ({state}: Fight.local<announced>) => state.idyllic.vision->Null.toOption == Some(3),
+  delayMs: Fixed(100.0),
+  task: {key: _ => "light-window", policy: KeepPending},
+  initialLocalState: () => {announced: 0},
+  postRun: ({state, world, localState}: Fight.local<announced>) =>
+    if state.meteor.lightResistanceDown || localState.announced == 1 {
+      None
+    } else {
+      switch towerAssignment(state, world) {
+      | None => Some({diagnostic: InsufficientEvidence})
+      | Some(assignment) =>
+        let key = "idyllic" ++ towerKey(assignment) ++ "TowerLater"
+        Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=Rules.info)]})
+      }
+    },
+})
+
+external positionRequest: Meteor.positionRequest => PositionQueryFields.request = "%identity"
+
+let requestSelf = ({world, state}: guidanceContext) =>
+  Meteor.requestPosition(state.meteor, world.player.id, None)->Option.map(positionRequest)
+let playerX = ({query, world}: guidanceContext) =>
+  switch query->PositionQueryFields.positions {
+  | Some([point]) if world.player.matches(point.actorId) => Some(point.x)
+  | _ => None
+  }
+let earthAvoidance = (context: guidanceContext, durationMs): decision<state> => {
+  let capture = context.capture
+  switch Meteor.earthDirection(context.state.meteor, playerX(context)) {
+  | None => {
+      alerts: [
+        authoredAlert(
+          "meteorAvoidEarthPending",
+          ~options={
+            severity: Info,
+            id: capture.id,
+            expiresAtMs: capture.expiresAtMs,
+          },
+        ),
+      ],
+    }
+  | Some(direction) => {
+      alerts: [
+        authoredAlert(
+          "meteorAvoidEarth",
+          ~options={
+            severity: Info,
+            id: capture.id,
+            durationMs,
+            values: dict{"direction": directionKey(direction)},
+          },
+        ),
+      ],
+    }
+  }
+}
+
+let canCleanse = ({world}: guidanceContext) => world.player.hasCapability("cleanse")
+let stoneThree_condition = (context: guidanceContext) =>
+  !context.state.meteor.pyretic && !canCleanse(context)
+let stoneThree_capture = ({nowMs, event}: guidanceContext) =>
+  Fight.captureGuidance("stone-three", nowMs, event.castTimeMs)
+let stoneThree_request = ({state, world, capture, nowMs}: guidanceContext) =>
+  Meteor.requestPosition(
+    state.meteor,
+    world.player.id,
+    Some(capture.expiresAtMs -. nowMs),
+  )->Option.map(positionRequest)
+let stoneThree_postRun = (context: guidanceContext) =>
+  earthAvoidance(context, context.event.castTimeMs)
+
+let doomCollectionDelayMs = 100.0
+let doomDisplayDurationMs = 3000.0
+let doomCleanse_condition = canCleanse
+let doomCleanse_capture = ({nowMs}: guidanceContext) =>
+  Fight.captureGuidance("doom-cleanse", nowMs, doomCollectionDelayMs +. doomDisplayDurationMs)
+let doomCleanse_request = (context: guidanceContext) =>
+  context.state.meteor.pyretic ? None : requestSelf(context)
+let doomCleanse_postRun = (context: guidanceContext): decision<state> =>
+  switch Meteor.cleanseGuidance(context.state.meteor, playerX(context)) {
+  | None => Rules.insufficient
+  | Some({messageKey, speechKey, target1, target2, direction}) =>
+    let capture = context.capture
+    let values = dict{"target1": target1, "target2": target2}
+    let options: calloutOptions = {id: capture.id, severity: Info, speechKey, values}
+    let options = switch direction {
+    | None => {...options, expiresAtMs: capture.expiresAtMs}
+    | Some(direction) =>
+      values->Dict.set("direction", directionKey(direction))
+      {...options, durationMs: doomDisplayDurationMs}
+    }
+    {alerts: [authoredAlert(messageKey, ~options)]}
+  }
+let missingDooms_condition = canCleanse
+let missingDooms_guard = ({state}: guidanceContext) => Meteor.needsMissingDoomGuidance(state.meteor)
+let missingDooms_capture = ({nowMs}: guidanceContext) =>
+  Fight.captureGuidance("missing-dooms", nowMs, 3500.0)
+let missingDooms_postRun = context => earthAvoidance(context, doomDisplayDurationMs)
+
+let portentSelf_delayMs = ({event}: context) => ReactionTiming.remaining(event.durationMs, 5300.0)
+let portentSelf_postRun = ({event, context}: context) =>
+  Rules.infoAlert(Meteor.selfPortentKey(event.effectId, context.options.portentStrategy))
+let portentBaits_condition = ({state}: context) => state.meteor.lightResistanceDown
+let portentBaits_delayMs = portentSelf_delayMs
+let portentBaits_postRun = ({state, context}: context) =>
+  Rules.infoAlert(Meteor.baitPortentKey(state.meteor, context.options.portentStrategy))
+
+let rules = [
+  meteorPattern,
+  meteorStatus,
+  bindEffect({
+    id: "personal-light-tower-guidance",
+    eventKind: GainsEffect,
+    match: {effectId: One("1044")},
+    condition: personalLightTowerGuidance_condition,
+    postRun: personalLightTowerGuidance_postRun,
+  }),
+  lightTowerGuidance_rule,
+  bindPositionCast({
+    id: "stone-three",
+    eventKind: StartsUsing,
+    match: {abilityId: One("B4F7"), source: "Lindwurm"},
+    condition: stoneThree_condition,
+    suppressMs: Fixed(1000.0),
+    capture: stoneThree_capture,
+    request: stoneThree_request,
+    postRun: stoneThree_postRun,
+  }),
+  bindEffectPosition({
+    id: "doom-cleanse",
+    eventKind: GainsEffect,
+    match: {effectId: One("D24")},
+    condition: doomCleanse_condition,
+    suppressMs: Fixed(1000.0),
+    delayMs: Fixed(doomCollectionDelayMs),
+    task: {key: _ => "doom-window", policy: KeepPending},
+    capture: doomCleanse_capture,
+    request: doomCleanse_request,
+    postRun: doomCleanse_postRun,
+  }),
+  bindPositionCast({
+    id: "missing-dooms",
+    eventKind: ActionEffect,
+    match: {abilityId: One("B4F6")},
+    condition: missingDooms_condition,
+    suppressMs: Fixed(9999000.0),
+    delayMs: Fixed(500.0),
+    guard: missingDooms_guard,
+    capture: missingDooms_capture,
+    request: requestSelf,
+    postRun: missingDooms_postRun,
+  }),
+  bindEffect({
+    id: "portent-self",
+    eventKind: GainsEffect,
+    match: {effectId: Many(["129E", "129F"])},
+    condition: Fight.isYou,
+    delayMs: Computed(portentSelf_delayMs),
+    postRun: portentSelf_postRun,
+  }),
+  bindEffect({
+    id: "portent-baits",
+    eventKind: GainsEffect,
+    match: {effectId: Many(["129E", "129F"])},
+    condition: portentBaits_condition,
+    suppressMs: Fixed(1000.0),
+    delayMs: Computed(portentBaits_delayMs),
+    postRun: portentBaits_postRun,
+  }),
+]

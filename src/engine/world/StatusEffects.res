@@ -1,0 +1,117 @@
+open WorldLog
+
+type identity = {targetId: string, effectId: string, sourceId: string}
+type status = event
+type observation = {
+  applicationSequence: option<float>,
+  elapsedMs: float,
+  event: status,
+  sequence: float,
+}
+type t = dict<observation>
+type freshness = {elapsedMs: float, applicationSequence: option<float>}
+@tag("kind")
+type result =
+  | @as("unobserved") Unobserved({observation?: observation})
+  | @as("unpairedRemoval") UnpairedRemoval({observation: observation})
+  | @as("differentApplication") DifferentApplication({observation: observation})
+  | @as("removed") Removed({observation: observation})
+  | @as("estimatedExpired") EstimatedExpired({observation: observation})
+  | @as("active") Active({observation: observation})
+type effectIds = array<string>
+
+external identity: event => identity = "%identity"
+@get external duration: status => float = "durationMs"
+
+let empty: t = freeze(Dict.make())
+let keyOf = ({targetId, effectId, sourceId}) =>
+  [targetId, effectId, sourceId]->Array.map(HexFields.hexKey)->Array.join(":")
+let clearTarget = (effects, target) => {
+  let prefix = HexFields.hexKey(target) ++ ":"
+  dropping(effects, key => key->String.startsWith(prefix))
+}
+
+let record = (effects, key, event, receipt: receipt, applicationSequence) => {
+  let next = copy(Dict.make(), effects)
+  next->Dict.set(
+    key,
+    freeze({
+      applicationSequence,
+      elapsedMs: receipt.elapsedMs,
+      event: freeze(LogFields.contentEvent(event)),
+      sequence: receipt.sequence,
+    }),
+  )
+  freeze(next)
+}
+
+let observe = (effects: t, event: event, receipt: receipt) =>
+  switch event.kind {
+  | "GainsEffect" => record(effects, keyOf(identity(event)), event, receipt, Some(receipt.sequence))
+  | "LosesEffect" =>
+    let key = keyOf(identity(event))
+    switch effects->Dict.get(key) {
+    | Some(observation) if observation.event.kind == "LosesEffect" => effects
+    | previous =>
+      // A capture can begin after the gain. Keep the isolated loss without assigning an application.
+      let application = previous->Option.flatMap(observation => observation.applicationSequence)
+      record(effects, key, event, receipt, application)
+    }
+  | _ =>
+    switch replacedActor(event) {
+    | Some(id) => clearTarget(effects, id)
+    | None => effects
+    }
+  }
+
+let lookup = (effects: t, identity, freshness: freshness) => {
+  let observation = effects->Dict.get(keyOf(identity))
+  freeze(
+    switch observation {
+    | None => Unobserved({})
+    | Some(observation) =>
+      switch observation.applicationSequence {
+      | None => UnpairedRemoval({observation: observation})
+      | Some(sequence) =>
+        if freshness.applicationSequence->Option.mapOr(false, expected => expected != sequence) {
+          DifferentApplication({observation: observation})
+        } else if observation.event.kind == "LosesEffect" {
+          Removed({observation: observation})
+        } else if freshness.elapsedMs -. observation.elapsedMs >= duration(observation.event) {
+          EstimatedExpired({observation: observation})
+        } else {
+          Active({observation: observation})
+        }
+      }
+    },
+  )
+}
+
+let latestApplication = (effects: t, targetId, effectIds: effectIds) => {
+  let target = HexFields.contentHex(targetId, 8)
+  let requested = effectIds->Array.map(HexFields.hexKey)->Set.fromArray
+  entries(effects)->Array.reduce(None, (latest, (_, observation)) =>
+    switch observation.applicationSequence {
+    | Some(sequence) =>
+      let current =
+        latest
+        ->Option.flatMap((entry: observation) => entry.applicationSequence)
+        ->Option.getOr(-1.0)
+      let event = identity(observation.event)
+      if sequence > current && event.targetId == target && requested->Set.has(event.effectId) {
+        Some(observation)
+      } else {
+        latest
+      }
+    | None => latest
+    }
+  )
+}
+
+type queries = {
+  empty: t,
+  lookup: (t, identity, freshness) => result,
+  latestApplication: (t, string, effectIds) => option<observation>,
+  observe: (t, event, receipt) => t,
+}
+let statusEffects: queries = {empty, lookup, latestApplication, observe}

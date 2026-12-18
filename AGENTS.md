@@ -24,15 +24,14 @@
 - Keep mutation within the owning object's state, preserve explicit state-update and decision-return contracts, and treat engine snapshots as read-only.
 - Use the existing Immer `produce` for nested state or collection updates when it is clearer than manual copying. Keep simple top-level replacements as object spreads. Mutate only the draft inside its synchronous callback; keep effects outside it and do not retain drafts or pass them to asynchronous work.
 - Apply design by contract: make preconditions, postconditions, invariants, and failure modes explicit in types and interfaces. Validate untrusted inputs at boundaries; report invalid or unavailable data rather than inventing values. Before removing a check guaranteed by an internal contract, verify that the guarantee covers every affected execution path and add missing contract coverage at the shared boundary.
-- Use Zod for TypeScript runtime validation of external data, such as configuration, IPC messages, and imported content. Derive TypeScript types from schemas where appropriate.
+- Use the ReScript Zod bindings to validate external data, such as configuration, IPC messages, and imported content. Keep the schema and the decoded ReScript type together.
 - Keep combat logic and content independent of the Windows host and display implementation. Live input and replay should exercise the same engine.
 
 ## UI
 
-- Use the project's shadcn-svelte components for interactive controls instead of raw HTML controls. Add a library component when needed; if none fits, use an accessible native control or a focused custom component. Use semantic HTML for structure and Canvas for drawing where appropriate.
-- Keep shadcn-generated files under `src/lib/shadcn`; lint excludes this directory, while formatting and Svelte checks still apply. Keep project-authored code outside it.
+- Write web views in ReScript with React. Reuse the Base UI bindings and controls in `src/ui` for interactive elements. Use accessible native controls where they fit. Use semantic HTML for structure and Canvas for drawing.
 - Design user-facing text for localization. Keep UI language, combat-content language, and game-log language independent.
-- Use i18next and TOML for translation catalogs and content metadata. Author timeline rows in KDL as described in `docs/content-authoring.md`; use TypeScript for trigger logic. Keep formats required by tools or external protocols, such as `package.json` and IPC JSON, unchanged.
+- Use i18next and TOML for translation catalogs and content metadata. Author timeline rows in KDL as described in `docs/content-authoring.md`; write trigger logic in ReScript and register encounters with the authoring API. Keep formats required by tools or external protocols, such as `package.json` and IPC JSON, unchanged.
 
 ## Tools and checks
 
