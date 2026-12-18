@@ -31,7 +31,6 @@ type lifecycle = {
   mutable timer: option<timer>,
 }
 @val @scope("performance") external now: unit => float = "now"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val external setTimeout: (unit => unit, float) => timer = "setTimeout"
 @val external clearTimeout: option<timer> => unit = "clearTimeout"
 
@@ -120,12 +119,13 @@ let createLiveSurfaceController = failed => {
         alerts.invalidate()
       }
       lifecycle.cleared = true
-      infinity
+      Float.Constants.positiveInfinity
     } else {
       lifecycle.cleared = false
       configuration.snapshotAt +. Renderer.sourceLifetimeMs +. 1.0
     }
-    let previewAt = configuration.until > now ? configuration.until +. 1.0 : infinity
+    let previewAt =
+      configuration.until > now ? configuration.until +. 1.0 : Float.Constants.positiveInfinity
     Math.min(sourceAt, previewAt)
   }
 
@@ -151,7 +151,7 @@ let createLiveSurfaceController = failed => {
           timeline.render(configuration, now, current),
           alerts.render(configuration, now, current),
         ))
-        let deliveryAt = stream.deadline()->Option.getOr(infinity)
+        let deliveryAt = stream.deadline()->Option.getOr(Float.Constants.positiveInfinity)
         next := Math.minMany([next.contents, timelineAt, alertsAt, deliveryAt])
       | _ => ()
       }
@@ -171,7 +171,7 @@ let createLiveSurfaceController = failed => {
         } else {
           lifecycle.rendering = true
           lifecycle.requested = false
-          let next = ref(infinity)
+          let next = ref(Float.Constants.positiveInfinity)
           paint(next)->Promise.finally(() => finishRender(next.contents))
         }
       }

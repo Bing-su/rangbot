@@ -8,7 +8,7 @@ let casters = Many([fatebreaker, image])
 let powderBuster = Responses.responses.tankBuster(None)
 let powderMarkTrail_postRun = ({world} as context: Responses.context<Responses.target>) =>
   if world.player.isRole("tank", None) && !Responses.isYou(context) {
-    Rules.alerts([authoredAlert("tankSwap", ~options={severity: Alarm})])
+    Rules.alerts([authoredAlert("tankSwap", ~options=alarm)])
   } else {
     powderBuster.evaluate(context)->responseDecision
   }
@@ -79,7 +79,7 @@ let fallOfFaith_postRun = ({state, event, world}: context): option<Rules.decisio
           "third": elementKey(third.element),
           "fourth": elementKey(fourth.element),
         }
-        authoredAlert("faithOrder", ~options={...Rules.info, durationMs: 12200.0, values})
+        authoredAlert("faithOrder", ~options={...info, durationMs: 12200.0, values})
       | _ =>
         let local = world.player.matches(event.targetId)
         let values = dict{
@@ -136,7 +136,7 @@ let rules = [
     id: "burnished-glory",
     eventKind: StartsUsing,
     match: {source: fatebreaker, abilityId: One("9CEA")},
-    alert: authoredAlert("bleedAoe", ~options={severity: Info}),
+    alert: authoredAlert("bleedAoe", ~options=info),
     updateState: burnishedGlory_updateState,
   }),
   onCast(

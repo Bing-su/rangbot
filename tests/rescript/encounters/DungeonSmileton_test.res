@@ -52,7 +52,7 @@ check(
       {
         id: "big-cheese/rotation",
         start: 3124700.0,
-        end: infinity,
+        end: Float.Constants.positiveInfinity,
         replaced: [3124700.0, 3235100.0],
       },
     ]

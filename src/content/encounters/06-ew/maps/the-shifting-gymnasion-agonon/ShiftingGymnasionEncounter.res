@@ -23,7 +23,6 @@ let lampasCast = castFrom("Lampas Chrysine")
 let mandragorasCast = castFrom("Gymnasiou Mandragoras")
 let narkissos = "Narkissos"
 let narkissosCast = castFrom(narkissos)
-let info = {severity: Info}
 
 let brainstorm = (direction, effect, message) =>
   onGainsEffect(

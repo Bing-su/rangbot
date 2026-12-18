@@ -51,6 +51,15 @@ let start = (~encounter=definition(), ()) => run(encounter, opening()).current
 let step = (state, sequence, elapsedMs, line) =>
   CombatSession.step(state, Replay.raw(Input.log(sequence, elapsedMs, line)))
 
+verify("keeps execution history independent across replay branches", () => {
+  let base = start()
+  let first = step(base, 3.0, 9000.0, execution("BBBB", ()))
+  let second = step(base, 3.0, 9500.0, execution("BBBB", ()))
+  equal(origin(first), Some(-1000.0))
+  equal(origin(second), Some(-500.0))
+  equal(origin(step(first, 4.0, 9600.0, execution("BBBB", ~index=1, ()))), Some(-1000.0))
+})
+
 [(8900, 0.0), (9000, -1000.0), (11999, 1999.0), (12000, 0.0), (12100, 0.0)]->Array.forEach(((
   elapsedMs,
   expected,

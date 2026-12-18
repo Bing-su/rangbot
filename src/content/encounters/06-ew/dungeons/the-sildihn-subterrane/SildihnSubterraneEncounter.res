@@ -8,7 +8,6 @@ let shadowcaster = "Shadowcaster Zeless Gah"
 let shadowCast = castFrom(shadowcaster)
 let thorne = "Thorne Knight"
 let thorneCast = castFrom(thorne)
-let info = {severity: Info}
 
 let encounter = define({
   id: "ew-dungeon-the-sildihn-subterrane",

@@ -22,12 +22,9 @@ let unknown = {first: [], second: []}
 
 let iceScream = (x, y, heading) =>
   Compass.bearingRadians(center, {x, y})->Option.flatMap(position => {
-    let quarterTurn = Compass.pi /. 2.0
-    let origin = Float.mod(Compass.round(position /. quarterTurn), 4.0)
-    let facing = Float.mod(
-      Compass.round(Compass.headingBearingRadians(heading) /. quarterTurn),
-      4.0,
-    )
+    let quarterTurn = Math.Constants.pi /. 2.0
+    let origin = Float.mod(Math.round(position /. quarterTurn), 4.0)
+    let facing = Float.mod(Math.round(Compass.headingBearingRadians(heading) /. quarterTurn), 4.0)
     switch origin +. facing {
     | 1.0 => Some("NE")
     | 5.0 => Some("SW")

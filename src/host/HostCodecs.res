@@ -51,7 +51,7 @@ type presentation = {
 type bridge
 type chrome = {webview: bridge}
 type environment = {chrome: chrome}
-type sharedBuffer = Js.TypedArray2.ArrayBuffer.t
+type sharedBuffer = ArrayBuffer.t
 type diagnosticEnvelope = {requestId: string}
 type positionReply = {
   kind: string,

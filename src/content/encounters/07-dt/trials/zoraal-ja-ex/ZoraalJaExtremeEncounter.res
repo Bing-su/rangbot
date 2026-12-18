@@ -63,7 +63,7 @@ let forwardBackward = [
 let warnRage = ({world}: playerContext): decision<Data.state> => {
   let cue = world.player.isRole("tank")
     ? authoredAlert("global.tankTethers")
-    : authoredAlert("avoidTankTethers", ~options={severity: Info})
+    : authoredAlert("avoidTankTethers", ~options=info)
   {alerts: [cue]}
 }
 

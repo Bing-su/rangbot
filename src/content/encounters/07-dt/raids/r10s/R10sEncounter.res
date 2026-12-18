@@ -5,7 +5,6 @@ type state = Fight.state
 let initialState = Fight.initialState
 let snakingTriggers = R10sSnaking.rules
 let waveTriggers = R10sWaves.rules
-let info = {severity: Info}
 
 let phaseOrder: array<Fight.phase> = [One, Snaking, ArenaSplit, XtremeSnaking]
 let phases: Map.t<string, Fight.phase> = Map.fromArray([
@@ -167,7 +166,7 @@ let rules =
     onGainsEffect(
       "flame-floater-hot-aerial-move",
       {effectId: One("B79")},
-      callout("moveAway", ~options={severity: Info}),
+      callout("moveAway", ~options=info),
       ~condition=localTarget,
     ),
     bindMarker({
@@ -180,7 +179,7 @@ let rules =
     onCast(
       "cutback-blaze",
       {abilityId: One("B5C9"), source: "Red Hot"},
-      callout("cutbackBlaze", ~options={severity: Info}),
+      callout("cutbackBlaze", ~options=info),
       ~condition=cutbackBlaze_condition,
     ),
     bindMarker({
@@ -225,13 +224,13 @@ let rules =
     onCast(
       "hot-aerial",
       {abilityId: One("B5C4"), source: "Red Hot"},
-      callout("baitHotAerial", ~options={severity: Info}),
+      callout("baitHotAerial", ~options=info),
       ~condition=hotAerial_condition,
     ),
     onCast(
       "deep-aerial-tower",
       {abilityId: One("B5E3"), source: "Deep Blue"},
-      callout("getTower", ~options={severity: Info}),
+      callout("getTower", ~options=info),
     ),
     bindMarker({
       id: "xtreme-wave-tethers",

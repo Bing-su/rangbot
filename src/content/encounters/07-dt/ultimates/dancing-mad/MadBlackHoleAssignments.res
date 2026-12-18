@@ -1,5 +1,5 @@
 open EncounterDefinition
-open! MadState
+open MadState
 module Rules = MadRules
 
 type assignment = Keep | Pass | Take(int) | Prepare(int) | TakeBoth | PrepareBoth
@@ -11,7 +11,7 @@ let clockwiseHoles = (directions, kefkaSide: Null.t<string>) => {
     ->Null.toOption
     ->Option.mapOr(0, side => {
       let octant = directions8->Array.indexOf(side)
-      mod(Float.toInt(Compass.round(Int.toFloat(octant) /. 2.0)), 4)
+      mod(Float.toInt(Math.round(Int.toFloat(octant) /. 2.0)), 4)
     })
   cardinals
   ->Array.slice(~start=first, ~end=4)
@@ -70,7 +70,7 @@ let assignmentAlert = (assignment, round, directions, side, mode) => {
   | _ => false
   }
   let severity = prepare || assignment == Keep ? Info : Alert
-  let options = {severity: severity}
+  let options: calloutOptions = {severity: severity}
   let count = Rules.numeric(round)
   let available = round == 1 && prepare ? nextPair(directions->Array.get(0), side) : directions
   let announce = (key, values) => Some(

@@ -2,7 +2,6 @@ open EncounterDefinition
 module Data = EnuoExtremeState
 
 let boss = "Enuo"
-let info = {severity: Info}
 let initialState = Data.initialState
 let settings = EnuoExtremeSettings.settings
 

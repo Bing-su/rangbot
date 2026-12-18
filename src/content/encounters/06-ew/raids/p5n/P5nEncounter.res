@@ -19,7 +19,6 @@ type stateContext = {state: state}
 
 let source = "Proto-Carbuncle"
 let cast = castFrom(source)
-let info = {severity: Info}
 let initialState = () => {
   hasSeenTopazStones: false,
   stoneCount: 0,
@@ -29,8 +28,8 @@ let initialState = () => {
 
 let rayQuadrant = (x, y) => {
   // Adjacent stones are 7.5 yalms from the arena center along one axis.
-  let offsetX = Compass.round((x -. 100.0) /. 7.5)
-  let offsetY = Compass.round((y -. 100.0) /. 7.5)
+  let offsetX = Math.round((x -. 100.0) /. 7.5)
+  let offsetY = Math.round((y -. 100.0) /. 7.5)
   switch (offsetX, offsetY) {
   | (0.0, 1.0) => Some("SW")
   | (1.0, 0.0) => Some("SE")

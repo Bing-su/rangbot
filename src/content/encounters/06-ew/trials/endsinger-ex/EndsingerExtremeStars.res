@@ -77,7 +77,7 @@ let starAlert = (id, position, head, durationMs) => {
     authoredAlert(key, ~options={durationMs, values: dict{"dir": dir, "lean": lean}})
   | None if knockback =>
     authoredAlert("starKnockback", ~options={durationMs, values: dict{"dir": dir}})
-  | None => authoredAlert("global.dir" ++ dir, ~options={durationMs: durationMs})
+  | None => authoredAlert(Compass.directionMessageKey(dir), ~options={durationMs: durationMs})
   }
 }
 

@@ -22,7 +22,6 @@ type parseResult =
   | @as("invalid") Invalid({reason: string})
 
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
-@val @scope("Number") external parseInteger: (string, int) => float = "parseInt"
 @val external number: string => float = "Number"
 @val external decimal: float => string = "String"
 @get external groups: RegExp.Result.t => option<dict<string>> = "groups"
@@ -83,7 +82,7 @@ let readDisplay = line =>
     let code = groups->Dict.get("type")->Option.getOr("")
     let clock = groups->Dict.get("clock")->Option.getOr("")
     let time = "[" ++ clock ++ "]"
-    let lineType = parseInteger(code, 16)->decimal->String.padStart(2, "0")
+    let lineType = Float.parseInt(code, ~radix=16)->decimal->String.padStart(2, "0")
     switch LogLineDefinitions.lookup(lineType) {
     | None => Error(Ignore)
     | Some(definition) =>
@@ -224,12 +223,3 @@ let parse = line =>
   | Error(InvalidRecord(reason)) => Invalid({reason: reason})
   | Ok(header) => normalize(line, header)
   }
-
-type observation = {kind: string, lineType: string, messageType: string, time: string}
-
-let observationHeader = ({kind, lineType, messageType, time}: recordData): observation => {
-  kind,
-  lineType,
-  messageType,
-  time,
-}

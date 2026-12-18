@@ -27,8 +27,8 @@ let fourfold = matchEffects([
 let name = name => name == "" ? "???" : name
 let personal = ({event, world}: context) => world.player.matches(event.targetId)
 
-let pairedShackles = (close, far, durationMs, world: world) => {
-  let options = {severity: Info, durationMs}
+let pairedShackles = (close: shackle, far: shackle, durationMs, world: world) => {
+  let options: calloutOptions = {severity: Info, durationMs}
   if world.player.matches(close.id) {
     silentAlert("farShacklesOn", {...options, values: dict{"far": far.name}})
   } else if world.player.matches(far.id) {
@@ -105,7 +105,7 @@ let rules = [
       "fight/opening/second-element-3696",
       "fight/opening/third-element-3806",
     ]),
-    alert: authoredAlert("tilePositions", ~options={severity: Info}),
+    alert: authoredAlert("tilePositions", ~options=info),
   }),
   onCast("raidwide", {abilityId: Many(["662A", "6616", "6617"]), source}, aoe()),
   onCast(
@@ -139,13 +139,9 @@ let rules = [
   onCast(
     "intemperate-bottom",
     {abilityId: One("661F"), source},
-    callout("bottomFirst", ~options={severity: Info}),
+    callout("bottomFirst", ~options=info),
   ),
-  onCast(
-    "intemperate-top",
-    {abilityId: One("6620"), source},
-    callout("topFirst", ~options={severity: Info}),
-  ),
+  onCast("intemperate-top", {abilityId: One("6620"), source}, callout("topFirst", ~options=info)),
   bindEffect({
     id: "hot-cold-spell",
     eventKind: GainsEffect,

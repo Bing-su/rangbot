@@ -110,9 +110,9 @@ check(
     let run = createRun()
     let poses = [
       (-40.0, -312.0, 0.0),
-      (-28.0, -300.0, -.CompassGeometry.pi /. 2.0),
-      (-40.0, -288.0, CompassGeometry.pi /. 2.0),
-      (-52.0, -300.0, CompassGeometry.pi),
+      (-28.0, -300.0, -.Math.Constants.pi /. 2.0),
+      (-40.0, -288.0, Math.Constants.pi /. 2.0),
+      (-52.0, -300.0, Math.Constants.pi),
     ]
     let replay = (start, count) => {
       poses

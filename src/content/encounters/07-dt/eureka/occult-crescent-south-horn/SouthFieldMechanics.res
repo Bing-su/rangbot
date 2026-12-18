@@ -29,7 +29,7 @@ let sisyphusThunderousWedge_postRun = ({event, state}: context): decision<state>
   }
   {
     state: {...state, sisyphusWedge: wedge},
-    alerts: [authoredAlert("memory." ++ Fight.wedgeKey(wedge), ~options=Rules.info)],
+    alerts: [authoredAlert("memory." ++ Fight.wedgeKey(wedge), ~options=info)],
   }
 }
 let sisyphusResoundingMemory_postRun = ({event, state}: context): decision<state> => {

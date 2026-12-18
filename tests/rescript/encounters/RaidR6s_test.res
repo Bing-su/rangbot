@@ -311,3 +311,12 @@ check("r6s", "keeps only the current Color Clash and allows a later repeat", () 
   run.log(25000.0, cast("A68B"))->ignore
   partial(run.tick(43000.0).alerts, [{"messageKey": "global.healerGroups"}])
 })
+
+check("r6s", "counts both edges of the northeast tower region", () => {
+  let run = driver()
+  run.log(100.0, effect("00080004", "49"))->ignore
+  ["51", "52", "57", "50", "59", "5A", "60"]->Array.forEach(location => {
+    equal(run.log(200.0, effect("00020001", location)).alerts, [])
+  })
+  partial(run.log(300.0, effect("00020001", "58")).alerts, [{"messageKey": "towersNE"}])
+})

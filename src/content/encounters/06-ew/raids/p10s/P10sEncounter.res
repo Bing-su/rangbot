@@ -8,7 +8,6 @@ type context = Bonds.context
 type wingCapture = {actor: Null.t<Evidence.reference>}
 type wingContext = {...Bonds.context, capture: wingCapture, query?: PositionQueryFields.outcome}
 let evidenceWorld = (value: Bonds.world) => (value :> Evidence.world)
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let boss = Bonds.boss
 let initialState = Bonds.initialState
@@ -18,16 +17,14 @@ let entanglingWebMarker = Int.toFloat(0x01ae)
 let meltdownSpreadMarker = Int.toFloat(0x0017)
 let wingEvidence: Evidence.options = {maxAgeMs: 1000.0}
 let wingBudget: Evidence.timing = {maxAgeMs: 500.0, timeoutMs: 500.0}
-let info = {severity: Info}
-let alarm = {severity: Alarm}
 
 let markerId = (state: state, raw) =>
-  parseInt(raw, 16) -. state.markerOffset->Null.toOption->Option.getOr(0.0)
+  Float.parseInt(raw, ~radix=16) -. state.markerOffset->Null.toOption->Option.getOr(0.0)
 
 let unknownOffset = ({state}: context) => state.markerOffset->Null.toOption->Option.isNone
 let rememberOffset = ({state, event}: context) => {
   ...state,
-  markerOffset: Null.make(parseInt(event.markerId, 16) -. firstHeadmarker),
+  markerOffset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. firstHeadmarker),
 }
 let soulGrasp = ({state, event}: context) => markerId(state, event.markerId) == firstHeadmarker
 let personal = ({event, world}: context) => world.player.matches(event.targetId)
@@ -133,7 +130,7 @@ let rules =
     onCast(
       "ultima",
       {abilityId: One("82A5"), source: boss},
-      callout("global.bleedAoe", ~options={severity: Info}),
+      callout("global.bleedAoe", ~options=info),
     ),
     onCast("pandaemons-holy", {abilityId: One("82A6"), source: boss}, callout("global.getOut")),
     onCast("circles", {abilityId: One("82A7"), source: boss}, callout("global.getIn")),
@@ -190,7 +187,7 @@ let rules =
     onCast(
       "silkspit",
       {abilityId: One("827C"), source: boss},
-      callout("spreadForWebs", ~options={severity: Info}),
+      callout("spreadForWebs", ~options=info),
     ),
     bindAbility({
       id: "meltdown-line-stack",

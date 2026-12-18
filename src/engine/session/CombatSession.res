@@ -251,7 +251,8 @@ let advance = (current: state, event: Input.t) => {
 
 let observeExecution = (current: state, input) => {
   // Territory notices can reuse the previous instance's caster and action sequence.
-  let history = current.sourceChange->Option.isNone ? current.actionExecutions : Map.make()
+  let history =
+    current.sourceChange->Option.isNone ? current.actionExecutions : Execution.emptyHistory
   let clear = () => {...current, actionExecutions: history, actionObservation: None}
   switch actionEffect(input) {
   | None => clear()

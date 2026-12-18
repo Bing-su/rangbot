@@ -22,7 +22,7 @@ let tempestExtra = (sequence, time, source, id, ~timestamp=castTime, ()) =>
     sequence,
     time,
     `263|${Driver.text(timestamp)}|${source}|${id}|53|-825|0|${Driver.text(
-        CompassGeometry.pi /. 2.0,
+        Math.Constants.pi /. 2.0,
       )}|0123456789abcdef0123456789abcdef`,
   )
 let spheres = (sequence, time, first, second, ~count=7.0, ()) => {
@@ -142,16 +142,16 @@ check(
 )
 
 [
-  (CompassGeometry.pi, "91D4", "tempestEnd", someObject({"range": "in", "end": "back"})),
+  (Math.Constants.pi, "91D4", "tempestEnd", someObject({"range": "in", "end": "back"})),
   (0.0, "91D4", "tempestEnd", someObject({"range": "in", "end": "front"})),
   (
-    CompassGeometry.pi /. 2.0,
+    Math.Constants.pi /. 2.0,
     "91D5",
     "tempestCorner",
     someObject({"range": "in", "flank": "right", "end": "back"}),
   ),
   (
-    -.CompassGeometry.pi /. 2.0,
+    -.Math.Constants.pi /. 2.0,
     "91D5",
     "tempestCorner",
     someObject({"range": "out", "flank": "left", "end": "back"}),
@@ -243,7 +243,7 @@ check("ttokrrone", "uses the observed Tempest heading after joining during the o
   let {current} = runHunt(
     "dt-hunt-ttokrrone",
     spheres(2.0, 1800.0, topLeft, topRight, ())->Array.concat([
-      tempest(9.0, "91D4", ~pose=`53|-825|0|${Driver.text(CompassGeometry.pi)}`, ()),
+      tempest(9.0, "91D4", ~pose=`53|-825|0|${Driver.text(Math.Constants.pi)}`, ()),
     ]),
   )
   partial(

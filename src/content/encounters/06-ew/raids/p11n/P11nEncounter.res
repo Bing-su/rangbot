@@ -12,20 +12,19 @@ let source = "Themis"
 let cast = castFrom(source)
 let dikeTiming: TankCleaveMarkers.timing = {collectMs: 500.0, suppressMs: 10000.0}
 
-let info = (id, ability, message) =>
-  cast(id, One(ability), callout(message, ~options={severity: Info}))
+let infoCast = (id, ability, message) => cast(id, One(ability), callout(message, ~options=info))
 
 let encounter = define({
   id: "ew-raid-p11n",
   zoneId: Zone("47F"),
   initialState: () => {dike: Null.null},
   triggers: [
-    info("eunomia", "81E2", "global.bleedAoe"),
-    info("divisive-in", "81B4", "lineThenIn"),
-    info("divisive-out", "81B3", "lineThenOut"),
+    infoCast("eunomia", "81E2", "global.bleedAoe"),
+    infoCast("divisive-in", "81B4", "lineThenIn"),
+    infoCast("divisive-out", "81B3", "lineThenOut"),
     cast("dineis", One("8725"), callout("baitPuddles", ~options={severity: Alert})),
-    info("dismissal-in", "81FB", "knockbackThenIn"),
-    info("dismissal-out", "81FA", "knockbackStayOut"),
+    infoCast("dismissal-in", "81FB", "knockbackThenIn"),
+    infoCast("dismissal-out", "81FA", "knockbackStayOut"),
     bindEffect({
       id: "discord",
       eventKind: GainsEffect,
@@ -55,7 +54,7 @@ let encounter = define({
       postRun: ({state}: warningContext) => {
         let onSelf = state.dike->Null.mapOr(false, batch => batch.onSelf)
         let key = onSelf ? "global.tankBusterOnYou" : "tankBusters"
-        {alerts: [authoredAlert(key, ~options={severity: Info})]}
+        {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
     bindMarker({
@@ -64,7 +63,7 @@ let encounter = define({
       match: {markerId: One("01CF")},
       postRun: ({event, world}: castContext) => {
         let alert = if isTarget({event: {targetId: event.targetId}, world}) {
-          authoredAlert("cleaveStayIn", ~options={severity: Info})
+          authoredAlert("cleaveStayIn", ~options=info)
         } else {
           authoredAlert(
             "cleaveThenIn",
@@ -92,7 +91,7 @@ let encounter = define({
     onCast(
       "divisive-double",
       {abilityId: One("81D7"), source: "Illusory Themis"},
-      callout("lineThenInOnDark", ~options={severity: Info}),
+      callout("lineThenInOnDark", ~options=info),
     ),
   ],
 })

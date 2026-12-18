@@ -1,5 +1,4 @@
 open EncounterTimelineScenario
-@val @scope("Number") external hexId: (string, float) => float = "parseInt"
 let entry = registration("dt-alliance-cloud-of-darkness-chaotic")
 let registration = entry
 let boss: Input.actor = {id: "40000001", name: "Cloud of Darkness"}
@@ -278,7 +277,7 @@ check(
               "flags": 1.0,
               "inParty": inParty,
               "contentId": 0.0,
-              "objectId": hexId(actor.id, 16.0),
+              "objectId": Float.parseInt(actor.id, ~radix=16),
               "territoryType": 1241.0,
               "partyType": partyType,
             }

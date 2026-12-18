@@ -10,7 +10,6 @@ type sourceContext = {event: source, world: Data.world}
 let directions16 = CompassGeometry.directions16
 let direction16 = CompassGeometry.direction16
 
-let info = {severity: Info}
 let center = Geometry.center
 
 let assignment = ({state, world, context}: config): decision<Data.state> => {
@@ -96,7 +95,7 @@ let rules = [
   onActionEffect(
     "curse-of-the-flesh",
     {abilityId: One("C369"), source: "Soothing Shadow"},
-    callout("cleanseDebuff", ~options={severity: Info}),
+    callout("cleanseDebuff", ~options=info),
     ~condition=isTarget,
   ),
   bindAbility({
@@ -116,7 +115,7 @@ let rules = [
   onCast(
     "demon-eye",
     {abilityId: One("C366"), source: "Aggressive Shadow"},
-    callout("lookMiddle", ~options={severity: Info}),
+    callout("lookMiddle", ~options=info),
     ~suppressMs=1000.0,
   ),
 ]

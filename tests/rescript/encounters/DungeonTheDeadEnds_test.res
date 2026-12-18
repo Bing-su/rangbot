@@ -88,7 +88,7 @@ let rotations: array<rotation> = [
     arenaMs: 3000000.0,
     rotationMs: 3149400.0,
     repeatMs: 3250700.0,
-    endMs: infinity,
+    endMs: Float.Constants.positiveInfinity,
     nextId: "lamellar-light-31564",
     tailId: "lamellar-light-32577",
     nextDelayMs: 7000.0,

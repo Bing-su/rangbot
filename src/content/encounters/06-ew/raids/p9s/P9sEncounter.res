@@ -13,12 +13,11 @@ let combinationCasts = matchAbility([
   ("8169", {facing: Cut.Rear, message: "outThenFront"}),
   ("816A", {facing: Cut.Rear, message: "inThenFront"}),
 ])
-let info = {severity: Info}
 
 let unknownOffset = ({state}: context) => state.offset->Null.toOption->Option.isNone
 let rememberOffset = ({state, event}: context) => {
   ...state,
-  offset: Null.make(Cut.parseInt(event.markerId, 16) -. Cut.firstMarker),
+  offset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. Cut.firstMarker),
 }
 
 let dualityMarker = (context: context) =>
@@ -33,7 +32,7 @@ let warnDuality = ({state, world}: context): decision<state> => {
   } else if player.isRole("tank") || player.isJob("BLU") {
     authoredAlert("global.tankSwap")
   } else {
-    authoredAlert("global.tankBusterOnYou", ~options={severity: Alarm})
+    authoredAlert("global.tankBusterOnYou", ~options=alarm)
   }
   {state: {...state, busterOnYou: false}, alerts: [alert]}
 }
@@ -122,7 +121,7 @@ let rules = [
   onCast(
     "rockbreaker",
     {abilityId: One("815F"), source: boss},
-    callout("knockbackIntoWall", ~options={severity: Info}),
+    callout("knockbackIntoWall", ~options=info),
   ),
   onCast("demolish", {abilityId: One("816D"), source: boss}, callout("global.healerGroups")),
   onCast("charybdis", {abilityId: One("8170"), source: boss}, callout("getMiddle")),

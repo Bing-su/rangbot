@@ -5,10 +5,6 @@ type context = Fight.context
 type sequence = {sequence: int}
 type discovery = Fight.captured<sequence>
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
-let boss = Fight.boss
-
 // Each triplet points to the preceding triplet. The initial triplet points to the boss.
 let connectedTriplets = (tethers: array<Fight.tether>, bossId) => {
   let rec verify = offset =>
@@ -35,7 +31,7 @@ let connectedTriplets = (tethers: array<Fight.tether>, bossId) => {
 
 let safePair = (tethers: array<Fight.tether>, firstId) => {
   // Actor IDs are consecutive, left then right, south to north on each side.
-  let indices = tethers->Array.map(tether => parseInt(tether.sourceId, 16) -. firstId)
+  let indices = tethers->Array.map(tether => Float.parseInt(tether.sourceId, ~radix=16) -. firstId)
   if (
     indices->Set.fromArray->Set.size != 6 ||
       indices->Array.some(index => index < 0.0 || index > 7.0)
@@ -150,7 +146,7 @@ let finishDiscovery = (context: discovery): decision<state> => {
   } else {
     let ids =
       PositionQueryFields.positions(context.query)->Option.mapOr([], positions =>
-        positions->Array.map(position => parseInt(position.actorId, 16))
+        positions->Array.map(position => Float.parseInt(position.actorId, ~radix=16))
       )
     let first = Math.minMany(ids)
     if ids->Array.length != 8 || ids->Array.some(id => id < first || id > first +. 7.0) {

@@ -17,8 +17,6 @@ type prepared = {
 @send external read: (cache<'key, 'value>, 'key) => option<'value> = "get"
 @send external write: (cache<'key, 'value>, 'key, 'value) => unit = "set"
 @send external replace: (string, RegExp.t, (string, string) => string) => string = "replace"
-@val @scope("Object") external entries: dict<'value> => array<(string, 'value)> = "entries"
-@val @scope("Object") external fromEntries: array<(string, 'value)> => dict<'value> = "fromEntries"
 @val @scope("Object")
 external merge: (dict<unit>, dict<'value>, dict<'value>) => dict<'value> = "assign"
 @val external numberText: float => string = "String"
@@ -26,7 +24,7 @@ external merge: (dict<unit>, dict<'value>, dict<'value>) => dict<'value> = "assi
 let jobLabels = (jobs: jobs) =>
   jobs.rows
   ->Array.filterMap(job => job.name == "" ? None : Some(("job." ++ numberText(job.id), job.name)))
-  ->fromEntries
+  ->Dict.fromArray
 let jobLabelCatalogs = {en: jobLabels(english), ko: jobLabels(korean)}
 let jobsFor = locale => locale == Catalog.English ? jobLabelCatalogs.en : jobLabelCatalogs.ko
 let hasJobLabel = id => Catalog.own(jobLabelCatalogs.en, "job." ++ numberText(id))
@@ -35,8 +33,8 @@ let prepare = (catalog: Catalog.catalog) => {
   let terms = Catalog.resolveTerms(catalog)
   {
     terms,
-    names: Rules.prepare(entries(catalog.names), Rules.Names, Some(terms.resolve)),
-    timeline: Rules.prepare(entries(catalog.timeline), Rules.Timeline, Some(terms.resolve)),
+    names: Rules.prepare(Dict.toArray(catalog.names), Rules.Names, Some(terms.resolve)),
+    timeline: Rules.prepare(Dict.toArray(catalog.timeline), Rules.Timeline, Some(terms.resolve)),
     timelineTemplates: Map.make(),
   }
 }
@@ -69,15 +67,15 @@ let expandMessageTerms = (catalog: Catalog.catalog, message) =>
   })
 let displayDictionary = dictionary =>
   dictionary
-  ->entries
+  ->Dict.toArray
   ->Array.filterMap(((key, value)) => value->Catalog.first->Option.map(first => (key, first)))
-  ->fromEntries
+  ->Dict.fromArray
 let displayMessages = (catalog: Catalog.catalog) =>
   catalog.messages
   ->displayDictionary
-  ->entries
+  ->Dict.toArray
   ->Array.map(((key, message)) => (key, expandMessageTerms(catalog, message)))
-  ->fromEntries
+  ->Dict.fromArray
 let messagesFor = (locale, catalog) => merge(Dict.make(), jobsFor(locale), displayMessages(catalog))
 
 let timelineText = (catalog, source) => Rules.replace(source, catalogRules(catalog).timeline)

@@ -13,7 +13,6 @@ let cerberus = castFrom("Invoked Cerberus")
 let humbaba = "Invoked Humbaba"
 let baal = "Invoked Baal"
 let boss = castFrom("Malacoda")
-let info = {severity: Info}
 
 let stopForPyretic = ({event}: gainContext): decision<unit> => {
   let durationMs = event.durationMs

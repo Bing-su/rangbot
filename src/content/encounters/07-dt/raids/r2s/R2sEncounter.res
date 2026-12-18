@@ -25,14 +25,14 @@ let rules =
       eventKind: StartsUsing,
       match: {abilityId: Many(["9185", "9B09"]), source: "Honey B. Lovely"},
       updateState: store("partners"),
-      alert: authoredAlert("stored.partners", ~options={severity: Info}),
+      alert: authoredAlert("stored.partners", ~options=info),
     }),
     bindAbility({
       id: "store-spread",
       eventKind: StartsUsing,
       match: {abilityId: Many(["9184", "9B08"]), source: "Honey B. Lovely"},
       updateState: store("spread"),
-      alert: authoredAlert("stored.spread", ~options={severity: Info}),
+      alert: authoredAlert("stored.spread", ~options=info),
     }),
     onCast(
       "beeline",

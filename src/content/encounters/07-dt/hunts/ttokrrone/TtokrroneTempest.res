@@ -14,15 +14,13 @@ type coordinates = {
 }
 
 let directions8 = CompassGeometry.directions8
-@val @scope("Math") external absolute: float => float = "abs"
-@val @scope("Math") external round: float => float = "round"
 let rangeName = (value: range) => (value :> string)
 
-let quarterTurn = CompassGeometry.pi /. 2.0
+let quarterTurn = Math.Constants.pi /. 2.0
 
 let validatePose = (x, y, heading) => x == 0.0 && y == 0.0 ? None : Some({point: {x, y}, heading})
 
-let castPose = coordinates =>
+let castPose = (coordinates: coordinates) =>
   switch (coordinates.x, coordinates.y, coordinates.heading) {
   | (
       Some(CompassGeometry.Measured(x)),
@@ -35,16 +33,19 @@ let castPose = coordinates =>
 
 let extraPose = (extra: tempestExtra) => validatePose(extra.x, extra.y, extra.heading)
 
-let southFacingSpots = Map.fromArray([
-  ("N", {end: Some(Back), flank: Middle}),
-  ("NE", {end: Some(Back), flank: Left}),
-  ("E", {end: None, flank: Left}),
-  ("SE", {end: Some(Front), flank: Left}),
-  ("S", {end: Some(Front), flank: Middle}),
-  ("SW", {end: Some(Front), flank: Right}),
-  ("W", {end: None, flank: Right}),
-  ("NW", {end: Some(Back), flank: Right}),
-])
+let southFacingSpots = {
+  let spots: array<(string, relativeSpot)> = [
+    ("N", {end: Some(Back), flank: Middle}),
+    ("NE", {end: Some(Back), flank: Left}),
+    ("E", {end: None, flank: Left}),
+    ("SE", {end: Some(Front), flank: Left}),
+    ("S", {end: Some(Front), flank: Middle}),
+    ("SW", {end: Some(Front), flank: Right}),
+    ("W", {end: None, flank: Right}),
+    ("NW", {end: Some(Back), flank: Right}),
+  ]
+  Map.fromArray(spots)
+}
 
 let spotInWorld = (spot: safeSpot) => {
   let steps = switch spot.flank {
@@ -57,17 +58,18 @@ let spotInWorld = (spot: safeSpot) => {
 }
 
 let relativeSpots = (spots: array<safeSpot>, pose: option<pose>, rotated): array<relativeSpot> => {
-  let unrotated = () => spots->Array.map(spot => {end: Some(spot.end), flank: spot.flank})
+  let unrotated = () =>
+    spots->Array.map((spot): relativeSpot => {end: Some(spot.end), flank: spot.flank})
   switch pose {
   | None => rotated ? [] : unrotated()
   | Some(pose) =>
     let bearing = CompassGeometry.headingBearingRadians(pose.heading)
-    let nearestCardinal = round(bearing /. quarterTurn) *. quarterTurn
+    let nearestCardinal = Math.round(bearing /. quarterTurn) *. quarterTurn
 
     // Orb positions are classified around the centre on cardinal axes.
     if (
       CompassGeometry.distance2d(arenaCentre, pose.point) > 2.0 ||
-        absolute(bearing -. nearestCardinal) > 0.05
+        Math.abs(bearing -. nearestCardinal) > 0.05
     ) {
       []
     } else {

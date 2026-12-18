@@ -9,7 +9,6 @@ let cagnazzo = "Cagnazzo"
 let albionCast = castFrom(albion)
 let galateaCast = castFrom(galatea)
 let cagnazzoCast = castFrom(cagnazzo)
-let info = {severity: Info}
 let stampedeLanes = matchLocations([
   ("21", {side: "west", row: "north"}),
   ("22", {side: "west", row: "middleNorth"}),

@@ -5,6 +5,7 @@
     { "dir": "scripts", "subdirs": true, "type": "dev" },
     { "dir": "tests/rescript", "subdirs": true, "type": "dev" }
   ],
+  "warnings": { "number": "+A-4-9-102", "error": "+A" },
   "jsx": { "version": 4 },
   "dependencies": ["@rescript/react"],
   "package-specs": { "module": "esmodule", "in-source": true },

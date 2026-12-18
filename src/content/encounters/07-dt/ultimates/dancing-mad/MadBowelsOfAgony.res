@@ -18,7 +18,7 @@ let heroDebuff_postRun = ({state, event}: context): Rules.decision => {
   let hero: hero = event.effectId == "1060" ? Chaos : Exdeath
   {
     state: update(state, {...state.bowels, hero: Null.make(hero)}),
-    alerts: [authoredAlert("boaAttack." ++ heroKey(hero), ~options=Rules.info)],
+    alerts: [authoredAlert("boaAttack." ++ heroKey(hero), ~options=info)],
   }
 }
 let boaElementCollect_updateState = ({state, event, world}: context) =>
@@ -48,7 +48,7 @@ let boaDebuffPreview_postRun = ({state, event, world}: context) => {
       dict{"short": elementKey(short), "element": elementKey(element), "wind": wind},
     )
   }
-  Rules.alerts([authoredAlert(key, ~options={...Rules.info, durationMs: 14900.0, values})])
+  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 14900.0, values})])
 }
 let boaCrystalPositions_condition = ({event} as context: context) =>
   inP3(context) && event.change == "Add"
@@ -98,9 +98,7 @@ let boaNextLongCrystal_postRun = ({state, event}: context) => {
     "longDir": Crystal.direction(state.bowels, long),
     "windDir": Crystal.direction(state.bowels, "wind"),
   }
-  Rules.alerts([
-    authoredAlert("boaLongWindLater", ~options={...Rules.info, durationMs: 27000.0, values}),
-  ])
+  Rules.alerts([authoredAlert("boaLongWindLater", ~options={...info, durationMs: 27000.0, values})])
 }
 let boaShockwaveComplete_updateState = ({state}: context) =>
   update(state, {...state.bowels, afterShockwave: true})
@@ -115,7 +113,7 @@ let boaNextWind_postRun = ({state, world, context}: context) => {
       strategy,
     )->Option.getOr("Unknown")
   let key = strategy == "lb3" ? "boaKnockbackLater" : "boaWindLater"
-  Rules.alerts([authoredAlert(key, ~options={...Rules.info, values: dict{"dir": dir}})])
+  Rules.alerts([authoredAlert(key, ~options={...info, values: dict{"dir": dir}})])
 }
 let boaWindResolved_updateState = ({state, event}: context) =>
   state.bowels.wind->Null.toOption == Some(debuffWind(event.effectId))
@@ -123,7 +121,7 @@ let boaWindResolved_updateState = ({state, event}: context) =>
     : state
 let p3ThunderRaidwide_postRun = ({event}: context) =>
   Rules.alerts([
-    authoredAlert("thunderAwayFromExdeath", ~options={...Rules.info, durationMs: event.castTimeMs}),
+    authoredAlert("thunderAwayFromExdeath", ~options={...info, durationMs: event.castTimeMs}),
   ])
 let p3ThunderCleave_postRun = ({world}: context) => {
   let (key, severity) = switch world.player.role() {
@@ -291,6 +289,6 @@ let rules = [
     condition: vacuumWaveTankLimitBreak_condition,
     delayMs: Computed(Rules.beforeCastEnds(2000.0)),
     task: {cancelOn: endKefkaPhase},
-    alert: authoredAlert("tankLimitBreak", ~options={severity: Alarm}),
+    alert: authoredAlert("tankLimitBreak", ~options=alarm),
   }),
 ]

@@ -6,7 +6,7 @@ type vowValues = {messageKey: string, values: dict<string>}
 type vowResolver = {resolve: (Input.world, option<state>) => vowValues}
 @val @scope("Object")
 external withResolver: (dict<unit>, authoredAlert, vowResolver) => authoredAlert = "assign"
-let resolveVow = (world: Input.world, state: option<state>) => {
+let resolveVow = (world: Input.world, state: option<state>): vowValues => {
   let (variant, player) = switch state->Option.flatMap(state => state.vow->Null.toOption) {
   | None => ("vowSoon", "")
   | Some(holder) => (world.player.matches(holder.id) ? "vowOnYou" : "vowOn", holder.name)
@@ -25,7 +25,7 @@ let mortalVow = bindTimelineCue({
   beforeMs: 3700.0,
   alert: withResolver(
     Dict.make(),
-    authoredAlert("mortalVow", ~options={...Rules.info, durationMs: 3700.0}),
+    authoredAlert("mortalVow", ~options={...info, durationMs: 3700.0}),
     {resolve: resolveVow},
   ),
 })
@@ -39,14 +39,17 @@ let rules =
       condition: ({state}: context) => state.markerOffset->Null.toOption->Option.isNone,
       updateState: ({state, event}: context) => {
         let startingMarker = state.phase == Door ? slashMarker : tripleLeapMarker
-        {...state, markerOffset: Null.make(Input.parseInt(event.markerId, 16) -. startingMarker)}
+        {
+          ...state,
+          markerOffset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. startingMarker),
+        }
       },
     }),
     bindTimelineCue({
       id: "eyes-resentment",
       eventId: One("eyes/main/resentment-15102"),
       beforeMs: 5000.0,
-      alert: authoredAlert("global.bleedAoe", ~options={severity: Info}),
+      alert: authoredAlert("global.bleedAoe", ~options=info),
     }),
     mortalVow,
   ])

@@ -391,7 +391,7 @@ module Zot = {
     section("sanduruva/opening", 1000000.0, 1055800.0),
     section("sanduruva/rotation", 1055800.0, 2000000.0),
     section("magus-sisters/opening", 2000000.0, 2075100.0),
-    section("magus-sisters/rotation", 2075100.0, infinity),
+    section("magus-sisters/rotation", 2075100.0, Float.Constants.positiveInfinity),
   ]->Array.forEach(({id, origin, end}) =>
     Vitest.verify("The Tower of Zot preserves the local source schedule for " ++ id, () => {
       requireSource(fixture)

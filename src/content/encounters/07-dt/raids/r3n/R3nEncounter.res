@@ -13,22 +13,22 @@ let encounter = define({
     onCast(
       "barbarous-barrage",
       {abilityId: One("93B2"), source: "Brute Bomber"},
-      callout("towers", ~options={severity: Info}),
+      callout("towers", ~options=info),
     ),
     onCast(
       "clockwise",
       {abilityId: Many(["93D0", "9B42"]), source: "Brute Bomber"},
-      callout("clockwise", ~options={severity: Info}),
+      callout("clockwise", ~options=info),
     ),
     onCast(
       "counterclockwise",
       {abilityId: Many(["93D1", "9B43"]), source: "Brute Bomber"},
-      callout("counterclockwise", ~options={severity: Info}),
+      callout("counterclockwise", ~options=info),
     ),
     onCast(
       "fuses",
       {abilityId: One("93B6"), source: "Brute Bomber"},
-      callout("fuses", ~options={severity: Info}),
+      callout("fuses", ~options=info),
     ),
     onCast(
       "lariat-east-west",

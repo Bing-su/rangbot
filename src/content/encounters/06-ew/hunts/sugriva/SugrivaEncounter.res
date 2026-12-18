@@ -8,7 +8,7 @@ let encounter = HuntCasts.encounter(
   [
     cast("spark", One("6A55"), callout("global.getIn")),
     cast("scythe-tail", One("6A56"), callout("global.getOut")),
-    cast("twister", One("6A53"), callout("knockbackStack", ~options={severity: Info})),
+    cast("twister", One("6A53"), callout("knockbackStack", ~options=info)),
     cast("butcher", One("6A57"), tankCleave()),
     cast("rock-throw", One("6A59"), getBehind()),
     cast("crosswind", One("6A5B"), aoe()),

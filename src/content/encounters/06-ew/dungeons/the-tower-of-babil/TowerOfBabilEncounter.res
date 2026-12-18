@@ -13,7 +13,6 @@ let lugae = "Lugae"
 let anima = "Anima"
 let barnabasCast = castFrom(barnabas)
 let emptyMarks = (): state => {playerMark: Null.null, barnabasMark: Null.null}
-let info = {severity: Info}
 let polarityCasts = matchAbility([
   ("6246", Scrapline),
   ("62F0", Scrapline),

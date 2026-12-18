@@ -28,7 +28,6 @@ type stateContext = {state: state}
 let redHot = "Red Hot"
 let hotCast = castFrom(redHot)
 let snakeMarkers = Many(["027B", "027C", "0295", "0296"])
-let info = {severity: Info}
 
 let initialState = () => {
   wave: Null.null,

@@ -136,7 +136,7 @@ let clearAt = (frame: transaction, atMs) => {
   TimelineLifecycle.clear(frame)
 }
 
-let step = (previous, input, options) => {
+let step = (previous: TimelineState.timelineFrame, input, options) => {
   let atMs = switch input {
   | Advance({atMs}) | Reset({atMs}) | SourceLost({atMs}) => atMs
   }

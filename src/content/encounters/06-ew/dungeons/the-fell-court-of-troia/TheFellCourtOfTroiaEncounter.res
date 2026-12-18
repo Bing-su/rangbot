@@ -13,7 +13,7 @@ let encounter = define({
     onCast(
       "dark-vision",
       {abilityId: Many(["73B8", "73BB"]), source: dreamer},
-      callout("avoidEyeLasers", ~options={severity: Info}),
+      callout("avoidEyeLasers", ~options=info),
       ~suppressMs=5000.0,
     ),
     onCast(
@@ -25,7 +25,7 @@ let encounter = define({
     onCast(
       "unite-mare",
       {abilityId: One("73BC"), source: dreamer},
-      callout("killOneEye", ~options={severity: Info}),
+      callout("killOneEye", ~options=info),
       ~suppressMs=5000.0,
     ),
     beatriceCast("death-foreseen", One("747D"), lookAwayFromSource()),
@@ -35,20 +35,12 @@ let encounter = define({
       callout("lookAwayFromRings"),
       ~suppressMs=10000.0,
     ),
-    beatriceCast(
-      "beatific-scorn",
-      One("7475"),
-      callout("avoidExplodingLines", ~options={severity: Info}),
-    ),
+    beatriceCast("beatific-scorn", One("7475"), callout("avoidExplodingLines", ~options=info)),
     beatriceCast("hush", One("7480"), tankBuster()),
     onCast("void-nail", {abilityId: One("747F"), source: beatrice}, spread(), ~condition=isTarget),
     beatriceCast("eye-of-troia", One("747A"), aoe()),
     beatriceCast("antipressure", One("79E8"), stack()),
-    scarmiglioneCast(
-      "cursed-echo",
-      One("7631"),
-      callout("global.bleedAoe", ~options={severity: Info}),
-    ),
+    scarmiglioneCast("cursed-echo", One("7631"), callout("global.bleedAoe", ~options=info)),
     onCast(
       "rotten-rampage",
       {abilityId: One("7619"), source: scarmiglione},

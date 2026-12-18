@@ -66,7 +66,7 @@ let lightTowerGuidance_rule = Rules.localEffect({
       | None => Some({diagnostic: InsufficientEvidence})
       | Some(assignment) =>
         let key = "idyllic" ++ towerKey(assignment) ++ "TowerLater"
-        Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=Rules.info)]})
+        Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=info)]})
       }
     },
 })

@@ -83,7 +83,7 @@ let soldierSafePosition = (point: Evidence.sample) => {
   let y = point.y -. center.y
   let east = x > 0.0
   let north = y < 0.0
-  if Compass.absolute(x) > Compass.absolute(y) {
+  if Math.abs(x) > Math.abs(y) {
     north ? east ? "SE" : "SW" : east ? "NE" : "NW"
   } else if east {
     north ? "SW" : "NW"
@@ -229,7 +229,7 @@ let oniClaw_postRun = (context: Fight.query): decision<state> =>
     let axis = Null.make(eastWest ? Fight.Y : Fight.X)
     {
       state: {...state, shadow: {...state.shadow, axis}},
-      alerts: [authoredAlert(eastWest ? "northSouth" : "eastWest", ~options={severity: Info})],
+      alerts: [authoredAlert(eastWest ? "northSouth" : "eastWest", ~options=info)],
     }
   }
 
@@ -289,7 +289,9 @@ let soldiersBlueAdd_request = requestPosition
 let soldiersBlueAdd_postRun = (context: Fight.query): decision<state> =>
   switch targetPosition(context) {
   | None => {diagnostic: InsufficientEvidence}
-  | Some(point) => {alerts: [authoredAlert("global.dir" ++ soldierSafePosition(point))]}
+  | Some(point) => {
+      alerts: [authoredAlert(Compass.directionMessageKey(soldierSafePosition(point)))],
+    }
   }
 let soldiersShadowTether_condition = ({state}: context) =>
   state.shadow.soldiers && state.shadow.directions->Array.length > 4

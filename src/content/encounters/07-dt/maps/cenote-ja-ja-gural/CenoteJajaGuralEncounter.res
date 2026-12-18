@@ -9,7 +9,6 @@ type aimedContext = {event: targetEvent, world: world}
 let bullCast = castFrom("Bull Apollyon")
 let molter = "Golden Molter"
 let molterCast = castFrom(molter)
-let info = {severity: Info}
 
 let fortuneSpawn = (id, npcNameId) =>
   bindCombatant({

@@ -15,7 +15,6 @@ let nymeia = "Nymeia"
 let althykCast = castFrom("Althyk")
 let ktenos = "Euphrosynos Ktenos"
 let behemothCast = castFrom("Euphrosynos Behemoth")
-let info = {severity: Info}
 let arrowDirections = matchMarkers([
   ("0182", "Back"),
   ("0183", "Front"),

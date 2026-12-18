@@ -62,7 +62,7 @@ let markedTargets = (rune: rune, secondRound, matches) => {
       authoredAlert(
         key,
         ~options={
-          ...Rules.info,
+          ...info,
           values: dict{"first": first.name, "second": second.name, "third": third.name},
         },
       ),
@@ -122,11 +122,11 @@ let magitaurRuinousRuneMarks_postRun = ({event, state, nowMs, world}: context): 
           Some({state: state})
         } else {
           let alert = if world.player.matches(target.id) {
-            authoredAlert("runeBigWall", ~options={severity: Alarm})
+            authoredAlert("runeBigWall", ~options=alarm)
           } else {
             authoredAlert(
               "runeFirstBigTarget",
-              ~options={...Rules.info, values: dict{"player": target.name}},
+              ~options={...info, values: dict{"player": target.name}},
             )
           }
           Some({state, alerts: [alert]})

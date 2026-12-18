@@ -74,12 +74,12 @@ let encounter = define({
     onActionExecution(
       "manusya-berserk",
       {abilityId: Many(["62A1", "62BC"]), source: sanduruva},
-      callout("emptySpot", ~options={severity: Info}),
+      callout("emptySpot", ~options=info),
     ),
     onCast(
       "manusya-confuse",
       {abilityId: One("62A5"), source: sanduruva},
-      callout("stillClone", ~options={severity: Info}),
+      callout("stillClone", ~options=info),
     ),
     cinduruva("samsara", One("62B9"), aoe()),
     cinduruva("cinduruva-isitva", One("62A9"), tankBuster()),

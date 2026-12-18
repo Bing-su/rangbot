@@ -116,7 +116,7 @@ let dartboardColor_postRun = ({state, event, world}: context): decision<state> =
     Input.point(event.x, event.y)
     ->Option.flatMap(Compass.bearingRadians(center, _))
     ->Option.flatMap(bearing => {
-      let wedge = Float.toInt(Compass.floor(bearing *. 6.0 /. Compass.pi))
+      let wedge = Float.toInt(Math.floor(bearing *. 6.0 /. Math.Constants.pi))
       dartboardColors->Array.get(mod(wedge, 3))
     })
   let alerts = switch color {
@@ -186,7 +186,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onGainsEffect(
     "burning-chains",
     {effectId: One("301")},
-    callout("breakChains", ~options={severity: Info}),
+    callout("breakChains", ~options=info),
     ~condition=Input.isYou,
   ),
   bindAbility({

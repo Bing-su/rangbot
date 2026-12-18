@@ -36,14 +36,17 @@ let mysteryMagicTells_updateState = ({state, event, nowMs}: context) =>
   }
 let mysteryMagicFireMarker_updateState = ({state, event}: context) => {
   ...state,
-  magic: {...state.magic, fireMarker: Null.make(event.markerId == "007F" ? Spread : Stack)},
+  magic: {
+    ...state.magic,
+    fireMarker: Null.make((event.markerId == "007F" ? Spread : Stack: fireMarker)),
+  },
 }
 
 let mysteryMagicIceFire_postRun = ({state}: context) =>
   switch (state.magic.tells->Dict.get("ice"), fireMovement(state.magic)) {
   | (Some(ice), Some(fire)) =>
     let values = dict{"fire": fire, "ice": ice ? "avoid" : "inCone"}
-    Some(Rules.alerts([authoredAlert("magicIceFire", ~options={...Rules.info, values})]))
+    Some(Rules.alerts([authoredAlert("magicIceFire", ~options={...info, values})]))
   | _ => None
   }
 let mysteryMagicIceThunder_postRun = ({state}: context) =>
@@ -56,13 +59,12 @@ let mysteryMagicIcePuddles_condition = ({state} as context: context) =>
 let mysteryMagicIcePuddles_postRun = ({state}: context) => {
   let ice = state.magic.tells->Dict.get("ice") == Some(true) ? "avoid" : "inCone"
   let alert = switch state.image.tether->Null.toOption {
-  | Some(Unknown) =>
-    authoredAlert("magicIcePuddles", ~options={...Rules.info, values: dict{"ice": ice}})
+  | Some(Unknown) => authoredAlert("magicIcePuddles", ~options={...info, values: dict{"ice": ice}})
   | tether =>
     let movement = tether == Some(Vitrophyre) ? "spread" : "middle"
     authoredAlert(
       "magicIcePuddlesMove",
-      ~options={...Rules.info, values: dict{"ice": ice, "movement": movement}},
+      ~options={...info, values: dict{"ice": ice, "movement": movement}},
     )
   }
   Rules.alerts([alert])
@@ -72,11 +74,11 @@ let mysteryMagicFireThunder_postRun = ({state}: context) =>
   | (Some(fire), Some(thunder)) =>
     let values = dict{"fire": fire, "thunder": thunder ? "avoid" : "inLine"}
     let alert = switch state.towers.gaze->Null.toOption {
-    | None => authoredAlert("magicFireThunder", ~options={...Rules.info, values})
+    | None => authoredAlert("magicFireThunder", ~options={...info, values})
     | Some(gaze) =>
       authoredAlert(
         "magicFireThunderGaze",
-        ~options={...Rules.info, values: Input.collect(values, "gaze", gazeKey(gaze))},
+        ~options={...info, values: Input.collect(values, "gaze", gazeKey(gaze))},
       )
     }
     Some(Rules.alerts([alert]))

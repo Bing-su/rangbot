@@ -3,7 +3,6 @@ module Fight = P12sState
 type state = Fight.state
 type context = Fight.context
 let pallas = Fight.pallas
-let info = {severity: Info}
 
 let firstMarker = ({state, event}: context) =>
   state.caloric.round <= 1 && Fight.markerId(state, event.markerId) == Some(Int.toFloat(0x012f))
@@ -106,7 +105,7 @@ let warnSecondMarkers = (context: context): decision<state> => {
   let personal = Fight.personal(context)
   if mark == Some(Int.toFloat(0x01d6)) {
     let alert = personal
-      ? authoredAlert("fireMarkerSelf", ~options={severity: Alarm})
+      ? authoredAlert("fireMarkerSelf", ~options=alarm)
       : authoredAlert("fireMarkerOther", ~options={...info, values: dict{"player": event.target}})
     {alerts: [alert]}
   } else if mark == Some(Int.toFloat(0x01d5)) && personal {

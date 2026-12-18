@@ -60,6 +60,5 @@ let initialState = () => {
 let alexander = "Alexander Resurrected"
 let promathia = "Promathia"
 let shantotto = "Shantotto the Demon"
-let info: EncounterDefinition.calloutOptions = {severity: Info}
 
 let puddleKey = (value: puddle) => (value :> string)

@@ -50,7 +50,7 @@ let imageTowerAnimation_postRun = ({event, state, world, nowMs}: context): optio
   | None => None
   | Some(id) =>
     let {actors, highestId, pulseAtMs, cannonWarningDone} = state.towers
-    let actorNumber = Input.parseInt(id, 16)
+    let actorNumber = Float.parseInt(id, ~radix=16)
     let knownKind = actors->Dict.get(id)
     // Infer actor order only during the early Wave Cannon window. BNpcID takes priority.
     let inferOrder =
@@ -87,7 +87,7 @@ let imageTowerAnimation_postRun = ({event, state, world, nowMs}: context): optio
         let key = "imageGazeLater." ++ gazeKey(gaze)
         Some({
           state: {...state, towers: {...state.towers, gaze: Null.make(gaze)}},
-          alerts: [authoredAlert(key, ~options={...Rules.info, durationMs: 4700.0})],
+          alerts: [authoredAlert(key, ~options={...info, durationMs: 4700.0})],
         })
       | _ => None
       }

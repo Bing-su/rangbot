@@ -18,7 +18,6 @@ type spatial<'capture> = {...observed, capture: 'capture, query?: Position.outco
 let direction8 = CompassGeometry.direction8
 let rotate8 = CompassGeometry.rotate8
 
-let info = {severity: Info}
 let torchLanes = [
   "cornerNW",
   "cornerNE",

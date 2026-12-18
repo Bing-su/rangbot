@@ -26,7 +26,6 @@ type context = {state: state, event: event, world: world}
 
 let direction8 = CompassGeometry.direction8
 let rotate8 = CompassGeometry.rotate8
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let source = "Phoinix"
 let firstBrightFire = Int.toFloat(0x4f)
@@ -37,10 +36,9 @@ let deathsToll = matchCounts([
   ("02", "deathsTollIntercardinals"),
   ("04", "deathsTollMiddle"),
 ])
-let info = {severity: Info}
 let plumeEffects = matchAbility([
   ("66BE", authoredAlert("global.getOut")),
-  ("66C6", authoredAlert("global.getOut", ~options={severity: Alarm})),
+  ("66C6", authoredAlert("global.getOut", ~options=alarm)),
   ("66CC", authoredAlert("stacksAfter", ~options=info)),
   ("66C8", authoredAlert("spreadAfter", ~options=info)),
   ("66C2", authoredAlert("global.stacks")),
@@ -75,7 +73,7 @@ let headMarker = ({state, event, world}: context): decision<state> => {
   switch current {
   | Some(ClosedOffset) => {}
   | _ =>
-    let raw = parseInt(event.markerId, 16)
+    let raw = Float.parseInt(event.markerId, ~radix=16)
     let offset = switch current {
     | Some(Offset(offset)) => offset
     | _ => raw -. firstBrightFire
@@ -204,18 +202,18 @@ let rules =
     onCast(
       "darkened-fire",
       {abilityId: One("66B9"), source},
-      callout("firePositions", ~options={severity: Info}),
+      callout("firePositions", ~options=info),
     ),
     onCast("heat-of-condemnation", {abilityId: One("6700"), source}, callout("global.tankTethers")),
     onCast(
       "rotating-plume",
       {abilityId: Many(["66C0", "66CA"]), source},
-      callout("rotatingPlume", ~options={severity: Info}),
+      callout("rotatingPlume", ~options=info),
     ),
     onCast(
       "outward-plume",
       {abilityId: Many(["66BE", "66C6"]), source},
-      callout("outwardPlume", ~options={severity: Info}),
+      callout("outwardPlume", ~options=info),
     ),
     bindExecution({
       id: "plume-effects",

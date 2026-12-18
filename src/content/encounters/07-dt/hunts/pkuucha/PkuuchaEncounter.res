@@ -8,9 +8,9 @@ let encounter = HuntCasts.encounter(
   ~zones=Zone("4A4"),
   ~rootActor=HuntCasts.identifyActionSource,
   [
-    cast("mesmerizing-march", One("9BB7"), callout("outThenBehind", ~options={severity: Info})),
+    cast("mesmerizing-march", One("9BB7"), callout("outThenBehind", ~options=info)),
     cast("stirring-samba", One("9BB8"), getBehind()),
-    cast("gliding-swoop", One("9B4D"), callout("followJump", ~options={severity: Info})),
+    cast("gliding-swoop", One("9B4D"), callout("followJump", ~options=info)),
     cast("marching-samba", One("9B75"), callout("outBehind", ~options={durationMs: 6000.0})),
     onActionExecution(
       "march-followup",

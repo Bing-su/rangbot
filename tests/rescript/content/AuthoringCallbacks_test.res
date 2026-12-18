@@ -94,7 +94,7 @@ Vitest.verify("explicit presentation leaves speech and duration absent for the c
 })
 
 Vitest.verify("cast and both action effect lines keep their own timing and conditions", () => {
-  let match = {Author.abilityId: Author.One("ABCD")}
+  let match: Author.castMatch = {abilityId: Author.One("ABCD")}
   let condition = ({event}: context) =>
     switch event {
     | StartsUsing({castTimeMs}) => castTimeMs > 0.0

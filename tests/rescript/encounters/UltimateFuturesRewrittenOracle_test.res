@@ -9,7 +9,6 @@ let otherPlayers = Array.fromInitializer(~length=Int.fromFloat(6.0), ordinal => 
   let i = Int.toFloat(ordinal)
   ({id: "1000000" ++ Driver.text(i +. 3.0), name: "Member" ++ Driver.text(i +. 3.0)}: Input.actor)
 })
-let setting = name => "dt-ultimate-futures-rewritten." ++ name
 let enter = (~options=dict{}, ~job=34.0, ()) => {
   let run = createDriver(futures, "fru-oracle", Some("en"), Some(options))
   run.next(Driver.wire(Input.zone(1.0, 0.0, "4D6")))->ignore
@@ -204,8 +203,8 @@ check(
     () => {
       let run = enter(~options=dict{"dt-ultimate-futures-rewritten.apoc": apoc}, ())
       run.log(100.0, Input.cast("9D4D", oracle, None, None))->ignore
-      run.log(200.0, apocActor("40000021", 100.0, 100.0, CompassGeometry.pi))->ignore
-      run.log(210.0, apocActor("40000022", 110.0, 100.0, CompassGeometry.pi /. 4.0))->ignore
+      run.log(200.0, apocActor("40000021", 100.0, 100.0, Math.Constants.pi))->ignore
+      run.log(210.0, apocActor("40000022", 110.0, 100.0, Math.Constants.pi /. 4.0))->ignore
       equal(run.tick(1099.0).alerts, [])
       let preview = EncounterScenario.at(run.tick(1100.0).alerts, 0)
       partial(
@@ -289,8 +288,8 @@ check(
     let run = enter()
     run.log(100.0, Input.cast("9D4D", oracle, None, None))->ignore
     let request = run.request(Some(run.log(200.0, gain("99D", player, 10.0))))
-    run.log(275.0, apocActor("40000021", 100.0, 100.0, CompassGeometry.pi))->ignore
-    run.log(280.0, apocActor("40000022", 110.0, 100.0, CompassGeometry.pi /. 4.0))->ignore
+    run.log(275.0, apocActor("40000021", 100.0, 100.0, Math.Constants.pi))->ignore
+    run.log(280.0, apocActor("40000022", 110.0, 100.0, Math.Constants.pi /. 4.0))->ignore
     run.log(300.0, Input.cast("9D36", frost, None, None))->ignore
     equal(
       run.reply(

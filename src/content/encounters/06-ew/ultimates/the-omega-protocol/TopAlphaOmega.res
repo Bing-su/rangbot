@@ -41,7 +41,7 @@ let cosmoArrowFirst_postRun = ({state}: context): Rules.decision => {
       ...state,
       alphaOmega: {...state.alphaOmega, arrowInsideFirst: Null.make(inside), nextArrowDodge: 1},
     },
-    alerts: [authoredAlert(key, ~options={...Rules.info, durationMs: 7000.0})],
+    alerts: [authoredAlert(key, ~options={...info, durationMs: 7000.0})],
   }
 }
 let hasArrowOrder = ({state}: context) =>
@@ -63,8 +63,7 @@ let cosmoArrowDodges_postRun = ({state}: context): Rules.decision => {
   let next =
     round == 7 ? resetArrows(state.alphaOmega) : {...state.alphaOmega, nextArrowDodge: round}
   let durationMs = round == 3 && inside ? 5000.0 : 3000.0
-  let alerts =
-    key->Option.mapOr([], key => [authoredAlert(key, ~options={...Rules.info, durationMs})])
+  let alerts = key->Option.mapOr([], key => [authoredAlert(key, ~options={...info, durationMs})])
   {state: {...state, alphaOmega: next}, alerts}
 }
 let cosmoDive_postRun = ({world}: context) => {
@@ -127,15 +126,13 @@ let flareDodge = ({localState, query}: flareContext) => {
     let rotation = Math.sin(follow -. start)
 
     // Collinear origins do not identify the rotation.
-    if Compass.absolute(rotation) < 0.001 {
+    if Math.abs(rotation) < 0.001 {
       Rules.diagnostic(WaveCannonRotation)
     } else {
       let clockwise = rotation > 0.0
       let start = rotate8(Input.direction8(start), clockwise ? -1.0 : 1.0)
       let values = dict{"start": start, "rotation": clockwise ? "clockwise" : "counterclockwise"}
-      Rules.alerts([
-        authoredAlert("flareDodge", ~options={...Rules.info, durationMs: 10600.0, values}),
-      ])
+      Rules.alerts([authoredAlert("flareDodge", ~options={...info, durationMs: 10600.0, values})])
     }
   | _ => Rules.diagnostic(WaveCannonPositions)
   }
@@ -171,7 +168,7 @@ let rules = [
       "alpha-omega/main/flash-gale-1-13201",
     ]),
     beforeMs: 5500.0,
-    alert: authoredAlert("tankAutos", ~options={severity: Info}),
+    alert: authoredAlert("tankAutos", ~options=info),
   }),
   bindTimelineCue({
     id: "wave-cannon-protean",
@@ -182,7 +179,7 @@ let rules = [
   onCast(
     "alpha-cosmo-memory",
     {abilityId: One("7BA1"), source: alphaOmega},
-    callout("tankLimit", ~options={severity: Alarm}),
+    callout("tankLimit", ~options=alarm),
     ~condition=alphaCosmoMemory_condition,
   ),
   bindAbility({

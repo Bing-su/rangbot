@@ -4,7 +4,6 @@ type phase = {id: string, first: float, last: float}
 external source: string = "default"
 @module("#src/content/encounters/07-dt/ultimates/futures-rewritten/timeline.kdl?raw")
 external authored: string = "default"
-@val external infinity: float = "Infinity"
 
 let phases = Source.phases(authored)
 let (rows, diagnostics) = Source.parseEvents("futures_rewritten.txt", source)
@@ -17,7 +16,7 @@ let spans: array<phase> = [
   {id: "p3", first: 488800.0, last: 686300.0},
   {id: "p4", first: 686300.0, last: 956000.0},
   {id: "cutscene", first: 956000.0, last: 1034800.0},
-  {id: "p5", first: 1034800.0, last: infinity},
+  {id: "p5", first: 1034800.0, last: Float.Constants.positiveInfinity},
 ]
 spans->Array.forEach(({id, first, last}) =>
   Vitest.verify("preserves " ++ id ++ " events and within-phase synchronization", () => {

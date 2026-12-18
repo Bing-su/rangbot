@@ -23,7 +23,7 @@ let impactAllowanceMs = 2500.0
 let clockwise = "00020001"
 let heading: Evidence.options = {maxAgeMs: 1000.0, required: "heading"}
 let queryTiming: Evidence.timing = {maxAgeMs: 750.0, timeoutMs: 750.0}
-let ordealOptions = {durationMs: 8000.0}
+let ordealOptions: calloutOptions = {durationMs: 8000.0}
 
 let initialOrdeal = rotations =>
   switch (rotations->Dict.keysToArray->Array.length, rotations->Dict.get("01")) {
@@ -49,21 +49,31 @@ let ordealAlert = (round, rotations, ringHeading) =>
   | (round, Some(ringHeading)) =>
     let snapped = ringHeading->Compass.headingBearingRadians->Compass.direction8
     let snappedBearing =
-      Compass.directions8->Array.indexOf(snapped)->Int.toFloat *. (Compass.pi /. 4.0)
+      Compass.directions8->Array.indexOf(snapped)->Int.toFloat *. (Math.Constants.pi /. 4.0)
     let middle = rotations->Dict.get("02")
     let turnCount = rotations->Dict.keysToArray->Array.length
     switch (round, turnCount, middle) {
     | (2, _, _) =>
-      Some(authoredAlert("global.dir" ++ Compass.rotate8(snapped, 5.0), ~options=ordealOptions))
+      Some(
+        authoredAlert(
+          Compass.directionMessageKey(Compass.rotate8(snapped, 5.0)),
+          ~options=ordealOptions,
+        ),
+      )
     | (3 | 7, _, _) =>
-      let dir = Compass.direction16(snappedBearing +. Compass.pi /. 8.0)
+      let dir = Compass.direction16(snappedBearing +. Math.Constants.pi /. 8.0)
       Some(authoredAlert("maxMeleeShort", ~options={...ordealOptions, values: dict{"dir": dir}}))
     | (4 | 8, 1, Some(middle)) =>
       let amount = middle == clockwise ? 11.0 : 5.0
-      let dir = Compass.direction16(snappedBearing +. Compass.pi *. amount /. 8.0)
-      Some(authoredAlert("global.dir" ++ dir, ~options=ordealOptions))
+      let dir = Compass.direction16(snappedBearing +. Math.Constants.pi *. amount /. 8.0)
+      Some(authoredAlert(Compass.directionMessageKey(dir), ~options=ordealOptions))
     | (5, _, _) =>
-      Some(authoredAlert("global.dir" ++ Compass.rotate8(snapped, 3.0), ~options=ordealOptions))
+      Some(
+        authoredAlert(
+          Compass.directionMessageKey(Compass.rotate8(snapped, 3.0)),
+          ~options=ordealOptions,
+        ),
+      )
     | (6, 1, Some(middle)) =>
       sixthOrdeal(snapped, middle)->Option.map(dir => authoredAlert("global.direction." ++ dir))
     | _ => None

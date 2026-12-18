@@ -20,10 +20,6 @@ type stateCache
 @send external store: (stateCache, canvas, state) => unit = "set"
 @send external clear: (stateCache, canvas) => unit = "delete"
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-@val @scope("Math") external minimum: (float, float) => float = "min"
-@val @scope("Math") external maximum: (float, float) => float = "max"
-@val @scope("Math") external absolute: float => float = "abs"
 type cacheKey = (
   string,
   float,
@@ -57,7 +53,7 @@ let captureNotices = (state, previous: status, language) => {
   })
   switch (previous.originMs, status.originMs) {
   | (Some(before), Some(after))
-    if status.clockKey == previous.clockKey && absolute(before -. after) >= 750.0 =>
+    if status.clockKey == previous.clockKey && Math.abs(before -. after) >= 750.0 =>
     let seconds = localizeSeconds(
       (before -. after) /. 1000.0,
       language,
@@ -184,7 +180,7 @@ let recentRows = (state: state, duration, offset, slots) =>
         if state.rows->Map.has(id) || age >= historyMs {
           None
         } else {
-          let opacity = duration == 0.0 ? 0.65 : 0.65 *. minimum(1.0, (historyMs -. age) /. 400.0)
+          let opacity = duration == 0.0 ? 0.65 : 0.65 *. Math.min(1.0, (historyMs -. age) /. 400.0)
           Some({label: item.label, age, opacity})
         }
       })
@@ -198,7 +194,7 @@ let visibleNotices = (state: state, duration) => {
   ordered->Array.sort((left, right) => Float.compare(right.at, left.at))
   let notices = ordered->Array.map(({signal, at}: notice) => {
     signal,
-    highlight: duration > 0.0 ? minimum(1.0, (noticeMs -. (now -. at)) /. 400.0) : 0.0,
+    highlight: duration > 0.0 ? Math.min(1.0, (noticeMs -. (now -. at)) /. 400.0) : 0.0,
   })
   state.status.signals->Array.forEach(signal => {
     if signal.persistent == Some(true) && !(state.notices->Map.has(signal.id)) {
@@ -213,7 +209,7 @@ let createMotionState = (key, at, status, previous: option<state>): state => {
   at,
   rows: Map.make(),
   exits: Map.make(),
-  nextChange: infinity,
+  nextChange: Float.Constants.positiveInfinity,
   notices: switch previous {
   | None => Map.make()
   | Some(previous) => copyNotices(previous.notices)
@@ -228,10 +224,10 @@ let finishMotion = (state: state, pastSlots, duration, offset) => {
   state.notices->Map.forEach(notice => {
     let expires = notice.at +. noticeMs
     let fadeAt = expires -. 400.0
-    state.nextChange = minimum(state.nextChange, duration == 0.0 ? expires : maximum(now, fadeAt))
+    state.nextChange = Math.min(state.nextChange, duration == 0.0 ? expires : Math.max(now, fadeAt))
   })
   past->Array.forEach(({age}) => {
-    state.nextChange = minimum(state.nextChange, now +. minimum(100.0, historyMs -. age))
+    state.nextChange = Math.min(state.nextChange, now +. Math.min(100.0, historyMs -. age))
     if duration > 0.0 && age >= historyMs -. 400.0 {
       state.nextChange = now
     }
@@ -289,7 +285,7 @@ let planMotion = (canvas, frame, rows, width, pastSlots, minimumTop): timelineMo
     let now = switch playback {
     | None => renderAtMs
     | Some(playback) =>
-      maximum(
+      Math.max(
         previous->Option.mapOr(0.0, state => state.at),
         playback.positionMs +. OverlayClock.playbackAdvance(Some(playback), renderAtMs),
       )
@@ -322,7 +318,7 @@ let planMotion = (canvas, frame, rows, width, pastSlots, minimumTop): timelineMo
 
     // The live surface scheduler expects a performance.now() deadline.
     state.nextChange = switch playback {
-    | Some({playing: false}) => infinity
+    | Some({playing: false}) => Float.Constants.positiveInfinity
     | _ => renderAtMs +. (state.nextChange -. now)
     }
     {
@@ -335,7 +331,7 @@ let planMotion = (canvas, frame, rows, width, pastSlots, minimumTop): timelineMo
   }
 
 let timelineMotionDeadline = canvas =>
-  states->lookup(canvas)->Option.mapOr(infinity, s => s.nextChange)
+  states->lookup(canvas)->Option.mapOr(Float.Constants.positiveInfinity, s => s.nextChange)
 
 let timelineMotionActive = (canvas, now) =>
   states

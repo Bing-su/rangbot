@@ -28,7 +28,6 @@ external readFile: (string, @as("utf8") _) => string = "readFileSync"
 @send external updateHash: (hash, string) => hash = "update"
 @send external digestHex: (hash, @as("hex") _) => string = "digest"
 @send external sorted: array<string> => array<string> = "sort"
-@val @scope("Object") external fromEntries: array<(string, 'value)> => dict<'value> = "fromEntries"
 @val @scope("JSON") external stringify: 'value => string = "stringify"
 @get external environment: context => environment = "environment"
 @send external watch: (context, string) => unit = "addWatchFile"
@@ -103,12 +102,15 @@ let loadAll = (context, contentRoot) => {
     }
     let assets: BundledContent.entry = {
       catalogs,
-      messageContract: compiled.messageContract,
+      parameters: compiled.messageContract
+      ->Dict.toArray
+      ->Array.filter(((_, parameters)) => parameters->Array.length > 0)
+      ->Dict.fromArray,
       timeline,
     }
     (directory, stringify(assets))
   })
-  renderData(globals, fromEntries(entries))
+  renderData(globals, Dict.fromArray(entries))
 }
 
 // Replace the asset loader while using the same encounter definitions in both builds.

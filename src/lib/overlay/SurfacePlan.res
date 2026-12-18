@@ -51,11 +51,19 @@ type keyData<'content> = {
   content: 'content,
 }
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("JSON") external encode: 'a => string = "stringify"
 @val @scope("Object") external copy: (dict<unit>, 'source, 'patch) => 'source = "assign"
 
-let finish = (surface, frame, paused, empty, animated, changes, content, rowKey): plan => {
+let finish = (
+  surface,
+  frame: OverlayFrame.t,
+  paused,
+  empty,
+  animated,
+  changes,
+  content,
+  rowKey,
+): plan => {
   let sizes = frame.OverlayFrame.surfaceSizes
   let opacities = frame.OverlayFrame.surfaceOpacity
   let (size, opacity) = switch surface {
@@ -67,7 +75,9 @@ let finish = (surface, frame, paused, empty, animated, changes, content, rowKey)
     animated,
     nextChangeMs: changes->Array.some(Float.isFinite) ? Some(Math.minMany(changes)) : None,
     // A paused training window renews its lease. One-shot samples stay idle.
-    refreshMs: empty || (paused && frame.OverlayFrame.playback->Option.isNone) ? infinity : 1000.0,
+    refreshMs: empty || (paused && frame.OverlayFrame.playback->Option.isNone)
+      ? Float.Constants.positiveInfinity
+      : 1000.0,
     rowKey,
     key: encode({
       empty,
@@ -186,7 +196,7 @@ let timelineSnapshot = (frame: frame, visible) =>
 
 let countdownChanges = (snapshot, options, titled, age, elapsed, layoutDeadline): changes => {
   let labels = []
-  let next = ref(titled ? 1000.0 -. Float.mod(elapsed, 1000.0) : infinity)
+  let next = ref(titled ? 1000.0 -. Float.mod(elapsed, 1000.0) : Float.Constants.positiveInfinity)
   snapshot.timers->Array.forEach(({due, row}) => {
     let remaining = Math.max(0.0, due -. age)
     let {value, decimals, delay} = Countdown.countdownStep(remaining, options)
@@ -224,7 +234,8 @@ let timelinePlan = (frame, age, paused, motion, visible) => {
   let {labels, changes} = if paused || empty || animated {
     {labels: paused ? snapshot.timers->Array.map(timer => timer.due -. age) : [], changes: []}
   } else {
-    let layoutDeadline = visible->Option.mapOr(infinity, visible => visible.until)
+    let layoutDeadline =
+      visible->Option.mapOr(Float.Constants.positiveInfinity, visible => visible.until)
     countdownChanges(snapshot, Some(options), Option.isSome(title), age, elapsed, layoutDeadline)
   }
   let status = frame.OverlayFrame.timelineStatus

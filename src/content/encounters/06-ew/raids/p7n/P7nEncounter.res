@@ -22,12 +22,12 @@ let encounter = define({
     onCast(
       "hemitheos-glare",
       {abilityId: One("79FA"), source},
-      callout("moveCenterWhenSafe", ~options={severity: Info}),
+      callout("moveCenterWhenSafe", ~options=info),
       ~suppressMs=5000.0,
     ),
     cast("immortals-obol", One("77F5"), callout("edgeInCircle")),
     ...TankCleaveMarkers.rules("aero", "016C"),
-    cast("spark-of-life", One("780B"), callout("global.bleedAoe", ~options={severity: Info})),
+    cast("spark-of-life", One("780B"), callout("global.bleedAoe", ~options=info)),
     onCast(
       "static-moon",
       {abilityId: One("7802"), source: "Immature Io"},
@@ -37,19 +37,19 @@ let encounter = define({
     onCast(
       "stymphalian-strike",
       {abilityId: One("7803"), source: "Immature Stymphalide"},
-      callout("avoidLineDashes", ~options={severity: Info}),
+      callout("avoidLineDashes", ~options=info),
       ~suppressMs=5000.0,
     ),
     onCast(
       "blades-of-attis",
       {abilityId: One("7805"), source},
-      callout("avoidExaflares", ~options={severity: Info}),
+      callout("avoidExaflares", ~options=info),
       ~suppressMs=5000.0,
     ),
     onCast(
       "hemitheos-aero-iv",
       {abilityId: One("7840"), source},
-      knockback(~options={severity: Info}, ()),
+      knockback(~options=info, ()),
       ~delayMs=beforeCastEnds(6000.0),
     ),
   ],

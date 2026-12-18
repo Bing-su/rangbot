@@ -97,9 +97,10 @@ bun run check
 bun run build
 bun run check:dotnet
 bun run check:act
+bun run test:host
 ```
 
-Run relevant content behavior tests if content or catalogs change. Both C# commands are required because the host and ACT plugin embed the profile separately. Build-only ACT checks do not establish live compatibility.
+Run relevant content behavior tests if content or catalogs change. Both C# solution checks are required because the host and ACT plugin embed the profile separately. Build-only ACT checks do not establish live compatibility.
 
 In ACT, verify the exact region and build, then exercise a controlled cast/action, movement, countdown/cancel, MapEffect and any changed sparse families. Check diagnostics for received, mismatched, rejected and produced records. Verify combat transitions, Content Finder settings and job gauge data against the game, and check party/target/aggro readers where available. [Capture](#capture-and-replay) an idle baseline and independent action samples, then test reconnect and game process replacement. Claims about live support require live observations. Claims about compatibility between patches require independently released clients.
 

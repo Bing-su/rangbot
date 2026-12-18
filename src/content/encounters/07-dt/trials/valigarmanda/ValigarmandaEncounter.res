@@ -83,7 +83,7 @@ let encounter = define({
       postRun: ({state}: stateContext) => {
         let alert = state.iceTalonOnYou
           ? authoredAlert("global.tankBusterOnYou")
-          : authoredAlert("tankBusters", ~options={severity: Info})
+          : authoredAlert("tankBusters", ~options=info)
         {state: {...state, iceTalonOnYou: false}, alerts: [alert]}
       },
     }),
@@ -100,7 +100,7 @@ let encounter = define({
       match: {abilityId: One("8D5B"), source: boss},
       postRun: ({world}: towerContext) => {
         let key = world.player.isRole("tank") ? "soakTower" : "avoidTower"
-        {alerts: [authoredAlert(key, ~options={severity: Info})]}
+        {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
     onCast(
@@ -109,7 +109,7 @@ let encounter = define({
       knockback(),
       ~delayMs=Fixed(3000.0),
     ),
-    cast("thunderous-breath", One("8D4F"), callout("elevatedTile", ~options={severity: Info})),
+    cast("thunderous-breath", One("8D4F"), callout("elevatedTile", ~options=info)),
     cast(
       "blighted-bolt",
       One("8D4C"),
@@ -161,7 +161,7 @@ let encounter = define({
     onActionEffect(
       "calamitous-cry-stack",
       {abilityId: Many(["87A2", "6854"]), source: boss},
-      stack(~options={severity: Info}, ()),
+      stack(~options=info, ()),
     ),
     ...tulidisaster,
     cast(

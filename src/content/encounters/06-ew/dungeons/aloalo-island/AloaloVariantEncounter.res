@@ -12,7 +12,6 @@ let statice = "Statice"
 let staticeCast = castFrom(statice)
 let loquloquiCast = castFrom("Loquloqui")
 let armaments = ["awayFromOrbs", "underOrbs", "underDonutAwayFromAxe"]
-let info = {severity: Info}
 
 let ketudukeActive = ({state}: stateContext) => state.ketudukeActive
 

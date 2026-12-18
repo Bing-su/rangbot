@@ -20,7 +20,6 @@ let timeline = `timeline 2 "Countdown" {
 external authoredDefinition: 'fixture => EncounterCompiler.definition = "%identity"
 @send external errorMatches: (Vitest.matcher, string) => unit = "toThrow"
 @val external nan: float = "NaN"
-@val external infinity: float = "Infinity"
 let countdownOptions: Callouts.options = {durationMs: 8000.0, countdownMs: 5100.0}
 let chatMatch = text => {"code": "0038", "text": text}
 
@@ -112,7 +111,7 @@ Vitest.verify("replaces an owned countdown silently and removes it with its enco
   equal(display(revised.visible, 3).visible, [])
 })
 
-[0.0, -1.0, 1.5, nan, infinity]->Array.forEach(countdownMs =>
+[0.0, -1.0, 1.5, nan, Float.Constants.positiveInfinity]->Array.forEach(countdownMs =>
   Vitest.verify(`rejects invalid external countdown ${Driver.text(countdownMs)}`, () => {
     let result = ZodSchema.safeParse(
       SessionCodecs.postRunSchema,

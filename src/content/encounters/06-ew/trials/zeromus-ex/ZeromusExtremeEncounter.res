@@ -17,7 +17,6 @@ type tether = {sourceId: string, targetId: string, source: string, target: strin
 type tetherContext = {event: tether, world: world}
 
 let boss = Data.boss
-let info = {severity: Info}
 let flow = matchLocations([("02", Data.North), ("03", Data.Middle), ("04", Data.South)])
 
 let sableKey = (event: sable) =>
@@ -65,10 +64,7 @@ let fracture = ({state, event}: Data.castContext): decision<state> => {
   let east = event.abilityId == "8B3C"
   let key = "global.direction." ++ (east ? "NE" : "NW")
   let alerts = if state.blackHoleOnYou {
-    [
-      authoredAlert(east ? "eastBlackHole" : "westBlackHole", ~options={severity: Alarm}),
-      silentAlert(key, {}),
-    ]
+    [authoredAlert(east ? "eastBlackHole" : "westBlackHole", ~options=alarm), silentAlert(key, {})]
   } else {
     [authoredAlert(key, ~options={speechKey: key})]
   }
@@ -81,7 +77,7 @@ let nox = ({state, event, world}: targetContext): decision<state> =>
     let alerts = switch state.flareMechanic->Null.toOption {
     | Some(rule) if world.player.matches(id) =>
       let key = rule == Data.Stack ? "partnersNox" : "spreadNox"
-      [authoredAlert(key, ~options={severity: Alarm})]
+      [authoredAlert(key, ~options=alarm)]
     | _ => []
     }
     {state: {...state, noxTargets: state.noxTargets->Array.concat([id])}, alerts}

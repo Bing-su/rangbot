@@ -23,5 +23,3 @@ type player = {id: option<string>, matches: string => bool}
 type world = {player: player, combatStart: unit => option<PositionEvidence.combatStart>}
 type event = {x: float, y: float, heading: float, id: string, count: string, targetId: string}
 type context = {state: state, world: world, event: event, nowMs: float}
-
-@val external parseInt: (string, int) => float = "parseInt"

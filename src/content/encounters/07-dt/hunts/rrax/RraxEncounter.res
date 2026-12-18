@@ -7,7 +7,7 @@ type context = {state: state}
 let source = "Rrax Yity'a"
 let cast = castFrom(source)
 let initialState = () => {safe: []}
-let directionCode = direction =>
+let directionCode = (direction: direction) =>
   switch direction {
   | Left => "L"
   | Right => "R"

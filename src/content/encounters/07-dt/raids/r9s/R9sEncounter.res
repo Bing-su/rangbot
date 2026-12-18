@@ -11,7 +11,7 @@ let halfMoonTriggers = R9sCoffins.rules
 let localTarget = ({event, world}: context) => world.player.matches(event.targetId)
 let satisfiedCounter_updateState = ({event, state}: context) => {
   ...state,
-  satisfiedCount: Fight.parseInt(event.count, 16),
+  satisfiedCount: Float.parseInt(event.count, ~radix=16),
 }
 let headmarkerTankbuster_postRun = ({state}: context): decision<state> => {
   alerts: [authoredAlert(state.satisfiedCount >= 8.0 ? "bigTankCleave" : "global.tankCleaveOnYou")],
@@ -21,8 +21,8 @@ let flailDirection = (point: Compass.point) =>
   if point.x == 100.0 && point.y == 100.0 {
     "unknown"
   } else {
-    let bearing = Compass.pi /. 4.0 +. Compass.atan2(point.x -. 100.0, point.y -. 100.0)
-    let index = Float.mod(Compass.round(2.0 -. 2.0 *. bearing /. Compass.pi), 4.0)
+    let bearing = Math.Constants.pi /. 4.0 +. Math.atan2(~y=point.x -. 100.0, ~x=point.y -. 100.0)
+    let index = Float.mod(Math.round(2.0 -. 2.0 *. bearing /. Math.Constants.pi), 4.0)
     Compass.directionAtOption(["NE", "SE", "SW", "NW"], index)->Option.getOr("unknown")
   }
 
@@ -31,8 +31,7 @@ let plummet_postRun = ({event, state}: context): decision<state> => {
   switch state.flails->Array.get(0) {
   | None => {state: {...state, flails: [point]}}
   | Some(first) =>
-    let distance = (point: Compass.point) =>
-      Compass.absolute(point.y -. 100.0) < 10.0 ? "near" : "far"
+    let distance = (point: Compass.point) => Math.abs(point.y -. 100.0) < 10.0 ? "near" : "far"
     let values = dict{
       "first": flailDirection(first),
       "second": flailDirection(point),
@@ -60,7 +59,7 @@ let hellAwaits = (normal, avoid) =>
       normal ++ "Unknown"
     | None => normal
     }
-    {alerts: [authoredAlert(key, ~options={severity: Info})]}
+    {alerts: [authoredAlert(key, ~options=info)]}
   }
 let ultrasonicSpread_postRun = hellAwaits("rolePositions", "avoidRolePositions")
 let ultrasonicAmp_postRun = hellAwaits("stack", "avoidStack")
@@ -97,7 +96,7 @@ let rules =
     onHeadMarker(
       "headmarker-aetherletting",
       One("028C"),
-      callout("aetherlettingOnYou", ~options={severity: Info}),
+      callout("aetherlettingOnYou", ~options=info),
       ~condition=localTarget,
     ),
     bindCastExtra({

@@ -25,7 +25,6 @@ let thirdRailBaits = Many([
   "train/restored/third-rail-bait-8754",
   "train/restored/third-rail-bait-9164",
 ])
-let info = {severity: Info}
 
 let openingTransfer = ({state}: Data.context) =>
   switch state.phase {

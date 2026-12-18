@@ -31,8 +31,7 @@ let naldthalCast = castFrom(naldthal)
 let lion = "Lion of Aglaia"
 let lioness = "Lioness of Aglaia"
 let lineWaitMs = 500.0
-let info = {severity: Info}
-let flames = {durationMs: 6000.0}
+let flames: calloutOptions = {durationMs: 6000.0}
 let flamesInfo = {...info, durationMs: 6000.0}
 
 let initialState = (): state => {

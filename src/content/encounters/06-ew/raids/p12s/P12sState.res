@@ -158,9 +158,8 @@ let initialState = () => {
   palladion: newPalladion(),
 }
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 let markerId = (state: state, raw) =>
-  state.markerOffset->Null.toOption->Option.map(offset => parseInt(raw, 16) -. offset)
+  state.markerOffset->Null.toOption->Option.map(offset => Float.parseInt(raw, ~radix=16) -. offset)
 
 type snapshot = {x?: Compass.logCoordinate, y?: Compass.logCoordinate}
 type event = {

@@ -2,9 +2,6 @@ open TimelineState
 
 type delivery = {occurrence: occurrence, point: point, eventDueMs: float}
 
-@val @scope("Math") external minimum: (float, float) => float = "min"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-
 let deliver = (frame: transaction) => {
   // Sort a fresh list so sparse replay ticks keep cues in chronological order.
   let ordered = frame.occurrences->Array.flatMap(occurrence => {
@@ -44,27 +41,30 @@ let deliver = (frame: transaction) => {
 }
 
 let nextDeadline = (frame: frame) => {
-  let nextCue = frame.occurrences->Array.reduce(infinity, (next, occurrence) =>
+  let nextCue = frame.occurrences->Array.reduce(Float.Constants.positiveInfinity, (
+    next,
+    occurrence,
+  ) =>
     occurrence.points->Array.reduce(next, (next, point) =>
       if point.status == Pending {
-        minimum(next, dueTime(frame, occurrence) -. point.beforeMs)
+        Math.min(next, dueTime(frame, occurrence) -. point.beforeMs)
       } else {
         next
       }
     )
   )
   let nextPhase =
-    phaseDeadline(frame)->Option.mapOr(nextCue, phase => minimum(nextCue, phase.dueMs))
+    phaseDeadline(frame)->Option.mapOr(nextCue, phase => Math.min(nextCue, phase.dueMs))
   frame.loops->Array.reduce(nextPhase, (next, execution) =>
     switch (execution.status, execution.bodyId) {
     | (Waiting, _) =>
       let owner = scope(frame, execution.scopeId)
-      minimum(
+      Math.min(
         next,
         clock(frame, owner.clockId).originMs +. owner.offsetMs +. execution.definition.startMs,
       )
     | (Running, Some(bodyId)) =>
-      minimum(next, clock(frame, bodyId).originMs +. execution.definition.everyMs)
+      Math.min(next, clock(frame, bodyId).originMs +. execution.definition.everyMs)
     | _ => next
     }
   )

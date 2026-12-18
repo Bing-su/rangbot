@@ -15,7 +15,6 @@ let dissention = castFrom("Forgiven Dissention")
 let corruption = "Forgiven Corruption"
 let slander = castFrom("Forgiven Slander")
 let vanity = castFrom("Forgiven Vanity")
-let info = {severity: Info}
 let initialState = () => {shadowOfDeath: false}
 
 let ringOrLair = ({event, state}: castContext): decision<state> => {

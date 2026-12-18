@@ -6,7 +6,6 @@ type echoContext = {state: Data.state, event: effect, world: targetWorld}
 
 let boss = Data.boss
 let cast = castFrom(boss)
-let info = {severity: Info}
 let elenchosCombos = ["Tower", "", "Groups", "", "", "Tower", "Groups", ""]
 let rewind = Map.fromArray([("17C", 2), ("17D", 1), ("17E", 0)])
 let echoes = [

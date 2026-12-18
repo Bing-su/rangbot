@@ -111,7 +111,6 @@ let contentSettings = ContentOptionSchema.contentSettingsSchema
 external replaceCancellation: (dict<unit>, cancellation, {..}) => cancellation = "assign"
 @val @scope("Object")
 external factory: (ContentCompiler.compiled => registration, factoryMeta) => factory = "assign"
-@val @scope("Object") external entries: dict<'value> => array<(string, 'value)> = "entries"
 @val @scope("Reflect") external has: ('value, string) => bool = "has"
 @val @scope("JSON") external stringify: 'value => string = "stringify"
 @val @scope("Array") external isArray: handlers => bool = "isArray"
@@ -243,7 +242,10 @@ let roundsFor = triggers =>
 let groupRules = (bind, rule: trigger, order) => {
   let common = rule.match->Option.getOr(Match.empty)
   let conditions = rule.condition
-  let results = entries(rule.events->Option.getOrThrow)->Array.flatMap(((eventKind, handlers)) => {
+  let results = Dict.toArray(rule.events->Option.getOrThrow)->Array.flatMap(((
+    eventKind,
+    handlers,
+  )) => {
     let list = isArray(handlers)
     let handlers = list ? manyHandlers(handlers) : [handler(handlers)]
     handlers

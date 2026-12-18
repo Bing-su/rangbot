@@ -362,7 +362,7 @@ check(
   () => {
     let run = enter()
     run.log(100.0, Input.action("71E4", nidhogg, None))->ignore
-    run.log(1000.0, gigaCast("6D99", 100.0, 100.0, CompassGeometry.pi))->ignore
+    run.log(1000.0, gigaCast("6D99", 100.0, 100.0, Math.Constants.pi))->ignore
     run.log(1100.0, gigaCast("6D9A", 100.0, 90.0, 0.0))->ignore
     partial(
       run.log(1200.0, gigaCast("6DD2", 110.0, 100.0, 0.0)).alerts,
@@ -373,7 +373,7 @@ check(
         },
       ],
     )
-    run.log(13000.0, gigaCast("6D99", 100.0, 100.0, -.CompassGeometry.pi))->ignore
+    run.log(13000.0, gigaCast("6D99", 100.0, 100.0, -.Math.Constants.pi))->ignore
     equal(run.log(13200.0, gigaCast("6DD2", 90.0, 100.0, 0.0)).alerts, [])
     partial(
       run.log(13201.0, gigaCast("6D9A", 100.0, 90.0, 0.0)).alerts,

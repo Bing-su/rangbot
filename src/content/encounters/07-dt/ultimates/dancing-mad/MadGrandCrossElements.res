@@ -16,19 +16,17 @@ let chaosElement = (cross: grandCross, element, durationMs, nowMs) => {
 let lateAssignment = (cross: grandCross, raidwide) => {
   let entropy = cross.elements->Dict.get("entropy")
   if raidwide && entropy != Some(false) {
-    Some(authoredAlert("global.bigAoe", ~options={...Rules.info, durationMs: 5000.0}))
+    Some(authoredAlert("global.bigAoe", ~options={...info, durationMs: 5000.0}))
   } else {
     switch Cross.crossPersonalPlan(cross, Long) {
     | None =>
-      raidwide
-        ? Some(authoredAlert("global.bigAoe", ~options={...Rules.info, durationMs: 7000.0}))
-        : None
+      raidwide ? Some(authoredAlert("global.bigAoe", ~options={...info, durationMs: 7000.0})) : None
     | Some(plan) =>
       let bomb = plan.bomb->Option.isSome
       let values = Cross.planValues(plan)
       if raidwide {
         let key = bomb ? "crossUpsurgeBomb" : "crossUpsurgePlan"
-        Some(authoredAlert(key, ~options={...Rules.info, durationMs: 7000.0, values}))
+        Some(authoredAlert(key, ~options={...info, durationMs: 7000.0, values}))
       } else {
         let severity = entropy->Option.isNone ? Info : Alert
         let durationMs = entropy == Some(false) ? 4400.0 : 9100.0
@@ -67,7 +65,7 @@ let releaseCall = (state: state) =>
   | (Some(true), Some(tell)) =>
     Some(
       Rules.alerts([
-        authoredAlert("crossReleaseDonut", ~options={...Rules.info, values: dict{"tell": tell}}),
+        authoredAlert("crossReleaseDonut", ~options={...info, values: dict{"tell": tell}}),
       ]),
     )
   | (_, Some(tell)) => Some(Rules.infoAlert(tell))

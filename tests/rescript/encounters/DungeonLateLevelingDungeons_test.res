@@ -578,7 +578,7 @@ let ktisisSchedules: array<sourceBounds> = [
   ("ladon/opening", 1045300.0, 1074400.0, [1045300.0]),
   ("ladon/rotation", 1074400.0, 2000000.0, [1074400.0, 1158800.0]),
   ("hermes/opening", 2000000.0, 2046600.0, [2000000.0]),
-  ("hermes/rotation", 2046600.0, infinity, [2046600.0, 2204900.0]),
+  ("hermes/rotation", 2046600.0, Float.Constants.positiveInfinity, [2046600.0, 2204900.0]),
 ]
 let aitiascopeSchedules: array<sourceBounds> = [
   ("livia/opening", 1000000.0, 1079000.0, [1000000.0]),

@@ -16,7 +16,6 @@ type coilContext = {event: coil}
 
 let boss = "Lindwurm"
 let cast = castFrom(boss)
-let info = {severity: Info}
 let tiles = ["outW", "inW", "inE", "outE"]
 let projection = Map.fromArray([
   ("408", "front"),

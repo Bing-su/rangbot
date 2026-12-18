@@ -11,12 +11,7 @@ let encounter = HuntCasts.encounter(
     cast("energy-wave", One("6A85"), callout("global.awayFromFront")),
     cast("sonic-howl", One("6A88"), aoe()),
     cast("tail-swipe", One("6A86"), callout("getFront")),
-    cast("steel-fang", One("6A89"), tankBuster(~options={severity: Info}, ())),
-    HuntCasts.actionFrom(
-      source,
-      "fanged-lunge",
-      "6A8A",
-      callout("awayFromJump", ~options={severity: Alarm}),
-    ),
+    cast("steel-fang", One("6A89"), tankBuster(~options=info, ())),
+    HuntCasts.actionFrom(source, "fanged-lunge", "6A8A", callout("awayFromJump", ~options=alarm)),
   ],
 )

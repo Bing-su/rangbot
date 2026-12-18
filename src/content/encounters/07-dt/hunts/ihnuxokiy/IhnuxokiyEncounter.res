@@ -5,8 +5,6 @@ type abilityEvent = {abilityId: string}
 type abilityContext = {state: state, event: abilityEvent}
 type marchContext = {...targetedEffectContext, state: state}
 
-@val @scope("Math") external floor: float => float = "floor"
-
 let isMarchTarget = (context: marchContext) => isEffectTarget((context :> targetedEffectContext))
 let firstStep = DawntrailMarch.longitudinal
 let sideStep = DawntrailMarch.lateral
@@ -14,7 +12,7 @@ let sideStep = DawntrailMarch.lateral
 let source = "Ihnuxokiy"
 let initialState = () => {stock: Null.null, side: Null.null}
 let remainingWholeSecondsMs = (durationMs, leadMs) =>
-  ReactionTiming.remaining(floor(durationMs /. 1000.0) *. 1000.0, leadMs)
+  ReactionTiming.remaining(Math.floor(durationMs /. 1000.0) *. 1000.0, leadMs)
 
 let encounter = HuntCasts.encounter(
   ~id="dt-hunt-ihnuxokiy",

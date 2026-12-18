@@ -36,7 +36,7 @@ let knockDownMark_postRun = ({state, world, event}: context): option<Rules.decis
       }
       let alert = authoredAlert(
         "knockDownPuddle",
-        ~options={...Rules.info, durationMs: 2600.0, values: dict{"followup": followup}},
+        ~options={...info, durationMs: 2600.0, values: dict{"followup": followup}},
       )
       Some({state: next, alerts: [alert]})
     }
@@ -60,12 +60,7 @@ let knockDownBlizzard_postRun = ({state, world, event}: context): Rules.decision
   let alerts =
     stackRole(world, state.knockDown.target) == Some(true)
       ? []
-      : [
-          authoredAlert(
-            "knockDownKeepMoving",
-            ~options={...Rules.info, durationMs: event.castTimeMs},
-          ),
-        ]
+      : [authoredAlert("knockDownKeepMoving", ~options={...info, durationMs: event.castTimeMs})]
   {state: {...state, knockDown: {...state.knockDown, blizzardStarted: true}}, alerts}
 }
 let knockDownStackMove_condition = ({state, world}: executionCheck<state, Input.world>) =>

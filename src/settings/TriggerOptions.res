@@ -1,7 +1,6 @@
 open ZodSchema
 
 type descriptor
-@val @scope("Object") external keys: dict<string> => array<string> = "keys"
 @val @scope("Object")
 external ownDescriptor: (unknown, string) => option<descriptor> = "getOwnPropertyDescriptor"
 
@@ -17,6 +16,6 @@ let triggerOptions =
   , "Unsupported option key: __proto__")
   ->pipe(
     record(triggerOptionKey, text()->limitText(256))->refine(values =>
-      values->keys->Array.length <= 64
+      values->Dict.keysToArray->Array.length <= 64
     ),
   )

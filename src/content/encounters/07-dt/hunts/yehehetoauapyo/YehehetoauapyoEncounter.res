@@ -19,7 +19,7 @@ let cleaves = matchAbility([
   ("96EA", {left: ("right", "left"), right: ("left", "right"), unknown: ("unknown", "unknown")}),
   ("96EB", {left: ("left", "right"), right: ("right", "left"), unknown: ("unknown", "unknown")}),
 ])
-let cleaveMatch = {abilityId: Many(cleaves.keys), source}
+let cleaveMatch: castMatch = {abilityId: Many(cleaves.keys), source}
 
 let identify = (event: rootEvent) =>
   event.kind == "GainsEffect" ? event.targetId : HuntCasts.identifyActionSource(event)
@@ -88,7 +88,7 @@ let encounter = HuntCasts.encounter(
       eventKind: GainsEffect,
       match: {effectId: Many(["FBD", "FBF", "FBE", "FC0"]), target: source},
       updateState: ({state, event}: effectContext) => {
-        let turn = event.effectId == "FBD" || event.effectId == "FBF" ? Left : Right
+        let turn: turn = event.effectId == "FBD" || event.effectId == "FBF" ? Left : Right
         {...state, windups: state.windups->Array.concat([turn])}
       },
     }),

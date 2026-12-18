@@ -12,7 +12,6 @@ type twilight = Fight.captured<twilightCapture>
 type midnight = Fight.captured<midnightCapture>
 type second = Fight.captured<sequenceCapture>
 
-let boss = Fight.boss
 let midnightAlert = (cardinals, adds, mech) =>
   switch (cardinals->Null.toOption, adds->Null.toOption) {
   | (Some(cardinals), Some(adds)) =>

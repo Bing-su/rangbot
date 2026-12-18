@@ -35,7 +35,7 @@ let closeSphere = sphere =>
   switch sphere.point->Null.toOption {
   | Some(point) if sphere.element != BlackHole =>
     let anchor: Compass.point = {x: point.x < 100.0 ? 90.0 : 110.0, y: 100.0}
-    Compass.round(Compass.distance2d(point, anchor)) < 7.0 ? Some((sphere.element, point)) : None
+    Math.round(Compass.distance2d(point, anchor)) < 7.0 ? Some((sphere.element, point)) : None
   | _ => None
   }
 

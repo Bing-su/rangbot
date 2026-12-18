@@ -39,10 +39,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Verify content
-        run: bun run check:content
+      - name: Build Windows inputs
+        run: bun run build:windows ${{ case(github.event_name == 'push', '--release "$GITHUB_REF_NAME"', '') }}
 
-      - name: Build Windows package
+      - name: Assemble Windows package
         run: bun run package:windows ${{ case(github.event_name == 'push', '--release "$GITHUB_REF_NAME"', '') }}
 
       - name: Attest Windows release ZIP

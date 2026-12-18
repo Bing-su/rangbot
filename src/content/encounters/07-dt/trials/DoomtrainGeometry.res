@@ -29,7 +29,7 @@ let countHailMoves = abilityId =>
 let hailCarCenter = (point: CompassGeometry.point, carCenters: centers<float>, knownCenter) =>
   // The cars are thirty yalms long and their centers are fifty yalms apart.
   carCenters
-  ->Array.find(y => CompassGeometry.absolute(point.y -. y) <= 15.0)
+  ->Array.find(y => Math.abs(point.y -. y) <= 15.0)
   ->Option.orElse(knownCenter)
 
 let hailLanding = (previous, moves, centerY, point: CompassGeometry.point) => {
@@ -38,7 +38,7 @@ let hailLanding = (previous, moves, centerY, point: CompassGeometry.point) => {
   | Four => Some(previous)
   | Two => cardinalDirections->Array.get(mod(previousIndex + 2, 4))
   | Three =>
-    let pi = CompassGeometry.pi
+    let pi = Math.Constants.pi
     centerY
     ->Option.flatMap(center => CompassGeometry.bearingRadians({x: 100.0, y: center}, point))
     ->Option.flatMap(observed => {

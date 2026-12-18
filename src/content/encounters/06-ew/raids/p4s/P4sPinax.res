@@ -6,7 +6,6 @@ type wellCapture = {followedByShift: bool}
 type wellContext = {...Data.context, capture: wellCapture}
 
 let source = Data.source
-let info = Data.info
 let capes = matchAbility([
   ("69FD", "northCape"),
   ("69FF", "eastCape"),
@@ -14,7 +13,6 @@ let capes = matchAbility([
   ("6A00", "westCape"),
 ])
 let acting = Map.fromArray([("B6D", "dps"), ("B6E", "healer"), ("B6F", "tank")])
-let wells = Many(["69D7", "69D6"])
 let cleaves =
   [
     ("6A02", "northCleave"),
@@ -258,7 +256,7 @@ let rules =
     onCast(
       "lava-pinax",
       {abilityId: One("69D5"), source},
-      callout("global.healerGroups", ~options={severity: Info}),
+      callout("global.healerGroups", ~options=info),
     ),
   ]
   ->Array.concat(cleaves)
@@ -292,7 +290,7 @@ let rules =
     onCast(
       "belone-bursts",
       {abilityId: One("69D9"), source},
-      callout("beloneBursts", ~options={severity: Info}),
+      callout("beloneBursts", ~options=info),
     ),
   ])
   ->Array.concat(tiles)

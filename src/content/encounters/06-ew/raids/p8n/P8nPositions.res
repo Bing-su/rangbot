@@ -56,8 +56,8 @@ let torchCallout = (positions: array<Query.sample>) =>
   } else {
     let safe = Set.fromArray(lanes)
     let allKnown = positions->Array.every(({x, y}) => {
-      let column = Compass.floor((x -. 85.0) /. 10.0)
-      let row = Compass.floor((y -. 85.0) /. 10.0)
+      let column = Math.floor((x -. 85.0) /. 10.0)
+      let row = Math.floor((y -. 85.0) /. 10.0)
       // Check bounds before converting to int, which truncates large values.
       switch (
         eastWest->Compass.directionAtOption(column),

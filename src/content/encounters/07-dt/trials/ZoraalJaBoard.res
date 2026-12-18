@@ -45,9 +45,7 @@ let tiles = rows->Array.flatMap(((_, row)) => row->Array.map(((_, tile)) => tile
 
 let closestAxis = value =>
   axis->Array.reduce(89.0, (closest, coordinate) =>
-    CompassGeometry.absolute(coordinate -. value) < CompassGeometry.absolute(closest -. value)
-      ? coordinate
-      : closest
+    Math.abs(coordinate -. value) < Math.abs(closest -. value) ? coordinate : closest
   )
 
 let swordPosition = ({?x, ?y}: optionalPosition): option<position> =>

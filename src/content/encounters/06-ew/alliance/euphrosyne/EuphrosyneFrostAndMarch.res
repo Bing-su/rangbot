@@ -8,7 +8,6 @@ type executionContext = {state: state, event: ActionExecutions.fields}
 let nophica = "Nophica"
 let halone = "Halone"
 let menphina = "Menphina"
-let info = {severity: Info}
 let marchDirections = matchEffects([
   ("DD2", "Front"),
   ("DD3", "Back"),

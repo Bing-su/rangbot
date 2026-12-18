@@ -41,7 +41,7 @@ let recipientAlert = (state: state, world, wave, preview) => {
     let key = action == "trapKnockback" ? recipient : recipient ++ "Effect"
     let values = dict{"players": names->Array.join(", "), "action": action}
     let options = preview
-      ? {...Rules.info, values}
+      ? {...info, values}
       : {severity: personal ? Alert : Info, durationMs: 3900.0, values}
     Some(Rules.alerts([authoredAlert(key, ~options)]))
   }

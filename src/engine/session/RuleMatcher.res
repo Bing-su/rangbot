@@ -47,7 +47,6 @@ external transform: (schema<'value>, ('value, issues) => 'output) => schema<'out
 @val @scope("Object") external own: ('value, string) => bool = "hasOwn"
 @val @scope("Object")
 external descriptor: (event, string) => option<descriptor> = "getOwnPropertyDescriptor"
-@val @scope("Object") external entries: dict<'value> => array<(string, 'value)> = "entries"
 @val @scope("Array") external isArray: value => bool = "isArray"
 @get external code: event => string = "code"
 @get external text: event => string = "text"
@@ -127,7 +126,7 @@ let matcherSchema = fieldsMatchSchema->transform((matcher, issues) => {
     rejected(never)
   | Some(fields) =>
     let normalized = Dict.make()
-    entries(match)->Array.forEach(((key, value)) => {
+    Dict.toArray(match)->Array.forEach(((key, value)) => {
       let field =
         own(fields, key) &&
         key != "kind" &&
@@ -183,7 +182,7 @@ let matchesPatterns = (groups, text) => {
 
 let matches = (event: event, matcher: matcher) =>
   event.kind == matcher.eventKind &&
-    entries(matcher.match)->Array.every(((key, value)) => {
+    Dict.toArray(matcher.match)->Array.every(((key, value)) => {
       let candidate = descriptor(event, key)->Option.map(descriptor => descriptor.value)
       switch groups(value) {
       | Some(groups) =>

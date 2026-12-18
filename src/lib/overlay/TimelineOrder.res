@@ -3,8 +3,6 @@ open OverlayRows
 type layoutRow = TimelineChoiceLayout.row
 let entry = (layout: layoutRow) => layout.entry
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-
 let isMarker = row =>
   switch row.kind {
   | None | Some("event") => false
@@ -16,19 +14,22 @@ let isRelative = row => row.relative == Some(true)
 
 let isConfirmed = row => !isMarker(row) && !isRelative(row) && row.route != Some("unresolved")
 
-let remaining = row => row.remainingMs->Option.getOr(infinity)
+let remaining = row => row.remainingMs->Option.getOr(Float.Constants.positiveInfinity)
 
 let focusRows = rows => {
   let confirmed = rows->Array.map(entry)->Array.filter(isConfirmed)
   switch confirmed->Array.get(0) {
   | None => rows
   | Some(first) =>
-    let next = confirmed->Array.reduce(infinity, (next, row) => min(next, remaining(row)))
+    let next =
+      confirmed->Array.reduce(Float.Constants.positiveInfinity, (next, row) =>
+        min(next, remaining(row))
+      )
     rows->Array.map(row => {
       let current = entry(row)
       let focused = if isActive(first) {
         isActive(current)
-      } else if next == infinity {
+      } else if next == Float.Constants.positiveInfinity {
         current === first
       } else {
         current.remainingMs == Some(next) && isConfirmed(current)
@@ -62,7 +63,8 @@ let groupSimultaneousRows = rows =>
   )
 
 let isImminent = (entry, offset) =>
-  OverlayCountdown.remainingTime(entry, offset)->Option.getOr(infinity) <= OverlayClock.imminentMs
+  OverlayCountdown.remainingTime(entry, offset)->Option.getOr(Float.Constants.positiveInfinity) <=
+    OverlayClock.imminentMs
 
 let hasEntry = (predicate, item) =>
   switch OverlayRows.entry(item) {
@@ -136,7 +138,7 @@ let priorityEntries = (entries, offset) => {
 }
 
 let nextLayoutChange = (timeline, offset) =>
-  timeline->Array.reduce(infinity, (edge, item) =>
+  timeline->Array.reduce(Float.Constants.positiveInfinity, (edge, item) =>
     switch OverlayRows.entry(item) {
     | Some(row) if isConfirmed(row) && !isActive(row) =>
       let imminentAt = remaining(row) -. OverlayClock.imminentMs

@@ -27,14 +27,14 @@ let encounter = casts(
   ~zoneId="47B",
   [
     cast("gluttonys-augur", One("8116"), aoe()),
-    cast("global-spell", One("8141"), callout("global.bleedAoe", ~options={severity: Info})),
+    cast("global-spell", One("8141"), callout("global.bleedAoe", ~options=info)),
     cast("ascendant-fist", One("8131"), tankBuster()),
     onHeadMarker("pulverizing-pounce", One("00A1"), stack()),
     onHeadMarker("fire-spread", One("01C5"), spread(), ~condition=isTarget),
     onCast(
       "charybdis",
       {abilityId: One("8133"), source},
-      callout("dropPuddlesOutside", ~options={severity: Info}),
+      callout("dropPuddlesOutside", ~options=info),
       ~condition=isTarget,
     ),
     cast("knockback", Many(["8128", "8138"]), knockback()),
@@ -43,7 +43,7 @@ let encounter = casts(
     cast("behindAndUnder", One("8148"), callout("behindAndUnder")),
     cast("frontAndUnder", One("814A"), callout("frontAndUnder")),
     cast("frontAndOut", One("8149"), callout("frontAndOut")),
-    cast("ecliptic-meteor", One("813B"), callout("hideBehindMeteor", ~options={severity: Info})),
+    cast("ecliptic-meteor", One("813B"), callout("hideBehindMeteor", ~options=info)),
     onCast("comet-burst", {abilityId: One("8136"), source: "Comet"}, moveAway()),
     bindMarker({
       id: "gluttonous-rampage",

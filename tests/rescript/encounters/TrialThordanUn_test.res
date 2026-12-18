@@ -58,15 +58,15 @@ check(
 check("thordan-un", "uses the three knight headings at +500ms and consumes the collection", () => {
   let run = enter()
   run.log(82400.0, Input.action("89BA", boss, None))->ignore
-  run.log(131000.0, thrust("Ser Ignasse", "40000011", CompassGeometry.pi))->ignore
-  run.log(131100.0, thrust("Ser Paulecrain", "40000012", CompassGeometry.pi /. 2.0))->ignore
-  run.log(131200.0, thrust("Ser Vellguine", "40000013", CompassGeometry.pi /. 4.0))->ignore
+  run.log(131000.0, thrust("Ser Ignasse", "40000011", Math.Constants.pi))->ignore
+  run.log(131100.0, thrust("Ser Paulecrain", "40000012", Math.Constants.pi /. 2.0))->ignore
+  run.log(131200.0, thrust("Ser Vellguine", "40000013", Math.Constants.pi /. 4.0))->ignore
   equal(run.tick(131499.0).alerts, [])
   contains(
     run.tick(131500.0).alerts,
     someObject({"messageKey": "safeThrust", "values": {"first": "NE", "second": "SW"}}),
   )
-  equal(run.log(132000.0, thrust("Ser Ignasse", "40000011", CompassGeometry.pi)).alerts, [])
+  equal(run.log(132000.0, thrust("Ser Ignasse", "40000011", Math.Constants.pi)).alerts, [])
 })
 
 check("thordan-un", "does not advance the Knights phase on an older execution's target row", () => {

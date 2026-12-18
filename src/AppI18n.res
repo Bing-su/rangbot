@@ -44,7 +44,7 @@ let checkPlaceholders = (source, translation, context, path) => {
 }
 let rec validate = (source, translated, context, path) =>
   translated
-  ->CatalogRules.entries
+  ->Dict.toArray
   ->Array.forEach(((key, value)) => {
     let child = path->Array.concat([key])
     switch (Catalog.get(source, key), value) {

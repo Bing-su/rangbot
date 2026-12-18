@@ -18,7 +18,7 @@ let run = (events, ~strategy="none", ~uptime=false, ()) =>
     (),
   )
 
-let pi = CompassGeometry.pi
+let pi = Math.Constants.pi
 [
   (100.0, 145.0, 0.0, "NS"),
   (100.0, 185.0, pi, "NS"),

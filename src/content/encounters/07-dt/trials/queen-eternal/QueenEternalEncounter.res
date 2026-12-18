@@ -12,7 +12,6 @@ type levitationContext = {state: state, event: targetEvent, world: targetWorld}
 
 let boss = "Queen Eternal"
 let cast = castFrom(boss)
-let info = {severity: Info}
 let initialState = () => {gazeTargets: [], seenFirstCastellation: false, floating: false}
 
 let forceWarnings =
@@ -74,7 +73,6 @@ let gazeAlert = (targets: array<gazeTarget>, world: targetWorld) => {
     targets
     ->Array.filter(target => target.name != "" && !isLocal(target))
     ->Array.map(target => target.name)
-  let alarm = {severity: Alarm}
   switch others->Array.get(0) {
   | None => authoredAlert("lookAway", ~options=alarm)
   | Some(first) =>
@@ -161,7 +159,7 @@ let encounter = define({
     EffectReminder.personal(
       "authority-hold-stop",
       {effectId: One("1022")},
-      callout("stopEverything", ~options={severity: Alarm}),
+      callout("stopEverything", ~options=alarm),
       ~leadMs=4000.0,
     ),
     onHeadMarker("authority-flare", One("0147"), callout("flareOnYou"), ~condition=isTarget),

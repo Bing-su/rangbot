@@ -40,7 +40,6 @@ let quicksand = [
   {x: 83.987, y: 116.001, value: "SW"},
   {x: 83.987, y: 83.987, value: "NW"},
 ]
-let info = {severity: Info}
 
 let cactus = (patterns: array<pattern<'value>>, event: placementEvent) =>
   patterns

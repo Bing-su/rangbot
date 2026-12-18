@@ -44,8 +44,6 @@ type slot = {top: float, left: float, width: float}
 
 let choiceHeaderHeight = 22.0
 let maximumColumns = 4
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-@val @scope("Math") external maximum: (float, float) => float = "max"
 
 let optionHeader = (label): View.row => {kind: "option", label, remaining: ""}
 
@@ -53,7 +51,7 @@ let firstActionWidth = (option: optionRow, metrics) => {
   let headerWidth = metrics.minimumWidth(optionHeader(option.label))
   switch option.actions->Array.get(0) {
   | None => headerWidth
-  | Some(first) => maximum(headerWidth, metrics.minimumWidth(first))
+  | Some(first) => Math.max(headerWidth, metrics.minimumWidth(first))
   }
 }
 
@@ -97,7 +95,7 @@ let actionHeight = (entries, columns, metrics) =>
     0.0
   } else if columns == 1 {
     entries->Array.reduce(metrics.stride, (height, entry) =>
-      maximum(height, metrics.stackedHeight(entry))
+      Math.max(height, metrics.stackedHeight(entry))
     )
   } else {
     metrics.stride
@@ -140,8 +138,8 @@ let prepareTimelineChoice = (options: options, metrics) => {
       let eligible =
         options->Array.filterWithIndex((_, index) =>
           columns == 1 ||
-            widths->Array.get(index)->Option.getOr(infinity) *. Int.toFloat(columns) <=
-              metrics.width
+            widths->Array.get(index)->Option.getOr(Float.Constants.positiveInfinity) *.
+              Int.toFloat(columns) <= metrics.width
         )
       if eligible->Array.length < columns {
         fitWidths(columns - 1)
@@ -216,7 +214,9 @@ let allocateChoices = (choices, available) => {
               let total = count + fit.count
               let height = previous.height +. fit.height
               let previousHeight =
-                next->Map.get(total)->Option.mapOr(infinity, entry => entry.height)
+                next
+                ->Map.get(total)
+                ->Option.mapOr(Float.Constants.positiveInfinity, entry => entry.height)
               if height <= available && height < previousHeight {
                 next->Map.set(total, {height, last: {choice, assignedHeight: fit.height, previous}})
               }

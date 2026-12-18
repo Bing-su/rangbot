@@ -24,7 +24,6 @@ let analysisEffects = matchEffects([
   ("E91", ToLeft),
 ])
 let marchEffects = matchEffects([("E83", Front), ("E84", Back), ("E85", ToLeft), ("E86", ToRight)])
-let info = {severity: Info}
 
 let rotate = (direction, turn) =>
   switch (direction, turn->Null.toOption) {

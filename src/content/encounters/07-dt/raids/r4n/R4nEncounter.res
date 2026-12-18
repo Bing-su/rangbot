@@ -9,7 +9,7 @@ type stateContext = {state: state}
 let hunt = ({event, state, nowMs}: huntContext): decision<state> =>
   if (
     nowMs < state.witchUntilMs ||
-      (Compass.absolute(event.x -. 100.0) < 0.05 && Compass.absolute(event.y -. 100.0) < 0.05)
+      (Math.abs(event.x -. 100.0) < 0.05 && Math.abs(event.y -. 100.0) < 0.05)
   ) {
     {}
   } else {

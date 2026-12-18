@@ -2,7 +2,6 @@ open EncounterDefinition
 
 let sophia = SophiaUnrealState.sophia
 let cast = castFrom(sophia)
-let info = {severity: Info}
 
 let cue = (id, events, beforeMs, alert) =>
   bindTimelineCue({id, eventId: Many(events), beforeMs, alert})

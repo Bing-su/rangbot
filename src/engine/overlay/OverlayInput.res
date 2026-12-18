@@ -16,7 +16,6 @@ let gauge = event => JobGauge.decode(capture(event))
 @val @scope("Object")
 external values: Type.Classify.object => array<OverlayDecoder.untrusted> = "values"
 @val @scope("JSON") external encode: 'value => string = "stringify"
-@val @scope("Number") external parseInteger: (string, int) => float = "parseInt"
 external rawValue: 'input => OverlayDecoder.untrusted = "%identity"
 external lineEvent: logLine => OverlayDecoder.event = "%identity"
 
@@ -59,7 +58,7 @@ let derivedIdentity = (text, radix, envelope) => {
   if radix == 10 && !RegExp.test(/^\d+$/, text) {
     None
   } else {
-    let id = parseInteger(text, radix)
+    let id = Float.parseInt(text, ~radix)
     id <= 4_294_967_295.0 ? read(encode(envelope(id))) : None
   }
 }

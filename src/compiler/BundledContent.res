@@ -3,7 +3,7 @@
 type timeline = {sha256: string, compressedPlan: string}
 type entry = {
   catalogs: ContentCatalog.catalogs,
-  messageContract: ContentCompiler.contract,
+  parameters: ContentCompiler.contract,
   timeline: option<timeline>,
 }
 
@@ -19,6 +19,16 @@ let decodeTimeline = ({sha256, compressedPlan}: timeline) => {
   TimelineDocument.createCompiled(SavedHash({sha256: sha256}), plan)
 }
 
+// Catalog keys already identify every message. Store only nonempty parameter
+// lists and restore the full contract lazily, after global messages are merged.
+let restoreContract = (catalogs: ContentCatalog.catalogs, parameters) => {
+  let byKey = parameters->Dict.toArray->Map.fromArray
+  catalogs.en.messages
+  ->Dict.keysToArray
+  ->Array.map(key => (key, byKey->Map.get(key)->Option.getOr([])))
+  ->Dict.fromArray
+}
+
 let load = (globals, entries, directory) => {
   let entry =
     entries
@@ -28,7 +38,7 @@ let load = (globals, entries, directory) => {
   let catalogs = ContentCompiler.mergeCatalogs(entry.catalogs, globals)
   ContentCompiler.lazyContent(
     catalogs,
-    ~messageContract=() => entry.messageContract,
+    ~messageContract=() => restoreContract(catalogs, entry.parameters),
     ~timeline=() => entry.timeline->Option.map(decodeTimeline),
   )
 }

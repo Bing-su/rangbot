@@ -47,8 +47,8 @@ let encounter = HuntCasts.encounter(
   ~rootActor=HuntCasts.identifyCastOrEffectSource,
   ~initialState,
   [
-    cast("proximity-plasma", One("98C2"), callout("global.getOut", ~options={severity: Info})),
-    cast("ring-lightning", One("98C3"), callout("global.getIn", ~options={severity: Info})),
+    cast("proximity-plasma", One("98C2"), callout("global.getOut", ~options=info)),
+    cast("ring-lightning", One("98C3"), callout("global.getIn", ~options=info)),
     cast("raidwide", Many(["98C4", "98CC"]), aoe()),
     cast("thunderous-shower", One("98CB"), stack()),
     bindEffect({

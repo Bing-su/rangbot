@@ -23,37 +23,14 @@ external translateRole: (LocalizedText.t, Nullable.t<unit>, string, roleMessage)
 external translateMissing: (LocalizedText.t, Nullable.t<unit>, string, missingMessage) => string =
   "call"
 
-type settingsInput = {
-  runtime: Runtime.t,
-  translate: LocalizedText.t,
-  uiLanguage: string,
-  detected: option<LiveConnection.language>,
-}
 module DeferredSettings = {
-  let load: unit => promise<DeferredPanel.loaded<settingsInput>> = %raw(
-    "() => import('../../ui/AppSettings.res.js')"
-  )
-  let panel = DeferredPanel.create(load)
+  let panel = DeferredPanel.create(() => import(AppSettings.make))
   @react.component
   let make = (~input, ~translate) => panel(input, translate)
 }
 
-type diagnosticsInput = {
-  runtime: Runtime.t,
-  translate: LocalizedText.t,
-  language: string,
-  appEntries: array<DiagnosticLog.appEntry>,
-  status: DiagnosticsPage.liveStatus,
-  counts: option<DiagnosticsPage.counts>,
-  canMeasure: bool,
-  timelineSource: option<TimelineInspection.source>,
-  appearance: DiagnosticsPage.appearance,
-}
 module DeferredDiagnostics = {
-  let load: unit => promise<DeferredPanel.loaded<diagnosticsInput>> = %raw(
-    "() => import('../diagnostics/DiagnosticsPage.res.js')"
-  )
-  let panel = DeferredPanel.create(load)
+  let panel = DeferredPanel.create(() => import(DiagnosticsPage.make))
   @react.component
   let make = (~input, ~translate) => panel(input, translate)
 }

@@ -24,7 +24,7 @@ let mapEffect = (flags, ~location="01", ()) => {
   `257 101:800375A9:${flags}:${Driver.text(location)}:00:0000`
 }
 let cardinalPoses = [(100.0, 90.0), (110.0, 100.0), (100.0, 110.0), (90.0, 100.0)]
-let extra = (id, actorId, (x, y), ~heading=CompassGeometry.pi, ()) => {
+let extra = (id, actorId, (x, y), ~heading=Math.Constants.pi, ()) => {
   `263 107:${actorId}:${id}:${Driver.text(x)}:${Driver.text(y)}:0:${Driver.text(heading)}`
 }
 let marker = (markerId, targetId) => {

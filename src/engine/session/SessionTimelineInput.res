@@ -32,7 +32,7 @@ let observations = (current, input, signalKinds) =>
 let advance = (
   current: session,
   input,
-  previous,
+  previous: SessionFrame.t,
   frame,
   signalKinds: TimelineSubscription.kindSet,
 ) => {

@@ -24,9 +24,7 @@ let waveDirection = (x, y) =>
   } else {
     // Use the encounter's four-sector rounding to preserve intercardinal ties.
     let index = Float.mod(
-      CompassGeometry.round(
-        2.0 -. 2.0 *. CompassGeometry.atan2(x -. 100.0, y -. 100.0) /. CompassGeometry.pi,
-      ),
+      Math.round(2.0 -. 2.0 *. Math.atan2(~y=x -. 100.0, ~x=y -. 100.0) /. Math.Constants.pi),
       4.0,
     )
     CompassGeometry.directionAtOption(directions, index)

@@ -3,7 +3,7 @@ open! DsrState
 module Rules = DsrRules
 
 let eyes = Many(["Left Eye", "Right Eye"])
-let thunder = {abilityId: One("6B8F"), source: "Darkscale"}
+let thunder: castMatch = {abilityId: One("6B8F"), source: "Darkscale"}
 let hasTarget = (players: array<player>, matches) => players->Array.some(({id}) => matches(id))
 let deathMarker = context => markerId(context)->Option.flatMap(chainByMarker)
 let personalChain = (group, mark, doom) => group ++ "." ++ markKey(mark) ++ (doom ? "WithDoom" : "")
@@ -14,7 +14,7 @@ let eyesDiveNumber_postRun = ({state}: context): Rules.decision => {
   let alerts = if state.eyeDive <= 4 {
     [
       withValues(
-        authoredAlert("number", ~options=Rules.info),
+        authoredAlert("number", ~options=info),
         dict{"num": Numeric(Int.toFloat(state.eyeDive))},
       ),
     ]
@@ -29,9 +29,8 @@ let spearTankLb_guard = ({state}: context) => state.phase == Rescue
 
 let wrathLeapAndCauterize_postRun = context =>
   switch markerId(context) {
-  | Some(14.0) => Rules.alerts([authoredAlert("wrathLeap.leapOnYou", ~options={severity: Alarm})])
-  | Some(20.0) =>
-    Rules.alerts([authoredAlert("cauterizeMarker.diveOnYou", ~options={severity: Alarm})])
+  | Some(14.0) => Rules.alerts([authoredAlert("wrathLeap.leapOnYou", ~options=alarm)])
+  | Some(20.0) => Rules.alerts([authoredAlert("cauterizeMarker.diveOnYou", ~options=alarm)])
   | _ => {}
   }
 let beforeDragons = ({state}: context) => DsrPhases.order(state.phase) < DsrPhases.order(Dragons)
@@ -48,7 +47,7 @@ let warnThunderTargets = ({state}: context): Rules.decision => {
   | (Some(first), Some(second)) => [
       silentAlert(
         "thunderTargets.text",
-        {...Rules.info, values: dict{"name1": first.name, "name2": second.name}},
+        {...info, values: dict{"name1": first.name, "name2": second.name}},
       ),
     ]
   | _ => []
@@ -62,7 +61,7 @@ let deathDoom_postRun = ({state, event, world}: context): Rules.decision => {
   let alerts = if world.player.matches(event.targetId) {
     [authoredAlert("doom.doomOnYou")]
   } else if doom->Array.length == 4 && !hasTarget(doom, world.player.matches) {
-    [authoredAlert("doom.noDoom", ~options=Rules.info)]
+    [authoredAlert("doom.noDoom", ~options=info)]
   } else {
     []
   }
@@ -96,9 +95,7 @@ let deathUnmarked_postRun = ({state, world}: context): Rules.decision =>
     switch missing {
     | [mark] if received->Array.length >= 6 =>
       let doom = hasTarget(state.doom, world.player.matches)
-      Rules.alerts([
-        authoredAlert(personalChain("deathMissing", mark, doom), ~options={severity: Alarm}),
-      ])
+      Rules.alerts([authoredAlert(personalChain("deathMissing", mark, doom), ~options=alarm)])
     | _ => {}
     }
   | _ => {}
@@ -127,7 +124,7 @@ let rules = [
   onTether(
     "eye-red",
     One("0034"),
-    callout("redEye.text", ~options={severity: Info}),
+    callout("redEye.text", ~options=info),
     ~condition=eyeRed_condition,
   ),
   bindAbilitySources({
@@ -135,7 +132,7 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: One("68C3"), sources: eyes},
     suppressMs: Fixed(1000.0),
-    alert: authoredAlert("eyeDive.text", ~options={severity: Info}),
+    alert: authoredAlert("eyeDive.text", ~options=info),
   }),
   bindExecution({
     id: "eyes-dive-number",
@@ -154,7 +151,7 @@ let rules = [
   onCast(
     "eyes-right-reminder",
     {abilityId: One("68BD"), source: "Left Eye"},
-    callout("rightEye.text", ~options={severity: Info}),
+    callout("rightEye.text", ~options=info),
     ~delayMs=Computed(Rules.castTime),
   ),
   bindAbility({
@@ -164,7 +161,7 @@ let rules = [
     condition: spearTankLb_condition,
     delayMs: Fixed(7200.0),
     guard: spearTankLb_guard,
-    alert: authoredAlert("limitBreak.text", ~options={severity: Alarm}),
+    alert: authoredAlert("limitBreak.text", ~options=alarm),
   }),
   onActionExecution(
     "wrath-twisting-dive",

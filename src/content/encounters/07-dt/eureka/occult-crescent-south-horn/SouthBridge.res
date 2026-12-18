@@ -48,7 +48,7 @@ let prongedBhootInterrupt_postRun = ({event, world, query}: context): Rules.resu
   | None => Some(Rules.insufficient)
   | Some(bridge) if tank(world) =>
     Some(bridge) == bridgeOf(world, query, world.player.id)
-      ? Some({alerts: [authoredAlert("interruptBhoot", ~options={severity: Alarm})]})
+      ? Some({alerts: [authoredAlert("interruptBhoot", ~options=alarm)]})
       : None
   | Some(bridge) => Some(Rules.infoAlert("interruptBhoot." ++ Fight.bridgeKey(bridge)))
   }
@@ -90,9 +90,7 @@ let prongedAncientAero_postRun = ({event, state, world, query}: context): Rules.
       let bridgeIdols = bridge == North ? {...idols, north: casters} : {...idols, south: casters}
       Some({
         state: {...state, bridgeIdols},
-        alerts: casters->Array.length == 6
-          ? [authoredAlert("romeosBallad", ~options=Rules.info)]
-          : [],
+        alerts: casters->Array.length == 6 ? [authoredAlert("romeosBallad", ~options=info)] : [],
       })
     }
   | _ => Some(Rules.insufficient)

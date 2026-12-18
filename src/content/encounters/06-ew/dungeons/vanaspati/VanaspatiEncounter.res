@@ -12,7 +12,7 @@ let encounter = define({
   zoneId: Zone("3CA"),
   triggers: [
     snatcherCast("note-of-despair", One("6238"), aoe()),
-    snatcherCast("mouth-off", One("6231"), callout("silentMouth", ~options={severity: Info})),
+    snatcherCast("mouth-off", One("6231"), callout("silentMouth", ~options=info)),
     snatcherCast("last-gasp", One("6235"), tankBuster()),
     snatcherCast("what-is-right", One("6233"), goLeft()),
     snatcherCast("what-is-left", One("6234"), goRight()),
@@ -25,15 +25,11 @@ let encounter = define({
       knockback(),
       ~delayMs=beforeCastEnds(5000.0),
     ),
-    wreckerCast(
-      "aether-spray-bubble",
-      One("623B"),
-      callout("getInBubble", ~options={severity: Info}),
-    ),
+    wreckerCast("aether-spray-bubble", One("623B"), callout("getInBubble", ~options=info)),
     onCast(
       "double-hex-eye",
       {abilityId: One("6C21"), source: "Terminus Twitcher"},
-      callout("global.lookAway", ~options={severity: Info}),
+      callout("global.lookAway", ~options=info),
     ),
     svarbhanuCast("flames-of-decay", One("6252"), aoe()),
     onCast(
@@ -43,10 +39,6 @@ let encounter = define({
       ~condition=isTarget,
     ),
     svarbhanuCast("gnashing-of-teeth", One("6253"), tankBuster()),
-    svarbhanuCast(
-      "aetherial-disruption",
-      One("6248"),
-      callout("oppositeColor", ~options={severity: Info}),
-    ),
+    svarbhanuCast("aetherial-disruption", One("6248"), callout("oppositeColor", ~options=info)),
   ],
 })

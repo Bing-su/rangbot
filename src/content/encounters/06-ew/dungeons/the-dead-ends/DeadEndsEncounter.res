@@ -16,7 +16,6 @@ let peacekeeper = "Peacekeeper"
 let peacekeeperCast = castFrom(peacekeeper)
 let rala = "Ra-la"
 let ralaCast = castFrom(rala)
-let info = {severity: Info}
 // Opening Benevolence precedes the center cleave by about 13s. The next cleave is over 70s later.
 let centerEvidenceMs = 25000.0
 

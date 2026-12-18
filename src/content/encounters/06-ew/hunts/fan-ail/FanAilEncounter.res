@@ -9,6 +9,6 @@ let encounter = HuntCasts.encounter(
     cast("cyclone-wing", One("6AF4"), aoe()),
     cast("plummet", One("6AF2"), callout("global.awayFromFront")),
     cast("divebomb", One("6AED"), callout("global.awayFromFront")),
-    cast("death-sentence", One("6AF3"), tankBuster(~options={severity: Info}, ())),
+    cast("death-sentence", One("6AF3"), tankBuster(~options=info, ())),
   ],
 )

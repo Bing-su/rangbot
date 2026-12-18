@@ -148,7 +148,7 @@ let sunrise = (~effect="FA0", ~seconds=23.0, ~job=23, ~positions=true, ()) => {
   ->Array.concat([F.pause(603.0)])
 }
 let nextSunrise = () => {
-  let angle = Float.toString(CompassGeometry.pi /. 4.0)
+  let angle = Float.toString(Math.Constants.pi /. 4.0)
   [F.line(2000.0, `270 10E:40000020:${angle}:00:0001:100:145:0`)]
   ->Array.concat(sunriseCannons(2500.0))
   ->Array.concat([F.pause(2703.0)])

@@ -13,7 +13,7 @@ let inP4 = ({state}: context) => state.phase == P4
 type enemy = Chaos | Neo
 type tell = {enemy: enemy, real: bool}
 let crossTell = rawCount =>
-  switch Input.parseInt(rawCount, 16) {
+  switch Float.parseInt(rawCount, ~radix=16) {
   | 1119.0 => Some({enemy: Chaos, real: false})
   | 1120.0 => Some({enemy: Chaos, real: true})
   | 1121.0 => Some({enemy: Neo, real: false})

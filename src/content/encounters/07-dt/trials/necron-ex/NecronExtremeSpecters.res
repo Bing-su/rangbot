@@ -12,7 +12,7 @@ let direction8 = CompassGeometry.direction8
 let rows = ["north", "middle", "south"]
 let center: Compass.point = {x: 100.0, y: 100.0}
 let recent: Evidence.options = {maxAgeMs: 30000.0}
-let circleOptions = {severity: Info, durationMs: 6500.0}
+let circleOptions: calloutOptions = {severity: Info, durationMs: 6500.0}
 
 let specterPosition = (world, sourceId) =>
   switch Evidence.inspect(world, Some(Id(sourceId)), recent, None) {

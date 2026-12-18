@@ -2,7 +2,6 @@ open EncounterDefinition
 
 type state = SouthHornState.state
 type result = option<decision<state>>
-let info: calloutOptions = {severity: Info}
 let insufficient: decision<state> = {diagnostic: InsufficientEvidence}
 let alert = (key): decision<state> => {alerts: [authoredAlert(key)]}
 let infoAlert = (key): decision<state> => {alerts: [authoredAlert(key, ~options=info)]}

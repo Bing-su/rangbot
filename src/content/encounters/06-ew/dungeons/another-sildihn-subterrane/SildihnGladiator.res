@@ -7,7 +7,6 @@ type state = Fight.state
 
 let gladiator = "Gladiator of Sil'dih"
 let visage = "Hateful Visage"
-let info = {severity: Info}
 let fateSquares = [
   "outsideNW",
   "outsideNNW",
@@ -48,17 +47,17 @@ let rushRoute = (first: Fight.mirage, second: Fight.mirage) => {
 
 let struckSquares = (x, y, heading, silver) => {
   let direction = Input.direction4(
-    Compass.headingBearingRadians(heading) +. (silver ? Compass.pi : 0.0),
+    Compass.headingBearingRadians(heading) +. (silver ? Math.Constants.pi : 0.0),
   )
   if x == -35.0 {
-    let row = Float.toInt(Compass.round((y +. 286.0) /. 10.0))
+    let row = Float.toInt(Math.round((y +. 286.0) /. 10.0))
     switch direction {
     | "W" if row >= 0 && row <= 3 => [row * 4, row * 4 + 1]
     | "E" if row >= 0 && row <= 3 => [row * 4 + 2, row * 4 + 3]
     | _ => []
     }
   } else if y == -271.0 {
-    let column = Float.toInt(Compass.round((x +. 50.0) /. 10.0))
+    let column = Float.toInt(Math.round((x +. 50.0) /. 10.0))
     switch direction {
     | "N" if column >= 0 && column <= 3 => [column, column + 4]
     | "S" if column >= 0 && column <= 3 => [column + 8, column + 12]
@@ -168,7 +167,7 @@ let curseReminder_postRun = ({state, world}: context): decision<state> => {
 }
 
 let accursedVisage_updateState = ({state, event}: context) => {
-  let count = Input.parseInt(event.count, 16)
+  let count = Float.parseInt(event.count, ~radix=16)
   if !Input.finite(count) {
     state
   } else {
@@ -203,7 +202,7 @@ let visageGrid_updateState = silverAbility =>
     switch (Input.point(event.x, event.y), event.heading) {
     | (Some(point), Compass.Measured(heading)) =>
       let silver = event.abilityId == silverAbility
-      let cells = struckSquares(Compass.round(point.x), Compass.round(point.y), heading, silver)
+      let cells = struckSquares(Math.round(point.x), Math.round(point.y), heading, silver)
       if cells->Array.length == 0 {
         state
       } else {
@@ -311,7 +310,7 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: One(idFor("765B")), source: gladiator},
       suppressMs: Fixed(1000.0),
       updateState: rushOfMightThrough_updateState,
-      alert: authoredAlert("rushThrough", ~options={severity: Info}),
+      alert: authoredAlert("rushThrough", ~options=info),
     }),
     bindAbility({
       id: "sculptor-passion",
@@ -390,12 +389,12 @@ let rules = (idFor: CriterionActions.idFor) => {
     onCast(
       "sundered-remains",
       {abilityId: One(idFor("7666")), source: gladiator},
-      callout("middleShivaCircles", ~options={severity: Info}),
+      callout("middleShivaCircles", ~options=info),
     ),
     onActionExecution(
       "curse-of-monument",
       {abilityId: One(idFor("7666")), source: gladiator},
-      callout("breakChains", ~options={severity: Info}),
+      callout("breakChains", ~options=info),
       ~suppressMs=1000.0,
     ),
     bindEffect({
@@ -415,7 +414,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     onActionEffect(
       "scream-soak-second",
       {abilityId: One(idFor("7678")), source: gladiator},
-      callout("screamSoakSecond", ~options={severity: Info}),
+      callout("screamSoakSecond", ~options=info),
       ~condition=screamSoakSecond_condition,
       ~suppressMs=1000.0,
     ),

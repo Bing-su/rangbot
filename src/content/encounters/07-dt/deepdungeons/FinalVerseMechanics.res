@@ -12,7 +12,7 @@ let vengeanceTriggers = [
     eventKind: GainsEffect,
     match: {effectId: Many(["9F6", "105F"]), targets: bosses},
     suppressMs: Fixed(1000.0),
-    alert: authoredAlert("bossHpDifference", ~options={severity: Alarm}),
+    alert: authoredAlert("bossHpDifference", ~options=alarm),
   }),
   bindEffect({
     id: "petrification-hysteria",
@@ -30,7 +30,7 @@ let vengeanceTriggers = [
     condition: isEffectTarget,
     task: {key: _ => "vengeance", policy: ReplacePending},
     delayMs: beforeExpiry(10000.0),
-    alert: authoredAlert("refreshVengeance", ~options={severity: Info}),
+    alert: authoredAlert("refreshVengeance", ~options=info),
   }),
 ]
 
@@ -134,9 +134,8 @@ type wallDodge = {clockwise: bool, safe: int}
 let center: CompassGeometry.point = {x: -600.0, y: -300.0}
 let wallDirections = ["N", "NNE", "ENE", "E", "ESE", "SSE", "S", "SSW", "WSW", "W", "WNW", "NNW"]
 
-@val @scope("Math") external round: float => float = "round"
 let wrapWallSector = index => mod(index + 12, 12)
-let wallSector = bearing => mod(Float.toInt(round(bearing *. 6.0 /. CompassGeometry.pi)), 12)
+let wallSector = bearing => mod(Float.toInt(Math.round(bearing *. 6.0 /. Math.Constants.pi)), 12)
 let direction = index => wallDirections->Array.get(index)->Option.getOr("Unknown")
 
 let wallDodge = (first, next) =>

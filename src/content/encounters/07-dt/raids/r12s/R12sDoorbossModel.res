@@ -43,14 +43,41 @@ type blobRegion = {
   minY: float,
   maxY: float,
 }
-@val external infinity: float = "Infinity"
 
 // The open bounds distinguish consecutive blob patterns.
 let blobRegions = [
-  {stage: ActOne, corner: NW, minX: 112.0, maxX: infinity, minY: 87.9, maxY: 89.7},
-  {stage: ActOne, corner: NE, minX: -.infinity, maxX: 89.0, minY: 87.9, maxY: 89.7},
-  {stage: Curtain, corner: NE, minX: -.infinity, maxX: 92.0, minY: 86.5, maxY: 87.5},
-  {stage: Curtain, corner: NW, minX: 109.0, maxX: infinity, minY: 86.5, maxY: 87.5},
+  {
+    stage: ActOne,
+    corner: NW,
+    minX: 112.0,
+    maxX: Float.Constants.positiveInfinity,
+    minY: 87.9,
+    maxY: 89.7,
+  },
+  {
+    stage: ActOne,
+    corner: NE,
+    minX: Float.Constants.negativeInfinity,
+    maxX: 89.0,
+    minY: 87.9,
+    maxY: 89.7,
+  },
+  {
+    stage: Curtain,
+    corner: NE,
+    minX: Float.Constants.negativeInfinity,
+    maxX: 92.0,
+    minY: 86.5,
+    maxY: 87.5,
+  },
+  {
+    stage: Curtain,
+    corner: NW,
+    minX: 109.0,
+    maxX: Float.Constants.positiveInfinity,
+    minY: 86.5,
+    maxY: 87.5,
+  },
   {stage: Stack, corner: NW, minX: 88.75, maxX: 89.75, minY: 96.0, maxY: 97.0},
   {stage: Stack, corner: NE, minX: 110.25, maxX: 111.25, minY: 96.0, maxY: 97.0},
 ]

@@ -20,7 +20,6 @@ let rotate16 = CompassGeometry.rotate16
 let boss = Fight.boss
 let reign = ["A911", "A912", "A913", "A914"]
 let inside = id => id == "A911" || id == "A912"
-let info = {severity: Info}
 let direction = point => Compass.bearingRadians(Fight.center, point)->Option.map(direction8)
 let diagonal = dir => ["NE", "NW", "SE", "SW"]->Array.includes(dir)
 let nearTower = value => Math.abs(value -. 93.0) <= 1.0 || Math.abs(value -. 107.0) <= 1.0

@@ -70,7 +70,7 @@ let combination = (order: order) =>
   | (RoleStack, _) => "roleStackThenSpread"
   }
 
-let stackNames = targets =>
+let stackNames = (targets: array<stackTarget>) =>
   switch (targets->Array.get(0), targets->Array.get(1)) {
   | (Some(first), Some(second)) => Some(dict{"player1": first.name, "player2": second.name})
   | _ => None

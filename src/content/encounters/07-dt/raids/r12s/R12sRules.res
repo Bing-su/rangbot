@@ -20,7 +20,6 @@ type durationOverride = {durationMs: option<float>}
 external withDuration: (dict<unit>, authoredAlert, durationOverride) => authoredAlert = "assign"
 let withoutDuration = alert => withDuration(Dict.make(), alert, {durationMs: None})
 
-let info: calloutOptions = {severity: Info}
 let alert = (key): decision<state> => {alerts: [authoredAlert(key)]}
 let infoAlert = (key): decision<state> => {alerts: [authoredAlert(key, ~options=info)]}
 let insufficient: decision<state> = {diagnostic: InsufficientEvidence}

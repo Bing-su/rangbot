@@ -38,10 +38,10 @@ let encounter = casts(
     onCast(
       "belone-coils",
       {abilityId: One("69DD"), source},
-      callout("otherRoleTower", ~options={severity: Info}),
+      callout("otherRoleTower", ~options=info),
       ~delayMs=Fixed(2000.0),
     ),
     ...shifts,
-    cast("belone-bursts", One("69D9"), callout("otherRoleOrbs", ~options={severity: Info})),
+    cast("belone-bursts", One("69D9"), callout("otherRoleOrbs", ~options=info)),
   ],
 )

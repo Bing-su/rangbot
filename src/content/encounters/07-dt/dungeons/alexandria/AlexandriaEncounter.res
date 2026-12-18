@@ -150,7 +150,7 @@ let encounter = define({
       state.marker00DA->Null.toOption == Some(Tankbuster)
     ),
     onHeadMarker("superbolt", One("00A1"), stack()),
-    amalgamCast("ternary-charge", One("9955"), callout("outThenIn", ~options={severity: Info})),
+    amalgamCast("ternary-charge", One("9955"), callout("outThenIn", ~options=info)),
     eliminatorCast("disruption", One("8F9D"), aoe()),
     eliminatorCast("partition-left", One("9951"), goRight()),
     eliminatorCast("partition-right", Many(["985F", "9946"]), goLeft()),

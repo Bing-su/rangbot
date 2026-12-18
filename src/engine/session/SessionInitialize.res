@@ -183,7 +183,7 @@ let create = (input, inputContext): Frame.t => {
     job: None,
     logEvent: None,
     actionObservation: None,
-    actionExecutions: Map.make(),
+    actionExecutions: ActionExecutions.emptyHistory,
     executionAbilityIds: executionAbilityIds(encounter),
     // A new session has no receipt from a previous source.
     messages: freeze([]),

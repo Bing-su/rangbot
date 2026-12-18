@@ -45,7 +45,7 @@ let updateAnnouncement = (announcements, id, alert, operation) => {
   }
 }
 
-let presentAlerts = (active, changes) => {
+let presentAlerts = (active: array<SessionFrame.alert>, changes) => {
   let announcements = Map.make()
   let visible = changes->Array.reduce(active, (visible, change) => {
     switch change {
@@ -67,7 +67,7 @@ let presentAlerts = (active, changes) => {
 
 @val @scope("JSON") external encodeKey: array<string> => string = "stringify"
 let ownerKey = (contentId, scope) => encodeKey(["content", contentId, scope])
-let audioOwner = alert =>
+let audioOwner = (alert: SessionFrame.alert) =>
   switch alert.SessionFrame.outputId {
   | Some(id) => Some(id)
   | None =>

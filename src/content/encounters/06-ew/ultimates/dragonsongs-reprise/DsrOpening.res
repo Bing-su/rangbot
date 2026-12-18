@@ -27,10 +27,7 @@ let adelphelJump = Rules.positionToggle({
       )
     let dir = bearing->Option.mapOr("unknown", bearing => rotate8(Input.direction4(bearing), 4.0))
     Rules.alerts([
-      authoredAlert(
-        "adelphel.adelphelLocation",
-        ~options={...Rules.info, values: dict{"dir": dir}},
-      ),
+      authoredAlert("adelphel.adelphelLocation", ~options={...info, values: dict{"dir": dir}}),
     ])
   },
 })
@@ -55,7 +52,7 @@ let adelphelActor_updateState = ({state, event, world}: context) => {
 }
 let brightwingCounter_postRun = ({state}: context): Rules.decision => {
   let alerts = if state.brightwing <= 4 {
-    [authoredAlert("brightwing.dive" ++ Int.toString(state.brightwing), ~options=Rules.info)]
+    [authoredAlert("brightwing.dive" ++ Int.toString(state.brightwing), ~options=info)]
   } else {
     []
   }

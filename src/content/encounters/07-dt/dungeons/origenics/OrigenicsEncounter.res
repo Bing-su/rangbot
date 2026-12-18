@@ -7,7 +7,6 @@ type cagesContext = {event: cage, state: state}
 
 let ambrose = Many(["Ambrose the Undeparted", "Ambrose The Undeparted"])
 let cageLanes = ["north", "middle", "south"]
-let info = {severity: Info}
 let cast = (id, ability, response) =>
   bindAbilitySources({
     id,
@@ -19,7 +18,7 @@ let cast = (id, ability, response) =>
 let collectCage = ({event, state}: cagesContext): option<decision<state>> =>
   switch event.y->Compass.measured {
   | Some(y) if state.blockedCages->Array.length < 2 =>
-    let row = Compass.round(y)
+    let row = Math.round(y)
     let lane = row == 0.0 ? "middle" : row < 0.0 ? "north" : "south"
     if state.blockedCages->Array.includes(lane) {
       None

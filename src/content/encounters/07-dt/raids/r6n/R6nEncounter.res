@@ -15,13 +15,13 @@ let encounter = define({
     onCast(
       "taste-of-fire",
       {abilityId: Many(["A65B", "A65C"]), source: boss},
-      callout("waterStacks", ~options={severity: Info}),
+      callout("waterStacks", ~options=info),
       ~suppressMs=5000.0,
     ),
     onCast(
       "taste-of-thunder",
       {abilityId: One("A65E"), source: boss},
-      callout("landSpread", ~options={severity: Info}),
+      callout("landSpread", ~options=info),
       ~suppressMs=5000.0,
     ),
   ],

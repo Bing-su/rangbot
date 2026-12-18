@@ -12,7 +12,7 @@ let warnDeepCut = ({event, state, world}: context): decision<state> =>
     let targeted = world.player.matches(first) || world.player.matches(event.targetId)
     let alert = authoredAlert(
       targeted ? "global.tankCleaveOnYou" : "global.avoidTankCleave",
-      ~options={severity: Info},
+      ~options=info,
     )
     {state: {...state, firstDeepCut: Null.null}, alerts: [alert]}
   }
@@ -21,7 +21,7 @@ let rememberFlip = ({event, state}: context): decision<state> => {
   let mechanic = event.abilityId == "A780" ? "roleGroup" : "lightParty"
   {
     state: {...state, record: Null.make(mechanic)},
-    alerts: [authoredAlert("stored." ++ mechanic, ~options={severity: Info})],
+    alerts: [authoredAlert("stored." ++ mechanic, ~options=info)],
   }
 }
 
@@ -80,7 +80,7 @@ let rules =
     onCast(
       "quarter-beats",
       {abilityId: One("A75B"), source: boss},
-      callout("partner", ~options={severity: Info}),
+      callout("partner", ~options=info),
     ),
     onCast("eighth-beats", {abilityId: One("A75D"), source: boss}, spread()),
   ])

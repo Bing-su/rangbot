@@ -115,7 +115,7 @@ let adjacentCorner = (first, second) => {
   }
 }
 
-let salvoCallout = (first, second) => {
+let salvoCallout = (first: eggPose, second: eggPose) => {
   let firstInward = rotate(first.location)(4.0) == first.heading
   let secondInward = rotate(second.location)(4.0) == second.heading
   let between = firstInward && secondInward

@@ -20,7 +20,6 @@ let shownEffects = matchAbility([
   ("79BE", "ice"),
 ])
 let purple: countedEffectMatch = {effectId: One("9F8"), count: One("209")}
-let info = {severity: Info}
 
 let opposite = effect =>
   switch effect {

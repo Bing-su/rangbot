@@ -65,7 +65,7 @@ let genericTethers = (round, directions) => {
       dict{"round": round, "dir1": dir1, "dir2": Text(dir2), "dir3": Text(dir3)},
     )
   }
-  withValues(authoredAlert(key, ~options=Rules.info), values)
+  withValues(authoredAlert(key, ~options=info), values)
 }
 
 let tetherPreview = (state: state, world, options): option<Rules.decision> => {
@@ -164,7 +164,7 @@ let blackHoleNothingness_postRun = ({state, world, context}: context): option<Ru
     let next = update(state, {...holes, nextRound: Null.make(round)})
     let alerts = switch round {
     | 11 =>
-      let options = {...Rules.info, durationMs: 8600.0}
+      let options = {...info, durationMs: 8600.0}
       let alert = switch holes.kefkaSide->Null.toOption {
       | None => authoredAlert("blackHoleBaitPuddles", ~options)
       | Some(dir) =>
@@ -178,7 +178,7 @@ let blackHoleNothingness_postRun = ({state, world, context}: context): option<Ru
       | Some(alert) => [alert]
       | None => [
           withValues(
-            authoredAlert("blackHolePulse", ~options=Rules.info),
+            authoredAlert("blackHolePulse", ~options=info),
             dict{"round": Rules.numeric(round)},
           ),
         ]
@@ -195,12 +195,12 @@ let kefkaTeleport = bindExtraPosition({
   id: "black-hole-kefka-teleport",
   eventKind: ActorControlExtra,
   match: {category: One("0197"), param1: One("1E44")},
-  condition: ({state, world, event}) =>
+  condition: ({state, world, event}: captured<teleportCapture>) =>
     state.phase == P3 && world.actor(Some(event.id)).matchesReference(state.blackHoles.kefka),
   capture: ({state}) => {kefka: state.blackHoles.kefka},
   delayMs: Fixed(100.0),
   task: {cancelOn: endKefkaPhase},
-  postRun: ({state, capture, world}) => {
+  postRun: ({state, capture, world}: captured<teleportCapture>) => {
     let holes = state.blackHoles
     let dir =
       PositionEvidence.sample(
@@ -232,7 +232,7 @@ let kefkaTeleport = bindExtraPosition({
         ),
       ]
     | (false, false, Some(dir)) => [
-        authoredAlert("blackHoleKefkaSide", ~options={...Rules.info, values: dict{"dir": dir}}),
+        authoredAlert("blackHoleKefkaSide", ~options={...info, values: dict{"dir": dir}}),
       ]
     | _ => []
     }

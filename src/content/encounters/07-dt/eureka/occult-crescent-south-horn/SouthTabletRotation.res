@@ -41,7 +41,9 @@ let right = {
 }
 
 let facing = (heading): option<Fight.platform> =>
-  switch Float.toInt(Compass.round(Compass.headingBearingRadians(heading) /. (Compass.pi /. 2.0))) {
+  switch Float.toInt(
+    Math.round(Compass.headingBearingRadians(heading) /. (Math.Constants.pi /. 2.0)),
+  ) {
   | 0 | 4 => Some(N)
   | 2 => Some(S)
   | _ => None

@@ -14,12 +14,12 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "snipper-bubble-shower",
     {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
-    callout("backThenFront", ~options={severity: Info}),
+    callout("backThenFront", ~options=info),
   ),
   onActionExecution(
     "snipper-crab-dribble",
     {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
-    callout("global.goFront", ~options={severity: Info}),
+    callout("global.goFront", ~options=info),
     ~suppressMs=5000.0,
   ),
   onCast("ray-hydrocannon", {abilityId: One(idFor("8BBD")), source: "Aloalo Ray"}, getBehind()),
@@ -31,19 +31,19 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "ray-electric-whorl",
     {abilityId: One(idFor("8BBE")), source: "Aloalo Ray"},
-    callout("global.getUnder", ~options={severity: Info}),
+    callout("global.getUnder", ~options=info),
   ),
   onCast("monk-cross-attack", {abilityId: One(idFor("8BBB")), source: "Aloalo Monk"}, tankBuster()),
   onCast(
     "ketuduke-tidal-roar",
     {abilityId: One("8AD4"), source: "Ketuduke"},
-    callout("global.bleedAoe", ~options={severity: Info}),
+    callout("global.bleedAoe", ~options=info),
   ),
   onCast("ketuduke-bubble-net", {abilityId: Many(["8AC5", "8AAD"]), source: "Ketuduke"}, aoe()),
   onCast(
     "wood-golem-ovation",
     {abilityId: One(idFor("8BC1")), source: "Aloalo Wood Golem"},
-    getBehind(~options={severity: Info}, ()),
+    getBehind(~options=info, ()),
   ),
   onCast(
     "islekeeper-gravity-force",
@@ -53,12 +53,12 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "islekeeper-isle-drop",
     {abilityId: One(idFor("8C6F")), source: "Aloalo Islekeeper"},
-    callout("islekeeperIsleDrop", ~options={severity: Info}),
+    callout("islekeeperIsleDrop", ~options=info),
   ),
   onCast(
     "islekeeper-ancient-quaga",
     {abilityId: One(idFor("8C4E")), source: "Aloalo Islekeeper"},
-    callout("global.bleedAoe", ~options={severity: Info}),
+    callout("global.bleedAoe", ~options=info),
   ),
   onCast("lala-inferno-theorem", {abilityId: One(idFor("88AE")), source: "Lala"}, aoe()),
   onCast("lala-strategic-strike", {abilityId: One(idFor("88AD")), source: "Lala"}, tankBuster()),

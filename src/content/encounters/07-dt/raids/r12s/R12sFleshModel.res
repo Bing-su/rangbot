@@ -47,7 +47,7 @@ let blobTowerPattern = (point: Compass.point) =>
   ->Option.flatMap(bearing =>
     Compass.directionAtOption(
       Geometry.intercardinals,
-      Compass.floor(bearing /. (Compass.pi /. 2.0)),
+      Math.floor(bearing /. (Math.Constants.pi /. 2.0)),
     )
   )
   ->Option.flatMap(quadrant => towerPatterns->Map.get(quadrant))

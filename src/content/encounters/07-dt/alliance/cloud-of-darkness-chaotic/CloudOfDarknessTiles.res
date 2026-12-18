@@ -45,7 +45,6 @@ external bindMarkerTarget: decisionRule<markerEvent, markerTarget, 'context, 'st
 let evidenceView = (value: evidenceWorld) => (value :> Evidence.world)
 
 let boss = Data.boss
-let info = Data.info
 let shadow = "Stygian Shadow"
 let thirdArtMatch: castMatch = {abilityId: Many(["9E20", "9E23"]), source: shadow}
 let artMarkers = Map.fromArray([

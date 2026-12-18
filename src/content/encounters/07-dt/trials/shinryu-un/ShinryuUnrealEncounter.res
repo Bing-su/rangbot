@@ -16,8 +16,6 @@ type snapshotContext = {event: snapshotEvent}
 
 let source = "Shinryu"
 let cast = castFrom(source)
-let info = {severity: Info}
-let alarm = {severity: Alarm}
 let phases = matchAbility([("C43A", 1), ("C443", 2), ("C440", 3), ("C47B", 4)])
 let levinbolt: castMatch = {
   abilityId: Many(["C446", "C482", "C486"]),
@@ -31,7 +29,7 @@ let observePhase = ({state, event}: abilityContext) =>
   | _ => state
   }
 
-let personal = (event, world) => world.player.matches(event.targetId)
+let personal = (event: castTarget, world: world) => world.player.matches(event.targetId)
 
 let akhMorn = ({event, world}: targetingContext): decision<state> => {
   let alert = if personal(event, world) {

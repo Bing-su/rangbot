@@ -19,7 +19,6 @@ type platformCast = {state: state, event: coordinates}
 type tether = {sourceId: string, targetId: string}
 type routeContext = {state: state, event: tether, world: world}
 
-let info = Data.info
 let shantotto = Data.shantotto
 let fireMatch: castMatch = {abilityId: Many(["C419", "C41A"]), source: shantotto}
 let isPersonalTarget = ({event, world}: platformContext) =>

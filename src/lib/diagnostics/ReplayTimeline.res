@@ -8,9 +8,7 @@ type timeline = {startMs: float, endMs: float, firstTimelineMs: float, createCur
 
 type collector = {append: (state, float) => unit, finish: unit => option<timeline>}
 
-@val @scope("Math") external ceil: float => float = "ceil"
-
-let lastInputAt = (times, target) => {
+let lastInputAt = (times: array<float>, target) => {
   let first = ref(0)
   let end = ref(times->Array.length)
   while first.contents < end.contents {
@@ -53,7 +51,7 @@ let collectReplayTimeline = (inputs: inputs): collector => {
   let times = []
   let checkpoints = []
   // Keep long recordings seekable without retaining routed state for every observation.
-  let stride = max(128, Float.toInt(ceil(Int.toFloat(inputs.length) /. 127.0)))
+  let stride = max(128, Float.toInt(Math.ceil(Int.toFloat(inputs.length) /. 127.0)))
   let firstTimelineMs = ref(None)
   {
     append: (state, time) => {

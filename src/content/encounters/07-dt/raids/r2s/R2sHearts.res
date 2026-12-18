@@ -3,7 +3,6 @@ module Fight = R2sState
 type state = Fight.state
 type context = Fight.context
 
-let info = {severity: Info}
 let beatFromAbility = abilityId =>
   switch abilityId {
   | "9C24" => 1
@@ -121,10 +120,5 @@ let rules = [
     },
   }),
   onHeadMarker("puddle", One("00EA"), callout("puddle"), ~condition=Fight.personal),
-  onHeadMarker(
-    "party-stacks",
-    One("0205"),
-    callout("stacks", ~options={severity: Info}),
-    ~suppressMs=1000.0,
-  ),
+  onHeadMarker("party-stacks", One("0205"), callout("stacks", ~options=info), ~suppressMs=1000.0),
 ]

@@ -35,7 +35,7 @@ let thirdTowerStackSide = (path, world) => {
     side == "left" ? "leftOuter" : "rightInner"
   )
 }
-let preview = {...Rules.info, durationMs: 9000.0}
+let preview = {...info, durationMs: 9000.0}
 let firstTower = (path: pathOfLight, world: Input.world, strategy) => {
   let marker = localMarker(path, world)
   let role = world.player.role()
@@ -278,7 +278,7 @@ let rules = [
     delayMs: Computed(Rules.beforeCastEnds(3000.0)),
     suppressMs: Fixed(1000.0),
     task: {cancelOn: endKefkaPhase},
-    alert: authoredAlert("tankLimitBreak", ~options={severity: Alarm}),
+    alert: authoredAlert("tankLimitBreak", ~options=alarm),
   }),
   bindAbilityDecision({
     id: "path-ending-followup",

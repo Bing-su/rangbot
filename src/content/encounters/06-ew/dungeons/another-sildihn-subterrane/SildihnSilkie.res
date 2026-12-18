@@ -10,7 +10,6 @@ let silkie = "Silkie"
 let silkenPuff = "Silken Puff"
 let ewer = "Eastern Ewer"
 let center: Compass.point = {x: -335.0, y: -155.0}
-let info = {severity: Info}
 
 let freshPuff_updateState = ({state}: context) => {
   ...state,
@@ -55,8 +54,8 @@ let silkenPuffGain_postRun = ({capture, world, query, state, event}: puffContext
     position->Option.flatMap(point =>
       Compass.bearingRadians(
         center,
-        {x: Compass.floor(point.x), y: Compass.floor(point.y)},
-      )->Option.map(bearing => (Input.direction8(bearing), Compass.floor(point.y)))
+        {x: Math.floor(point.x), y: Math.floor(point.y)},
+      )->Option.map(bearing => (Input.direction8(bearing), Math.floor(point.y)))
     )
   switch direction {
   | None => {diagnostic: InsufficientEvidence}
@@ -267,7 +266,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     onCast(
       "soaps-up",
       {abilityId: One(idFor("775A")), source: silkie},
-      callout("soapCardinals", ~options={severity: Info}),
+      callout("soapCardinals", ~options=info),
     ),
     onCast("dust-bluster", {abilityId: One(idFor("776C")), source: silkie}, knockback()),
     bindAbility({
@@ -329,7 +328,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     onCast(
       "slippery-soap-ice",
       {abilityId: One(idFor("775E")), source: silkie},
-      callout("soapMoveAround", ~options={severity: Info}),
+      callout("soapMoveAround", ~options=info),
       ~condition=slipperySoapIce_condition,
       ~delayMs=Computed(slipperySoapIce_delayMs),
     ),
@@ -355,7 +354,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     onCast(
       "total-wash",
       {abilityId: One(idFor("7750")), source: silkie},
-      callout("global.bleedAoe", ~options={severity: Info}),
+      callout("global.bleedAoe", ~options=info),
     ),
     puffTether({
       id: "second-puff-tether",

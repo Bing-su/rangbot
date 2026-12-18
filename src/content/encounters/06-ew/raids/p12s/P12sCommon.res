@@ -71,7 +71,7 @@ let learnOffset = ({state, event}: context) =>
   switch (state.markerOffset->Null.toOption, state.expectedMarker->Null.toOption) {
   | (None, Some(expected)) => {
       ...state,
-      markerOffset: Null.make(Fight.parseInt(event.markerId, 16) -. expected),
+      markerOffset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. expected),
     }
   | _ => state
   }

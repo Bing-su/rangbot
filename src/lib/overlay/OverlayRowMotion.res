@@ -41,8 +41,6 @@ type transition = {
   firstFrame: bool,
 }
 
-@val @scope("Math") external maximum: (float, float) => float = "max"
-@val @scope("Math") external minimum: (float, float) => float = "min"
 let selectionMs = 450.0
 let markerMs = 300.0
 let focusMs = 180.0
@@ -60,7 +58,7 @@ let focusAmount = (moving: movingRow, now) => {
   let target = moving.row.focused == Some(true) ? 1.0 : 0.0
   switch moving.focusChange {
   | Some(change) if now < change.at +. focusMs =>
-    change.from +. (target -. change.from) *. maximum(0.0, now -. change.at) /. focusMs
+    change.from +. (target -. change.from) *. Math.max(0.0, now -. change.at) /. focusMs
   | _ => target
   }
 }
@@ -84,11 +82,9 @@ let geometry = (row: row, width): geometry => {
   opacity: 1.0,
 }
 
-@val @scope("Math") external power: (float, float) => float = "pow"
-
 let sample = ({at, duration, from, target}: movingRow, now): geometry => {
-  let progress = duration == 0.0 ? 1.0 : minimum(1.0, maximum(0.0, (now -. at) /. duration))
-  let eased = 1.0 -. power(1.0 -. progress, 3.0)
+  let progress = duration == 0.0 ? 1.0 : Math.min(1.0, Math.max(0.0, (now -. at) /. duration))
+  let eased = 1.0 -. Math.pow(1.0 -. progress, ~exp=3.0)
   {
     top: from.top +. (target.top -. from.top) *. eased,
     left: from.left +. (target.left -. from.left) *. eased,
@@ -107,7 +103,7 @@ let hasMoved = (left: geometry, right: geometry) =>
 let shownRow = (moving, now, fullWidth): shownRow => {
   let {top, left, width, height, opacity} = sample(moving, now)
   let emphasis = switch moving.confirmationAt {
-  | Some(at) if moving.duration != 0.0 => maximum(0.0, 1.0 -. (now -. at) /. selectionMs)
+  | Some(at) if moving.duration != 0.0 => Math.max(0.0, 1.0 -. (now -. at) /. selectionMs)
   | _ => 0.0
   }
   let previousMarker: option<TimelineChoiceLayout.previousMarker> = switch moving.markerChange {
@@ -198,7 +194,7 @@ let settleRows = (rows, shown, {width, minimumTop, now}) => {
     rows
     ->Map.values
     ->Array.fromIterator
-    ->Array.some(moving =>
+    ->Array.some((moving: movingRow) =>
       now < moving.at +. moving.duration && hasMoved(moving.from, moving.target)
     )
   if anyMoving && conflicts(shown, width, minimumTop) {
@@ -248,7 +244,7 @@ let exitRow = (moving, now, duration, signal: option<signal>): movingRow =>
       from,
       target: {...from, opacity: 0.0},
       at: now,
-      duration: Option.isNone(heading) ? minimum(180.0, duration) : selectionMs,
+      duration: Option.isNone(heading) ? Math.min(180.0, duration) : selectionMs,
       confirmationAt: ?(heading->Option.map(_ => now)),
     }
   }

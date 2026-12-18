@@ -6,8 +6,6 @@ type player = {matches: string => bool}
 type world = {player: player}
 type context = {state: state, event: event, world: world, nowMs: float}
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
 let spreadEffects = ["CEE", "D3F", "D40", "D41"]
 let purgationEffects = spreadEffects->Array.concat(["CEF", "D42", "D43", "D44"])
 let firstMarker = Int.toFloat(0x013e)
@@ -15,11 +13,10 @@ let reminderMarker = Int.toFloat(0x00a6)
 // Holy III and Aero III land together every fifteen seconds during Purgation.
 let purgationImpactGroupMs = 1000.0
 let purgationCutoffs = [11000.0, 26000.0, 41000.0, 56000.0]
-let info = {severity: Info}
 
-let markerOffset = ({event}: context) => parseInt(event.markerId, 16) -. firstMarker
+let markerOffset = ({event}: context) => Float.parseInt(event.markerId, ~radix=16) -. firstMarker
 let correctedMarker = (context: context) =>
-  parseInt(context.event.markerId, 16) -.
+  Float.parseInt(context.event.markerId, ~radix=16) -.
   context.state.markerOffset->Null.toOption->Option.getOr(markerOffset(context))
 
 let unknownOffset = ({state}: context) => state.markerOffset->Null.toOption->Option.isNone
@@ -143,7 +140,7 @@ let rules = [
     eventKind: HeadMarker,
     condition: firstGroup,
     suppressMs: Fixed(1000.0),
-    alert: authoredAlert("global.healerGroups", ~options={severity: Info}),
+    alert: authoredAlert("global.healerGroups", ~options=info),
   }),
   onCast("condensed-aero", {abilityId: One("7836"), source}, sharedTankBuster()),
   onCast("dispersed-aero", {abilityId: One("7835"), source}, callout("splitBusters")),
@@ -167,7 +164,7 @@ let rules = [
   onCast(
     "spark-of-life",
     {abilityId: One("7839"), source},
-    callout("global.bleedAoe", ~options={severity: Info}),
+    callout("global.bleedAoe", ~options=info),
   ),
   bindEffect({
     id: "inviolate-bonds",

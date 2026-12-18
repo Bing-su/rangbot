@@ -32,7 +32,6 @@ type buffer
 @get external length: buffer => int = "length"
 @val @scope("JSON") external json: string => unknown = "parse"
 @val external number: string => float = "Number"
-@val @scope("Math") external float32: float => float = "fround"
 @send external fixed: (float, int) => string = "toFixed"
 
 let headerSize = 32
@@ -100,6 +99,6 @@ let inspect = raw => {
 
 // Coordinates follow the packed single-precision conversion for lines 263 and 264.
 let packedCoordinate = word =>
-  number(fixed(float32(Int.toFloat(word) *. 3.0518043 *. 0.0099999998 -. 1000.0), 3))
+  number(fixed(Math.fround(Int.toFloat(word) *. 3.0518043 *. 0.0099999998 -. 1000.0), 3))
 let packedHeading = word =>
-  number(fixed(Int.toFloat(word) *. 0.009587526 *. 0.0099999998 -. CompassGeometry.pi, 6))
+  number(fixed(Int.toFloat(word) *. 0.009587526 *. 0.0099999998 -. Math.Constants.pi, 6))

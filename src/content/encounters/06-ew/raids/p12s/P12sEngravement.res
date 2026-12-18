@@ -333,7 +333,7 @@ let rules = [
     task: currentMark,
     guard: EffectReminder.isActive,
     delayMs: Fixed(6500.0),
-    alert: authoredAlert("spreadLater", ~options={severity: Info}),
+    alert: authoredAlert("spreadLater", ~options=info),
   }),
   bindEffect({
     id: "engrave-two-spread",

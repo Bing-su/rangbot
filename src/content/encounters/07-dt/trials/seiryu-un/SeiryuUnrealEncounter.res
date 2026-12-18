@@ -23,8 +23,6 @@ external bindSummon: decisionRule<combatantEvent, byName, 'context, 'state> => t
 
 let source = "Seiryu"
 let cast = castFrom(source)
-let info = {severity: Info}
-let alarm = {severity: Alarm}
 let cardinals = ["N", "E", "S", "W"]
 
 let support = (player: player) => {
@@ -69,7 +67,7 @@ let snakes = bindCastExtra({
   postRun: ({event, state}: headingContext) => {
     // ACT heading is the serpent's facing. The safe side is the opposite cardinal.
     let bearing = CompassGeometry.headingBearingRadians(event.heading)
-    let index = Float.mod(Math.round(bearing /. (CompassGeometry.pi /. 2.0) +. 2.0), 4.0)
+    let index = Float.mod(Math.round(bearing /. (Math.Constants.pi /. 2.0) +. 2.0), 4.0)
     let alert = switch CompassGeometry.directionAtOption(cardinals, index) {
     | Some(("E" | "W") as dir) =>
       let message = state.withForce ? "knockbackTowardSnakes" : "goTowardSnakes"

@@ -4,7 +4,7 @@ open F
 
 let verify = (title, run) => check(Fixture.raid, title, run)
 let start = () => Fixture.driver("r4n-progress")
-let pi = CompassGeometry.pi
+let pi = Math.Constants.pi
 let hit = (run: Driver.driver, atMs, id) => run.log(atMs, Fixture.action(id))
 let cast = (run: Driver.driver, atMs, id) => run.log(atMs, Fixture.cast(id))
 let place = (run: Driver.driver, atMs, id, heading) =>

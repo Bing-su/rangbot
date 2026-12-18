@@ -82,7 +82,6 @@ type group = {
   loop: option<iteration>,
 }
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("JSON") external key: 'a => string = "stringify"
 
 let eventRow = (
@@ -291,7 +290,7 @@ let forecastChoices = (frame: frame, projection: TimelineUpcoming.forecast, defi
         let forecast = {
           scopeId,
           joinScopeId,
-          atMs: infinity,
+          atMs: Float.Constants.positiveInfinity,
           choice: {kind: Choice, id, selectionId: current ? Some(choiceId) : None, options: []},
         }
         pending->Map.set(id, forecast)
@@ -310,8 +309,8 @@ let forecastChoices = (frame: frame, projection: TimelineUpcoming.forecast, defi
 let addChoiceGroups = (frame, projection, groups, definitions) => {
   let pending = forecastChoices(frame, projection, definitions)
   if pending->Array.length > 0 {
-    let firstByScope = Map.make()
-    let remember = group =>
+    let firstByScope: Map.t<string, group> = Map.make()
+    let remember = (group: group) =>
       group.scopeId->Option.forEach(scopeId => {
         switch firstByScope->Map.get(scopeId) {
         | Some(first) if first.atMs <= group.atMs => ()
@@ -387,7 +386,7 @@ let scheduledGroups = (frame: frame, projection: TimelineUpcoming.forecast) => {
   addChoiceGroups(frame, projection, groups, definitions)
   if projection.truncated {
     groups->Array.push({
-      atMs: infinity,
+      atMs: Float.Constants.positiveInfinity,
       rows: [showMarker({kind: Truncated, id: "projection-truncated"})],
       scopeId: None,
       loop: None,

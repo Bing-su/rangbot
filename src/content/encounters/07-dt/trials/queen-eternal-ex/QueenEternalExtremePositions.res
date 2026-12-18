@@ -24,7 +24,6 @@ let sides = ["north", "east", "south", "west"]
 let laserAge: Evidence.options = {maxAgeMs: 15000.0}
 let iceEvidence: Evidence.options = {maxAgeMs: 2500.0}
 let iceQueryTiming: Evidence.timing = {maxAgeMs: 1000.0, timeoutMs: 750.0}
-let info = {severity: Info}
 
 let laserPosition = (coronation: Data.coronation, link: Data.link, world: world): option<
   Compass.point,
@@ -52,7 +51,7 @@ let laserAssignments = (coronation: Data.coronation, world): array<assignment> =
     let bearing =
       laserPosition(coronation, link, world)->Option.flatMap(Compass.bearingRadians(center, _))
     bearing->Option.flatMap(bearing => {
-      let index = mod(Float.toInt(Math.round(bearing *. 2.0 /. Compass.pi)) + 4, 4)
+      let index = mod(Float.toInt(Math.round(bearing *. 2.0 /. Math.Constants.pi)) + 4, 4)
       switch (sides->Array.get(index), sides->Array.get(mod(index + link.offset + 4, 4))) {
       | (Some(laser), Some(side)) => Some({sourceId: link.sourceId, name: link.name, laser, side})
       | _ => None

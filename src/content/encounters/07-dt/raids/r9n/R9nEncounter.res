@@ -9,15 +9,16 @@ let initialState = () => {bats: BlastBeat.emptyRings, flail: Null.null}
 let boss = "Vamp Fatale"
 let cast = castFrom(boss)
 let center: Compass.point = {x: 100.0, y: 100.0}
-let info = {severity: Info}
 
 let flailDirection = point =>
   Compass.bearingRadians(center, point)->Option.flatMap(angle =>
-    Compass.directionAtOption(Compass.intercardinals, Compass.floor(angle /. (Compass.pi /. 2.0)))
+    Compass.directionAtOption(
+      Compass.intercardinals,
+      Math.floor(angle /. (Math.Constants.pi /. 2.0)),
+    )
   )
 
-let flailRange = (point: Compass.point) =>
-  Compass.absolute(point.y -. center.y) < 10.0 ? "Near" : "Far"
+let flailRange = (point: Compass.point) => Math.abs(point.y -. center.y) < 10.0 ? "Near" : "Far"
 
 let flails = ({event: {x, y}, state}: flailContext): decision<state> => {
   let point: Compass.point = {x, y}

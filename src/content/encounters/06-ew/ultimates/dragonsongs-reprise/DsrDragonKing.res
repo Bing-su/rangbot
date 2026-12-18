@@ -3,20 +3,20 @@ open! DsrState
 module Rules = DsrRules
 
 let rotation = (first: Compass.point, second: Compass.point) =>
-  Compass.atan2(
-    first.y *. second.x -. first.x *. second.y,
-    first.y *. second.y +. first.x *. second.x,
+  Math.atan2(
+    ~y=first.y *. second.x -. first.x *. second.y,
+    ~x=first.y *. second.y +. first.x *. second.x,
   )
 
 let startingGiga = (boss: headedPoint, first: Compass.point) => {
-  let theta = Compass.absolute(Compass.atan2(first.x, first.y)) +. Compass.absolute(boss.heading)
-  if Float.mod(Compass.round(theta *. 180.0 /. Compass.pi), 180.0) == 0.0 {
+  let theta = Math.abs(Math.atan2(~y=first.x, ~x=first.y)) +. Math.abs(boss.heading)
+  if Float.mod(Math.round(theta *. 180.0 /. Math.Constants.pi), 180.0) == 0.0 {
     "front"
   } else {
-    let radius = Compass.hypot(boss.x -. first.x, boss.y -. first.y)
+    let radius = Math.hypot(boss.x -. first.x, boss.y -. first.y)
     let facing: Compass.point = {
-      x: Compass.round(radius *. Math.sin(boss.heading)),
-      y: Compass.round(radius *. Math.cos(boss.heading)),
+      x: Math.round(radius *. Math.sin(boss.heading)),
+      y: Math.round(radius *. Math.cos(boss.heading)),
     }
     let start = rotation(facing, first)
     if start < 0.0 {
@@ -54,7 +54,7 @@ let gigaflare_postRun = ({state, event}: context): Rules.decision => {
         "start": startingGiga(boss, first),
         "rotation": radians < 0.0 ? "clockwise" : "counterclock",
       }
-      [authoredAlert("gigaflare.directions", ~options={...Rules.info, durationMs: 10000.0, values})]
+      [authoredAlert("gigaflare.directions", ~options={...info, durationMs: 10000.0, values})]
     }
     {state: {...state, giga: {}}, alerts}
   | _ => {state: {...state, giga}}

@@ -9,7 +9,6 @@ external trigger: unknown => Compiler.trigger = "%identity"
 external notes: array<SessionFrame.alertChange> => array<Alert.change> = "%identity"
 @val @scope("Object") external merge: (dict<unit>, 'base, 'patch) => unknown = "assign"
 @val @scope("Number") external maximum: float = "MAX_SAFE_INTEGER"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @send external throws: (Vitest.matcher, string) => unit = "toThrow"
 @module("fast-check")
 external invalidBatchCases: (
@@ -179,7 +178,9 @@ test("resolves long message keys from the catalog without per-rule declarations"
   Replay.raw({"alerts": [{"messageKey": "spoken"}]}),
   Replay.raw({"alerts": [{"messageKey": "warning", "speechKey": "spoken"}]}),
   Replay.raw({"alerts": [{"messageKey": "undeclared"}]}),
-  Replay.raw({"alerts": [{"messageKey": "warning", "values": {"value": infinity}}]}),
+  Replay.raw({
+    "alerts": [{"messageKey": "warning", "values": {"value": Float.Constants.positiveInfinity}}],
+  }),
   Replay.raw({"alerts": [{"messageKey": "warning", "values": dict{"": "empty key"}}]}),
   Replay.raw({"state": {"count": 99}}),
   Replay.raw({"alerts": [{"messageKey": "warning", "durationMs": 0}]}),
@@ -210,7 +211,7 @@ test("resolves long message keys from the catalog without per-rule declarations"
 [
   Replay.raw({"alerts": [{"messageKey": "warning"}]}),
   Replay.raw({"localState": {"invalid": true}}),
-  Replay.raw({"localState": {"invalid": infinity}}),
+  Replay.raw({"localState": {"invalid": Float.Constants.positiveInfinity}}),
   Replay.raw(Null.null),
 ]->Array.forEach(completion =>
   test(

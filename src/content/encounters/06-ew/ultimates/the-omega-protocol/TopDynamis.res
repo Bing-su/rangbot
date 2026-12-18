@@ -9,7 +9,7 @@ let pairs = (state: dynamis): clonePairs => {
     state.clones
     ->Dict.toArray
     ->Array.toSorted(((left, _), (right, _)) =>
-      Float.compare(Input.parseInt(right, 16), Input.parseInt(left, 16))
+      Float.compare(Float.parseInt(right, ~radix=16), Float.parseInt(left, ~radix=16))
     )
   let (males, females) = sorted->Array.partition(((_, clone)) => clone.kind == Male)
   let armed = actor =>
@@ -76,13 +76,13 @@ let deltaTethers_postRun = ({event, state, world}: context): Rules.decision => {
   let color: deltaTether = event.effectId == "D70" ? Green : Blue
   let deltaTethers = Input.collect(state.dynamis.deltaTethers, event.targetId, color)
   let alerts = world.player.matches(event.targetId)
-    ? [authoredAlert("deltaTether." ++ tetherKey(color), ~options=Rules.info)]
+    ? [authoredAlert("deltaTether." ++ tetherKey(color), ~options=info)]
     : []
   {state: update(state, {...state.dynamis, deltaTethers}), alerts}
 }
 let swivelCannon_postRun = ({event}: context) => {
   let key = event.abilityId == "7B95" ? "awayFromEye" : "towardsEye"
-  Rules.alerts([authoredAlert(key, ~options={...Rules.info, durationMs: event.castTimeMs})])
+  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: event.castTimeMs})])
 }
 let trioDebuffCollector_updateState = ({event, state}: context) => {
   let status: trio = event.effectId == "D72" ? Near : Distant
@@ -98,7 +98,7 @@ let deltaDebuffs_postRun = ({world, state}: context): Rules.decision =>
     | Some(debuff) =>
       Rules.alerts([authoredAlert("trio." ++ trioKey(debuff), ~options={durationMs: 8000.0})])
     | None if state.dynamis.deltaTethers->Dict.get(id) == Some(Blue) =>
-      Rules.alerts([authoredAlert("unmarkedBlue", ~options={...Rules.info, durationMs: 8000.0})])
+      Rules.alerts([authoredAlert("unmarkedBlue", ~options={...info, durationMs: 8000.0})])
     | _ => {}
     }
   }
@@ -121,8 +121,7 @@ let sigmaLocation_postRun = ({event, query}: context) => {
 let inSigma = ({state}: context) => state.phase == Sigma
 let sigmaDebuffs_postRun = ({state, world}: context) =>
   switch world.player.id->Option.flatMap(id => state.dynamis.trio->Dict.get(id)) {
-  | None =>
-    Rules.alerts([authoredAlert("noTrioDebuff", ~options={...Rules.info, durationMs: 5000.0})])
+  | None => Rules.alerts([authoredAlert("noTrioDebuff", ~options={...info, durationMs: 5000.0})])
   | Some(debuff) =>
     Rules.alerts([authoredAlert("trio." ++ trioKey(debuff), ~options={durationMs: 16000.0})])
   }
@@ -227,7 +226,7 @@ let omegaPreSafe_postRun = ({state, context, query}: context): Rules.decision =>
     }
     {
       state: next,
-      alerts: [authoredAlert("omegaPreSafe", ~options={...Rules.info, durationMs: 5500.0, values})],
+      alerts: [authoredAlert("omegaPreSafe", ~options={...info, durationMs: 5500.0, values})],
     }
   }
 }

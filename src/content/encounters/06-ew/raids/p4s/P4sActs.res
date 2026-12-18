@@ -12,7 +12,6 @@ type curtainContext = {...Data.context, capture: curtainCapture}
 let direction8 = CompassGeometry.direction8
 
 let source = Data.source
-let info = Data.info
 let acts = matchAbility([
   ("6A0C", Data.OneAct),
   ("6EB4", Data.TwoAct),
@@ -21,7 +20,6 @@ let acts = matchAbility([
   ("6EB7", Data.Finale),
   ("6A36", Data.Curtain),
 ])
-let actSpells = acts.keys
 let partnerColors = Map.fromArray([
   (Int.toFloat(0x12d), "purplePartner"),
   (Int.toFloat(0x12e), "greenPartner"),
@@ -121,7 +119,7 @@ let newAct = ({state, event, world}: Data.context) => {
     state.hesperosIds->Array.filter(id => world.actor(Some(id)).generation->Option.isSome)
   let thornIds = if act == Some(Data.OneAct) && active->Array.length >= 8 {
     active->Array.sort((left, right) =>
-      Float.compare(Data.parseInt(left, 16), Data.parseInt(right, 16))
+      Float.compare(Float.parseInt(left, ~radix=16), Float.parseInt(right, ~radix=16))
     )
     active->Array.slice(~start=-8)
   } else {
@@ -156,7 +154,7 @@ let recordHeadMarker = ({state, event, world}: Data.context) => {
   | (None, _, _) => state
   | (_, Some(ThreeAct | FourAct | Finale | Curtain), None) => state
   | (Some(id), act, offset) =>
-    let raw = Data.parseInt(event.markerId, 16)
+    let raw = Float.parseInt(event.markerId, ~radix=16)
     let initial = act == None ? Int.toFloat(0x00da) : Int.toFloat(0x012f)
     let offset = offset->Option.getOr(raw -. initial)
     let markers = if act == None {
@@ -308,11 +306,7 @@ let rules = [
     tankBuster(),
     ~condition=CombatContext.shouldWarnForPhysicalTankBuster,
   ),
-  onCast(
-    "thorn-spread",
-    {abilityId: One("6A34"), source},
-    callout("thornSpread", ~options={severity: Info}),
-  ),
+  onCast("thorn-spread", {abilityId: One("6A34"), source}, callout("thornSpread", ~options=info)),
   bindExecution({
     id: "fleeting-impulse-count",
     eventKind: ActionExecution,
@@ -346,9 +340,5 @@ let rules = [
     task: {cancelOn: {triggerId: One("aktanthai")}},
     postRun: remindCurtain,
   }),
-  onCast(
-    "hells-sting",
-    {abilityId: One("6A1E"), source},
-    callout("protean", ~options={severity: Info}),
-  ),
+  onCast("hells-sting", {abilityId: One("6A1E"), source}, callout("protean", ~options=info)),
 ]

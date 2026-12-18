@@ -18,7 +18,6 @@ let portalMessages = dict{
   "1D2": "orangeEast",
   "1D3": "blueWest",
 }
-let info = {severity: Info}
 
 let brandColor = (fonts): option<color> =>
   switch fonts {
@@ -31,7 +30,7 @@ let otherColor = (color: color): color => color == Blue ? Orange : Blue
 let startCorner = (brands, num) => {
   let effects = brands->Dict.toArray
   effects->Array.sort(((a, _), (b, _)) =>
-    Float.compare(Input.parseInt(b, 16), Input.parseInt(a, 16))
+    Float.compare(Float.parseInt(b, ~radix=16), Float.parseInt(a, ~radix=16))
   )
   let counts = effects->Array.map(((_, count)) => count)
   if counts->Array.length != 8 || counts->Set.fromArray->Set.size != 8 {
@@ -280,14 +279,14 @@ let rules = (idFor: CriterionActions.idFor) => [
   onLosesEffect(
     "banishment-first-ward",
     {effectId: One("CCC")},
-    callout("baitFirstWard", ~options={severity: Info}),
+    callout("baitFirstWard", ~options=info),
     ~condition=Input.isYou,
     ~delayMs=750.0,
   ),
   onLosesEffect(
     "banishment-second-ward",
     {effectId: One("CCD")},
-    callout("baitSecondWard", ~options={severity: Info}),
+    callout("baitSecondWard", ~options=info),
     ~condition=Input.isYou,
     ~delayMs=2000.0,
   ),

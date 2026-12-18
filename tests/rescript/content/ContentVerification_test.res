@@ -123,7 +123,7 @@ checkAsync(
 )
 
 [
-  ({ContentCatalog.en: english, ko: "[messages]"}, []),
+  (({en: english, ko: "[messages]"}: ContentCatalog.sources), []),
   ({ContentCatalog.en: "[messages]", ko: korean}, ["move"]),
 ]->Array.forEach(((catalogs, missing)) =>
   checkAsync(

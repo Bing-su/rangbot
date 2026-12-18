@@ -21,7 +21,7 @@ let cataractKey = (abilityId, heading) => {
   if abilityId == "67F8" {
     "corners." ++ Compass.direction4(bearing)
   } else {
-    let turn = (abilityId == "67F7" ? -.Compass.pi : Compass.pi) /. 2.0
+    let turn = (abilityId == "67F7" ? -.Math.Constants.pi : Math.Constants.pi) /. 2.0
     "direction." ++ Compass.direction4(bearing +. turn)
   }
 }

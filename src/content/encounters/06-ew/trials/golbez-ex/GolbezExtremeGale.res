@@ -29,7 +29,6 @@ let iceWallCorner = matchLocations([
   ("07", "SW"),
 ])
 let quadrants = ["NW", "NE", "SW", "SE"]
-let info = {severity: Info}
 
 let sphereSide = (x, y) => {
   if x > 113.0 {

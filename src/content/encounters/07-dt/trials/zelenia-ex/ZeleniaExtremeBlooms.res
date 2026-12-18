@@ -36,7 +36,6 @@ let outerSSE = "0F"
 let outerSSW = "10"
 let roseMarker: markerMatch = {markerId: One("0250")}
 let thunderIV: castMatch = {abilityId: Many(["A9BA", "A9BB"])}
-let info = {severity: Info}
 let movement = {...info, durationMs: 11400.0}
 
 let rosesHalf = (tiles: dict<Data.tile>): Null.t<Data.half> => {
@@ -64,7 +63,7 @@ let roseOnYou = ({world, event}: Data.markerContext) => {
 
 let chakramDirections = ({x, y, heading}: Data.pose, tile: Data.tile) => {
   let safe = tile == Grey ? ["NE", "SW"] : ["SE", "NW"]
-  let facing = Math.round(2.0 -. 2.0 *. heading /. Compass.pi)
+  let facing = Math.round(2.0 -. 2.0 *. heading /. Math.Constants.pi)
   let cleaved = if Float.mod(facing, 2.0) != 0.0 {
     y < 100.0 ? ["NE", "NW"] : ["SE", "SW"]
   } else if x < 100.0 {

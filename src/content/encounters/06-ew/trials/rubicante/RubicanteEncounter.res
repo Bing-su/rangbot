@@ -150,11 +150,11 @@ let encounter = define({
           let message = world.player.isRole("healer")
             ? "global.tankCleave"
             : "global.avoidTankCleave"
-          [authoredAlert(message, ~options={severity: Info})]
+          [authoredAlert(message, ~options=info)]
         }
         {state: {...state, dualfireOnPlayer: false}, alerts}
       },
     }),
-    cast("sweeping-immolation", One("7CE3"), callout("stackBehind", ~options={severity: Info})),
+    cast("sweeping-immolation", One("7CE3"), callout("stackBehind", ~options=info)),
   ],
 })

@@ -6,7 +6,6 @@ type assignment =
   | @as("dark") Dark
   | @as("unmarked") Unmarked
   | @as("unknown") Unknown
-let assignmentKey = (value: assignment) => (value :> string)
 
 type replicationOne = {
   debuffs: dict<debuff>,

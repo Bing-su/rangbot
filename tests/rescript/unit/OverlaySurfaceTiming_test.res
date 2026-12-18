@@ -5,7 +5,6 @@ let partial = EncounterScenario.partial
 let different = EncounterTimelineScenario.different
 let alert = {...F.textAlert("Move"), remainingMs: 2000.0}
 let frame = {...F.blank, alerts: [alert]}
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @send external close: (Vitest.matcher, float, int) => unit = "toBeCloseTo"
 let near = (actual, expected) => Vitest.expect(actual)->close(expected, 2)
 
@@ -40,7 +39,7 @@ Vitest.verify(
   () => {
     partial(
       plan(Timeline, frame, 0.0, false),
-      {"empty": true, "animated": false, "refreshMs": infinity},
+      {"empty": true, "animated": false, "refreshMs": Float.Constants.positiveInfinity},
     )
     let visible = {
       ...frame,
@@ -56,7 +55,7 @@ Vitest.verify(
 Vitest.verify("refreshes paused training without animating or expiring the short sample", () => {
   let paused = {...frame, playback: {sampledAtMs: 0.0, positionMs: 0.0, playing: false}}
   partial(plan(Alerts, paused, 0.0, true), {"animated": false, "refreshMs": 1000.0})
-  equal(plan(Alerts, frame, 0.0, true).refreshMs, infinity)
+  equal(plan(Alerts, frame, 0.0, true).refreshMs, Float.Constants.positiveInfinity)
 })
 
 Vitest.verify("keeps a title-only timeline alive while a hidden timeline sleeps", () => {
@@ -67,7 +66,7 @@ Vitest.verify("keeps a title-only timeline alive while a hidden timeline sleeps"
   )
   partial(
     plan(Timeline, {...titled, timelineVisible: false}, 0.0, false),
-    {"empty": true, "animated": false, "refreshMs": infinity},
+    {"empty": true, "animated": false, "refreshMs": Float.Constants.positiveInfinity},
   )
 })
 

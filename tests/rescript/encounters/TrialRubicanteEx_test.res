@@ -126,7 +126,7 @@ let resolveOrdeal = (run: Driver.driver, atMs, ring: Input.actor) => {
     request,
     PositionQuery.Positions({
       positions: [
-        {actorId: ring.id, x: 100.0, y: 100.0, heading: CompassGeometry.pi, sampledAtMs: atMs},
+        {actorId: ring.id, x: 100.0, y: 100.0, heading: Math.Constants.pi, sampledAtMs: atMs},
       ],
     }),
   )

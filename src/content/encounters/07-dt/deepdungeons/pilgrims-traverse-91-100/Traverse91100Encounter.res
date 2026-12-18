@@ -27,7 +27,7 @@ let encounter = casts(
     onCast(
       "whinge",
       {abilityId: One("ADE0"), source: "Invoked Poppet"},
-      callout("global.outOfMelee", ~options={severity: Info}),
+      callout("global.outOfMelee", ~options=info),
     ),
     sawtooth("honeyed-front", One("AD44"), getBehind()),
     sawtooth("honeyed-left", One("AD45"), callout("frontRight")),
@@ -45,7 +45,7 @@ let encounter = casts(
       postRun: ({event}: context) => {
         let count = event.abilityId == "AD33" ? 3.0 : 4.0
         let alert =
-          authoredAlert("blowsThenOutOfMelee", ~options={severity: Info})->withValues(
+          authoredAlert("blowsThenOutOfMelee", ~options=info)->withValues(
             dict{"count": Numeric(count)},
           )
         {alerts: [alert]}

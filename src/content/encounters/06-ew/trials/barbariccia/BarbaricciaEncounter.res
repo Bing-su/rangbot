@@ -14,7 +14,7 @@ let cue = (id, events, message) =>
     id,
     beforeMs: 5000.0,
     eventId: Many(events),
-    alert: authoredAlert(message, ~options={severity: Info}),
+    alert: authoredAlert(message, ~options=info),
   })
 
 let encounter = define({
@@ -61,7 +61,7 @@ let encounter = define({
     onCast(
       "boulder-break",
       {abilityId: One("73CF"), source},
-      callout("tankbusters", ~options={severity: Info}),
+      callout("tankbusters", ~options=info),
       ~suppressMs=1000.0,
     ),
     bindAbility({
@@ -73,7 +73,7 @@ let encounter = define({
         let flareOnPlayerUntilMs = flareOnPlayer ? nowMs +. event.castTimeMs : 0.0
         {
           state: {flareOnPlayerUntilMs: flareOnPlayerUntilMs},
-          alerts: flareOnPlayer ? [authoredAlert("flareOnYou", ~options={severity: Info})] : [],
+          alerts: flareOnPlayer ? [authoredAlert("flareOnYou", ~options=info)] : [],
         }
       },
     }),
@@ -96,7 +96,7 @@ let encounter = define({
     onCast(
       "impact",
       {abilityId: One("75D8"), source},
-      knockback(~options={severity: Info}, ()),
+      knockback(~options=info, ()),
       ~delayMs=beforeCastEnds(5000.0),
     ),
   ],

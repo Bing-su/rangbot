@@ -190,11 +190,11 @@ let reactions = [
   cast("spark-of-imagination", One("9732"), aoe()),
   suppressed("shimmerstorm-cleave", "9731", ~response=tankCleave(), ()),
   suppressed("shimmerstorm", "972F", ~alert=authoredAlert("dodgePuddles"), ()),
-  cast("round-of-applause", One("972B"), callout("inThenOut", ~options={severity: Info})),
+  cast("round-of-applause", One("972B"), callout("inThenOut", ~options=info)),
   afterAction("twinkling-ring", "972D", "global.getOut"),
-  cast("flourishing-bow", One("9728"), callout("outThenIn", ~options={severity: Info})),
+  cast("flourishing-bow", One("9728"), callout("outThenIn", ~options=info)),
   afterAction("twinkling-flourish", "972A", "global.getIn"),
-  cast("double-misdirect", One("9725"), callout("proteanTwice", ~options={severity: Info})),
+  cast("double-misdirect", One("9725"), callout("proteanTwice", ~options=info)),
   afterAction("double-misdirect-move", "9727", "global.move"),
 ]
 

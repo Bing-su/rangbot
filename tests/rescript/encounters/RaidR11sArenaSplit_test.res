@@ -425,9 +425,9 @@ check("r11s-arena-split", "cancels pending fire-breath guidance on wipe", () => 
 check("r11s-arena-split", "computes domination safe spots once from orthogonal explosions", () => {
   let test = driver()
   test.log(100.0, extraCast("B7BC", 80.0, 100.0, ~heading=0.0, ()))->ignore
-  test.log(200.0, extraCast("B7BC", 100.0, 80.0, ~heading=CompassGeometry.pi /. 2.0, ()))->ignore
+  test.log(200.0, extraCast("B7BC", 100.0, 80.0, ~heading=Math.Constants.pi /. 2.0, ()))->ignore
   partial(
-    test.log(300.0, extraCast("B7BC", 100.0, 120.0, ~heading=CompassGeometry.pi /. 2.0, ())).alerts,
+    test.log(300.0, extraCast("B7BC", 100.0, 120.0, ~heading=Math.Constants.pi /. 2.0, ())).alerts,
     [{"messageKey": "danceNorthSouth", "values": {"direction": "E"}}],
   )
   equal(test.log(400.0, extraCast("B7BC", 120.0, 100.0, ~heading=0.0, ())).alerts, [])

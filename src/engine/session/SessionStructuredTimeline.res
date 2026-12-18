@@ -8,7 +8,7 @@ let updateStructured = (
   event: SessionInput.t,
 ): structuredUpdate =>
   switch previous.structured {
-  | None => {session: current, closesAt: _ => SessionTimelineCues.infinity, cues: None}
+  | None => {session: current, closesAt: _ => Float.Constants.positiveInfinity, cues: None}
   | Some(prior) =>
     let frame = SessionTimelineInput.advance(
       current,

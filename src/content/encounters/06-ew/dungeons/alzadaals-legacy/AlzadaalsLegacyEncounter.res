@@ -19,7 +19,6 @@ let chariotCast = castFrom(chariot)
 let kapikuluCast = castFrom("Kapikulu")
 let cyanLocation = "10"
 let scarletLocation = "11"
-let info = {severity: Info}
 let tentacleDirections = matchFlags([
   ("00080004", {cyan: "S", scarlet: "NW"}),
   ("00200004", {cyan: "W", scarlet: "NE"}),

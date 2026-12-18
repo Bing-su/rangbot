@@ -14,8 +14,8 @@ let weaponType = (param): Fight.weaponKind =>
 
 let faces = (weapon: weapon, x, y) => {
   // Weapon axes are undirected. Either end can point toward the next target.
-  let bearing = Compass.atan2(weapon.x -. x, weapon.y -. y)
-  Float.mod(Compass.absolute(bearing -. weapon.heading), Compass.pi) < 0.1
+  let bearing = Math.atan2(~y=weapon.x -. x, ~x=weapon.y -. y)
+  Float.mod(Math.abs(bearing -. weapon.heading), Math.Constants.pi) < 0.1
 }
 
 let weaponOrder = (weapons: array<weapon>): option<(weapon, weapon, weapon)> =>

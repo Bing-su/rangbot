@@ -12,7 +12,6 @@ type player = {id: option<string>, matches: string => bool}
 type tetherWorld = {player: player, actor: option<string> => Evidence.actor}
 type tetherContext = {state: state, event: event, world: tetherWorld, localState: dict<float>}
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 let direction8 = CompassGeometry.direction8
 
 let platforms = ["right", "left", "south"]
@@ -29,7 +28,6 @@ let tetherIds = Many(["0001", "0006", "0039", "0011"])
 let center: Compass.point = {x: 100.0, y: 100.0}
 let evidence: Evidence.options = {maxAgeMs: 500.0}
 let eggWaves = [1, 4, 6, 7, 8, 9, 10]
-let info = {severity: Info}
 
 let octant = (position: Evidence.sample) =>
   Compass.bearingRadians(center, {x: position.x, y: position.y})->Option.map(direction8)
@@ -99,7 +97,7 @@ let eggPositions = (state: state, world: Evidence.world, wave) => {
       state.eggs
       ->Array.filter(egg => world.actor(Some(egg.id)).matchesReference(Null.make(egg)))
       ->Array.toSorted((left, right) =>
-        Float.compare(parseInt(left.id, 16), parseInt(right.id, 16))
+        Float.compare(Float.parseInt(left.id, ~radix=16), Float.parseInt(right.id, ~radix=16))
       )
     if eggs->Array.length < 13 {
       []

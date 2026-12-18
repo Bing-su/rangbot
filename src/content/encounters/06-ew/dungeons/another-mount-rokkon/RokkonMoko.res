@@ -116,7 +116,12 @@ let mokoFireLines_postRun = ({state, event}: context): decision<state> => {
       let direction = (north ? "N" : "S") ++ (east ? "E" : "W")
       {
         state: next,
-        alerts: [authoredAlert("global.dir" ++ direction, ~options={durationMs: 5000.0})],
+        alerts: [
+          authoredAlert(
+            CompassGeometry.directionMessageKey(direction),
+            ~options={durationMs: 5000.0},
+          ),
+        ],
       }
     }
   }

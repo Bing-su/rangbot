@@ -114,7 +114,7 @@ let spectrum = ({state, event, world}: spectrum): decision<state> => {
     (world.player.matches(event.targetId) || world.player.isRole("tank"))
   {
     state: {...state, brightSpectrumOnYou: false},
-    alerts: stack ? [authoredAlert("global.sharedTankBuster", ~options={severity: Info})] : [],
+    alerts: stack ? [authoredAlert("global.sharedTankBuster", ~options=info)] : [],
   }
 }
 
@@ -219,7 +219,7 @@ let encounter = define({
         ~options={durationMs: 9000.0, speechKey: "parhelicSpreadSpeech"},
       ),
     }),
-    cast("echoes", One("65B5"), callout("echoes", ~options={severity: Info})),
+    cast("echoes", One("65B5"), callout("echoes", ~options=info)),
     bindAbility({
       id: "bright-spectrum",
       eventKind: StartsUsing,

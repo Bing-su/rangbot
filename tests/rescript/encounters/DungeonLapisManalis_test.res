@@ -16,7 +16,12 @@ let schedules: array<sourceSchedule> = [
   {step: "galatea-magna/rotation", start: 1174300.0, end: 2000000.0, omit: [1174300.0, 1256000.0]},
   {step: "cagnazzo/opening", start: 2000000.0, end: 2500000.0},
   {step: "cagnazzo/surge", start: 2500000.0, end: 2574300.0},
-  {step: "cagnazzo/rotation", start: 2574300.0, end: infinity, omit: [2574300.0, 2686600.0]},
+  {
+    step: "cagnazzo/rotation",
+    start: 2574300.0,
+    end: Float.Constants.positiveInfinity,
+    omit: [2574300.0, 2686600.0],
+  },
 ]
 schedules->Array.forEach(({end, start: origin, step, ?omit}) =>
   check("lapis-manalis", `preserves the source schedule for ${step}`, () => {

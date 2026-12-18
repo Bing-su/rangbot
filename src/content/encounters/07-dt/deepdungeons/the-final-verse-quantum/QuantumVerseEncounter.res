@@ -9,13 +9,10 @@ type marker = {markerId: string, targetId: string}
 type context<'event> = Positions.context<'event>
 type state = Positions.state
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
 let grief = Mechanics.grief
 let eater = Mechanics.eater
 let castGrief = castFrom(grief)
 let castEater = castFrom(eater)
-let info = {severity: Info}
 let comboState: Mechanics.comboState<state> = {
   read: state => {blade: state.blade, followup: state.followup},
   update: (state, combo) => {...state, blade: combo.blade, followup: combo.followup},
@@ -73,7 +70,7 @@ let towers = [
     match: {effectId: Many(["24A", "3FA", "11DA", "11DB", "11DC"]), targets: Mechanics.bosses},
     updateState: ({event, state}: context<gain>) => {
       let offerings = state.offerings->Dict.copy
-      offerings->Dict.set(event.effectId, parseInt(event.count, 16))
+      offerings->Dict.set(event.effectId, Float.parseInt(event.count, ~radix=16))
       {...state, offerings}
     },
   }),
@@ -223,7 +220,9 @@ let encounter = define({
       condition: gainOnYou,
       postRun: ({event, state}: context<gain>) => {
         state: {...state, sinBearer: true},
-        alerts: parseInt(event.count, 16) == 14.0 ? [authoredAlert("passSinBearer")] : [],
+        alerts: Float.parseInt(event.count, ~radix=16) == 14.0
+          ? [authoredAlert("passSinBearer")]
+          : [],
       },
     }),
     bindEffect({

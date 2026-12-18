@@ -35,7 +35,6 @@ let lambdaCast = castFrom("Arch-Lambda")
 let stigma = "Stigma-4"
 let stigmaCast = castFrom(stigma)
 let frameCast = castFrom("Omega Frame")
-let info = {severity: Info}
 let sniperMarkers = matchMarkers([("004F", 1.0), ("0050", 2.0), ("0051", 3.0), ("0052", 4.0)])
 let initialState = (): state => {stigmaActorId: Null.null}
 

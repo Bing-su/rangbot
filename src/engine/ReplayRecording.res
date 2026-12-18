@@ -22,8 +22,7 @@ type getter<'value> = {get: unit => 'value, enumerable: bool, configurable: bool
 type getters = {status: getter<status>, bytes: getter<float>}
 type encoder
 @new external createEncoder: unit => encoder = "TextEncoder"
-@send external encode: (encoder, string) => Js.TypedArray2.Uint8Array.t = "encode"
-@get external byteLength: Js.TypedArray2.Uint8Array.t => float = "byteLength"
+@send external encode: (encoder, string) => Uint8Array.t = "encode"
 @val @scope("JSON") external stringify: 'value => string = "stringify"
 @val @scope("Object")
 external recordingContents: (dict<unit>, metadata, body) => contents = "assign"
@@ -34,7 +33,7 @@ let codecs = ReplayCodecs.replayRecordingSchemas
 let read = input => ZodSchema.parse(codecs.recording, input)
 
 let encoder = createEncoder()
-let bytesIn = value => encoder->encode(value)->byteLength
+let bytesIn = value => encoder->encode(value)->TypedArray.byteLength->Int.toFloat
 let getter = get => {get, enumerable: true, configurable: true}
 
 let withoutImportedPayload = (input: input) =>

@@ -7,7 +7,7 @@ let combined = "Dead Stars"
 let vengefulLandingWindowMs = 8000.0
 
 let vengefulWarning = (direction, strategy) => {
-  let appearance = {durationMs: 7500.0, severity: Info}
+  let appearance: calloutOptions = {durationMs: 7500.0, severity: Info}
   let waymark = switch direction {
   | "N" => Some("A")
   | "SW" => Some("2/3")
@@ -15,7 +15,8 @@ let vengefulWarning = (direction, strategy) => {
   | _ => None
   }
   switch (strategy, waymark) {
-  | ("direction", _) => authoredAlert("global.dir" ++ direction, ~options=appearance)
+  | ("direction", _) =>
+    authoredAlert(CompassGeometry.directionMessageKey(direction), ~options=appearance)
   | ("waymark", Some(waymark)) =>
     authoredAlert("vengefulWaymark", ~options={...appearance, values: dict{"waymark": waymark}})
   | _ =>
@@ -32,10 +33,7 @@ let deadStarsBossTether_condition = ({world, event}: context) =>
   world.player.matches(event.sourceId)
 let deadStarsBossTether_postRun = ({event}: context): decision<state> => {
   alerts: [
-    authoredAlert(
-      "deadStarsTetheredBoss",
-      ~options={...Rules.info, values: dict{"boss": event.target}},
-    ),
+    authoredAlert("deadStarsTetheredBoss", ~options={...info, values: dict{"boss": event.target}}),
   ],
 }
 let deadStarsVengefulStart_updateState = ({state, nowMs}: context) => {
@@ -99,7 +97,7 @@ let rules =
       id: "dead-stars-three-body-problem",
       eventKind: StartsUsing,
       match: {sources: Many(starsTrio), abilityId: One("A5B5")},
-      alert: authoredAlert("deadStarsOutOfHitbox", ~options={severity: Info}),
+      alert: authoredAlert("deadStarsOutOfHitbox", ~options=info),
     }),
     bindAbilitySources({
       id: "dead-stars-vengeful-start",
@@ -123,7 +121,7 @@ let rules =
     onCast(
       "dead-stars-fistfight",
       {source: "Phobos", abilityId: One("A5E7")},
-      callout("outOfMiddleGroups", ~options={severity: Info}),
+      callout("outOfMiddleGroups", ~options=info),
     ),
     onCast(
       "dead-stars-fistfight-aoe",
@@ -135,7 +133,7 @@ let rules =
     onCast(
       "dead-stars-collateral-damage",
       {source: combined, abilityId: One("A5ED")},
-      callout("jetsThenSpread", ~options={severity: Info}),
+      callout("jetsThenSpread", ~options=info),
     ),
     onCast(
       "dead-stars-collateral-damage-spread",

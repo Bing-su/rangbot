@@ -1,5 +1,4 @@
 type source = TimelineDocument.source
-let rawSource = text => TimelineDocument.Text(text)
 
 type authored = {line: int, path: string, relativeMs: float}
 type sync = {kind: string, fields: TimelineScopes.signalFields, startMs: float, endMs: float}

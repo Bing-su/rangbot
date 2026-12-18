@@ -108,7 +108,7 @@ let hostRules = ChatRuleCodecs.chatRulesSchema
 
 let chatDiagnostic = field => {field, kind: "GameLog", reason: UnsupportedChatFilter}
 
-let chatMatch = condition =>
+let chatMatch = (condition): option<(ChatRuleCodecs.hostMode, array<string>)> =>
   switch condition {
   | Some(TimelineScopes.Literal({values})) => Some((ChatRuleCodecs.Exact, values))
   | Some(TimelineScopes.Regex({values, ?ignoreCase})) if ignoreCase != Some(true) =>

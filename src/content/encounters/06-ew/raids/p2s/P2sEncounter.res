@@ -20,12 +20,9 @@ type event = {
 }
 type context = {event: event, state: state, world: world, nowMs: float}
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
 let source = "Hippokampos"
 let firstMarker = Int.toFloat(0x0103)
 let coherenceLeadMs = 6000.0
-let info = {severity: Info}
 let initialState = () => {
   markerOffset: Null.null,
   marks: [],
@@ -64,7 +61,7 @@ let warnKampeos = (id): decision<state> => {
 }
 
 let chamberMarker = ({state, event, world}: context): decision<state> => {
-  let marker = parseInt(event.markerId, 16)
+  let marker = Float.parseInt(event.markerId, ~radix=16)
   switch state.markerOffset->Null.toOption {
   | None => {state: {...state, markerOffset: Null.make(marker -. firstMarker)}}
   | Some(offset) if world.player.matches(event.targetId) => warnKampeos(marker -. offset)
@@ -144,7 +141,7 @@ let rules = [
   onCast(
     "ominous-bubbling",
     {abilityId: One("682B"), source},
-    callout("global.healerGroups", ~options={severity: Info}),
+    callout("global.healerGroups", ~options=info),
     ~suppressMs=1000.0,
   ),
   bindEffect({
@@ -165,7 +162,7 @@ let rules = [
     delayMs: EffectReminder.beforeExpiry(6000.0),
     guard: EffectReminder.isActive,
     task: {policy: ReplacePending},
-    alert: authoredAlert("global.awayFromGroup", ~options={severity: Alarm}),
+    alert: authoredAlert("global.awayFromGroup", ~options=alarm),
   }),
   onGainsEffect(
     "mark-of-the-depths",

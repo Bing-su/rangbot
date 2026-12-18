@@ -4,9 +4,7 @@ module Data = WindurstState
 type stone = {location: string}
 type stoneContext = {event: stone}
 
-let info = Data.info
-let alert = {severity: Alert}
-let alarm = {severity: Alarm}
+let alert: calloutOptions = {severity: Alert}
 let shantotto = Data.shantotto
 let alexander = Data.alexander
 let promathia = Data.promathia

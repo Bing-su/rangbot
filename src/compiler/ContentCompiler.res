@@ -30,10 +30,10 @@ let mergeCatalog = (catalog: ContentCatalog.catalog, globals: ContentCatalog.cat
   )
   let messages = copy(Dict.make(), catalog.messages)
   let terms = copy(Dict.make(), catalog.terms)
-  CatalogRules.entries(globals.messages)->Array.forEach(((key, message)) =>
+  Dict.toArray(globals.messages)->Array.forEach(((key, message)) =>
     messages->Dict.set("global." ++ key, message)
   )
-  CatalogRules.entries(globals.terms)->Array.forEach(((key, term)) => {
+  Dict.toArray(globals.terms)->Array.forEach(((key, term)) => {
     if ContentCatalog.own(globals.messages, key) {
       JsError.throwWithMessage(
         "Global message and term share a public key: " ++ language ++ "/" ++ key,

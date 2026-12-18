@@ -32,7 +32,6 @@ let avalancheKey = (value: avalanche) => (value :> string)
 let boss = "Valigarmanda"
 let cast = castFrom(boss)
 let sphere = "Arcane Sphere"
-let info = {severity: Info}
 let wedges = [
   (Many(["900E", "9010"]), "leftWedge"),
   (Many(["900F", "9011"]), "middleWedge"),
@@ -264,7 +263,7 @@ let rules =
     onCast(
       "crackling-cataclysm",
       {abilityId: One("8FC1"), source: boss},
-      callout("moveAway", ~options={severity: Alarm}),
+      callout("moveAway", ~options=alarm),
       ~suppressMs=2000.0,
     ),
     bindCombatantName({

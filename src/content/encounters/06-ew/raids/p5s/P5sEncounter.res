@@ -24,7 +24,7 @@ let mass = ({state, world}: context): decision<state> => {
   if targeted(world, target) {
     {alerts: [authoredAlert("global.tankBusterOnYou")]}
   } else if world.player.isRole("tank") {
-    {alerts: [authoredAlert("global.tankSwap", ~options={severity: Alarm})]}
+    {alerts: [authoredAlert("global.tankSwap", ~options=alarm)]}
   } else {
     let name = target->Option.mapOr("???", victim => victim.name)
     {alerts: [authoredAlert("global.tankBusterOnPlayer", ~options={values: dict{"player": name}})]}
@@ -37,7 +37,7 @@ let toxicCrunch = ({state, world}: context): decision<state> => {
     {}
   } else {
     let key = self ? "global.tankBusterOnYou" : "global.tankBuster"
-    {alerts: [authoredAlert(key, ~options={severity: Info})]}
+    {alerts: [authoredAlert(key, ~options=info)]}
   }
 }
 
@@ -45,7 +45,7 @@ let resetClaws = ({state}: context) => {...state, clawHitCount: 0}
 let stillRaging = ({state}: context) => state.clawHitCount < 6
 let ragingClaw = ({state}: context): decision<state> => {
   let clawHitCount = state.clawHitCount + 1
-  let alerts = clawHitCount == 6 ? [authoredAlert("moveFront", ~options={severity: Info})] : []
+  let alerts = clawHitCount == 6 ? [authoredAlert("moveFront", ~options=info)] : []
   {state: {...state, clawHitCount}, alerts}
 }
 
@@ -86,11 +86,7 @@ let rules = [
     {abilityId: One("7717"), source},
     callout("surge", ~options={durationMs: 5000.0}),
   ),
-  onCast(
-    "venom-pool",
-    {abilityId: One("79E2"), source},
-    callout("topazGroups", ~options={severity: Info}),
-  ),
+  onCast("venom-pool", {abilityId: One("79E2"), source}, callout("topazGroups", ~options=info)),
   onCast(
     "tail-to-claw",
     {abilityId: One("7712"), source},
@@ -100,7 +96,7 @@ let rules = [
     id: "raging-tail",
     eventKind: ActionExecution,
     match: {abilityId: One("7A0C"), source},
-    alert: authoredAlert("moveBehind", ~options={severity: Info}),
+    alert: authoredAlert("moveBehind", ~options=info),
   }),
   bindAbility({
     id: "claw-to-tail",

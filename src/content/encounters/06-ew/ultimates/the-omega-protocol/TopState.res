@@ -133,7 +133,6 @@ let initialState = (): state => {
 
 let omega = "Omega"
 let omegaM = "Omega-M"
-let omegaF = "Omega-F"
 let alphaOmega = "Alpha Omega"
 let center: Compass.point = {x: 100.0, y: 100.0}
 
@@ -150,7 +149,7 @@ type context = {
 }
 
 let markerNumber = ({event, state}: context) =>
-  Input.parseInt(event.markerId, 16) -. state.markerOffset->Null.toOption->Option.getOr(0.0)
+  Float.parseInt(event.markerId, ~radix=16) -. state.markerOffset->Null.toOption->Option.getOr(0.0)
 @send external toHex: (float, @as(16) _) => string = "toString"
 let markerId = context => markerNumber(context)->toHex->String.toUpperCase->String.padStart(4, "0")
 

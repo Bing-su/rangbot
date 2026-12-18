@@ -11,7 +11,6 @@ let center = Fight.center
 let direction8 = CompassGeometry.direction8
 let directions8 = CompassGeometry.directions8
 let octant = position => Compass.bearingRadians(center, position)->Option.map(direction8)
-let info = {severity: Info}
 
 let gorgonDirections = gorgons => {
   let directions =
@@ -107,7 +106,7 @@ let secondSnakeAlerts = (context: context) =>
         early ? "snake.early-gaze" : "snake.late-gaze",
         ~options={durationMs: 6000.0},
       )
-      let options = {severity: Info, durationMs: 6000.0}
+      let options: calloutOptions = {severity: Info, durationMs: 6000.0}
       switch own.secondEffect {
       | Some(effect) =>
         let player = friends->Array.get(0)->Option.getOr("???")

@@ -5,7 +5,6 @@ type context = Fight.context
 type platformCapture = {remaining: Null.t<int>}
 type platformContext = Fight.captured<platformCapture>
 let boss = Fight.boss
-let info = {severity: Info}
 let initialState = Fight.initialState
 
 let advanceWarnings = [

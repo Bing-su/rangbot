@@ -15,7 +15,6 @@ type tormentContext = {event: castTarget, world: world}
 
 let source = "Tsukuyomi"
 let cast = castFrom(source)
-let info = {severity: Info}
 let emptyMoonlight = (): moonlight => {lit: Null.null, shadowed: Null.null}
 
 let torment = ({event, world}: tormentContext): decision<state> => {
@@ -23,7 +22,7 @@ let torment = ({event, world}: tormentContext): decision<state> => {
   let alert = if isPersonal {
     authoredAlert("global.tankBusterOnYou")
   } else if world.player.isRole("tank", None) {
-    authoredAlert("tankSwap", ~options={severity: Alarm})
+    authoredAlert("tankSwap", ~options=alarm)
   } else if world.player.isRole("healer", None) && event.target != "" {
     authoredAlert("global.tankBusterOnPlayer", ~options={values: dict{"player": event.target}})
   } else {
@@ -94,7 +93,7 @@ let encounter = define({
     onHeadMarker(
       "meteor",
       One("0083"),
-      callout("meteorOnYou", ~options={severity: Alarm}),
+      callout("meteorOnYou", ~options=alarm),
       ~condition=isTarget,
     ),
     onHeadMarker("lunacy-stack", One("003E"), callout("global.stackMarker")),

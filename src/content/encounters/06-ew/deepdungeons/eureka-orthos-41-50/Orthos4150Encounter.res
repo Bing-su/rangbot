@@ -46,11 +46,6 @@ let encounter = OrthosFloor.restarting(
     personalTether("chimera-tether", "0039", boss, callout("awayFromBoss")),
     delayedCast("cold-thunder", "7C6F", outThenIn),
     delayedCast("thunderous-cold", "7C70", inThenOut),
-    personalTether(
-      "cacophony-tether",
-      "0011",
-      "Cacophony",
-      callout("orbOnYou", ~options={severity: Info}),
-    ),
+    personalTether("cacophony-tether", "0011", "Cacophony", callout("orbOnYou", ~options=info)),
   ],
 )

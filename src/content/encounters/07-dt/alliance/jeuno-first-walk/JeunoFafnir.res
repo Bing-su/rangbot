@@ -17,7 +17,7 @@ let captureBreath = ({state, event}: breathContext): decision<Data.state> => {
       diagnostic: InsufficientEvidence,
     }
   | Measured(heading) =>
-    let direction = Math.round(4.0 -. 4.0 *. heading /. CompassGeometry.pi)
+    let direction = Math.round(4.0 -. 4.0 *. heading /. Math.Constants.pi)
     let index = Float.mod(Float.mod(direction, 8.0) +. 8.0, 8.0)
     let safe = if index >= 0.0 && index < 8.0 {
       directions->Array.get(Float.toInt(index))->Null.fromOption

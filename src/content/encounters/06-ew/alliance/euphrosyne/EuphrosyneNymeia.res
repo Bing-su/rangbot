@@ -27,7 +27,6 @@ let hydroPosition: Evidence.options = {maxAgeMs: 2500.0}
 let hydroSides = ["N", "SW", "SE"]
 // The accelerated cast starts about eleven seconds after the other two.
 let hydroConfirmationWindowMs = 15000.0
-let info = {severity: Info}
 
 let useSpinner = (state: state, world): decision<state> =>
   switch state.spinner->Null.toOption {

@@ -14,7 +14,7 @@ let center: CompassGeometry.point = {x: 0.0, y: -100.0}
 
 let barrelingSmash_postRun = (context: context): decision<state> => {
   let alert = Fight.isYou(context)
-    ? authoredAlert("chargeOnYou", ~options={severity: Alarm})
+    ? authoredAlert("chargeOnYou", ~options=alarm)
     : authoredAlert("chargeOn", ~options={values: dict{"player": Input.targetName(context.event)}})
   {alerts: [alert]}
 }
@@ -53,7 +53,7 @@ let noblePursuit_postRun = ({state, event}: context): decision<state> =>
     let next = {...state, rairin}
     switch rairin {
     | [_, _, third, fourth] =>
-      let diagonal = CompassGeometry.absolute(fourth.x) < 18.0
+      let diagonal = Math.abs(fourth.x) < 18.0
       let direction = third.x > 0.0 ? diagonal ? "SW" : "NW" : diagonal ? "SE" : "NE"
       {state: next, alerts: [authoredAlert("global.direction." ++ direction)]}
     | _ => {state: next}

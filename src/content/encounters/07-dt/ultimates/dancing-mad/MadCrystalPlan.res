@@ -2,7 +2,7 @@ open EncounterDefinition
 open! MadState
 module Rules = MadRules
 
-let otherElement = element => element == Fire ? Water : Fire
+let otherElement = (element: MadState.element) => element == Fire ? Water : Fire
 let shortElement = ({durations}: bowels): option<element> =>
   switch (durations->Dict.get("fire"), durations->Dict.get("water")) {
   | (Some(fire), Some(water)) if fire < 20000.0 == (water < 20000.0) => None
@@ -70,7 +70,7 @@ let firstValues = (bowels: bowels, world: Input.world, action, element, side) =>
   }
 }
 
-let previewOptions = {...Rules.info, durationMs: 16000.0}
+let previewOptions = {...info, durationMs: 16000.0}
 let crystalOrder = (bowels, short) => {
   let long = otherElement(short)
   dict{

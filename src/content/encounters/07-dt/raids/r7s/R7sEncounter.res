@@ -27,7 +27,6 @@ type world = {player: player, combatStart: unit => option<PositionEvidence.comba
 type context = {state: state, event: event, world: world}
 
 let boss = "Brute Abombinator"
-let info = {severity: Info}
 let initialState = () => {
   hits: Null.null,
   seeds: [],

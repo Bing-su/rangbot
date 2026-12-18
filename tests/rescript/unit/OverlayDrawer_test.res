@@ -4,7 +4,6 @@ let verifyAsync = Vitest.verifyAsync
 module F = OverlayFixture
 module Canvas = RecordingOverlayCanvas
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 external iconId: string => CombatIcon.id = "%identity"
 @val external structuredClone: 'value => 'value = "structuredClone"
 external surface: string => OverlayPreview.surface = "%identity"
@@ -1618,7 +1617,7 @@ verifyAsync("moves a localized countdown below a label when both would overlap",
       positions
       ->Array.find(item => item.text == "Long action name")
       ->Option.map(item => item.y)
-      ->Option.getOr(infinity),
+      ->Option.getOr(Float.Constants.positiveInfinity),
     true,
   )
 })
@@ -1864,7 +1863,7 @@ verifyAsync("keeps the Now line clear when a spare history slot appears", async 
     let hit = positions->Array.find(({text}) => text == "Hit 0")
     equal(
       hit->Option.map(item => item.y)->Option.getOr(0.0) -.
-        now->Option.map(item => item.y)->Option.getOr(infinity) >= 20.0,
+        now->Option.map(item => item.y)->Option.getOr(Float.Constants.positiveInfinity) >= 20.0,
       true,
     )
   }

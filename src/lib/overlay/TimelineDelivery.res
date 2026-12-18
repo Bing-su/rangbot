@@ -22,12 +22,9 @@ type delivery = {
   height: float,
 }
 
-@val @scope("Math")
-external ceil: float => float = "ceil"
-
 let percentile95 = values => {
   values->Array.sort(Float.compare)
-  let index = Float.toInt(ceil(Int.toFloat(values->Array.length) *. 0.95)) - 1
+  let index = Float.toInt(Math.ceil(Int.toFloat(values->Array.length) *. 0.95)) - 1
   values->Array.get(index)->Option.getOr(0.0)
 }
 

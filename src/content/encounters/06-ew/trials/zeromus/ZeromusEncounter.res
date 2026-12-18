@@ -19,7 +19,7 @@ let encounter = casts(
     onActionExecution(
       "abyssal-echoes",
       {abilityId: One("8AF9"), source},
-      callout("avoidGlowingCircles", ~options={severity: Info}),
+      callout("avoidGlowingCircles", ~options=info),
       ~suppressMs=5000.0,
     ),
     bindAbility({
@@ -48,7 +48,7 @@ let encounter = casts(
     onActionExecution(
       "flare-hit",
       {abilityId: One("8B12"), source},
-      callout("global.getOut", ~options={severity: Info}),
+      callout("global.getOut", ~options=info),
       ~suppressMs=5000.0,
     ),
     cast("big-bang-and-crunch", Many(["8B03", "8B04"]), aoe()),

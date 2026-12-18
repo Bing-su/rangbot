@@ -14,7 +14,7 @@ let encounter = casts(
   ~zoneId="4A5",
   [
     cast("noxious-sap", One("91BC"), callout("global.awayFromFront")),
-    cast("cocopult", One("91BB"), callout("stackThenAway", ~options={severity: Info})),
+    cast("cocopult", One("91BB"), callout("stackThenAway", ~options=info)),
     omen("omen-front", "9200", "global.goFront"),
     omen("omen-right", "9201", "global.goRight"),
     omen("omen-left", "9202", "global.goLeft"),

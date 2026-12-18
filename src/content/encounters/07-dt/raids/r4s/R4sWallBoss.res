@@ -2,8 +2,6 @@ open EncounterDefinition
 module Fight = R4sState
 type state = Fight.state
 type context = Fight.context
-let boss = Fight.boss
-let info = {severity: Info}
 
 let phases = Map.fromArray([
   ("95F2", "crosstail"),
@@ -242,7 +240,7 @@ let rules = [
   onCast(
     "cross-tail-tank",
     {abilityId: One("95F2"), source: "Wicked Thunder"},
-    callout("tankLimitBreak", ~options={severity: Alarm}),
+    callout("tankLimitBreak", ~options=alarm),
     ~condition=tank,
     ~delayMs=Fixed(3000.0),
   ),
@@ -256,7 +254,7 @@ let rules = [
   onHeadMarker(
     "wicked-blaze",
     One("013C"),
-    callout("global.healerGroups", ~options={severity: Info}),
+    callout("global.healerGroups", ~options=info),
     ~condition=inCrosstail,
     ~suppressMs=1000.0,
   ),

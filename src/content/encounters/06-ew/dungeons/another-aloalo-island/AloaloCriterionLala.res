@@ -53,7 +53,7 @@ let planarOtherRoles = (number, players: array<status>) => {
 }
 
 let tacticNumber = count => {
-  let number = Input.parseInt(count, 16)
+  let number = Float.parseInt(count, ~radix=16)
   number >= 1.0 && number <= 4.0 ? Some(Float.toInt(number)) : None
 }
 let planarWarnings = (statuses: array<status>, world: Input.world) => {

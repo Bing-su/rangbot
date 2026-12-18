@@ -92,7 +92,7 @@ let arenaFireBreathLater = bindTether({
   delayMs: Fixed(100.0),
   guard: arenaSplit,
   task: arenaTask,
-  alert: authoredAlert("fireBreathLater", ~options={severity: Info}),
+  alert: authoredAlert("fireBreathLater", ~options=info),
 })
 
 let guidedArenaSplit = ({state}: guidedContext) => state.phase == ArenaSplit

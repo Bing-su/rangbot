@@ -18,7 +18,7 @@ type keys = {self: string, other: string, unknown: string}
 
 let announce = (context, keys): EncounterDefinition.decision<'state> => {
   let alert = switch relation(context) {
-  | Self => EncounterDefinition.authoredAlert(keys.self, ~options={severity: Alarm})
+  | Self => EncounterDefinition.authoredAlert(keys.self, ~options=EncounterDefinition.alarm)
   | Other => EncounterDefinition.authoredAlert(keys.other)
   | Unknown => EncounterDefinition.authoredAlert(keys.unknown)
   }

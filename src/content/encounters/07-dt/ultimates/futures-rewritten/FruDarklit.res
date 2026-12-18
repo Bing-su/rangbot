@@ -83,7 +83,7 @@ let strategy = (chains, groups: groups, world): option<plan> =>
 let towerAdvice = (plan: option<plan>, world: world, durationMs) =>
   switch plan {
   | None => authoredAlert("darklitTower", ~options={durationMs: durationMs})
-  | Some({swap: None}) => authoredAlert("darklitTowerNoSwap", ~options={...Rules.info, durationMs})
+  | Some({swap: None}) => authoredAlert("darklitTowerNoSwap", ~options={...info, durationMs})
   | Some({swap: Some({tank, damage})}) =>
     switch (tank.name->Null.toOption, damage.name->Null.toOption) {
     | (Some(tankName), Some(damageName)) =>
@@ -97,7 +97,7 @@ let towerAdvice = (plan: option<plan>, world: world, durationMs) =>
       switch partner {
       | None =>
         let values = dict{"first": damageName, "second": tankName}
-        authoredAlert("darklitTowerOtherSwap", ~options={...Rules.info, durationMs, values})
+        authoredAlert("darklitTowerOtherSwap", ~options={...info, durationMs, values})
       | Some(partner) =>
         authoredAlert("darklitTowerSwap", ~options={durationMs, values: dict{"partner": partner}})
       }
@@ -122,7 +122,7 @@ let initialAdvice = (chains: array<darklitChain>, world: world, detailed) => {
     | (None, _, _) => None
     | (Some(_), None, _) => Some(authoredAlert("baitCleave", ~options={durationMs: durationMs}))
     | (Some(_), Some(_), Some("tank" | "healer")) =>
-      Some(authoredAlert("baitCleave", ~options={...Rules.info, durationMs}))
+      Some(authoredAlert("baitCleave", ~options={...info, durationMs}))
     | (Some(_), Some(plan), _) =>
       let other =
         plan.bait.damage
@@ -179,7 +179,7 @@ let stackAdvice = ({chains, stacks}: darklit, world: world, detailed) =>
       let durationMs = 7000.0
       let self = world.player.matches(baitStack.id)
       let generic = self
-        ? Some(authoredAlert("darklitStackOnYou", ~options={...Rules.info, durationMs}))
+        ? Some(authoredAlert("darklitStackOnYou", ~options={...info, durationMs}))
         : None
       let plan = detailed ? strategy(chains, groups, world) : None
       let towerStacks =
@@ -188,9 +188,7 @@ let stackAdvice = ({chains, stacks}: darklit, world: world, detailed) =>
       | (Some(plan), [towerStack]) =>
         let baitNorth = roleOf(world, baitStack.id) != Some("dps")
         if baitNorth != plan.north->Array.includes(towerStack.id) {
-          self
-            ? Some(authoredAlert("darklitStackNoSwap", ~options={...Rules.info, durationMs}))
-            : None
+          self ? Some(authoredAlert("darklitStackNoSwap", ~options={...info, durationMs})) : None
         } else {
           stackSwap(baitStack, world, durationMs)->Option.orElse(generic)
         }
@@ -234,7 +232,7 @@ let darklitHallowedWings_postRun = ({event}: context) =>
   Rules.alerts([
     authoredAlert(
       "darklitWingStacks",
-      ~options={...Rules.info, values: dict{"dir": event.abilityId == "9D23" ? "E" : "W"}},
+      ~options={...info, values: dict{"dir": event.abilityId == "9D23" ? "E" : "W"}},
     ),
   ])
 

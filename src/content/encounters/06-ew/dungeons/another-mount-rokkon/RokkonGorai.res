@@ -9,7 +9,6 @@ type status = Fight.status
 let boss = "Gorai the Uncaged"
 let sparksEffects: effectMatch = {effectId: Many(["E17", "E18"])}
 let limitCut = matchMarkers([("0150", 1), ("0151", 2), ("0152", 3), ("0153", 4)])
-let info = {severity: Info}
 
 type step = {color: Fight.color, num: int}
 let towerByEffect = dict{
@@ -72,7 +71,7 @@ let nextRousingTower = (state: state, nowMs) => {
   | None => counted
   | Some(castEnd) =>
     // Bursts start 12 seconds after Malformed Prayer and repeat every six seconds.
-    let timed = 2 + Float.toInt(CompassGeometry.round((nowMs -. castEnd -. 12000.0) /. 6000.0))
+    let timed = 2 + Float.toInt(Math.round((nowMs -. castEnd -. 12000.0) /. 6000.0))
     max(counted, timed)
   }
 }

@@ -36,8 +36,6 @@ type cached = {
   nextFrameAt: float,
 }
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-
 let sourceLifetimeMs = 3000.0
 
 let sourceExpired = (settings: settings, now) =>
@@ -112,8 +110,8 @@ let createSurfaceRenderer = (surface, stream: stream, failed): renderer => {
 
   let nextPaintAt = (work, now) =>
     switch cached.contents {
-    | None => infinity
-    | Some(_) if work.plan.empty || work.paused => infinity
+    | None => Float.Constants.positiveInfinity
+    | Some(_) if work.plan.empty || work.paused => Float.Constants.positiveInfinity
     | Some(cached) if surface == Surface.Alerts => cached.refreshAt
     | Some(cached) if work.plan.animated || Motion.timelineMotionActive(drawing, now) =>
       cached.nextFrameAt
@@ -156,15 +154,15 @@ let createSurfaceRenderer = (surface, stream: stream, failed): renderer => {
 
   let render = async (configuration, now, current) => {
     if !stream.ready(surface) {
-      infinity
+      Float.Constants.positiveInfinity
     } else {
       switch prepare(configuration, now) {
       | None =>
         invalidate()
-        infinity
+        Float.Constants.positiveInfinity
       | Some(work) =>
         let {plan, checkpoint} = work
-        let next = now +. plan.nextChangeMs->Option.getOr(infinity)
+        let next = now +. plan.nextChangeMs->Option.getOr(Float.Constants.positiveInfinity)
         switch cached.contents {
         | Some(cached) if plan.animated && now < cached.nextFrameAt =>
           Math.min(next, cached.nextFrameAt)
@@ -178,9 +176,11 @@ let createSurfaceRenderer = (surface, stream: stream, failed): renderer => {
               cached.preview != checkpoint.preview
             )
           let shouldPublish =
-            changed || now >= previous->Option.mapOr(infinity, cached => cached.refreshAt)
+            changed ||
+            now >=
+            previous->Option.mapOr(Float.Constants.positiveInfinity, cached => cached.refreshAt)
           let published = shouldPublish ? await publish(work, now, changed, current) : true
-          published ? Math.min(next, nextPaintAt(work, now)) : infinity
+          published ? Math.min(next, nextPaintAt(work, now)) : Float.Constants.positiveInfinity
         }
       }
     }

@@ -14,7 +14,6 @@ external asFrame: unknown => SessionFrame.t = "%identity"
 external timelineFrame: SessionTimelineCues.frame => TimelineState.frame = "%identity"
 let merge = (value, patch) => merge(dict{}, value, patch)
 let contains = (actual, expected) => Vitest.expect(actual)->contains(expected)
-let at = EncounterScenario.at
 let createSession = (encounter, context) => CombatSession.create(Replay.raw(encounter), context)
 let step = (state, input) => CombatSession.step(state, Replay.raw(input))
 let observe = (state, sequence, elapsedMs, line) =>
@@ -34,8 +33,8 @@ let clockOrigin = state =>
   ->Option.flatMap(frame => frame.clocks->Array.get(0))
   ->Option.map(clock => clock.originMs)
 let diagnostics = state => timeline(state)->Option.map(frame => frame.diagnostics)
-let trackedAbility = (state: SessionFrame.t, actor, ability) =>
-  state.actionExecutions->Map.get(actor)->Option.map(actions => actions->Map.has(ability))
+let executionCount = (state: SessionFrame.t) =>
+  state.actionExecutions->ActionExecutions.History.size
 let castRule = (abilityId, messageKey) =>
   {
     "id": messageKey,
@@ -345,7 +344,7 @@ Vitest.verify(
     for index in 0 to 95 {
       run.log(5501.0 +. Int.toFloat(index), Input.action("A002", caster, None))->ignore
     }
-    equal(trackedAbility(run.session, caster.id, "A002"), Some(false))
+    equal(executionCount(run.session), 1)
     run.log(5650.0, effect("A2", ~targetIndex=0.0, ()))->ignore
     equal(origin(run), Some(650.0))
     run.log(5700.0, effect("A1", ~targetIndex=1.0, ()))->ignore
@@ -415,7 +414,7 @@ Vitest.verify("ability-execution synchronization supports regex-only Ability mat
   equal(origin(run), Some(500.0))
   let unrelated: Input.actor = {id: "400000BC", name: "Other"}
   run.log(5650.0, Input.action("A002", unrelated, None))->ignore
-  equal(run.session.actionExecutions->Map.has(unrelated.id), false)
+  equal(executionCount(run.session), 1)
   run.log(5700.0, Input.action("A002", caster, None))->ignore
   equal(origin(run), Some(700.0))
 })
@@ -424,7 +423,7 @@ Vitest.verify(
   () => {
     let run = startWithSync(~matcher="{ regex id \"A00[12]|0000A00[34]\"; }", ())
     run.log(5300.0, Input.action("A005", caster, None))->ignore
-    equal(run.session.actionExecutions->Map.size, 0.0)
+    equal(executionCount(run.session), 0)
     run.log(5400.0, Input.action("A003", caster, Some({actionSequence: "A1"})))->ignore
     run.log(
       5500.0,

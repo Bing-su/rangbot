@@ -10,7 +10,6 @@ type stateContext = {state: state}
 
 let source = "Athena"
 let cast = castFrom(source)
-let info = {severity: Info}
 let initialState = (): state => {
   openingOriginMs: Null.null,
   finalSuperchainCount: Null.null,

@@ -31,7 +31,7 @@ let safeLane = (candidates: array<coffinLane>, direction) => {
 
 type guidance = {first: string, second: string, coffin1: string, coffin2: string}
 let resolveCoffinLanes = (angle, coffins: array<coffinLane>): option<guidance> => {
-  let heading = Compass.modulo(Compass.round(2.0 -. angle *. 2.0 /. Compass.pi), 4.0)
+  let heading = Compass.modulo(Math.round(2.0 -. angle *. 2.0 /. Math.Constants.pi), 4.0)
   switch (
     Compass.directionAtOption(cardinals, Float.mod(heading +. 2.0, 4.0)),
     Compass.directionAtOption(cardinals, heading),

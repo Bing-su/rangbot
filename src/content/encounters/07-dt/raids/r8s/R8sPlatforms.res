@@ -18,7 +18,6 @@ type headingSample = {heading: float, atMs: float}
 let direction16 = CompassGeometry.direction16
 let rotate16 = CompassGeometry.rotate16
 
-let info = {severity: Info}
 let boss = Fight.boss
 let fang = "Gleaming Fang"
 let beamSignal: extraControlMatch = {category: One("0197"), param1: One("11D3")}

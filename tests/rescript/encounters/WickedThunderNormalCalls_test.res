@@ -3,7 +3,7 @@ module Fixture = WickedThunderNormalFixture
 open F
 
 let verify = (title, run) => check(Fixture.raid, title, run)
-let pi = CompassGeometry.pi
+let pi = Math.Constants.pi
 let run = Fixture.run
 let cast = Fixture.cast
 let position = Fixture.position

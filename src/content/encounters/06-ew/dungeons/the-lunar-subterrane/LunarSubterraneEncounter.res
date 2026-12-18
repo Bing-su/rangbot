@@ -29,7 +29,6 @@ let antlionCast = castFrom(antlion)
 let durante = "Durante"
 let duranteCast = castFrom(durante)
 let orb = "Aetheric Charge"
-let info = {severity: Info}
 let observationWindowMs = 2500.0
 let collectDelayMs = 500.0
 let cancelOnSeal: taskCancellation = {triggerId: One("arena-seal")}

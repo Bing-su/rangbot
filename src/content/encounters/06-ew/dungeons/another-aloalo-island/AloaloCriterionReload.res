@@ -106,7 +106,7 @@ let balloonReminder_postRun = ({state}: context): decision<state> =>
         ...state,
         statice: {...state.statice, chamber: Null.null, popChamber: Null.make(num)},
       },
-      alerts: [atChamber("safeSoon", num, ~options={severity: Info}, ())],
+      alerts: [atChamber("safeSoon", num, ~options=info, ())],
     }
   }
 let pop_postRun = ({state}: context): decision<state> => {

@@ -57,7 +57,7 @@ verify("uses the two distinct turret locations received before the 500 ms deadli
             sampledAtMs: 1150.0,
             x: 100.0,
             y: 100.0,
-            heading: CompassGeometry.pi,
+            heading: Math.Constants.pi,
           },
         ],
       }),

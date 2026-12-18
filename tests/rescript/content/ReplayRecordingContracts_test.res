@@ -21,7 +21,7 @@ let merge = (base, patch) => assign(dict{}, base, patch)
 let encoded = value => value->encode->parse
 let read = Recording.read
 let bytes = value =>
-  Recording.createEncoder()->Recording.encode(encode(value))->Recording.byteLength
+  Recording.createEncoder()->Recording.encode(encode(value))->TypedArray.byteLength->Int.toFloat
 let metadata: Recording.metadata = {
   formatVersion: 1,
   revision: "synthetic-test-revision",

@@ -16,12 +16,12 @@ let enter = () => {
   driver
 }
 [
-  ("67F8", CompassGeometry.pi, "corners.N", "North Corners", "북쪽 모서리"),
-  ("67F8", CompassGeometry.pi /. 2.0, "corners.E", "East Corners", "동쪽 모서리"),
+  ("67F8", Math.Constants.pi, "corners.N", "North Corners", "북쪽 모서리"),
+  ("67F8", Math.Constants.pi /. 2.0, "corners.E", "East Corners", "동쪽 모서리"),
   ("67F8", 0.0, "corners.S", "South Corners", "남쪽 모서리"),
-  ("67F8", -.CompassGeometry.pi /. 2.0, "corners.W", "West Corners", "서쪽 모서리"),
-  ("67F7", CompassGeometry.pi, "direction.W", "West", "서쪽"),
-  ("67F9", CompassGeometry.pi, "direction.E", "East", "동쪽"),
+  ("67F8", -.Math.Constants.pi /. 2.0, "corners.W", "West Corners", "서쪽 모서리"),
+  ("67F7", Math.Constants.pi, "direction.W", "West", "서쪽"),
+  ("67F9", Math.Constants.pi, "direction.E", "East", "동쪽"),
 ]->Array.forEach(((id, heading, key, en, ko)) =>
   checkAsync(
     "p2n",

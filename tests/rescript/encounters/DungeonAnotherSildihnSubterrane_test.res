@@ -169,8 +169,8 @@ let visageDifficulties: array<visageDifficulty> = [
 ]
 let visageBeams = (run: Driver.driver, atMs, gold, silver, ~omitWestBeam=false, ()) => {
   let faces: array<facePosition> = [
-    {x: -35.0, y: -276.0, heading: CompassGeometry.pi /. 2.0},
-    {x: -35.0, y: -256.0, heading: -.CompassGeometry.pi /. 2.0},
+    {x: -35.0, y: -276.0, heading: Math.Constants.pi /. 2.0},
+    {x: -35.0, y: -256.0, heading: -.Math.Constants.pi /. 2.0},
     {x: -50.0, y: -271.0, heading: 0.0},
     {x: -30.0, y: -271.0, heading: 0.0},
   ]

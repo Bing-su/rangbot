@@ -9,7 +9,7 @@ type warningContext = {state: state}
 let cleaveTiming = {collectMs: 300.0, suppressMs: 5000.0}
 let initialState = () => {tankCleave: Null.null}
 
-let collect = (previous, nowMs, onSelf, timing) =>
+let collect = (previous, nowMs, onSelf, timing: timing) =>
   switch previous->Null.toOption {
   | Some(batch) if nowMs -. batch.startedAt < timing.suppressMs =>
     if onSelf && !batch.onSelf && nowMs -. batch.startedAt <= timing.collectMs {

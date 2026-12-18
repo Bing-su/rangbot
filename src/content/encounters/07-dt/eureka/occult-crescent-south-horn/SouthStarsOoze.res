@@ -26,13 +26,10 @@ let initialOozeCall = (ooze: ooze) =>
   | (Some(red), Some(blue)) =>
     let stacks = ooze.status->Null.toOption->Option.mapOr(0.0, evidence => evidence.stacks)
     let alert = if stacks == 0.0 {
-      authoredAlert(
-        "oozeFirstBoth",
-        ~options={...Rules.info, values: dict{"red": red, "blue": blue}},
-      )
+      authoredAlert("oozeFirstBoth", ~options={...info, values: dict{"red": red, "blue": blue}})
     } else {
       let direction = soakColor(stacks) == Red ? red : blue
-      authoredAlert("oozeSoak", ~options={...Rules.info, values: dict{"direction": direction}})
+      authoredAlert("oozeSoak", ~options={...info, values: dict{"direction": direction}})
     }
     Some(alert)
   | _ => None
@@ -59,11 +56,11 @@ let previewOozeRoute = (ooze: ooze, color) => {
       )
     | _ => None
     }
-  } else if !hasFourDirections(ooze.patterns) || Compass.absolute(stacks) > 3.0 {
+  } else if !hasFourDirections(ooze.patterns) || Math.abs(stacks) > 3.0 {
     None
   } else {
     let route = Array.fromInitializer(~length=4, index =>
-      if Int.toFloat(index) < Compass.absolute(stacks) {
+      if Int.toFloat(index) < Math.abs(stacks) {
         pattern(ooze.patterns, soakColor(stacks))->Array.get(index)
       } else {
         safeOozeSpots(
@@ -162,7 +159,7 @@ let deadStarsFrozenFalloutStart_updateState = ({state}: context) => {
 }
 let deadStarsOozeGain_condition = you
 let deadStarsOozeGain_postRun = ({event, nowMs, state}: context): Rules.result => {
-  let count = Input.parseInt(event.count, 16)
+  let count = Float.parseInt(event.count, ~radix=16)
   if !ObservationFreshness.isSafeInteger(count) || count < 1.0 {
     None
   } else {
@@ -175,7 +172,7 @@ let deadStarsOozeGain_postRun = ({event, nowMs, state}: context): Rules.result =
         "color": Text(colorKey(color)),
         "count": Numeric(count),
       }
-      [withValues(authoredAlert("oozeInitialStacks", ~options=Rules.info), values)]
+      [withValues(authoredAlert("oozeInitialStacks", ~options=info), values)]
     } else {
       []
     }

@@ -33,7 +33,7 @@ let ultimaBlasterRotation_postRun = ({state, event}: context): option<Rules.deci
         let alert = authoredAlert(
           "ultimaBlaster." ++ spinKey(rotation),
           ~options={
-            ...Rules.info,
+            ...info,
             durationMs: 10000.0,
             values: dict{"first": first},
           },
@@ -53,7 +53,7 @@ let ultimaBlasterNumber_postRun = ({state, event}: context) => {
     None
   } else {
     let number = Rules.numeric(index + 1)
-    let options = {...Rules.info, durationMs: 12000.0}
+    let options = {...info, durationMs: 12000.0}
     let alert = switch (state.blaster.first->Null.toOption, state.blaster.rotation->Null.toOption) {
     | (Some(first), Some(rotation)) if first != "unresolved" =>
       let turn = Int.toFloat(index * 2 + 1)
@@ -79,7 +79,7 @@ let rules = [
     delayMs: Fixed(10000.0),
     suppressMs: Fixed(100000.0),
     task: {cancelOn: endKefkaPhase},
-    alert: authoredAlert("umbraBaitJump", ~options={severity: Info}),
+    alert: authoredAlert("umbraBaitJump", ~options=info),
   }),
   bindAbility({
     id: "umbra-smash-jump-anchor",
@@ -112,6 +112,6 @@ let rules = [
   onCast(
     "damning-edict",
     {source: chaos, abilityId: One("BB01")},
-    callout("damningEdictBehindChaos", ~options={severity: Info}),
+    callout("damningEdictBehindChaos", ~options=info),
   ),
 ]

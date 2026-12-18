@@ -87,8 +87,7 @@ let warnNumber = ({state, event}: context): decision<state> =>
 
 let rememberClone = ({state, event, world}: context) =>
   switch (world.actor(Some(event.id)).id, Compass.measured(event.x), Compass.measured(event.y)) {
-  | (Some(id), Some(x), Some(y))
-    if Math.abs(Compass.hypot(x -. 100.0, y -. 100.0) -. 10.0) < 0.25 =>
+  | (Some(id), Some(x), Some(y)) if Math.abs(Math.hypot(x -. 100.0, y -. 100.0) -. 10.0) < 0.25 =>
     switch Compass.bearingRadians(center, {x, y}) {
     | Some(bearing) =>
       let candidates = Dict.copy(state.palladion.candidates)

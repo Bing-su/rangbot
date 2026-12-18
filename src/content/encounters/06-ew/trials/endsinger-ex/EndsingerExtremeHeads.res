@@ -25,10 +25,9 @@ type headContext = {
 
 let sixHeadSlots = ["E", "NE", "NW", "W", "SE", "SW"]
 let rewindStep = Map.fromArray([("178", 2), ("179", 1), ("17A", 0)])
-let info = {severity: Info}
 
 let oppositeCardinal = heading =>
-  Compass.direction4(Compass.headingBearingRadians(heading) +. Compass.pi)
+  Compass.direction4(Compass.headingBearingRadians(heading) +. Math.Constants.pi)
 
 let headSide = ({x, y}: Compass.point, direction) =>
   switch direction {
@@ -135,7 +134,7 @@ let castMechanic = (event: event) =>
 
 let safeDirection = (safe, options) =>
   safe->Option.mapOr([], corner => [
-    authoredAlert("global.dir" ++ Data.cornerKey(corner), ~options),
+    authoredAlert(Compass.directionMessageKey(Data.cornerKey(corner)), ~options),
   ])
 
 let updateFive = ({state, event, capture} as context: headContext): decision<state> => {

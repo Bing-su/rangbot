@@ -138,9 +138,7 @@ let cellChain_postRun = ({event, state, world}: context): Rules.result =>
         let tower = order->Option.mapOr(false, order => Model.towerIndex(order) + 1 == count)
         let key = tower ? "fleshTetherTower" : "fleshTether"
         let alert =
-          authoredAlert(key, ~options=Rules.info)->withValues(
-            dict{"num": Numeric(Int.toFloat(count))},
-          )
+          authoredAlert(key, ~options=info)->withValues(dict{"num": Numeric(Int.toFloat(count))})
         Some({state: next, alerts: [alert]})
       }
     }

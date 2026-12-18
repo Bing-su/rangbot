@@ -94,7 +94,7 @@ checkAsync(
         request,
         PositionQuery.Positions({
           positions: [
-            {actorId: actor, sampledAtMs: 7750.0, x: -362.0, y: 157.0, heading: CompassGeometry.pi},
+            {actorId: actor, sampledAtMs: 7750.0, x: -362.0, y: 157.0, heading: Math.Constants.pi},
           ],
         }),
       ).alerts,
@@ -251,7 +251,7 @@ check(
               sampledAtMs: 7730.0,
               x: -354.5,
               y: 174.5,
-              heading: -3.0 *. CompassGeometry.pi /. 4.0,
+              heading: -3.0 *. Math.Constants.pi /. 4.0,
             },
           ],
         }),

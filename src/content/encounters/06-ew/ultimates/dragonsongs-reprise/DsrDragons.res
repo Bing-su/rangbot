@@ -101,7 +101,7 @@ let flameAssignments_postRun = ({state, event, world}: context): Rules.decision 
     } else {
       "flame.nodebuff"
     }
-    {state: next, alerts: [authoredAlert(key, ~options=Rules.info)]}
+    {state: next, alerts: [authoredAlert(key, ~options=info)]}
   }
 }
 

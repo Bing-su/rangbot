@@ -19,7 +19,6 @@ let translatedTimeline = (instance, key, options) =>
   | Translated({text}) => Some(text)
   | Missing(_) => None
   }
-let timelineById = document => TimelinePlan.byId(document.plan)
 let displayProjection = TimelineDisplay.displayProjection
 
 external visibleAlert: AlertPresentation.alert => SessionFrame.alert = "%identity"

@@ -30,7 +30,7 @@ let isSwapped = (state: apocalypse) =>
   | (Some(original), Some(first)) => original != first
   | _ => false
   }
-let waterAssignment = (state: apocalypse, world) =>
+let waterAssignment = (state: apocalypse, world: FruState.world) =>
   switch world.player.id {
   | None => None
   | Some(id) =>
@@ -79,7 +79,7 @@ let safePair = (state: apocalypse, steps) =>
 
 let apocalypseGeometry = (state: apocalypse, point: Compass.point, heading) => {
   let facing = Input.direction8(Compass.headingBearingRadians(heading))
-  if Compass.round(point.x) == center.x && Compass.round(point.y) == center.y {
+  if Math.round(point.x) == center.x && Math.round(point.y) == center.y {
     state.start->Null.toOption->Option.isNone ? {...state, start: Null.make(facing)} : state
   } else if state.rotation->Null.toOption->Option.isSome {
     state
@@ -167,7 +167,7 @@ let apocalypseDarkWater_postRun = ({event, state, world, nowMs}: context): optio
       }
       Some({
         state: next,
-        alerts: [authoredAlert(key, ~options={...Rules.info, durationMs: 6000.0, values})],
+        alerts: [authoredAlert(key, ~options={...info, durationMs: 6000.0, values})],
       })
     }
   }
@@ -180,7 +180,7 @@ let apocalypseFirstStackSide_updateState = ({event, state, nowMs}: context) =>
     event.targetSnapshot.x,
   ) {
   // Later stacks cannot stand in for a missed first stack.
-  | (Some(first), None, Compass.Measured(x)) if Compass.absolute(nowMs -. first) <= 2500.0 => {
+  | (Some(first), None, Compass.Measured(x)) if Math.abs(nowMs -. first) <= 2500.0 => {
       ...state,
       apocalypse: {...state.apocalypse, firstStackSide: side(Some(x))},
     }
@@ -199,7 +199,7 @@ let pairValues = ((first, second)) => dict{"first": first, "second": second}
 let apocalypseSafePreview_postRun = ({state}: spawnContext) =>
   safePair(state.apocalypse, 1.0)->Option.map(pair =>
     Rules.alerts([
-      silentAlert("apocPreview", {...Rules.info, durationMs: 8200.0, values: pairValues(pair)}),
+      silentAlert("apocPreview", {...info, durationMs: 8200.0, values: pairValues(pair)}),
     ])
   )
 let apocalypseSafe_postRun = ({state, world, context}: spawnContext) =>
@@ -207,7 +207,7 @@ let apocalypseSafe_postRun = ({state, world, context}: spawnContext) =>
   | (Some((first, second)), Some(rotation)) =>
     let towardFirst = rotate8(first, -.Int.toFloat(rotation))
     let towardSecond = rotate8(second, -.Int.toFloat(rotation))
-    let appearance = {...Rules.info, durationMs: 11000.0}
+    let appearance = {...info, durationMs: 11000.0}
     let alert = switch world.player.role() {
     | Some(role) if context.options.apoc == "dpsNE-CW" =>
       let firstIsDps = ["NE", "E", "SE", "S"]->Array.includes(first)
@@ -236,10 +236,7 @@ let apocalypseTankJumpBait_condition = ({world} as context: context) =>
 let apocalypseTankJumpBait_postRun = ({state}: context) =>
   safePair(state.apocalypse, 2.0)->Option.map(pair =>
     Rules.alerts([
-      authoredAlert(
-        "apocBait",
-        ~options={...Rules.info, durationMs: 2000.0, values: pairValues(pair)},
-      ),
+      authoredAlert("apocBait", ~options={...info, durationMs: 2000.0, values: pairValues(pair)}),
     ])
   )
 let darkestDance_postRun = ({state}: context) => {

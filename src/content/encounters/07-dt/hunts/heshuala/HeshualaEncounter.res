@@ -32,7 +32,7 @@ let encounter = HuntCasts.encounter(
       postRun: ({state}: context) => {
         let key =
           state.safe->Null.toOption == Some(Cardinals) ? "laterCardinals" : "laterIntercards"
-        {alerts: [authoredAlert(key, ~options={severity: Info})]}
+        {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
     bindEffect({

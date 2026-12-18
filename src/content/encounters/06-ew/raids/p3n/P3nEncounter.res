@@ -49,7 +49,7 @@ let ashenEye = ({event, nowMs, state}: eyeContext): decision<state> => {
               "ashenEye",
               ~options={
                 values: dict{
-                  "first": Compass.direction4(last +. Compass.pi),
+                  "first": Compass.direction4(last +. Math.Constants.pi),
                   "second": Compass.direction4(first),
                 },
               },
@@ -67,7 +67,7 @@ let encounter = define({
   zoneId: Zone("3EE"),
   initialState,
   triggers: [
-    cast("rotating-fireplume", One("6698"), callout("startMiddle", ~options={severity: Info})),
+    cast("rotating-fireplume", One("6698"), callout("startMiddle", ~options=info)),
     cast(
       "central-fireplume",
       One("6696"),
@@ -113,11 +113,6 @@ let encounter = define({
       postRun: ashenEye,
     }),
     cast("devouring-brand", One("669E"), callout("splitIntercardinals")),
-    onHeadMarker(
-      "spread-marker",
-      One("008B"),
-      spread(~options={severity: Info}, ()),
-      ~condition=isTarget,
-    ),
+    onHeadMarker("spread-marker", One("008B"), spread(~options=info, ()), ~condition=isTarget),
   ],
 })

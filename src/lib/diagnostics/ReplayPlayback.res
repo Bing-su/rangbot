@@ -1,12 +1,9 @@
-@val @scope("Math")
-external floor: float => float = "floor"
-
 let positionAt = (startPosition, startWallTime, now, endPosition) =>
-  min(endPosition, startPosition +. floor(now -. startWallTime))
+  min(endPosition, startPosition +. Math.floor(now -. startWallTime))
 
 let delayUntilInput = (position, nextInput) => max(1.0, min(100.0, nextInput -. position))
 
-let whole = (milliseconds, unitMs) => floor(milliseconds /. unitMs)
+let whole = (milliseconds, unitMs) => Math.floor(milliseconds /. unitMs)
 
 let formatTime = milliseconds => {
   let minutes = whole(milliseconds, 60_000.0)

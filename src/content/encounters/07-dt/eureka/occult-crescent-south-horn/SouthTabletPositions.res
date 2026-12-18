@@ -17,10 +17,10 @@ let platform = (y): option<Fight.platform> => y == centerY ? None : Some(y < cen
 
 let meteorPlatform = (meteors: array<Compass.point>): option<Fight.platform> =>
   switch meteors {
-  | [meteor] if Compass.absolute(meteor.x -. 700.0) < 1.0 =>
-    if Compass.absolute(meteor.y -. 349.0) < 1.0 {
+  | [meteor] if Math.abs(meteor.x -. 700.0) < 1.0 =>
+    if Math.abs(meteor.y -. 349.0) < 1.0 {
       Some(N)
-    } else if Compass.absolute(meteor.y -. 409.0) < 1.0 {
+    } else if Math.abs(meteor.y -. 409.0) < 1.0 {
       Some(S)
     } else {
       None
@@ -31,7 +31,7 @@ let meteorPlatform = (meteors: array<Compass.point>): option<Fight.platform> =>
 let frontRightStatues = [(688.0, 352.0), (712.0, 362.5), (688.0, 395.5), (712.0, 406.0)]
 let backLeftStatues = [(688.0, 362.5), (712.0, 370.0), (688.0, 388.0), (712.0, 395.5)]
 let near = ({x, y}: Compass.point, (slotX, slotY)) =>
-  Compass.absolute(x -. slotX) < 1.0 && Compass.absolute(y -. slotY) < 1.0
+  Math.abs(x -. slotX) < 1.0 && Math.abs(y -. slotY) < 1.0
 
 let statueCorner = point =>
   if frontRightStatues->Array.some(near(point, _)) {

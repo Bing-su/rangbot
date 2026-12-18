@@ -19,7 +19,7 @@ let headmarkerOffset_condition = ({state}: context) =>
   state.markerOffset->Null.toOption->Option.isNone
 let headmarkerOffset_updateState = ({event, state}: context) => {
   ...state,
-  markerOffset: Null.make(Input.parseInt(event.markerId, 16) -. 23.0),
+  markerOffset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. 23.0),
 }
 
 let rules =

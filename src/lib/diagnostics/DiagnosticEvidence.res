@@ -39,9 +39,8 @@ external nullableText: Null.t<string> => JSON.t = "%identity"
 external nullableFlag: Null.t<bool> => JSON.t = "%identity"
 external name: status => string = "%identity"
 @val @scope("performance") external now: unit => float = "now"
-@val @scope("Math") external round: float => float = "round"
 
-let elapsed = start => round(now() -. start)
+let elapsed = start => Math.round(now() -. start)
 let optionalNumber = value => value->Null.fromOption->nullableNumber
 let hostLog = id => id->Null.toOption->Option.mapOr([], id => ["host:" ++ Float.toString(id)])
 let sameSource = (host, local) =>

@@ -71,7 +71,7 @@ let mitoticPhase_rule = bindEventGroup({
           let pattern: R12sEntrance.entrancePattern =
             event.abilityId == "B4A1" ? Cardinal : Intercardinal
           switch R12sEntrance.solveEntrance(state.towerAssignment, pattern) {
-          | Some(direction) => Rules.infoAlert("global.dir" ++ direction)
+          | Some(direction) => Rules.infoAlert(CompassGeometry.directionMessageKey(direction))
           | None => Rules.insufficient
           }
         },
@@ -159,7 +159,7 @@ let rules =
     onCast(
       "curtain-call-spreads",
       {abilityId: One("BEC0"), source: "Lindwurm"},
-      callout("baitPuddles", ~options={severity: Info}),
+      callout("baitPuddles", ~options=info),
     ),
     onCast(
       "slaughtershed",

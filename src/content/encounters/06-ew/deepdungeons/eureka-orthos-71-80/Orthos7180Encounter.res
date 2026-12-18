@@ -39,7 +39,7 @@ let observedCharge = ({event, world}: context<OrthosFloor.effectReference>) => {
   }
 }
 
-let activeCharge = (world, charge) => {
+let activeCharge = (world, charge: charge) => {
   let {targetId, sourceId, effectId} = charge
   OrthosFloor.isActive(world, {targetId, sourceId, effectId}, Some(charge.applicationSequence))
 }

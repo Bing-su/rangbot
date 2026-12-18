@@ -22,7 +22,6 @@ type roster = {party: array<rosterMember>}
 @module("es-toolkit") external omit: (record, array<string>) => record = "omit"
 @get external addedJob: event => string = "job"
 external memory: event => MemoryFields.event = "%identity"
-@val external parseInteger: (string, int) => float = "parseInt"
 @val @scope("Number") external isInteger: float => bool = "isInteger"
 
 let emptyIssues: array<issue> = freeze([])
@@ -54,9 +53,9 @@ let put = (records, id, observation: observation) => {
 
 let withdrawRoster = (previous, issue) => {
   let records =
-    entries(previous.records)
+    Dict.toArray(previous.records)
     ->Array.map(((id, record)) => (id, fromRoster(record) ? withoutJob(record) : record))
-    ->fromEntries
+    ->Dict.fromArray
     ->freeze
   let issues = issue->Option.mapOr(emptyIssues, issue => freeze([freeze(issue)]))
   freeze({records, issues})
@@ -70,12 +69,12 @@ let observeRoster = (previous, event, receipt: receipt) => {
   let ids = members->Array.map(((id, _)) => id)->Set.fromArray
   // A missing roster entry only withdraws the job learned from the roster.
   let records =
-    entries(previous.records)
+    Dict.toArray(previous.records)
     ->Array.map(((id, record)) => (
       id,
       fromRoster(record) && !(ids->Set.has(id)) ? withoutJob(record) : record,
     ))
-    ->fromEntries
+    ->Dict.fromArray
   members->Array.forEach(((id, job)) =>
     put(
       records,
@@ -112,7 +111,7 @@ let decodeJob = (value, source) => {
   if !(pattern->RegExp.test(value)) {
     None
   } else {
-    let number = parseInteger(value, radix)
+    let number = Float.parseInt(value, ~radix)
     isInteger(number) && number >= 0.0 && number <= 255.0 ? Some(Float.toInt(number)) : None
   }
 }

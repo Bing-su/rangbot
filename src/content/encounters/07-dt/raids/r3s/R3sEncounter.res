@@ -30,9 +30,7 @@ let knockbackDelay = context =>
   }
 
 let warnFuses = ({event}: context): decision<state> => {
-  alerts: [
-    authoredAlert(event.effectId == "FB8" ? "shortFuse" : "longFuse", ~options={severity: Info}),
-  ],
+  alerts: [authoredAlert(event.effectId == "FB8" ? "shortFuse" : "longFuse", ~options=info)],
 }
 let warnFusefield = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.durationMs < 30000.0 ? "shortFuse" : "longFuse")],
@@ -70,13 +68,13 @@ let special = castPairWithReminder(
   {
     id: "special-spread",
     abilityId: "9752",
-    alert: authoredAlert("specialSpread", ~options={severity: Info}),
+    alert: authoredAlert("specialSpread", ~options=info),
     reminder: authoredAlert("global.spread", ~options={durationMs: 7000.0}),
   },
   {
     id: "special-partners",
     abilityId: "940A",
-    alert: authoredAlert("specialPartners", ~options={severity: Info}),
+    alert: authoredAlert("specialPartners", ~options=info),
     reminder: authoredAlert("global.stackWithPartner", ~options={durationMs: 7000.0}),
   },
 )
@@ -87,54 +85,54 @@ let rules = Fight.rules->Array.concat([
   onCast(
     "lariat-out-spread",
     {abilityId: One("93D8"), source: "Brute Bomber"},
-    callout("outSpread", ~options={severity: Info}),
+    callout("outSpread", ~options=info),
   ),
   onCast(
     "lariat-in-spread",
     {abilityId: One("93D9"), source: "Brute Bomber"},
-    callout("inSpread", ~options={severity: Info}),
+    callout("inSpread", ~options=info),
   ),
   onCast(
     "dive-away-spread",
     {abilityId: One("93DE"), source: "Brute Bomber"},
-    callout("awaySpread", ~options={severity: Info}),
+    callout("awaySpread", ~options=info),
   ),
   onCast(
     "dive-knockback-spread",
     {abilityId: One("93DF"), source: "Brute Bomber"},
-    callout("knockbackSpread", ~options={severity: Info}),
+    callout("knockbackSpread", ~options=info),
   ),
   onCast(
     "lariat-out-partners",
     {abilityId: One("93DA"), source: "Brute Bomber"},
-    callout("outPartners", ~options={severity: Info}),
+    callout("outPartners", ~options=info),
   ),
   onCast(
     "lariat-in-partners",
     {abilityId: One("93DB"), source: "Brute Bomber"},
-    callout("inPartners", ~options={severity: Info}),
+    callout("inPartners", ~options=info),
   ),
   onCast(
     "dive-away-partners",
     {abilityId: One("93E0"), source: "Brute Bomber"},
-    callout("awayPartners", ~options={severity: Info}),
+    callout("awayPartners", ~options=info),
   ),
   onCast(
     "dive-knockback-partners",
     {abilityId: One("93E1"), source: "Brute Bomber"},
-    callout("knockbackPartners", ~options={severity: Info}),
+    callout("knockbackPartners", ~options=info),
   ),
   onCast(
     "barbarous-barrage-knockback",
     {abilityId: One("93FB"), source: "Brute Bomber"},
-    callout("global.knockback", ~options={severity: Info}),
+    callout("global.knockback", ~options=info),
     ~condition=needsKnockback,
     ~delayMs=Computed(knockbackDelay),
   ),
   onCast(
     "murderous-mist",
     {abilityId: One("93FE"), source: "Brute Bomber"},
-    callout("global.getBehind", ~options={severity: Info}),
+    callout("global.getBehind", ~options=info),
   ),
   bindEffect({
     id: "fuses",

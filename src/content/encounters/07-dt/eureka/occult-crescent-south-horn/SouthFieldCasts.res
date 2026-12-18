@@ -1,5 +1,4 @@
 open EncounterDefinition
-let info = {severity: Info}
 
 let rules = [
   onCast(

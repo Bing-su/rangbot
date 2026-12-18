@@ -40,7 +40,7 @@ let roster = (run: Driver.driver) => {
             "flags": 1,
             "inParty": true,
             "contentId": 0,
-            "objectId": parseInt(actor.id, 16),
+            "objectId": Float.parseInt(actor.id, ~radix=16),
             "territoryType": 1155,
             "partyType": "Party",
           }

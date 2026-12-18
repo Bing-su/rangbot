@@ -7,7 +7,6 @@ type blueMarker = {data0?: string}
 type blueContext = {event: blueMarker, world: world}
 type playerContext = {state: Data.state, world: world, event: targetEvent}
 let initialState = Data.initialState
-let info = {severity: Info}
 
 let tankOrShockwaveTarget = ({event, world}: blueContext) =>
   world.player.matches(event.data0) || world.player.isRole("tank")
@@ -53,14 +52,14 @@ let rules =
     onHeadMarker(
       "blue-shockwave",
       One("0267"),
-      callout("global.tankBuster", ~options={severity: Info}),
+      callout("global.tankBuster", ~options=info),
       ~condition=tankOrShockwaveTarget,
     ),
     onCast("raidwide", {abilityId: Many(["AE06", "AE1F"])}, aoe()),
     onCast(
       "fear-of-death-bait",
       {abilityId: One("AE06")},
-      callout("baitHand", ~options={severity: Info}),
+      callout("baitHand", ~options=info),
       ~delayMs=beforeCastEnds(2000.0),
     ),
     bindAbility({
@@ -78,20 +77,20 @@ let rules =
     onHeadMarker(
       "ends-embrace",
       One("0266"),
-      callout("dropHand", ~options={severity: Info}),
+      callout("dropHand", ~options=info),
       ~condition=isTarget,
     ),
     onCast("large-raidwide", {abilityId: Many(["AE18", "AE24"])}, bigAoe()),
     onActionExecution(
       "grand-cross-bait",
       {abilityId: One("AE18")},
-      callout("global.baitPuddles", ~options={severity: Info}),
+      callout("global.baitPuddles", ~options=info),
       ~suppressMs=1000.0,
     ),
     onActionExecution(
       "grand-cross-bait-end",
       {abilityId: One("AE18")},
-      callout("baitThenIntercards", ~options={severity: Info}),
+      callout("baitThenIntercards", ~options=info),
       ~delayMs=26500.0,
       ~suppressMs=1000.0,
     ),
@@ -110,20 +109,16 @@ let rules =
     onGainsEffect(
       "cleanse-slow",
       {effectId: One("D88")},
-      callout("cleanseSlow", ~options={severity: Info}),
+      callout("cleanseSlow", ~options=info),
       ~condition=isTarget,
     ),
     onActionEffect(
       "ends-embrace-bait",
       {abilityId: One("AE36")},
-      callout("baitThenDodge", ~options={severity: Info}),
+      callout("baitThenDodge", ~options=info),
       ~condition=isTarget,
     ),
-    onCast(
-      "mass-macabre",
-      {abilityId: One("AE33")},
-      callout("towerPreposition", ~options={severity: Info}),
-    ),
+    onCast("mass-macabre", {abilityId: One("AE33")}, callout("towerPreposition", ~options=info)),
     bindAbility({
       id: "mass-macabre-counter",
       eventKind: ActionEffect,

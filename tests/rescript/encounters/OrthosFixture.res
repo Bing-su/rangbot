@@ -24,7 +24,6 @@ let cast = (id, actor) => Input.cast(id, actor, None, None)
 let castOn = (id, actor, target) => Input.cast(id, actor, Some(target), None)
 let duration = (id, actor, target, seconds) =>
   Input.cast(id, actor, target, Some({castTimeSeconds: seconds}))
-let action = (id, actor) => Input.action(id, actor, None)
 let effect = (id, source, target, seconds) => Input.gain(id, source, target, None, Some(seconds))
 
 let equal = (actual, expected) => actual->Vitest.expect->Vitest.equal(expected)

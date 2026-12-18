@@ -11,15 +11,7 @@ let measured = coordinate =>
 
 type directions<'direction> = array<'direction>
 
-@val @scope("Math") external pi: float = "PI"
-@val @scope("Math") external atan2: (float, float) => float = "atan2"
-@val @scope("Math") external round: float => float = "round"
-@val @scope("Math") external floor: float => float = "floor"
-@val @scope("Math") external absolute: float => float = "abs"
-@val @scope("Math") external hypot: (float, float) => float = "hypot"
-@val @scope("Number") external epsilon: float = "EPSILON"
-
-let fullTurn = pi *. 2.0
+let fullTurn = Math.Constants.pi *. 2.0
 
 let modulo = (value, divisor) => {
   let remainder = Float.mod(value, divisor)
@@ -30,20 +22,21 @@ let modulo = (value, divisor) => {
 let bearingRadians = (origin: point, target: point) =>
   origin.x == target.x && origin.y == target.y
     ? None
-    : Some(modulo(atan2(target.x -. origin.x, origin.y -. target.y), fullTurn))
+    : Some(modulo(Math.atan2(~y=target.x -. origin.x, ~x=origin.y -. target.y), fullTurn))
 
-let headingBearingRadians = heading => modulo(pi -. heading, fullTurn)
+let headingBearingRadians = heading => modulo(Math.Constants.pi -. heading, fullTurn)
 
 let directionIndex = (bearing, count) => {
   let index = modulo(bearing, fullTurn) *. count /. fullTurn +. 0.5
-  let nearest = round(index)
+  let nearest = Math.round(index)
   // Preserve clockwise ties after floating-point conversion and whole turns.
-  let snapped = absolute(index -. nearest) <= epsilon *. count *. 4.0 ? nearest : index
-  Float.mod(floor(snapped), count)
+  let snapped =
+    Math.abs(index -. nearest) <= Float.Constants.epsilon *. count *. 4.0 ? nearest : index
+  Float.mod(Math.floor(snapped), count)
 }
 
 let directionAtOption = (directions, index) =>
-  if index >= 0.0 && index < directions->Array.length->Int.toFloat && floor(index) == index {
+  if index >= 0.0 && index < directions->Array.length->Int.toFloat && Math.floor(index) == index {
     directions->Array.get(Float.toInt(index))
   } else {
     None
@@ -68,7 +61,8 @@ let rotateDirection = (directions: directions<'direction>, direction, steps) => 
   directionAt(directions, modulo(from +. steps, count))
 }
 
-let distance2d = (first: point, second: point) => hypot(second.x -. first.x, second.y -. first.y)
+let distance2d = (first: point, second: point) =>
+  Math.hypot(second.x -. first.x, second.y -. first.y)
 
 type cardinal = string
 type compass8 = string
@@ -98,13 +92,6 @@ let directions16: directions<compass16> = [
   "NW",
   "NNW",
 ]
-
-type coordinatePredicate = option<logCoordinate> => bool
-let hasCoordinate: coordinatePredicate = coordinate =>
-  switch coordinate {
-  | None | Some(Blank("")) => false
-  | _ => true
-  }
 
 type cardinalPredicate = compass8 => bool
 let isCardinal: cardinalPredicate = direction => cardinals->Array.includes(direction)

@@ -99,16 +99,12 @@ let snakingDebuff_updateState = ({event, state}: context) => {
   snakingDebuff: Null.make(event.effectId == "136E" ? Fight.Fire : Fight.Water),
 }
 let snakingDebuff_postRun = ({event}: context): decision<state> => {
-  alerts: [
-    authoredAlert(event.effectId == "136E" ? "redTarget" : "blueTarget", ~options={severity: Info}),
-  ],
+  alerts: [authoredAlert(event.effectId == "136E" ? "redTarget" : "blueTarget", ~options=info)],
 }
 let snakingDebuffCleanup_updateState = ({state}: context) => {...state, snakingDebuff: Null.null}
 // The final-phase debuffs announce assignments. 136E and 136F control targeting filters.
 let xtremeSnakingDebuff_postRun = ({event}: context): decision<state> => {
-  alerts: [
-    authoredAlert(event.effectId == "12DB" ? "redDebuff" : "blueDebuff", ~options={severity: Info}),
-  ],
+  alerts: [authoredAlert(event.effectId == "12DB" ? "redDebuff" : "blueDebuff", ~options=info)],
 }
 let deepVarial_postRun = ({event}: context): decision<state> => {
   let values = dict{

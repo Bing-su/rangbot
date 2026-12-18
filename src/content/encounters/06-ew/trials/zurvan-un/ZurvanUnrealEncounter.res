@@ -17,7 +17,6 @@ type diveContext = {state: state, world: targetWorld, event: Responses.target}
 let boss = "Zurvan"
 let cast = castFrom(boss)
 let diveStack = Responses.responses.stack(None)
-let info = {severity: Info}
 let emptySeal: seal = {buddy: Null.null, element: Null.null}
 let openingCutters = [64, 105, 219, 280]
 let laterCutters = [
@@ -79,7 +78,7 @@ let metalCutter = (id, cutters, suppressMs) => {
 let waveWarning = context => {
   let target = classifyTarget(context)
   let alert = switch (target.relation, target.name) {
-  | (Self, _) => authoredAlert("waveCannonTarget", ~options={severity: Alarm})
+  | (Self, _) => authoredAlert("waveCannonTarget", ~options=alarm)
   | (Other, Some(name)) => authoredAlert("avoidWaveCannon", ~options={values: dict{"target": name}})
   | _ => authoredAlert("waveCannon")
   }
@@ -202,7 +201,7 @@ let encounter = define({
     onCast(
       "southern-cross-bait",
       {abilityId: One("8565"), source: boss},
-      callout("baitSouthernCross", ~options={severity: Alarm}),
+      callout("baitSouthernCross", ~options=alarm),
       ~suppressMs=1000.0,
     ),
     onCast(

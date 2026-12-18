@@ -4,7 +4,6 @@ type state = Fight.state
 type context = Fight.context
 let boss = Fight.boss
 let initialState = Fight.initialState
-let info = {severity: Info}
 
 let rememberTint = ({event, state}: context) => {
   ...state,
@@ -69,12 +68,12 @@ let rules =
     onCast(
       "single-style",
       {abilityId: One("9A3D"), source: boss},
-      callout("arrows", ~options={severity: Info}),
+      callout("arrows", ~options=info),
     ),
     onCast(
       "twister",
       {abilityId: One("A69D"), source: boss},
-      callout("moveAway", ~options={severity: Info}),
+      callout("moveAway", ~options=info),
       ~suppressMs=1000.0,
     ),
     bindEffect({
@@ -96,7 +95,7 @@ let rules =
     onGainsEffect(
       "heating-up-early",
       {effectId: One("1166")},
-      callout("defamationLater", ~options={severity: Info}),
+      callout("defamationLater", ~options=info),
       ~condition=heatingEarly,
     ),
     EffectReminder.personal(

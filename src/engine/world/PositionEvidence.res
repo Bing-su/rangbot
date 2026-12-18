@@ -128,9 +128,12 @@ let sample = (view, reference, options, query) =>
 
 type actorsForPosition = array<Null.t<reference>>
 
-let missingPositionRequest = (view, references: actorsForPosition, evidence, timing): option<
-  request,
-> => {
+let missingPositionRequest = (
+  view,
+  references: actorsForPosition,
+  evidence,
+  timing: timing,
+): option<request> => {
   let missing = Set.make()
   let valid = references->Array.every(reference => {
     switch reference->Null.toOption {

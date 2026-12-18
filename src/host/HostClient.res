@@ -50,7 +50,7 @@ external receivedProbe: receivedProbe => probe = "%identity"
 type bridge = HostCodecs.bridge
 type event
 type timer
-type buffer = Js.TypedArray2.ArrayBuffer.t
+type buffer = ArrayBuffer.t
 type sharedBuffer = buffer
 type receiveShared = (surface, sharedBuffer) => unit
 type nativePost

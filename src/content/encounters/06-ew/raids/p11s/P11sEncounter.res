@@ -1,8 +1,6 @@
 open EncounterDefinition
 open! P11sState
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
 let firstMarker = Int.toFloat(0x01db)
 let directionByPattern = Map.fromArray([
   ("001", "NW"),
@@ -12,11 +10,10 @@ let directionByPattern = Map.fromArray([
   ("101", "W"),
   ("110", "SE"),
 ])
-let info = {severity: Info}
 let unknownOffset = ({state}: context) => state.offset->Null.toOption->Option.isNone
 let rememberOffset = ({state, event}: context) => {
   ...state,
-  offset: Null.make(parseInt(event.markerId, 16) -. firstMarker),
+  offset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. firstMarker),
 }
 let dike = ({event, state, world, nowMs}: context): decision<state> => {
   let isYou = world.player.matches(event.targetId)
@@ -30,7 +27,7 @@ let dike = ({event, state, world, nowMs}: context): decision<state> => {
       } else if world.player.isRole("tank") {
         authoredAlert("tankBusterAndSwap")
       } else {
-        authoredAlert("global.tankBusterOnYou", ~options={severity: Alarm})
+        authoredAlert("global.tankBusterOnYou", ~options=alarm)
       }
       {state: {...state, dike: Null.make({...first, called: true})}, alerts: [alert]}
     }
@@ -59,7 +56,7 @@ let upheldAdd = ({state, event, world}: context): decision<state> => {
     state.upheld->Array.find(entry => world.actor(entry.sourceId).matches(event.sourceId))
   let alert = switch tether {
   | Some(tether) if world.player.matches(tether.targetId) =>
-    authoredAlert("tankTether", ~options={severity: Alarm})
+    authoredAlert("tankTether", ~options=alarm)
   | Some(tether) => authoredAlert("partyStackNamed", ~options={values: dict{"player": tether.name}})
   | None => authoredAlert("partyStack")
   }
@@ -143,7 +140,8 @@ let warnDivisiveFollowup = ({state}: context): decision<state> =>
   }
 
 let warnLightstream = ({state, event, world}: context): decision<state> => {
-  let marker = parseInt(event.markerId, 16) -. state.offset->Null.toOption->Option.getOr(0.0)
+  let marker =
+    Float.parseInt(event.markerId, ~radix=16) -. state.offset->Null.toOption->Option.getOr(0.0)
   switch world.actor(event.targetId).id {
   | Some(id) if marker == Int.toFloat(0x009c) || marker == Int.toFloat(0x009d) =>
     let cylinders = Dict.copy(state.cylinders)
@@ -187,7 +185,7 @@ let rules =
     onCast(
       "eunomia",
       {abilityId: One("822B"), source: boss},
-      callout("global.bleedAoe", ~options={severity: Info}),
+      callout("global.bleedAoe", ~options=info),
     ),
     bindAbility({
       id: "dike",
@@ -229,7 +227,7 @@ let rules =
     onActionExecution(
       "upheld-add-followup",
       {abilityId: One("8221")},
-      callout("donut", ~options={severity: Info}),
+      callout("donut", ~options=info),
       ~suppressMs=5000.0,
     ),
     onActionExecution(

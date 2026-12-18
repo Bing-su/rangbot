@@ -42,8 +42,6 @@ let tripleThrust: abilitySourceMatch = {
   abilityId: One("89B7"),
   sources: Many(["Ser Ignasse", "Ser Paulecrain", "Ser Vellguine"]),
 }
-let info = {severity: Info}
-let alarm = {severity: Alarm}
 let cues = ThordanCueEvents.cues
 let opposite = direction => rotate8(direction, 4.0)
 

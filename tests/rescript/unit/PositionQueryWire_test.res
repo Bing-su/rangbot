@@ -5,7 +5,6 @@ let request = PositionQuery.request
 let equal = LogTest.equal
 let accepts = (schema, fixture) => Schema.safeParse(schema, fixture).data->Option.isSome
 @val external nan: float = "NaN"
-@val external infinity: float = "Infinity"
 
 Vitest.verify("requires a measurement time for an empty discovery", () => {
   equal(
@@ -111,7 +110,13 @@ let reply = heading =>
 )
 
 let wire = Replay.raw
-[wire(Null.null), wire("0"), wire(nan), wire(infinity), wire(-.infinity)]->Array.forEach(heading =>
+[
+  wire(Null.null),
+  wire("0"),
+  wire(nan),
+  wire(Float.Constants.positiveInfinity),
+  wire(Float.Constants.negativeInfinity),
+]->Array.forEach(heading =>
   Vitest.verify(
     `rejects malformed heading ${EncounterDriver.text(heading)} at the input boundary`,
     () => equal(accepts(schema, reply(heading)), false),

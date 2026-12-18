@@ -438,7 +438,13 @@ let babilRows: array<sourceBounds> = [
   ("anima/opening", 2009800.0, 2082600.0, 2000000.0, [2082500.0]),
   ("anima/imperatum", 2082500.0, 2205800.0, 2082500.0, [2082500.0]),
   ("anima/return", 2216200.0, 2249800.0, 2205800.0, []),
-  ("anima/rotation", 2249800.0, infinity, 2249800.0, [2249800.0, 2368600.0]),
+  (
+    "anima/rotation",
+    2249800.0,
+    Float.Constants.positiveInfinity,
+    2249800.0,
+    [2249800.0, 2368600.0],
+  ),
 ]
 let vanaspatiRows: array<sourceBounds> = [
   ("snatcher/opening", 7100.0, 72100.0, 0.0, []),
@@ -446,7 +452,13 @@ let vanaspatiRows: array<sourceBounds> = [
   ("wrecker/opening", 1006200.0, 1080700.0, 1000000.0, []),
   ("wrecker/rotation", 1080700.0, 2000000.0, 1080700.0, [1080700.0, 1162400.0]),
   ("svarbhanu/opening", 2005100.0, 2136200.0, 2000000.0, []),
-  ("svarbhanu/rotation", 2136200.0, infinity, 2136200.0, [2136200.0, 2187700.0]),
+  (
+    "svarbhanu/rotation",
+    2136200.0,
+    Float.Constants.positiveInfinity,
+    2136200.0,
+    [2136200.0, 2187700.0],
+  ),
 ]
 (
   [

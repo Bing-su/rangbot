@@ -9,12 +9,6 @@ type sample = {
 
 type state = {scene: SummerfordScenario.scene, mode: mode, sample: sample}
 
-@val @scope("Math")
-external round: float => float = "round"
-
-@val @scope("Math")
-external floor: float => float = "floor"
-
 let initial = {
   scene: SummerfordScenario.Automatic,
   mode: Ready,
@@ -37,7 +31,7 @@ let advance = (state, now) => {
     state.mode == Playing
       ? min(
           SummerfordScenario.durationMs,
-          state.sample.elapsedMs +. round(now -. state.sample.sampledAtMs),
+          state.sample.elapsedMs +. Math.round(now -. state.sample.sampledAtMs),
         )
       : state.sample.elapsedMs
   let mode =
@@ -79,8 +73,8 @@ let stageKey = elapsedMs =>
   }
 
 let formatClock = milliseconds => {
-  let seconds = floor(milliseconds /. 1000.0)
-  let minutes = floor(seconds /. 60.0)
+  let seconds = Math.floor(milliseconds /. 1000.0)
+  let minutes = Math.floor(seconds /. 60.0)
   let pad = value => value->Float.toString->String.padStart(2, "0")
   pad(minutes) ++ ":" ++ pad(seconds -. minutes *. 60.0)
 }

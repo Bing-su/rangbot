@@ -18,11 +18,9 @@ external bindMapLocation: decisionRule<
   Data.mapContext,
   Data.state,
 > => trigger = "%identity"
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let boss = Data.boss
 let cast = castFrom(boss)
-let info = {severity: Info}
 let markerAnchor = Int.toFloat(0x156)
 let dualfireMarker = Int.toFloat(0xe6)
 let firstClaw = Int.toFloat(0x4f)
@@ -106,7 +104,7 @@ let brandImpact = ({state}: Data.context): decision<Data.state> => {
 }
 
 let observeMarker = ({state, event, world}: markerContext): decision<Data.state> => {
-  let raw = parseInt(event.markerId, 16)
+  let raw = Float.parseInt(event.markerId, ~radix=16)
   switch state.markerOffset->Null.toOption {
   | None => {state: {...state, markerOffset: Null.make(raw -. markerAnchor)}}
   | Some(offset) if world.player.matches(event.targetId) =>

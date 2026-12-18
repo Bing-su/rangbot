@@ -327,9 +327,9 @@ check("jeuno-first-walk", "does not infer Shadow Lord progress from another acto
 })
 
 [
-  (Driver.text(CompassGeometry.pi), "N"),
+  (Driver.text(Math.Constants.pi), "N"),
   ("0", "S"),
-  (Driver.text(-.CompassGeometry.pi /. 2.0), "W"),
+  (Driver.text(-.Math.Constants.pi /. 2.0), "W"),
 ]->Array.forEach(((heading, direction)) =>
   check(
     "jeuno-first-walk",

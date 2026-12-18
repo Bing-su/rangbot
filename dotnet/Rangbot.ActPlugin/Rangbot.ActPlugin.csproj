@@ -3,7 +3,6 @@
   <Import Project="../Rangbot.Host/HostRuntime.props" />
   <PropertyGroup>
     <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);tests/**;build/**</DefaultItemExcludesInProjectFolder>
-    <RangbotWebRoot Condition="'$(RangbotWebRoot)' == ''">$(MSBuildProjectDirectory)/../../dist</RangbotWebRoot>
     <ILRepackVersion>2.0.48</ILRepackVersion>
     <ILRepackExclusions>$(MSBuildProjectDirectory)/build/ILRepack.exclude</ILRepackExclusions>
     <MetadataVersion>10.0.14</MetadataVersion>
@@ -15,7 +14,6 @@
     <PackageDownload Include="System.Reflection.Metadata" Version="[$(MetadataVersion)]" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
-    <Content Include="$(RangbotWebRoot)/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <UsingTask TaskName="CheckActAssembly" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
@@ -58,8 +56,5 @@
       <_DebugSymbolsIntermediatePath Include="$(IntermediateOutputPath)merged/$(TargetName).pdb" />
       <FileWrites Include="@(IntermediateAssembly);@(_DebugSymbolsIntermediatePath)" />
     </ItemGroup>
-  </Target>
-  <Target Name="RequireWebApp" BeforeTargets="PrepareForBuild" Condition="!Exists('$(RangbotWebRoot)/index.html')">
-    <Error Text="Build the web app with bun run build before building the ACT plugin." />
   </Target>
 </Project>

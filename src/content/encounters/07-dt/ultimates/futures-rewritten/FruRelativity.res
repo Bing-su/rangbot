@@ -167,7 +167,7 @@ let relativityDebuffs_postRun = ({event, state, world}: context): option<Rules.d
       }
       Some({
         state: next,
-        alerts: [authoredAlert(key, ~options={...Rules.info, durationMs: 8000.0, values})],
+        alerts: [authoredAlert(key, ~options={...info, durationMs: 8000.0, values})],
       })
     | _ => Some({state: next})
     }

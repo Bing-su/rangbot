@@ -9,7 +9,7 @@ let warnSpread = ({state, event}: context): decision<state> =>
     {diagnostic: InsufficientEvidence}
   } else {
     let fieldHits = event.abilityId == "90FE" ? 1 : state.fieldHits + 1
-    let alerts = fieldHits == 3 ? [authoredAlert("global.spread", ~options={severity: Info})] : []
+    let alerts = fieldHits == 3 ? [authoredAlert("global.spread", ~options=info)] : []
     {state: {...state, fieldHits}, alerts}
   }
 
@@ -62,7 +62,7 @@ let rules = [
   onActionExecution(
     "fulminous-field",
     {abilityId: One("98D3"), source: "Wicked Thunder"},
-    callout("fieldDodge", ~options={severity: Info}),
+    callout("fieldDodge", ~options=info),
   ),
   bindExecution({
     id: "field-spread",

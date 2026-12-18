@@ -27,7 +27,7 @@ let encounter = casts(
       eventKind: AddedCombatant,
       match: {npcNameId: One("13622")},
       suppressMs: Fixed(1000.0),
-      alert: authoredAlert("killAdds", ~options={severity: Info}),
+      alert: authoredAlert("killAdds", ~options=info),
     }),
     onCast(
       "sparking-fissure-big",

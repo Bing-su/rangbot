@@ -26,14 +26,14 @@ let encounter = define({
     onCast(
       "wallop-small",
       {abilityId: One("8E7F"), source: ivy},
-      callout("avoidSmallIvy", ~options={severity: Info}),
+      callout("avoidSmallIvy", ~options=info),
       ~delayMs=Fixed(2000.0),
       ~suppressMs=1000.0,
     ),
     onCast(
       "wallop-large",
       {abilityId: One("8E82"), source: ivy},
-      callout("avoidLargeIvy", ~options={severity: Info}),
+      callout("avoidLargeIvy", ~options=info),
       ~delayMs=Fixed(2000.0),
       ~suppressMs=1000.0,
     ),
@@ -41,7 +41,7 @@ let encounter = define({
     onHeadMarker(
       "flagrant-spread",
       One("008B"),
-      callout("moveAway", ~options={severity: Info}),
+      callout("moveAway", ~options=info),
       ~condition=isTarget,
     ),
     onCast("blade", {abilityId: Many(["8DFB", "8E04"]), source: apollyon}, tankBuster()),
@@ -66,19 +66,19 @@ let encounter = define({
     onActionExecution(
       "windwhistle-first",
       {abilityId: One("8E07"), source: apollyon},
-      callout("avoidWhirlwindLines", ~options={severity: Info}),
+      callout("avoidWhirlwindLines", ~options=info),
       ~delayMs=7000.0,
     ),
     onActionExecution(
       "windwhistle-second",
       {abilityId: One("8E07"), source: apollyon},
-      callout("avoidWhirlwindLines", ~options={severity: Info}),
+      callout("avoidWhirlwindLines", ~options=info),
       ~delayMs=15000.0,
     ),
     onActionExecution(
       "windwhistle-third",
       {abilityId: One("8E07"), source: apollyon},
-      callout("avoidWhirlwindLines", ~options={severity: Info}),
+      callout("avoidWhirlwindLines", ~options=info),
       ~delayMs=23000.0,
     ),
   ],

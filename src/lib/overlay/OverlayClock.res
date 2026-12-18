@@ -1,18 +1,15 @@
-@scope("Math") @val external ceil: float => float = "ceil"
-@scope("Math") @val external round: float => float = "round"
-
 let imminentMs = 10_000.0
 
 type countdown = {value: float, decimals: int, delay: float}
 
 let countdownStep = (remaining, imminentPrecision, relative) => {
   if !relative && imminentPrecision && remaining >= imminentMs {
-    let value = ceil(remaining /. 1000.0)
+    let value = Math.ceil(remaining /. 1000.0)
     // The precision changes on the next millisecond at exactly ten seconds.
     let delay = remaining == imminentMs ? 1.0 : remaining -. (value -. 1.0) *. 1000.0
     {decimals: 0, value, delay}
   } else {
-    let tenths = round(remaining /. 100.0)
+    let tenths = Math.round(remaining /. 100.0)
     {decimals: 1, value: tenths /. 10.0, delay: max(1.0, remaining -. tenths *. 100.0 +. 51.0)}
   }
 }

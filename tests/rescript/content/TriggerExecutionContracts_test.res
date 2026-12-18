@@ -33,7 +33,6 @@ external frame: SessionTimelineCues.frame => TimelineState.frame = "%identity"
 @new external date: float => Date.t = "Date"
 @val external text: 'value => string = "String"
 @val @scope("Number") external nan: float = "NaN"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("Number") external maximum: float = "MAX_SAFE_INTEGER"
 @send external throws: (Vitest.matcher, string) => unit = "toThrow"
 @send external throwsPattern: (Vitest.matcher, RegExp.t) => unit = "toThrow"
@@ -401,7 +400,13 @@ test("copies and deeply freezes structured captures before scheduling", () => {
   equal(point.x, 9)
 })
 
-[raw(None), raw(nan), raw(infinity), raw(() => 1), raw(date(0.0))]->Array.forEach(value =>
+[
+  raw(None),
+  raw(nan),
+  raw(Float.Constants.positiveInfinity),
+  raw(() => 1),
+  raw(date(0.0)),
+]->Array.forEach(value =>
   test("rejects non-JSON nested captures before committing receipt state: " ++ text(value), () => {
     let snapshot = forChat(
       "snapshot",
@@ -720,7 +725,7 @@ test("rejects match table keys that become identical after normalization", () =>
   )->throws("Duplicate abilityId in matchTable: A001")
 })
 
-[-1.0, 0.5, nan, infinity, maximum]->Array.forEach(delayMs =>
+[-1.0, 0.5, nan, Float.Constants.positiveInfinity, maximum]->Array.forEach(delayMs =>
   test(
     "rejects a dynamic delay of " ++ text(delayMs) ++ " without committing pre-run changes",
     () => {

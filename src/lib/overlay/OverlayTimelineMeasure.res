@@ -5,8 +5,6 @@ type context = WrapText.context
 
 @get external font: context => string = "font"
 @set external selectFont: (context, string) => unit = "font"
-@val @scope("Math") external ceil: float => float = "ceil"
-@val @scope("Math") external maximum: (float, float) => float = "max"
 
 type groups = Map.t<string, Choice.choice>
 type geometry = {
@@ -29,7 +27,8 @@ let choiceCache = createCache()
 let eventLabelStart = (entry: OverlayRows.row, hasIcons) =>
   12.0 +. (hasIcons ? 23.0 : 0.0) +. (Option.isNone(entry.group) ? 0.0 : 8.0)
 
-let eventFontSize = frame => frame.OverlayFrame.timelineDensity == Compact ? 13 : 14
+let eventFontSize = (frame: OverlayFrame.t) =>
+  frame.OverlayFrame.timelineDensity == Compact ? 13 : 14
 
 let hasCountdown = (entry: OverlayRows.row) =>
   Option.isSome(entry.remainingMs) || entry.remaining != ""
@@ -48,7 +47,7 @@ let timeColumnWidth = (context, frame, entry: OverlayRows.row) =>
       selectFont(context, "700 " ++ size ++ "px " ++ OverlayTheme.numberFont)
       let width = WrapText.measure(context, OverlayCountdown.countdown(frame, entry)).width
       selectFont(context, previous)
-      maximum(84.0, ceil(width) +. 20.0)
+      Math.max(84.0, Math.ceil(width) +. 20.0)
     }
   }
 
@@ -71,7 +70,7 @@ let measureChoiceText = (context, frame, width, hasIcons, stride): measurement =
     | Some(label) => label
     | None =>
       selectFont(context, marker ? "12px " ++ OverlayTheme.font : labelFont)
-      let label = {minimumWidth: ceil(WrapText.measure(context, entry.label).width) +. padding}
+      let label = {minimumWidth: Math.ceil(WrapText.measure(context, entry.label).width) +. padding}
 
       // Bound measurements kept across snapshots during long sessions.
       if cache->Map.size == 20_000 {
@@ -112,7 +111,7 @@ let measureChoiceText = (context, frame, width, hasIcons, stride): measurement =
   {metrics, stackedLabel}
 }
 
-let measureChoices = (context, frame, width, hasIcons) => {
+let measureChoices = (context, frame: OverlayFrame.t, width, hasIcons) => {
   let stride = frame.OverlayFrame.timelineDensity == Compact ? 24.0 : 28.0
   let language = frame.OverlayFrame.language
   let decimals = frame.OverlayFrame.timelineOptions->Option.getOr(TimelinePreferences.defaults)

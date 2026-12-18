@@ -27,9 +27,7 @@ let driver = (~job=24.0, ()) => {
       let run = driver()
       run.log(
         100.0,
-        `271 10F:40000010:${Driver.text(-.CompassGeometry.pi /. 2.0)}:00:00:100:${Driver.text(
-            y,
-          )}:0`,
+        `271 10F:40000010:${Driver.text(-.Math.Constants.pi /. 2.0)}:00:00:100:${Driver.text(y)}:0`,
       )->ignore
       run.log(100.0, "273 111:40000010:0197:11D1:0:0:0")->ignore
       run.log(100.0, "273 111:40000011:0197:11D1:0:0:0")->ignore
@@ -133,17 +131,17 @@ check(
         "id": "40000010",
         "x": 100.0,
         "y": 106.0,
-        "headings": [-.CompassGeometry.pi /. 2.0, CompassGeometry.pi /. 2.0],
+        "headings": [-.Math.Constants.pi /. 2.0, Math.Constants.pi /. 2.0],
       },
-      {"id": "40000011", "x": 106.0, "y": 100.0, "headings": [CompassGeometry.pi, 0.0]},
+      {"id": "40000011", "x": 106.0, "y": 100.0, "headings": [Math.Constants.pi, 0.0]},
       {
         "id": "40000012",
         "x": 100.0,
         "y": 112.0,
-        "headings": [CompassGeometry.pi /. 2.0, -.CompassGeometry.pi /. 2.0],
+        "headings": [Math.Constants.pi /. 2.0, -.Math.Constants.pi /. 2.0],
       },
-      {"id": "40000013", "x": 112.0, "y": 100.0, "headings": [0.0, CompassGeometry.pi]},
-      {"id": "40000014", "x": 88.0, "y": 100.0, "headings": [CompassGeometry.pi, 0.0]},
+      {"id": "40000013", "x": 112.0, "y": 100.0, "headings": [0.0, Math.Constants.pi]},
+      {"id": "40000014", "x": 88.0, "y": 100.0, "headings": [Math.Constants.pi, 0.0]},
     ]
     [
       {

@@ -29,7 +29,7 @@ let positions = dict{
   "up/left": {clockwise: ("SW", "E"), filipino: ("NW", "N", "Inside")},
 }
 let pairCallout = (first, second, strategy) => {
-  let options = {...Rules.info, durationMs: 7000.0}
+  let options = {...info, durationMs: 7000.0}
   let firstKey = arrowKey(first)
   let secondKey = arrowKey(second)
   switch (positions->Dict.get(firstKey ++ "/" ++ secondKey), strategy) {

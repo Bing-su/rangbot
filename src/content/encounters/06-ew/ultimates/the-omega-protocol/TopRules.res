@@ -1,7 +1,6 @@
 open EncounterDefinition
 
 type decision = EncounterDefinition.decision<TopState.state>
-let info: calloutOptions = {severity: Info}
 let alert = (key): decision => {alerts: [authoredAlert(key)]}
 let infoAlert = (key): decision => {alerts: [authoredAlert(key, ~options=info)]}
 let alerts = (alerts): decision => {alerts: alerts}

@@ -4,11 +4,6 @@ module Rows = OverlayRows
 type geometry = OverlayTimelineMeasure.geometry
 type frame = OverlayPreview.frame
 
-@val @scope("Math") external minimum: (float, float) => float = "min"
-@val @scope("Math") external maximum: (float, float) => float = "max"
-@val @scope("Math") external floor: float => float = "floor"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-
 let pastRowHeight = 18.0
 let nowLineHeight = 18.0
 let nowThreshold = 220.0
@@ -94,7 +89,7 @@ let beginLayout = (hasTitle, top, limit, priorityHeight, choiceHeight) => {
 
 let appendChoice = (layout: layout, group: Choice.choice, metrics, allocation) => {
   layout.choiceHeight = layout.choiceHeight -. group.firstActionsHeight
-  let space = maximum(0.0, layout.contentLimit -. layout.top -. layout.priorityHeight)
+  let space = Math.max(0.0, layout.contentLimit -. layout.top -. layout.priorityHeight)
   // Reserve first actions for later groups before spending spare height on deeper rows.
   let available = allocation->Option.getOr(space -. layout.choiceHeight)
   let choice = Choice.timelineChoiceLayout(group, layout.top, available, metrics)
@@ -234,7 +229,7 @@ let reserveHeader = (
   let hasTitle = frame.OverlayFrame.title->Option.isSome
   let first = order.priority->Array.get(0)
   let firstHeight = first->Option.mapOr(0.0, entry => priorityRowHeight(entry, 0, stride))
-  let headerBottom = hasTitle ? maximum(38.0, minimum(44.0, limit -. firstHeight)) : 6.0
+  let headerBottom = hasTitle ? Math.max(38.0, Math.min(44.0, limit -. firstHeight)) : 6.0
   let (reservations, height) = reservePriorityRows(order.priority, stride, limit -. headerBottom)
   let history =
     frame.OverlayFrame.timelineOptions
@@ -274,7 +269,7 @@ let reserveHeader = (
         firstActionsHeight,
       )
       let placed = placeRows(layout, geometry, order, reserved)
-      maximum(height, placed.top -. headerBottom)
+      Math.max(height, placed.top -. headerBottom)
     } else {
       height
     }
@@ -282,9 +277,9 @@ let reserveHeader = (
     if afterNow < protectedHeight {
       base
     } else {
-      let reserved = maximum(protectedHeight, height +. firstActionsHeight)
-      let slots = floor((afterNow -. reserved) /. pastRowHeight)
-      let pastSlots = maximum(0.0, minimum(history, slots))
+      let reserved = Math.max(protectedHeight, height +. firstActionsHeight)
+      let slots = Math.floor((afterNow -. reserved) /. pastRowHeight)
+      let pastSlots = Math.max(0.0, Math.min(history, slots))
       {
         ...base,
         showNow: true,
@@ -371,11 +366,11 @@ let containsIcon = entry =>
     options->Array.some(option => option.actions->Array.some(row => Option.isSome(row.icon)))
   }
 
-let timelineViewport = (canvas, frame): timelineViewport => {
+let timelineViewport = (canvas, frame: OverlayFrame.t): timelineViewport => {
   let scale = frame.OverlayFrame.scale /. 100.0
   let size = frame.OverlayFrame.surfaceSizes.timeline
   let width = size.width /. scale
-  let maximumHeight = minimum(
+  let maximumHeight = Math.min(
     frame.OverlayFrame.maximumHeight->Option.getOr(1600.0 /. scale),
     size.height /. scale,
   )
@@ -393,7 +388,7 @@ let timelineViewport = (canvas, frame): timelineViewport => {
   | None => {
       rows: [],
       entries: [],
-      until: infinity,
+      until: Float.Constants.positiveInfinity,
       minimumTop: 0.0,
       hasIcons: false,
       headerBottom: 0.0,

@@ -2,7 +2,7 @@ open TyrantSavageFixture
 open R11sWeapons
 let weapons: array<R11sState.weapon> = [
   {id: "40000010", kind: R11sState.HealerGroups, x: 100.0, y: 80.0, heading: 0.0},
-  {id: "40000011", kind: Stack, x: 120.0, y: 100.0, heading: CompassGeometry.pi /. 4.0},
+  {id: "40000011", kind: Stack, x: 120.0, y: 100.0, heading: Math.Constants.pi /. 4.0},
   {id: "40000012", kind: Protean, x: 80.0, y: 100.0, heading: 0.0},
 ]
 let params = ["11D1", "11D2", "11D3"]
@@ -90,10 +90,7 @@ check("r11s-weapons", "does not count a differently cased signal as a second wea
   test.tick(210.0)->ignore
   test.log(220.0, control("4000001a", "11D1"))->ignore
   test.tick(320.0)->ignore
-  test.log(
-    330.0,
-    position("4000001B", 120.0, 100.0, ~heading=CompassGeometry.pi /. 4.0, ()),
-  )->ignore
+  test.log(330.0, position("4000001B", 120.0, 100.0, ~heading=Math.Constants.pi /. 4.0, ()))->ignore
   test.log(340.0, control("4000001B", "11D2"))->ignore
   equal(test.tick(440.0).alerts, [])
   test.log(450.0, position("4000001C", 80.0, 100.0, ~heading=0.0, ()))->ignore

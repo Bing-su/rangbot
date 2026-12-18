@@ -21,7 +21,7 @@ let encounter = define({
       condition: isEffectTarget,
       postRun: ({event}: targetedEffectContext) => {
         let key = event.durationMs > 15000.0 ? "longParasite" : "shortParasite"
-        {alerts: [authoredAlert(key, ~options={severity: Info})]}
+        {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
     EffectReminder.personal(
@@ -36,7 +36,7 @@ let encounter = define({
       match: {markerId: Many(["00A7", "00A8"])},
       postRun: ({event}: rotationContext) => {
         let key = event.markerId == "00A7" ? "rotateLeft" : "rotateRight"
-        {alerts: [authoredAlert(key, ~options={severity: Info})]}
+        {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
     onHeadMarker("dark-ashes", One("0065"), spread(), ~condition=isTarget),

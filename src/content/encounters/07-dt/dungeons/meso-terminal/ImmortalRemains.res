@@ -16,8 +16,8 @@ let preservedTerrors = Query.npc({bnpcId: 18624.0, maxAgeMs: 1000.0, timeoutMs: 
 let northTerrorSide = positions => {
   let sides = Set.make()
   positions->Array.forEach(({x, y}: Query.sample) => {
-    let absX = Compass.round(Compass.absolute(x))
-    let row = Compass.round(y)
+    let absX = Math.round(Math.abs(x))
+    let row = Math.round(y)
     if (absX == 10.0 && row == -13.0) || (absX == 17.0 && row == -12.0) {
       sides->Set.add(x < 0.0 ? "W" : "E")
     }

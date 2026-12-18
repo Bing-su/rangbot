@@ -53,7 +53,8 @@ let initialState = () => {
   uncertainImpact: false,
 }
 
-let inCombat = context => ObservedCombat.observedInCombat(context.world.combatState(None))
+let inCombat = (context: context<'event>) =>
+  ObservedCombat.observedInCombat(context.world.combatState(None))
 
 let startTrace = ({event}: context<castEvent>) => {
   let opening = event.abilityId == "68FA" ? Out : In
@@ -165,7 +166,7 @@ let advanceSequence = (context: context<actionEvent>): decision<state> => {
     let uncertainImpact = (index > 0 || state.uncertainImpact) && remaining->Array.some(matches)
     let alerts = switch remaining->Array.get(0) {
     | Some(next) if !uncertainImpact && inCombat(context) => [
-        authoredAlert(directionKey(next.direction), ~options={severity: Info}),
+        authoredAlert(directionKey(next.direction), ~options=info),
       ]
     | _ => []
     }

@@ -81,7 +81,7 @@ let measureAlert = (context, text, iconWidth, width, lineHeight) => {
   }
 }
 
-let loadGraphic = (instruction, frame) => {
+let loadGraphic = (instruction, frame: OverlayFrame.t) => {
   let ratio = Math.max(DrawInstruction.pixelScale(None), frame.OverlayFrame.scale /. 100.0)
   let cache = switch graphicCache->WeakMap.get(instruction) {
   | Some(cache) => cache
@@ -241,7 +241,7 @@ let compactAlert = (alert, measure, width, height, allowTruncation) => {
   }
 }
 
-let minimumAlertHeight = (alert, measure, width, available) => {
+let minimumAlertHeight = (alert: prepared, measure, width, available) => {
   let text = measureAlert(measure, alert.text, 0.0, width, compactLineHeight).height
   let minimum = Math.min(alert.textHeight, text)
   switch alert.countdown {
@@ -384,7 +384,7 @@ let paintAlert = (context, row: row, width) => {
   }
 }
 
-let drawAlerts = async (canvas, frame, loadIcon: Canvas.iconLoader) => {
+let drawAlerts = async (canvas, frame: OverlayFrame.t, loadIcon: Canvas.iconLoader) => {
   let scale = frame.OverlayFrame.scale /. 100.0
   let size = frame.OverlayFrame.surfaceSizes.alerts
   let width = size.width /. scale

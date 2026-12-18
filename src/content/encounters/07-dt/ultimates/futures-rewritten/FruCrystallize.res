@@ -152,7 +152,7 @@ let crystallizeInitialDebuff_postRun = ({state, world}: context) => {
   | None => ("ctDebuff", dict{"role": role})
   | Some(partner) => ("ctDebuffPartner", dict{"role": role, "partner": partner})
   }
-  Rules.alerts([authoredAlert(key, ~options={...Rules.info, durationMs: 8000.0, values})])
+  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 8000.0, values})])
 }
 let crystallizeHourglass_postRun = ({event, state, world, context}: context) =>
   positionDir(event.x, event.y)->Option.map(direction => {
@@ -168,7 +168,7 @@ let crystallizePurpleHourglass_postRun = ({event, state, world, context}: contex
   observeStart(world, state, {...state.crystallize, purple}, context.options.ct)
 }
 let crystallizeCleanse_postRun = ({state, world, context}: context) => {
-  let appearance = {...Rules.info, durationMs: 8000.0}
+  let appearance = {...info, durationMs: 8000.0}
   switch localRole(world, state.crystallize) {
   | None => None
   | Some(RedIce | RedWind) =>

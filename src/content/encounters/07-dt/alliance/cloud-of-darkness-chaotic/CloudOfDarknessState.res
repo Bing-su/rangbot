@@ -30,7 +30,6 @@ let initialState = () => {
 }
 
 let boss = "Cloud of Darkness"
-let info: EncounterDefinition.calloutOptions = {severity: Info}
 
 let embraceKey = (value: embrace) => (value :> string)
 let followupKey = (value: followup) => (value :> string)

@@ -23,7 +23,6 @@ let frameworkerCast = castFrom("Frameworker")
 let cheese = "The Big Cheese"
 let cheeseCast = castFrom(cheese)
 let colors = Many(["ACB", "ACC"])
-let info = {severity: Info}
 let syncGraceMs = 2500.0
 // Mixed Feelings follows Lines of Fire by 9.0–9.2s.
 let preparedColorLifetimeMs = 9200.0 +. syncGraceMs
@@ -35,7 +34,7 @@ let delayedPreparationEndMs = 39700.0 +. syncGraceMs
 
 let initialState = (): state => {firstMixUntilMs: 0.0, color: Null.null, pendingMixUntilMs: 0.0}
 
-let freshColor = (color, nowMs, finish) =>
+let freshColor = (color: color, nowMs, finish) =>
   nowMs < color.expiresAtMs &&
     color.preparedUntilMs->Null.mapOr(
       finish < color.gainedAtMs +. unpreparedColorLifetimeMs,

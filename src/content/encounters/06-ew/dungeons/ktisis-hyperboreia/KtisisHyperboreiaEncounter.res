@@ -113,7 +113,7 @@ let encounter = define({
     onActionExecution(
       "cosmic-kiss",
       {abilityId: One("6523"), source: "Meteor"},
-      callout("unbrokenMeteor", ~options={severity: Info}),
+      callout("unbrokenMeteor", ~options=info),
       ~suppressMs=5000.0,
     ),
   ],

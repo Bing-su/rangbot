@@ -15,14 +15,14 @@ type headingPoint = {x: float, y: float, heading: float}
 type destination = {ring: batRing, direction: string}
 
 let batDestination = (point: headingPoint): option<destination> => {
-  let distance = Compass.hypot(point.x -. 100.0, point.y -. 100.0)
+  let distance = Math.hypot(point.x -. 100.0, point.y -. 100.0)
   if distance >= 16.0 {
     None
   } else {
     let ring: batRing = distance < 8.0 ? Inner : Middle
-    let angle = Compass.atan2(point.x -. 100.0, point.y -. 100.0)
+    let angle = Math.atan2(~y=point.x -. 100.0, ~x=point.y -. 100.0)
     // Project heading onto the clockwise tangent so +pi and -pi agree.
-    let tangent = angle -. Compass.pi /. 2.0
+    let tangent = angle -. Math.Constants.pi /. 2.0
     let clockwise = Math.cos(point.heading -. tangent) > 0.0
     let movement = ring == Inner ? 1.5128 : 1.5513
     let endAngle = clockwise ? angle -. movement : angle +. movement

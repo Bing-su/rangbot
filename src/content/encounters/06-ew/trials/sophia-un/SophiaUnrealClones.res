@@ -176,7 +176,7 @@ let rules = [
   onActionExecution(
     "light-dew",
     {abilityId: One("7D9D"), source: Data.sophia},
-    callout("avoidHeadLaser", ~options={severity: Info}),
+    callout("avoidHeadLaser", ~options=info),
     ~condition=({state, nowMs}: executionCheck<state, 'world>) =>
       Data.activeClones(state.clones, nowMs)->Option.isSome,
   ),

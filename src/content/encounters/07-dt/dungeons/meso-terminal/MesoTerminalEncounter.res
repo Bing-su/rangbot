@@ -15,7 +15,6 @@ type poison = {target: string}
 
 let chirurgeon = "Chirurgeon General"
 let cast = castFrom(chirurgeon)
-let info = {severity: Info}
 let center: Compass.point = {x: 270.0, y: 12.0}
 
 let isAssignedExecutioner = (state: state, world: world, sourceId) =>
@@ -24,7 +23,7 @@ let assignedExecutioner = ({event, state, world}: combatContext<executioner>) =>
   isAssignedExecutioner(state, world, event.sourceId)
 
 let collectSphere = ({event, state}: positionContext) => {
-  let point: Compass.point = {x: Compass.round(event.x), y: Compass.round(event.y)}
+  let point: Compass.point = {x: Math.round(event.x), y: Math.round(event.y)}
   if state.spheres->Array.some(observed => observed.x == point.x && observed.y == point.y) {
     state
   } else {
@@ -157,7 +156,7 @@ let encounter = define({
       eventKind: GainsEffect,
       match: {effectId: Many(["11F2", "1441"])},
       condition: cleanse,
-      alert: authoredAlert("cleanseTarget", ~options={severity: Alarm}),
+      alert: authoredAlert("cleanseTarget", ~options=alarm),
       resolve: resolvePoison,
     }),
     ...ImmortalRemains.rules,

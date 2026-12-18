@@ -189,9 +189,9 @@ checkAsync(
   "resolves Conceal from three distinct placed axes and renders both content locales",
   async () => {
     let run = enter()
-    run.log(100.0, placement("40000011", CompassGeometry.pi))->ignore
-    run.log(110.0, placement("40000012", CompassGeometry.pi /. 2.0))->ignore
-    run.log(120.0, placement("40000013", 3.0 *. CompassGeometry.pi /. 4.0))->ignore
+    run.log(100.0, placement("40000011", Math.Constants.pi))->ignore
+    run.log(110.0, placement("40000012", Math.Constants.pi /. 2.0))->ignore
+    run.log(120.0, placement("40000013", 3.0 *. Math.Constants.pi /. 4.0))->ignore
     run.log(200.0, Input.cast("9CDB", fatebreaker, None, None))->ignore
     run.log(300.0, conceal("40000011"))->ignore
     equal(run.log(320.0, conceal("40000011")).alerts, [])

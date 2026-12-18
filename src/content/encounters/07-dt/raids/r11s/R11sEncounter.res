@@ -6,7 +6,6 @@ let settings = R11sSettings.settings
 let initialState = Fight.initialState
 let weaponTriggers = R11sWeapons.rules
 let arenaSplitTriggers = R11sArena.rules
-let info = {severity: Info}
 
 let phaseOrder: array<Fight.phase> = [One, ArenaSplit, Avalanche, Ecliptic]
 let phaseActions = matchAbility([
@@ -199,20 +198,12 @@ let rules =
   ->Array.concat(arenaSplitTriggers)
   ->Array.concat([
     onCast("crown-of-arcadia", {abilityId: One("B406"), source: "The Tyrant"}, bigAoe()),
-    onCast(
-      "raw-steel-axe",
-      {abilityId: One("B422")},
-      callout("rawSteelAxe", ~options={severity: Info}),
-    ),
-    onCast(
-      "raw-steel-scythe",
-      {abilityId: One("B423")},
-      callout("rawSteelScythe", ~options={severity: Info}),
-    ),
+    onCast("raw-steel-axe", {abilityId: One("B422")}, callout("rawSteelAxe", ~options=info)),
+    onCast("raw-steel-scythe", {abilityId: One("B423")}, callout("rawSteelScythe", ~options=info)),
     onCast(
       "void-stardust",
       {abilityId: One("B412"), source: "The Tyrant"},
-      callout("baitPuddles", ~options={severity: Info}),
+      callout("baitPuddles", ~options=info),
     ),
     bindMarker({
       id: "comet-spread-collect",
@@ -260,7 +251,7 @@ let rules =
     onCast(
       "charybdistopia",
       {abilityId: One("B425"), source: "The Tyrant"},
-      callout("hpTo1", ~options={severity: Info}),
+      callout("hpTo1", ~options=info),
     ),
     bindCombatantName({
       id: "maelstrom-count",
@@ -277,7 +268,7 @@ let rules =
     onCast(
       "great-wall-of-fire",
       {abilityId: One("B42B"), source: "The Tyrant"},
-      callout("sharedTankbuster", ~options={severity: Info}),
+      callout("sharedTankbuster", ~options=info),
     ),
     onCast("fire-and-fury", {abilityId: One("B42F"), source: "The Tyrant"}, callout("goSides")),
     bindMarker({
@@ -286,7 +277,7 @@ let rules =
       match: {markerId: One("00F4")},
       condition: meteor_condition,
       updateState: meteor_updateState,
-      alert: authoredAlert("meteorOnYou", ~options={severity: Alarm}),
+      alert: authoredAlert("meteorOnYou", ~options=alarm),
     }),
     bindMarker({
       id: "fireball-count",
@@ -317,29 +308,29 @@ let rules =
     onCast(
       "flatliner",
       {abilityId: One("B43F"), source: "The Tyrant"},
-      callout("flatliner", ~options={severity: Info}),
+      callout("flatliner", ~options=info),
     ),
     onHeadMarker("massive-meteor", One("0131"), callout("stackFive"), ~suppressMs=1000.0),
     onCast(
       "avalanche-west",
       {abilityId: Many(["B44E", "B450"]), source: "The Tyrant"},
-      callout("towerWest", ~options={severity: Info}),
+      callout("towerWest", ~options=info),
     ),
     onCast(
       "avalanche-east",
       {abilityId: Many(["B44A", "B44C"]), source: "The Tyrant"},
-      callout("towerEast", ~options={severity: Info}),
+      callout("towerEast", ~options=info),
     ),
     onCast(
       "avalanche-north",
       {abilityId: Many(["B44B", "B451"]), source: "The Tyrant"},
-      callout("global.dirN", ~options={severity: Info}),
+      callout("global.dirN", ~options=info),
       ~delayMs=beforeCastEnds(6000.0),
     ),
     onCast(
       "avalanche-south",
       {abilityId: Many(["B44D", "B44F"]), source: "The Tyrant"},
-      callout("global.dirS", ~options={severity: Info}),
+      callout("global.dirS", ~options=info),
       ~delayMs=beforeCastEnds(6000.0),
     ),
     bindMarker({
@@ -360,7 +351,7 @@ let rules =
     onCast(
       "cosmic-kiss-towers",
       {abilityId: One("B456"), source: "The Tyrant"},
-      callout("global.getTowers", ~options={severity: Info}),
+      callout("global.getTowers", ~options=info),
       ~condition=cosmicKissTowers_condition,
       ~suppressMs=1000.0,
     ),

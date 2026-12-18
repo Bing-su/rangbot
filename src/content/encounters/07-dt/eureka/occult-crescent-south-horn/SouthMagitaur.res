@@ -22,10 +22,7 @@ let magitaurDaggerFormation_postRun = ({event, context}: context): decision<stat
   } else if letters {
     {
       alerts: [
-        authoredAlert(
-          "daggersFlipped",
-          ~options={...Rules.info, speechKey: "daggersFlippedSpeech"},
-        ),
+        authoredAlert("daggersFlipped", ~options={...info, speechKey: "daggersFlippedSpeech"}),
       ],
     }
   } else {
@@ -64,7 +61,7 @@ let magitaurLancepointPrey_postRun = ({event}: context): decision<state> => {
   } else {
     "lanceStackLong"
   }
-  {alerts: [authoredAlert(key, ~options={...Rules.info, durationMs})]}
+  {alerts: [authoredAlert(key, ~options={...info, durationMs})]}
 }
 let magitaurHolyIv_condition = ({state}: context) => state.lancelight.holyIvHits < 3
 let magitaurHolyIv_updateState = ({state}: context) => {
@@ -78,11 +75,11 @@ let magitaurLancelight_condition = ({state}: context) => state.lancelight.pulses
 let magitaurLancelight_postRun = ({state}: context): decision<state> => {
   let pulses = state.lancelight.pulses + 1
   let alerts = switch pulses {
-  | 1 => [authoredAlert("lanceNortheastOff", ~options=Rules.info)]
-  | 4 => [authoredAlert("lanceNortheastOn", ~options=Rules.info)]
-  | 5 => [authoredAlert("lanceSouthOff", ~options=Rules.info)]
-  | 8 => [authoredAlert("lanceSouthOn", ~options=Rules.info)]
-  | 9 => [authoredAlert("lanceNorthwestOff", ~options=Rules.info)]
+  | 1 => [authoredAlert("lanceNortheastOff", ~options=info)]
+  | 4 => [authoredAlert("lanceNortheastOn", ~options=info)]
+  | 5 => [authoredAlert("lanceSouthOff", ~options=info)]
+  | 8 => [authoredAlert("lanceSouthOn", ~options=info)]
+  | 9 => [authoredAlert("lanceNorthwestOff", ~options=info)]
   | 12 => [authoredAlert("magitaurOut", ~options={severity: Alert})]
   | _ => []
   }

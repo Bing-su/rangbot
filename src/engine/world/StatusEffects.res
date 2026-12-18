@@ -90,7 +90,7 @@ let lookup = (effects: t, identity, freshness: freshness) => {
 let latestApplication = (effects: t, targetId, effectIds: effectIds) => {
   let target = HexFields.contentHex(targetId, 8)
   let requested = effectIds->Array.map(HexFields.hexKey)->Set.fromArray
-  entries(effects)->Array.reduce(None, (latest, (_, observation)) =>
+  Dict.toArray(effects)->Array.reduce(None, (latest, (_, observation)) =>
     switch observation.applicationSequence {
     | Some(sequence) =>
       let current =

@@ -283,7 +283,7 @@ check(
   },
 )
 
-[(0.0, "east"), (CompassGeometry.pi, "west")]->Array.forEach(((heading, key)) =>
+[(0.0, "east"), (Math.Constants.pi, "west")]->Array.forEach(((heading, key)) =>
   check("zelenia-ex", `applies Power Break's source heading ${Driver.text(heading)}`, () => {
     let line = Input.cast("A8B0", shade, None, None)->String.split(":")
     line->Array.setUnsafe(line->Array.length - 1, Driver.text(heading))

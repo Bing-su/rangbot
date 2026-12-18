@@ -1,16 +1,16 @@
 open VampFataleSavageFixture
 open BlastBeat
 [
-  (100.0, 94.0, CompassGeometry.pi /. 2.0, "inner", "E"),
-  (100.0, 92.0, CompassGeometry.pi /. 2.0, "middle", "E"),
+  (100.0, 94.0, Math.Constants.pi /. 2.0, "inner", "E"),
+  (100.0, 92.0, Math.Constants.pi /. 2.0, "middle", "E"),
   (106.0, 100.0, 0.0, "inner", "S"),
-  (100.0, 106.0, -.CompassGeometry.pi /. 2.0, "inner", "W"),
-  (94.0, 100.0, CompassGeometry.pi, "inner", "N"),
+  (100.0, 106.0, -.Math.Constants.pi /. 2.0, "inner", "W"),
+  (94.0, 100.0, Math.Constants.pi, "inner", "N"),
   // The clockwise tangent is -pi here. Compare across the heading wrap.
   (94.0, 100.0, 2.0, "inner", "N"),
-  (100.0, 94.0, -.CompassGeometry.pi /. 2.0, "inner", "W"),
-  (106.0, 100.0, CompassGeometry.pi, "inner", "N"),
-  (100.0, 106.0, CompassGeometry.pi /. 2.0, "inner", "E"),
+  (100.0, 94.0, -.Math.Constants.pi /. 2.0, "inner", "W"),
+  (106.0, 100.0, Math.Constants.pi, "inner", "N"),
+  (100.0, 106.0, Math.Constants.pi /. 2.0, "inner", "E"),
   (94.0, 100.0, 0.0, "inner", "S"),
 ]->Array.forEach(((x, y, heading, ring, direction)) =>
   check(
@@ -29,7 +29,7 @@ open BlastBeat
     "r9s-bats",
     `does not calculate an unused outer bat destination at y=${Driver.text(y)}`,
     () => {
-      equal(batDestination({x: 100.0, y, heading: CompassGeometry.pi /. 2.0}), None)
+      equal(batDestination({x: 100.0, y, heading: Math.Constants.pi /. 2.0}), None)
     },
   )
 )
@@ -44,7 +44,7 @@ open BlastBeat
       let test = driver()
       let initial = test.log(
         100.0,
-        placement("400000a0", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+        placement("400000a0", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
       )
       let moved = test.log(200.0, placement("400000A0", 106.0, 100.0, ()))
       equal(moved.sharedState, initial.sharedState)
@@ -63,10 +63,10 @@ check(
     let test = driver()
     let placements = [
       ("40000010", 106.0, 100.0, 0.0),
-      ("40000011", 100.0, 94.0, CompassGeometry.pi /. 2.0),
+      ("40000011", 100.0, 94.0, Math.Constants.pi /. 2.0),
       ("40000012", 110.0, 100.0, 0.0),
-      ("40000013", 100.0, 90.0, CompassGeometry.pi /. 2.0),
-      ("40000014", 100.0, 110.0, -.CompassGeometry.pi /. 2.0),
+      ("40000013", 100.0, 90.0, Math.Constants.pi /. 2.0),
+      ("40000014", 100.0, 110.0, -.Math.Constants.pi /. 2.0),
       ("40000015", 120.0, 100.0, 0.0),
     ]
     placements->Array.forEach(((id, x, y, heading)) => {
@@ -115,7 +115,7 @@ check(
     let test = driver()
     test.log(
       100.0,
-      position("40000010", 100.0, 80.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      position("40000010", 100.0, 80.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     let started = test.log(200.0, control("40000010"))
     equal(test.log(300.0, control("40000010")).sharedState, started.sharedState)
@@ -141,7 +141,7 @@ check(
       if scenario != "missing" {
         test.log(
           100.0,
-          position("40000010", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+          position("40000010", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
         )->ignore
       }
       if scenario == "wipe" {
@@ -182,7 +182,7 @@ check(
     let test = driver()
     test.log(
       100.0,
-      position("400000a0", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      position("400000a0", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     test.log(100.0, position("400000b0", 106.0, 100.0, ~heading=0.0, ()))->ignore
     let collected = test.log(200.0, control("400000a0"))
@@ -202,7 +202,7 @@ check(
     let test = driver()
     test.log(
       100.0,
-      position("40000010", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      position("40000010", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     test.log(200.0, control("40000010"))->ignore
     if scenario != "missing" {
@@ -212,7 +212,7 @@ check(
     if scenario == "extra" {
       test.log(
         500.0,
-        position("40000012", 100.0, 106.0, ~heading=-.CompassGeometry.pi /. 2.0, ()),
+        position("40000012", 100.0, 106.0, ~heading=-.Math.Constants.pi /. 2.0, ()),
       )->ignore
       test.log(600.0, control("40000012"))->ignore
     }
@@ -221,7 +221,7 @@ check(
       test.log(600.0, control("40000010"))->ignore
       test.log(
         700.0,
-        position("40000010", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+        position("40000010", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
       )->ignore
       test.log(800.0, control("40000010"))->ignore
     }
@@ -235,7 +235,7 @@ check(
 
 check("r9s-bats", "does not rearm an already announced ring on a late duplicate", () => {
   let test = driver()
-  test.log(100.0, position("40000010", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()))->ignore
+  test.log(100.0, position("40000010", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()))->ignore
   test.log(100.0, position("40000011", 106.0, 100.0, ~heading=0.0, ()))->ignore
   test.log(200.0, control("40000010"))->ignore
   test.log(300.0, control("40000011"))->ignore
@@ -251,12 +251,12 @@ check(
     let test = driver()
     test.log(
       100.0,
-      position("40000010", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      position("40000010", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     test.log(200.0, control("40000010"))->ignore
     test.log(
       300.0,
-      position("40000010", 100.0, 90.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      position("40000010", 100.0, 90.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     test.log(400.0, control("40000010"))->ignore
     test.log(500.0, position("40000011", 106.0, 100.0, ~heading=0.0, ()))->ignore
@@ -272,7 +272,7 @@ check(
     let test = driver()
     test.log(
       100.0,
-      position("40000010", 100.0, 94.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      position("40000010", 100.0, 94.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     test.log(100.0, position("40000011", 106.0, 100.0, ~heading=0.0, ()))->ignore
     test.log(200.0, control("40000010"))->ignore
@@ -280,9 +280,9 @@ check(
     test.tick(16800.0)->ignore
     test.log(
       20000.0,
-      position("40000010", 100.0, 94.0, ~heading=-.CompassGeometry.pi /. 2.0, ()),
+      position("40000010", 100.0, 94.0, ~heading=-.Math.Constants.pi /. 2.0, ()),
     )->ignore
-    test.log(20000.0, position("40000011", 106.0, 100.0, ~heading=CompassGeometry.pi, ()))->ignore
+    test.log(20000.0, position("40000011", 106.0, 100.0, ~heading=Math.Constants.pi, ()))->ignore
     test.log(20100.0, control("40000010"))->ignore
     test.log(20200.0, control("40000011"))->ignore
     let result = test.tick(24200.0)

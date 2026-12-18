@@ -22,9 +22,10 @@ let encounter = casts(
       match: {id: One("9311")},
       suppressMs: Fixed(5000.0),
       postRun: ({event}: crossingContext) => {
-        let even = Float.mod(Compass.round(4.0 -. 4.0 *. event.heading /. Compass.pi), 2.0) == 0.0
+        let even =
+          Float.mod(Math.round(4.0 -. 4.0 *. event.heading /. Math.Constants.pi), 2.0) == 0.0
         let key = even ? "intercardsCards" : "cardsIntercards"
-        {alerts: [authoredAlert(key, ~options={severity: Info})]}
+        {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
     bindAbilitySources({
@@ -32,9 +33,9 @@ let encounter = casts(
       eventKind: StartsUsing,
       match: {abilityId: One("9317"), sources: Many(["Black Cat", "Copy Cat"])},
       condition: isTarget,
-      alert: authoredAlert("uncrackedTile", ~options={severity: Info}),
+      alert: authoredAlert("uncrackedTile", ~options=info),
     }),
-    cast("bloody-scratch", One("9340"), aoe(~options={severity: Info}, ())),
+    cast("bloody-scratch", One("9340"), aoe(~options=info, ())),
     cast("biscuit-maker", One("934A"), tankBuster()),
     cast("stack", Many(["933C", "9319"]), stack()),
     leap("leaping-west-west-east", "931F", "leapingWestWestEast"),

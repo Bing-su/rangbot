@@ -1,7 +1,7 @@
 module Fight = SouthHornState
 module Compass = CompassGeometry
 
-let inside = (value, lower, upper) => value > lower && value < upper
+let inside = (value: float, lower, upper) => value > lower && value < upper
 
 type puddle = NE | SE | SW | NW | Center
 

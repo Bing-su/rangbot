@@ -14,7 +14,7 @@ let executionKey = (event: event) =>
 let crossFlag = "00020001"
 let diagonalFlag = "00400020"
 let evidence: Evidence.options = {maxAgeMs: 500.0}
-let info = {severity: Info, durationMs: 10000.0}
+let info: calloutOptions = {severity: Info, durationMs: 10000.0}
 
 let rows = [
   [("01", "cornerNW"), ("02", "outsideNNW"), ("03", "outsideNNE"), ("04", "cornerNE")],

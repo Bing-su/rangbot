@@ -33,7 +33,7 @@ let replicationOneDebuffs_rule = Rules.localEffect({
       None
     } else {
       let key = event.effectId == "CFB" ? "replicationDebuffDark" : "replicationDebuffFire"
-      Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=Rules.info)]})
+      Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=info)]})
     },
 })
 
@@ -44,12 +44,12 @@ let replicationOneUnmarked_postRun = ({state, world}: context): Rules.result =>
   | Unmarked =>
     let diagnostic: option<diagnostic> = None
     Some({
-      alerts: [authoredAlert("replicationDebuffUnmarked", ~options=Rules.info)],
+      alerts: [authoredAlert("replicationDebuffUnmarked", ~options=info)],
       ?diagnostic,
     })
   | Unknown =>
     Some({
-      alerts: [authoredAlert("replicationDebuffUncertain", ~options=Rules.info)],
+      alerts: [authoredAlert("replicationDebuffUncertain", ~options=info)],
       diagnostic: InsufficientEvidence,
     })
   }

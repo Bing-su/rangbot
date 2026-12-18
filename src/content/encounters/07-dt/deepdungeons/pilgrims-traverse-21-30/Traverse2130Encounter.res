@@ -4,7 +4,7 @@ type cast = {abilityId: string, castTimeMs: float}
 type context = {event: cast}
 
 let source = "Forgiven Treachery"
-let grip = {abilityId: Many(["9E67", "AF7F"]), source}
+let grip: castMatch = {abilityId: Many(["9E67", "AF7F"]), source}
 let halo = matchAbility([
   ("9ADA", "middleOrOuter"),
   ("9ADB", "innerOrOuter"),

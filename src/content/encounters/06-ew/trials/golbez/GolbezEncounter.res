@@ -58,12 +58,12 @@ let encounter = define({
     onActionExecution(
       "terrastorm",
       {abilityId: One("8463"), source},
-      callout("avoidMeteor", ~options={severity: Info}),
+      callout("avoidMeteor", ~options=info),
       ~suppressMs=1000.0,
     ),
     cast("crescent-blade", One("846B"), getBehind()),
     cast("void-meteor", One("84AC"), tankBuster()),
-    cast("binding-cold", One("84B2"), callout("global.bleedAoe", ~options={severity: Info})),
+    cast("binding-cold", One("84B2"), callout("global.bleedAoe", ~options=info)),
     cast("black-fang", One("8471"), bigAoe()),
     cast(
       "shadow-crescent",

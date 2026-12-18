@@ -29,15 +29,13 @@ type effectContext = {state: state, event: effect, world: world}
 
 let source = "Sephirot"
 let cast = castFrom(source)
-let info = {severity: Info}
-let alarm = {severity: Alarm}
 let forceMight = "3ED"
 let forceMagic = "3EE"
 let ratzonColors = matchMarkers([("0046", "greenSpread"), ("0047", "purpleSpread")])
 let yesodPillarCues = ["final/sephirot/yesod-11013", "final/sephirot/yesod-12986"]
 let shakerTiming: Window.timing = {collectMs: 500.0, suppressMs: 1000.0}
 
-let currentForce = (state, world) =>
+let currentForce = (state, world: world) =>
   state.force
   ->Null.toOption
   ->Option.flatMap(status =>
@@ -95,7 +93,7 @@ let towerWarning = ({state, world}: worldContext): decision<state> => {
   }
 }
 
-let personal = (targetId, world) => world.player.matches(targetId)
+let personal = (targetId, world: world) => world.player.matches(targetId)
 let inOpening = ({state}: stateContext) => !state.pastOpening
 let leaveOpening = ({state}: stateContext) => {...state, pastOpening: true}
 

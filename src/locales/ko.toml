@@ -555,3 +555,8 @@ versionsUnavailable = "일부 버전을 확인할 수 없습니다. ACT와 게�
 [common]
 cancel = "취소"
 copyFailed = "복사 실패"
+
+[deferredPanel]
+loading = "화면을 불러오는 중이에요."
+failed = "화면을 표시할 수 없어요."
+retry = "다시 시도"

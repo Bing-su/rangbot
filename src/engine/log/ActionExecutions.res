@@ -10,10 +10,12 @@ type effect = {
 }
 
 type identity = (string, string, string)
-type sequences = Set.t<string>
-type actions = Map.t<string, sequences>
+// Replay branches retain earlier snapshots. Share unchanged tree nodes instead
+// of copying every sequence for the same action on each new observation.
+module History = Belt.Set.String
+type history = History.t
+let emptyHistory = History.empty
 
-type history = Map.t<string, actions>
 type executionKind = ActionExecution
 
 type execution = {
@@ -42,29 +44,20 @@ let executionSchema: ZodSchema.t<execution> = {
   })
 }
 
-@new external copyHistory: history => history = "Map"
-@new external copyActions: option<actions> => actions = "Map"
-@new external copySequences: option<sequences> => sequences = "Set"
-
 let actionExecutionIdentity = (event: fields): identity => (
   HexFields.hexKey(event.sourceId),
   HexFields.hexKey(event.abilityId),
   HexFields.hexKey(event.actionSequence),
 )
 
-let actionExecutionKey = event => {
-  let (source, ability, sequence) = actionExecutionIdentity(event)
+let identityKey = ((source, ability, sequence): identity) =>
   source ++ ":" ++ ability ++ ":" ++ sequence
-}
 
-let firstExecution = (
-  history: history,
-  event: effect,
-  (sourceId, abilityId, sequence): identity,
-): observation => {
-  let actions = history->Map.get(sourceId)
-  let sequences = actions->Option.flatMap(actions => actions->Map.get(abilityId))
-  if sequences->Option.mapOr(false, sequences => sequences->Set.has(sequence)) {
+let actionExecutionKey = event => identityKey(actionExecutionIdentity(event))
+
+let firstExecution = (history: history, event: effect, identity: identity): observation => {
+  let key = identityKey(identity)
+  if history->History.has(key) {
     {history, execution: None}
   } else {
     let observed: execution = {
@@ -76,12 +69,6 @@ let firstExecution = (
       actionSequence: event.actionSequence,
       time: event.time,
     }
-    let nextSequences = copySequences(sequences)
-    nextSequences->Set.add(sequence)
-    let nextActions = copyActions(actions)
-    nextActions->Map.set(abilityId, nextSequences)
-    let nextHistory = copyHistory(history)
-    nextHistory->Map.set(sourceId, nextActions)
-    {history: nextHistory, execution: Some(observed)}
+    {history: history->History.add(key), execution: Some(observed)}
   }
 }

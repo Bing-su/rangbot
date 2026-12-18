@@ -4,7 +4,6 @@ module Geometry = EnuoGeometry
 module Compass = CompassGeometry
 
 let direction16 = CompassGeometry.direction16
-let info = {severity: Info}
 let center = Geometry.center
 let portalOptions = {...info, durationMs: 6000.0}
 

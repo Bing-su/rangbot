@@ -6,7 +6,7 @@ let athena = Fight.athena
 let pallas = Fight.pallas
 
 let canSwap = (player: Fight.player) => player.isRole("tank") || player.isJob("BLU")
-let avoidCleaves = () => authoredAlert("global.avoidTankCleaves", ~options={severity: Info})
+let avoidCleaves = () => authoredAlert("global.avoidTankCleaves", ~options=info)
 
 let warnFirstCleaves = ({state, event, world}: context): decision<state> => {
   let target = world.actor(Some(event.targetId)).id

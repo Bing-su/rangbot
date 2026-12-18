@@ -20,7 +20,6 @@ let maulskull = "Maulskull"
 let maulCast = castFrom(maulskull)
 let maulwork = Many(["8F47", "8F48", "8F49", "8F4A"])
 let middleShatter = abilityId => abilityId == "8F47" || abilityId == "8F48"
-let info = {severity: Info}
 
 let initialState = () => {
   bubbles: Null.null,
@@ -30,8 +29,8 @@ let initialState = () => {
 }
 
 let addBubble = ({event, state}: context<Compass.point>) => {
-  let x = Compass.round(event.x)
-  let y = Compass.round(event.y)
+  let x = Math.round(event.x)
+  let y = Math.round(event.y)
   switch state.bubbles->Null.toOption {
   | Some(bubbles)
     if [-117.0, -109.0, -101.0, -93.0]->Array.includes(x) && [-164.0, -156.0]->Array.includes(y) =>

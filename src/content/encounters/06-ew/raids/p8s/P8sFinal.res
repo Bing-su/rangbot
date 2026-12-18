@@ -36,7 +36,7 @@ let towerPartners = ({state, world}: context, hit) =>
 let towerReminder = (context: context, hit) => {
   let {world} = context
   let wave = hit ? "second" : "first"
-  let options = {severity: hit ? Info : Alert, durationMs: hit ? 10000.0 : 5000.0}
+  let options: calloutOptions = {severity: hit ? Info : Alert, durationMs: hit ? 10000.0 : 5000.0}
   let possible = towerPartners(context, hit)
   let partners = switch world.player.role() {
   | None => []
@@ -134,7 +134,7 @@ let rules =
     onCast(
       "aioniopyr",
       {abilityId: One("79DF"), source},
-      callout("global.bleedAoe", ~options={severity: Info}),
+      callout("global.bleedAoe", ~options=info),
     ),
     onCast("unholy-darkness", {abilityId: One("79DD"), source}, callout("splitBusters")),
   ]

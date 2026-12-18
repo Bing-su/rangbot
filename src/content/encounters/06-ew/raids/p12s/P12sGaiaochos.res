@@ -127,9 +127,7 @@ let rememberBlowTarget = ({state, event, world}: context) =>
 
 let warnBlow = ({state, world}: context): decision<state> => {
   let stretch = state.gaiaochos.targets->Array.some(id => world.player.matches(Some(id)))
-  let alert = stretch
-    ? authoredAlert("stretchTether", ~options={severity: Info})
-    : authoredAlert("blockTether")
+  let alert = stretch ? authoredAlert("stretchTether", ~options=info) : authoredAlert("blockTether")
   {state: {...state, gaiaochos: {...state.gaiaochos, targets: []}}, alerts: [alert]}
 }
 
@@ -142,7 +140,7 @@ let rules = [
   onCast(
     "summon-darkness-preposition",
     {abilityId: One("832F"), source: pallas},
-    callout("stackForTethers", ~options={severity: Info}),
+    callout("stackForTethers", ~options=info),
     ~condition=notLinked,
   ),
   bindAbility({

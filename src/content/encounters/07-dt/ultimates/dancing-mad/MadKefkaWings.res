@@ -43,7 +43,7 @@ let trinePositions_postRun = ({event, nowMs, state}: context): option<Rules.deci
   let trines = state.trines
   switch (event.change, MemoryFields.memoryNpcId(memory), MemoryFields.memoryPosition(memory)) {
   | ("Add", Some(("1EBFB2" | "1EBFB3") as kind), Some({x, y})) =>
-    if Compass.absolute(x -. center.x) < 1.0 && Compass.absolute(y -. center.y) < 1.0 {
+    if Math.abs(x -. center.x) < 1.0 && Math.abs(y -. center.y) < 1.0 {
       let facing = Null.make(kind == "1EBFB2" ? East : West)
       Some({state: {...state, trines: {...trines, facing}}})
     } else {
@@ -56,7 +56,7 @@ let trinePositions_postRun = ({event, nowMs, state}: context): option<Rules.deci
         let next = {...trines, first: Input.collect(trines.first, event.id, direction16(bearing))}
         let alerts =
           trineDirections(next)->Option.mapOr([], values => [
-            authoredAlert("trinesLater", ~options={...Rules.info, durationMs: 12000.0, values}),
+            authoredAlert("trinesLater", ~options={...info, durationMs: 12000.0, values}),
           ])
         Some({state: {...state, trines: next}, alerts})
       | _ => None

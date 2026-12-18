@@ -22,7 +22,7 @@ let jumpReminder = (state: state) =>
   switch (state.footfalls->Array.get(0), state.footfalls->Array.get(1)) {
   | (Some(first), Some(second)) =>
     let durationMs = 4000.0
-    let info = {severity: Info, durationMs}
+    let info: calloutOptions = {severity: Info, durationMs}
     if state.trailblaze == 0 {
       let dir = second.direction
       let alert =

@@ -6,8 +6,6 @@ type telegraph = {heading: float}
 type castContext = {event: ability}
 type swipeContext = {event: telegraph, state: state}
 
-@val @scope("Math") external round: float => float = "round"
-
 let source = "Forgiven Zeal"
 let cast = castFrom(source)
 let riot = castFrom("Forgiven Riot")
@@ -17,12 +15,11 @@ let queen = "Traverse Queen"
 let voracity = castFrom("Forgiven Voracity")
 let glower = Many(["A993", "A98E"])
 let eye = Many(["A99A", "A99F"])
-let info = {severity: Info}
 let initialState = () => {swipes: []}
 let swipeDirections = ["front", "right", "back", "left"]
 
 let swipeAdvice = swipes => {
-  let options = {durationMs: 18000.0}
+  let options: calloutOptions = {durationMs: 18000.0}
   switch swipes {
   | [first, _, _, fourth, fifth, _, _, eighth] =>
     if first == eighth {
@@ -46,7 +43,7 @@ let swipeAdvice = swipes => {
 let collectSwipe = ({event, state}: swipeContext): decision<state> => {
   let heading = CompassGeometry.headingBearingRadians(event.heading)
   // The encounter aligns the telegraphs to the four cardinal axes.
-  let step = round(heading /. (CompassGeometry.pi /. 2.0))
+  let step = Math.round(heading /. (Math.Constants.pi /. 2.0))
   if state.swipes->Array.length >= 8 || !Float.isFinite(step) {
     {}
   } else {

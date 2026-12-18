@@ -32,19 +32,15 @@ let replacedActor = event =>
   | _ => None
   }
 
-@val @scope("Object") @val @scope("Object")
-external entries: dict<'entry> => array<(string, 'entry)> = "entries"
-@val @scope("Object")
-external fromEntries: array<(string, 'entry)> => dict<'entry> = "fromEntries"
 @val @scope("Object")
 external copy: (dict<'a>, dict<'a>) => dict<'a> = "assign"
 
 let dropping = (previous, matches) => {
-  let cells = entries(previous)
+  let cells = Dict.toArray(previous)
   let retained = cells->Array.filter(((key, _)) => !matches(key))
   if cells->Array.length == retained->Array.length {
     previous
   } else {
-    retained->fromEntries->freeze
+    retained->Dict.fromArray->freeze
   }
 }

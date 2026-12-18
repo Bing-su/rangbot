@@ -11,7 +11,7 @@ module Panel = {
     if attempts.contents == 1 {
       JsError.throwWithMessage("Temporary loading failure")
     }
-    {DeferredPanel.make: Content.make}
+    Content.make
   }
   let render = DeferredPanel.create(load)
   @react.component

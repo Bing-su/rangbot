@@ -204,7 +204,7 @@ checkAsync(
   "rotates from the observed cone heading and preserves the bilingual endpoints",
   async () => {
     let run = driver()
-    run.log(100.0, extra("C321", boss.id, 100.0, 100.0, ~heading=CompassGeometry.pi, ()))->ignore
+    run.log(100.0, extra("C321", boss.id, 100.0, 100.0, ~heading=Math.Constants.pi, ()))->ignore
     run.log(200.0, Input.cast("C320", boss, None, None))->ignore
     equal(run.tick(299.0).alerts, [])
     let alert = at(run.tick(300.0).alerts, 0)

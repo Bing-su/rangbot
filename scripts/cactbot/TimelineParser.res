@@ -34,7 +34,6 @@ type window = {beforeMs: float, afterMs: float}
 
 @val external number: string => float = "Number"
 @val external decimal: float => string = "String"
-@val @scope("Math") external round: float => float = "round"
 external row: event => row = "%identity"
 external event: row => event = "%identity"
 
@@ -138,7 +137,7 @@ let rawToken = token => token->Option.map(token => token.text)
 let milliseconds = text =>
   switch text {
   | Some(text) if /^\d+(?:\.\d0*)?$/->RegExp.test(text) =>
-    parse(duration, round(number(text) *. 1000.0))
+    parse(duration, Math.round(number(text) *. 1000.0))
   | text =>
     JsError.throwWithMessage(
       "Time must be nonnegative seconds in tenths: " ++ text->Option.getOr("missing"),

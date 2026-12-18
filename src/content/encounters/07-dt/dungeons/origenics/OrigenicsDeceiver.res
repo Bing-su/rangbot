@@ -9,7 +9,7 @@ let boss = "Deceiver"
 let cast = castFrom(boss)
 
 let turretLane = y => {
-  let row = CompassGeometry.round(y)
+  let row = Math.round(y)
   if row < -155.0 {
     "farNorth"
   } else if row < -145.0 {
@@ -95,7 +95,7 @@ let rules = [
     condition: ({state}: stateContext) => !state.sawDroids,
     updateState: ({state}: stateContext) => {...state, sawDroids: true},
     suppressMs: Fixed(2000.0),
-    alert: authoredAlert("flickeringDroid", ~options={severity: Info}),
+    alert: authoredAlert("flickeringDroid", ~options=info),
   }),
   bindCastExtra({
     id: "flickering-turret",

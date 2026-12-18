@@ -2,7 +2,6 @@ open EncounterDefinition
 module Fight = R4sState
 type state = Fight.state
 type context = Fight.context
-let boss = Fight.boss
 
 let warnRoll = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.abilityId == "95D2" ? "rollEast" : "rollWest")],
@@ -69,7 +68,7 @@ let warnJolt = (context: context): decision<state> => {
   } else {
     switch world.player.role() {
     | None => {diagnostic: InsufficientEvidence}
-    | Some("tank") => {alerts: [authoredAlert("tankSwap", ~options={severity: Alarm})]}
+    | Some("tank") => {alerts: [authoredAlert("tankSwap", ~options=alarm)]}
     | Some(_)
       if event.target == "" || world.actor(Some(event.sourceId)).matches(event.targetId) => {
         alerts: [authoredAlert("global.tankBuster")],

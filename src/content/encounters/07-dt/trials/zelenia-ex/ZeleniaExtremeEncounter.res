@@ -16,7 +16,6 @@ type playerContext = {world: Data.world}
 let boss = "Zelenia"
 let initialState = Data.initialState
 let settings = ZeleniaExtremeSettings.settings
-let info = {severity: Info}
 let baitEffects: countedEffectMatch = {effectId: One("B9A"), count: Many(["2F6", "2F7"])}
 let phaseByAbility = matchAbility([
   ("A8B5", Data.Adds),
@@ -86,7 +85,7 @@ let warnPowerBreak = ({event}: Data.castContext): decision<Data.state> =>
   | None => {diagnostic: InsufficientEvidence}
   | Some(heading) =>
     let facesSouth =
-      Math.abs(Float.mod(Math.round(2.0 -. 2.0 *. heading /. Compass.pi), 4.0)) == 2.0
+      Math.abs(Float.mod(Math.round(2.0 -. 2.0 *. heading /. Math.Constants.pi), 4.0)) == 2.0
     let cleavesEast = (event.abilityId == "A8B0") != facesSouth
     {alerts: [authoredAlert(cleavesEast ? "west" : "east", ~options=info)]}
   }
@@ -111,22 +110,18 @@ let rules = [
   onHeadMarker(
     "shock-tower",
     One("0244"),
-    callout("donutTower", ~options={severity: Info}),
+    callout("donutTower", ~options=info),
     ~condition=personalShock,
   ),
   onHeadMarker("shock-spread", One("0245"), spread(), ~condition=isTarget),
   onHeadMarker(
     "shock-move",
     One("0245"),
-    callout("global.move", ~options={severity: Info}),
+    callout("global.move", ~options=info),
     ~condition=isTarget,
     ~delayMs=7000.0,
   ),
-  onHeadMarker(
-    "bloom-4-stack",
-    One("0255"),
-    callout("supportDpsStacks", ~options={severity: Info}),
-  ),
+  onHeadMarker("bloom-4-stack", One("0255"), callout("supportDpsStacks", ~options=info)),
   bindAbility({
     id: "power-break",
     eventKind: StartsUsing,
@@ -142,17 +137,17 @@ let rules = [
   onCast(
     "stock-break",
     {abilityId: One("A8D5"), source: boss},
-    callout("stackFive", ~options={severity: Info}),
+    callout("stackFive", ~options=info),
   ),
   onCast(
     "blessed-barricade",
     {abilityId: One("A8B5"), source: boss},
-    callout("barricadeSides", ~options={severity: Info}),
+    callout("barricadeSides", ~options=info),
   ),
   onHeadMarker(
     "spearpoint-push",
     One("0017"),
-    callout("swordOut", ~options={severity: Info}),
+    callout("swordOut", ~options=info),
     ~condition=isTarget,
   ),
   onCast(
@@ -161,11 +156,7 @@ let rules = [
     bigAoe(),
     ~delayMs=Fixed(3900.0),
   ),
-  onCast(
-    "bloom-4-thorns",
-    {abilityId: One("A8C3")},
-    callout("bloom4Thorns", ~options={severity: Info}),
-  ),
+  onCast("bloom-4-thorns", {abilityId: One("A8C3")}, callout("bloom4Thorns", ~options=info)),
 ]->Array.concat(ZeleniaExtremeBlooms.rules)
 
 let encounter = define({

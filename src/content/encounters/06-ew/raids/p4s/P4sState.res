@@ -55,7 +55,6 @@ type event = {
 type context = {state: state, event: event, world: world, nowMs: float}
 
 let source = "Hesperos"
-let info: EncounterDefinition.calloutOptions = {severity: Info}
 let initialState = () => {
   bloodrakes: 0,
   secondBloodrakeEndsAt: Null.null,
@@ -80,7 +79,6 @@ let initialState = () => {
   curtainBreaks: 0,
 }
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 let asEvidence = (value: world) => (value :> Evidence.world)
 let executionKey = (event: event) =>
   ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))

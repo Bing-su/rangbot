@@ -62,7 +62,7 @@ let light: palette = {
   severity: {alarm: "#ff9692", alert: "#ffe08a", info: "#f1f5f9"},
 }
 
-let palette = frame =>
+let palette = (frame: OverlayFrame.t) =>
   switch frame.OverlayFrame.style {
   | Light => light
   | Dark => dark

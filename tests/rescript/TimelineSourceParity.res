@@ -40,8 +40,6 @@ type stepExit = {from: string, atMs: float}
 external parse: source => parsed = "parseTimeline"
 external timelineDetails: TimelineCompiler.plan => document = "%identity"
 let read = text => TimelineDocument.readPlan(Text(text))->timelineDetails
-@val @scope("Object") external entries: dict<'value> => array<(string, 'value)> = "entries"
-@val @scope("Object") external fromEntries: array<(string, 'value)> => dict<'value> = "fromEntries"
 external phaseBody: Timeline.phase => body = "%identity"
 external loopBody: Timeline.loop => body = "%identity"
 external startTarget: float => unknown = "%identity"
@@ -52,14 +50,14 @@ type phases = array<Timeline.phase>
 let authoredSignal = (signal: authored): comparedSignal => {
   kind: signal.kind,
   fields: signal.fields
-  ->entries
+  ->Dict.toArray
   ->Array.map(((name, condition)) => {
     let values = switch condition {
     | Literal({values}) | Regex({values}) => values
     }
     (name, values)
   })
-  ->fromEntries,
+  ->Dict.fromArray,
   atMs: signal.atMs,
   beforeMs: signal.beforeMs,
   afterMs: signal.afterMs,

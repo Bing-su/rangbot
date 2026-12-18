@@ -15,10 +15,7 @@ let directions8: array<direction> = CompassGeometry.directions8
 
 let center: CompassGeometry.point = {x: 100.0, y: 100.0}
 let portalDirection = (point: CompassGeometry.point) =>
-  if (
-    CompassGeometry.absolute(point.x -. center.x) < 1.0 &&
-      CompassGeometry.absolute(point.y -. center.y) < 1.0
-  ) {
+  if Math.abs(point.x -. center.x) < 1.0 && Math.abs(point.y -. center.y) < 1.0 {
     Middle
   } else {
     CompassGeometry.bearingRadians(center, point)->Option.mapOr(Middle, bearing =>

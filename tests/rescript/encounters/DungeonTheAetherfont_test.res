@@ -56,7 +56,7 @@ let rotations: array<rotation> = [
     origin: 1000000.0,
     first: 1208300.0,
     repeat: 1266600.0,
-    end: infinity,
+    end: Float.Constants.positiveInfinity,
     earlier: 1130800.0,
     nextId: "saline-spit-12136",
     tailId: "saline-spit-12719",

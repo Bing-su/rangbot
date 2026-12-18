@@ -4,8 +4,6 @@ type state = Fight.state
 type context = Fight.context
 let source = Fight.source
 
-@val @scope("Number") external parseInt: (string, int) => int = "parseInt"
-
 let imperfect = Map.fromArray([("D02", "alpha"), ("D03", "beta"), ("D04", "gamma")])
 let perfected = Map.fromArray([("D05", "alpha"), ("D06", "beta"), ("D07", "gamma")])
 let splices = Map.fromArray([("D11", "solo"), ("D12", "multi"), ("D13", "super")])
@@ -26,7 +24,6 @@ let conceptEffects =
   ])
 let letters = ["alpha", "beta", "gamma"]
 let channel: mapMatch = {flags: One("00020001")}
-let info = {severity: Info}
 
 let colorLetters = color =>
   switch color {
@@ -39,7 +36,7 @@ let colorLetters = color =>
 let assignment = (concept, splice) =>
   switch (concept, splice) {
   | (Some(concept), _) if concept->String.startsWith("short-") =>
-    Some(authoredAlert("concept." ++ concept, ~options={severity: Alarm}))
+    Some(authoredAlert("concept." ++ concept, ~options=alarm))
   | (Some(concept), Some(splice)) if concept->String.startsWith("long-") =>
     Some(
       authoredAlert("conceptSplice", ~options={values: dict{"concept": concept, "splice": splice}}),
@@ -47,20 +44,16 @@ let assignment = (concept, splice) =>
   | (Some(concept), None) if concept->String.startsWith("long-") =>
     Some(authoredAlert("concept." ++ concept))
   | (_, Some(splice)) => Some(authoredAlert("splice." ++ splice, ~options=info))
-  | (None, None) => Some(authoredAlert("noDebuff", ~options={severity: Alarm}))
+  | (None, None) => Some(authoredAlert("noDebuff", ~options=alarm))
   | _ => None
   }
 
 let towerColor = location => {
-  let value = parseInt(location, 16)
-  if value >= 0x1a && value <= 0x23 {
-    Some("purple")
-  } else if value >= 0x24 && value <= 0x2d {
-    Some("blue")
-  } else if value >= 0x2e && value <= 0x37 {
-    Some("green")
-  } else {
-    None
+  switch Int.fromString(location, ~radix=16) {
+  | Some(value) if value >= 0x1a && value <= 0x23 => Some("purple")
+  | Some(value) if value >= 0x24 && value <= 0x2d => Some("blue")
+  | Some(value) if value >= 0x2e && value <= 0x37 => Some("green")
+  | _ => None
   }
 }
 

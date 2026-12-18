@@ -21,7 +21,7 @@ let output = inputs => run(inputs).session.alerts
 let identified = player(2.0, 0.0, "10FF0001", "Player")
 let playerTarget = actor("10FF0001", "Player")
 let otherTarget = actor("10FF0002", "Other Player")
-let pi = CompassGeometry.pi
+let pi = Math.Constants.pi
 
 [
   ("9309", "global.leftThenRight", "alert", 9500),

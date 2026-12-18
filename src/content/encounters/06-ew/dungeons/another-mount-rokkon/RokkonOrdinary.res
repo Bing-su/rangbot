@@ -9,7 +9,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "shishu-raiko-master-of-levin",
     {abilityId: One(idFor("8655")), source: "Shishu Raiko"},
-    callout("global.getUnder", ~options={severity: Info}),
+    callout("global.getUnder", ~options=info),
   ),
   onCast(
     "shishu-fuko-scythe-tail",
@@ -27,7 +27,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onActionExecution(
     "shishio-splitter",
     {abilityId: One(idFor("841B")), source: "Shishio"},
-    callout("goFrontOrSides", ~options={severity: Info}),
+    callout("goFrontOrSides", ~options=info),
     ~suppressMs=5000.0,
   ),
   onCast(
@@ -53,7 +53,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "shishu-kotengu-wrath-of-the-tengu",
     {abilityId: One(idFor("8660")), source: "Shishu Kotengu"},
-    callout("global.bleedAoe", ~options={severity: Info}),
+    callout("global.bleedAoe", ~options=info),
   ),
   onCast(
     "shishu-kotengu-gaze-of-the-tengu",
@@ -78,7 +78,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "gorai-unenlightenment",
     {abilityId: One("8534"), source: "Gorai the Uncaged"},
-    callout("global.bleedAoe", ~options={severity: Info}),
+    callout("global.bleedAoe", ~options=info),
   ),
   onCast(
     "gorai-brazen-ballad-purple",
@@ -115,7 +115,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "gorai-fighting-spirits",
     {abilityId: One("852B"), source: "Gorai the Uncaged"},
-    knockback(~options={severity: Info}, ()),
+    knockback(~options=info, ()),
   ),
   onActionExecution(
     "gorai-fire-spread",
@@ -142,7 +142,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onActionExecution(
     "moko-azure-auspice-followup",
     {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
-    callout("mokoAzureAuspiceFollowup", ~options={severity: Info}),
+    callout("mokoAzureAuspiceFollowup", ~options=info),
     ~suppressMs=1000.0,
   ),
 ]

@@ -3,16 +3,14 @@ open EncounterDefinition
 type event = {x: option<CompassGeometry.logCoordinate>}
 type context = {event: event, world: ObservedCombat.world}
 
-@val @scope("Math") external absolute: float => float = "abs"
-
 let explosiveEdge = ({event}: context) => {
   switch event.x->CompassGeometry.measured {
   | None => None
   | Some(x) =>
     // The two blasts are centred at x=650, or at x=650 ± 15.
-    if absolute(x -. 650.0) < 0.1 {
+    if Math.abs(x -. 650.0) < 0.1 {
       Some("eastWestEdge")
-    } else if absolute(x -. 635.0) < 0.1 || absolute(x -. 665.0) < 0.1 {
+    } else if Math.abs(x -. 635.0) < 0.1 || Math.abs(x -. 665.0) < 0.1 {
       Some("northSouthEdge")
     } else {
       None
@@ -31,11 +29,7 @@ let encounter = HuntCasts.encounter(
   ~zones=Zone("3C0"),
   ~resetOn=[combatReset(Entered)],
   [
-    cast(
-      "carapace-donut",
-      Many(["6561", "6254"]),
-      callout("global.getUnder", ~options={severity: Info}),
-    ),
+    cast("carapace-donut", Many(["6561", "6254"]), callout("global.getUnder", ~options=info)),
     cast("carapace-line", Many(["6562", "6255"]), callout("global.sides")),
     cast("rear-guns", One("656A"), callout("global.goFront")),
     cast("fore-arms", One("6567"), getBehind()),
@@ -51,12 +45,13 @@ let encounter = HuntCasts.encounter(
       id: "thermobaric-explosive",
       eventKind: StartsUsing,
       match: {abilityId: One("656E"), source},
-      condition: context => ObservedCombat.observedInCombat(context.world.combatState(None)),
+      condition: (context: context) =>
+        ObservedCombat.observedInCombat(context.world.combatState(None)),
       // A malformed first observation must leave the other blast eligible to warn.
       suppressMs: Computed(context => Option.isSome(explosiveEdge(context)) ? 1000.0 : 0.0),
       postRun: context =>
         switch explosiveEdge(context) {
-        | Some(edge) => {alerts: [authoredAlert(edge, ~options={severity: Info})]}
+        | Some(edge) => {alerts: [authoredAlert(edge, ~options=info)]}
         | None => {diagnostic: InsufficientEvidence}
         },
     }),

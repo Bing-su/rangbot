@@ -19,7 +19,7 @@ let encounter = casts(
   [
     cast("scatterscourge", One("9B7F"), callout("global.getIn")),
     cast("body-press", Many(["9C7F", "96FB"]), callout("global.outOfMelee")),
-    cast("slippery-scatterscourge", One("96F8"), callout("followDash", ~options={severity: Info})),
+    cast("slippery-scatterscourge", One("96F8"), callout("followDash", ~options=info)),
     bindEffect({
       id: "march-later",
       eventKind: GainsEffect,

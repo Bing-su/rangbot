@@ -26,7 +26,6 @@ type circuitContext = {event: ability, state: state}
 let boss = "Zoraal Ja"
 let fang = "Fang"
 let cast = castFrom(boss)
-let info = {severity: Info}
 let initialState = () => {
   reapingTargets: Null.null,
   seenSync: false,
@@ -89,7 +88,7 @@ let forgedTrack = ({state}: stateContext): decision<state> => {
   {state: {...state, trackUnsafe: []}, alerts: [authoredAlert(key, ~options={durationMs: 10500.0})]}
 }
 
-let halfCircuitMessage = (side, abilityId) => {
+let halfCircuitMessage = (side: Null.t<side>, abilityId) => {
   let under = abilityId == "936E"
   switch side->Null.toOption {
   | None => under ? "global.getUnder" : "global.getOut"
@@ -112,7 +111,7 @@ let encounter = define({
       suppressMs: Fixed(4000.0),
       postRun: ({event}: facingContext) => {
         // ACT headings use south as zero. The first sword's facing fixes the order.
-        let sectors = CompassGeometry.round(2.0 -. 2.0 *. event.heading /. CompassGeometry.pi)
+        let sectors = Math.round(2.0 -. 2.0 *. event.heading /. Math.Constants.pi)
         let north = Float.mod(sectors, 4.0) == 0.0
         let key = north ? "backThenFront" : "frontThenBack"
         {alerts: [authoredAlert(key, ~options={durationMs: 7300.0})]}
@@ -203,7 +202,7 @@ let encounter = define({
       match: {abilityId: Many(["936B", "936C"]), source: boss},
       updateState: ({event, state}: circuitContext) => {
         ...state,
-        circuitSide: Null.make(event.abilityId == "936B" ? Left : Right),
+        circuitSide: Null.make((event.abilityId == "936B" ? Left : Right: side)),
       },
     }),
     bindAbility({

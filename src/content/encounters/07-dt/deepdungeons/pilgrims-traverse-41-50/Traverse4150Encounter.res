@@ -4,7 +4,6 @@ let source = "Ogbunabali"
 let cast = castFrom(source)
 let weapon = castFrom("Traverse Weapon")
 let petreffigy = "Traverse Petreffigy"
-let info = {severity: Info}
 
 let beforeImpact = (id, abilityId, source, output) =>
   onCast(id, {abilityId: One(abilityId), source}, output, ~delayMs=beforeCastEnds(3000.0))

@@ -213,13 +213,13 @@ let encounter = define({
     onCast(
       "spinelash",
       {abilityId: One("B03E"), source: Mechanics.grief},
-      callout("avoidLaser", ~options={severity: Info}),
+      callout("avoidLaser", ~options=info),
     ),
     bindCombatant({
       id: "vodoriga-minion",
       eventKind: AddedCombatant,
       match: {npcNameId: One("14039")},
-      alert: authoredAlert("killExtraAdd", ~options={severity: Info}),
+      alert: authoredAlert("killExtraAdd", ~options=info),
     }),
     drain("light-drain-aether", "AC38", "AC39", Mechanics.grief, 5000.0, callout("getLight")),
     drain("dark-drain-aether", "AC3A", "AC3C", Mechanics.eater, 4000.0, callout("getDark")),

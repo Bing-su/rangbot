@@ -46,7 +46,7 @@ let nextEvent = (frame, eventId, remainingMs) => {
     {
       step: "scarmiglione/rotation",
       origin: 3222700.0,
-      end: infinity,
+      end: Float.Constants.positiveInfinity,
       unsync: [3222700.0, 3318900.0],
     },
   ]: array<sourceBounds>

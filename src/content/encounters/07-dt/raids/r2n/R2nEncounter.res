@@ -13,7 +13,7 @@ let encounter = define({
     onCast(
       "tempting-twist",
       {abilityId: Many(["9B3A", "9B3C"]), source: "Honey B. Lovely"},
-      callout("getUnder", ~options={severity: Info}),
+      callout("getUnder", ~options=info),
     ),
     onCast("honeyed-breeze", {abilityId: One("9167"), source: "Honey B. Lovely"}, tankBuster()),
     onCast("drop-of-venom", {abilityId: One("9170"), source: "Honey B. Lovely"}, stack()),
@@ -37,7 +37,7 @@ let encounter = define({
     onCast(
       "heartsick",
       {abilityId: One("9B8D"), source: "Honey B. Lovely"},
-      callout("stacks", ~options={severity: Info}),
+      callout("stacks", ~options=info),
       ~suppressMs=1000.0,
     ),
   ],

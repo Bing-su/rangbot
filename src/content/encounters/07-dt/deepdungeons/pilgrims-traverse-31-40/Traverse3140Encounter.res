@@ -26,7 +26,7 @@ let encounter = casts(
     onCast(
       "hand-of-judgment",
       {abilityId: One("9E6D"), source: soldierstone},
-      callout("global.outOfMelee", ~options={severity: Info}),
+      callout("global.outOfMelee", ~options=info),
       ~delayMs=beforeCastEnds(3000.0),
     ),
     soldierCast("moatmaker", One("9E6E"), callout("jumpThenOut")),

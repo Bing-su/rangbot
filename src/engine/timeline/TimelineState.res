@@ -198,13 +198,12 @@ let requirements = (frame: frame, option: TimelineScopes.branchOption) =>
   )
   ->BranchWindow.requirements
 
-@val @scope("Math") external absolute: float => float = "abs"
 @val @scope("Number") external maxSafeInteger: float = "MAX_SAFE_INTEGER"
 
 let dueTime = (frame, occurrence: occurrence) => {
   let owner = scope(frame, occurrence.scopeId)
   let dueMs = clock(frame, owner.clockId).originMs +. owner.offsetMs +. occurrence.definition.atMs
-  if absolute(dueMs) > maxSafeInteger {
+  if Math.abs(dueMs) > maxSafeInteger {
     JsError.RangeError.throwWithMessage("Predicted timeline time is outside the safe range")
   }
   dueMs

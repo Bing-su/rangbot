@@ -37,7 +37,6 @@ type assignment = {dash: int, soak: int}
 
 let direction8 = CompassGeometry.direction8
 let rotate8 = CompassGeometry.rotate8
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let boss = "Kokytos"
 let firstMarker = Int.toFloat(0x01d4)
@@ -48,7 +47,6 @@ let firstAssignments = Map.fromArray([
   (6, "firstTower"),
   (8, "secondTower"),
 ])
-let info = {severity: Info}
 
 let newLimitCut = chimeric => {
   chimeric,
@@ -67,7 +65,7 @@ let initialState = () => {
 }
 
 let markerNumber = (state: state, raw) =>
-  parseInt(raw, 16) -. state.offset->Null.toOption->Option.getOr(0.0)
+  Float.parseInt(raw, ~radix=16) -. state.offset->Null.toOption->Option.getOr(0.0)
 
 let assignmentNumber = (state, raw) => {
   let number = markerNumber(state, raw) -. Int.toFloat(0x004e)
@@ -288,12 +286,12 @@ let rules = [
     condition: chimericNumber,
     delayMs: Computed(defamationDelay),
     task: {policy: ReplacePending, cancelOn: {triggerId: One("chimeric")}},
-    alert: authoredAlert("defamation", ~options={severity: Alarm}),
+    alert: authoredAlert("defamation", ~options=alarm),
   }),
   bindMarkerObserver({
     id: "defamation-marker",
     eventKind: HeadMarker,
     condition: defamationMarker,
-    alert: authoredAlert("defamation", ~options={severity: Alarm}),
+    alert: authoredAlert("defamation", ~options=alarm),
   }),
 ]->Array.concat([nextDash])

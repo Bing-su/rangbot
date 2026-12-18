@@ -65,7 +65,7 @@ let gravenImagePersonalTether_postRun = (
       Some({state: next})
     } else {
       let durationMs = capture.round == 1 ? 7000.0 : 5500.0
-      let alert = authoredAlert(tetherCallout(tether), ~options={...Rules.info, durationMs})
+      let alert = authoredAlert(tetherCallout(tether), ~options={...info, durationMs})
       Some({state: next, alerts: [alert]})
     }
   }
@@ -73,10 +73,7 @@ let gravenImageIceTether_condition = ({state} as context: captured<tetherCapture
   personalTether(context) && imageRound(state) == 2 && hasOnlyIceTell(state.magic)
 let gravenImageIceTether_postRun = context =>
   Rules.alerts([
-    authoredAlert(
-      tetherCallout(imageTetherRole(context)),
-      ~options={...Rules.info, durationMs: 6000.0},
-    ),
+    authoredAlert(tetherCallout(imageTetherRole(context)), ~options={...info, durationMs: 6000.0}),
   ])
 let gravenImageTetherReminder_condition = ({state} as context: captured<tetherCapture>) =>
   personalTether(context) && state.image.count == 3

@@ -42,7 +42,7 @@ let stackSniperFodder_postRun = ({state, world}: context): Rules.decision => {
     let opponents = complete
       ? others->Array.filter(target => fodder->Dict.get(target.id) == opposite)->sortedTargets
       : []
-    let options = {durationMs: 15000.0}
+    let options: calloutOptions = {durationMs: 15000.0}
     let stack = switch (opponents->Array.get(0), opponents->Array.get(1)) {
     | (Some(first), Some(second)) =>
       let key = marking == Some(Stack) ? "sniperStack" : "unmarkedSniperStack"
@@ -84,7 +84,7 @@ let defamationColor_postRun = ({state}: context): Rules.decision => {
   let key = "defamation." ++ color->Option.mapOr("unknown", colorKey)
   {
     state: update(state, {...hello, defamationColor: color->Null.fromOption}),
-    alerts: [authoredAlert(key, ~options=Rules.info)],
+    alerts: [authoredAlert(key, ~options=info)],
   }
 }
 let ownRot = (state: state, world: Input.world) =>
@@ -95,9 +95,7 @@ let latentDefectTower_postRun = ({state, world}: context): Rules.decision =>
   | (Some(_), None) => insufficient
   | (Some(color), Some(defamation)) =>
     let key = color == defamation ? "towerDefamation" : "towerStack"
-    Rules.alerts([
-      authoredAlert(key, ~options={...Rules.info, values: dict{"color": colorKey(color)}}),
-    ])
+    Rules.alerts([authoredAlert(key, ~options={...info, values: dict{"color": colorKey(color)}})])
   }
 let rotMatch: effectMatch = {effectId: Many(["D65", "DC6"])}
 let rememberRot = ({state, event}: context) => {
@@ -117,7 +115,7 @@ let rotPassOrGet_postRun = ({state, world}: context): Rules.decision => {
   let hello = state.helloWorld
   let alert =
     ownRot(state, world)->Option.isSome
-      ? authoredAlert("passRot", ~options=Rules.info)
+      ? authoredAlert("passRot", ~options=info)
       : authoredAlert("getRot")
   {
     state: update(state, {...hello, bugRot: dict{}, latentDefect: hello.latentDefect + 1}),
@@ -160,7 +158,7 @@ let regressionBreakCounter_postRun = ({state}: context): Rules.decision =>
     : {}
 let warnRotSpread = ({event, state}: helloReminder): Rules.decision => {
   state: removeRot(state, event.targetId),
-  alerts: [authoredAlert("global.spread", ~options=Rules.info)],
+  alerts: [authoredAlert("global.spread", ~options=info)],
 }
 
 let relativeTargets = (targets: array<target>, world: Input.world) =>
@@ -173,7 +171,7 @@ let monitorPlayers_postRun = ({event, world, state}: context): Rules.decision =>
   } else {
     let next = update(state, {...state.helloWorld, monitors: []})
     if !(monitors->Array.some(target => world.player.matches(target.id))) {
-      {state: next, alerts: [authoredAlert("unmarked", ~options=Rules.info)]}
+      {state: next, alerts: [authoredAlert("unmarked", ~options=info)]}
     } else {
       let partners = sortedTargets(relativeTargets(monitors, world))
       switch (partners->Array.get(0), partners->Array.get(1)) {
@@ -198,7 +196,7 @@ let waveCannonStacks_postRun = ({state, world}: context): Rules.decision => {
       let other = world.player.matches(first.id) ? second : first
       authoredAlert("waveStackSelf", ~options={values: dict{"player": other.name}})
     } else {
-      authoredAlert("waveStacks", ~options={...Rules.info, values: names(first, second)})
+      authoredAlert("waveStacks", ~options={...info, values: names(first, second)})
     }
     {state: next, alerts: [alert]}
   | _ => {state: next}

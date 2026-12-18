@@ -8,7 +8,7 @@ type generation = {targetGeneration?: float}
 type reference = {actor: Null.t<ActorView.reference>}
 type context<'capture> = {world: WorldState.queries, event: target, capture?: 'capture}
 let recipient = (world: WorldState.queries, event: target) => world.actor(Some(event.targetId))
-let selector = {abilityId: One("934A")}
+let selector: castMatch = {abilityId: One("934A")}
 let compile = (id, rule, catalogs) => {
   let definition = compilerInput({id, zoneId: Zone("86"), triggers: [rule]})
   raw(EncounterCompiler.compileEncounter(definition, None, catalogs).encounter)

@@ -20,7 +20,7 @@ let crystalAxes = (crystals: array<Fight.crystal>): option<axes> => {
 let fettersWarning = (ketuduke: ketuduke, spread) =>
   switch crystalAxes(ketuduke.crystals) {
   | Some({horizontal: [first, _], vertical}) =>
-    let split = vertical->Array.every(crystal => Compass.absolute(crystal.x -. first.x) >= 1.0)
+    let split = vertical->Array.every(crystal => Math.abs(crystal.x -. first.x) >= 1.0)
     let key = switch (spread, split) {
     | (true, true) => "fettersSpreadSplit"
     | (true, false) => "fettersSpreadColumn"
@@ -96,7 +96,7 @@ let hydroRoleWarning = (ketuduke: ketuduke, world): outcome => {
     }
     {
       ketuduke: {...cleared, roleStacks: true},
-      alerts: [authoredAlert(key, ~options={severity: Alarm})],
+      alerts: [authoredAlert(key, ~options=alarm)],
     }
   | _ => {ketuduke: cleared, alerts: []}
   }
@@ -139,7 +139,7 @@ let springCrystalCollect_updateState = ({state, event}: context) =>
       id: event.id,
       x: point.x,
       y: point.y,
-      horizontal: Compass.absolute(heading) < 0.1,
+      horizontal: Math.abs(heading) < 0.1,
     }
     {
       ...state,
@@ -154,9 +154,9 @@ let springCrystalsSecond_postRun = ({state}: context): decision<state> =>
   switch crystalAxes(state.ketuduke.crystals) {
   | None => {}
   | Some(axes) =>
-    let key = if axes.vertical->Array.some(crystal => Compass.absolute(crystal.y) > 10.0) {
+    let key = if axes.vertical->Array.some(crystal => Math.abs(crystal.y) > 10.0) {
       "eastWestSafe"
-    } else if axes.horizontal->Array.some(crystal => Compass.absolute(crystal.x) > 10.0) {
+    } else if axes.horizontal->Array.some(crystal => Math.abs(crystal.x) > 10.0) {
       "northSouthSafe"
     } else {
       "cornersSafe"
@@ -225,7 +225,7 @@ let hydroDoubleFollowup_condition = (table: matchTable<Fight.grouping>) =>
 let hydroDoubleFollowup_postRun = ({state}: context): decision<state> => {
   let grouping = state.ketuduke.roleStacks ? "roleStacks" : "global.stackMarker"
   let key = state.ketuduke.first->Null.toOption == Some(Fight.Stack) ? "global.spread" : grouping
-  {alerts: [authoredAlert(key, ~options={severity: Info})]}
+  {alerts: [authoredAlert(key, ~options=info)]}
 }
 
 let hydrofallStackCollect_updateState = ({state, event}: context) => {

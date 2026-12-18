@@ -171,14 +171,14 @@ verify("waits 100 ms for both Keraunography headings and clears them after the c
   let run = enter(None)
   let laser = Input.cast("AB25", remains, None, None)
   run.log(1000.0, laser)->ignore
-  run.log(1020.0, extra("AB25", 10.0, -12.0, ~heading=CompassGeometry.pi *. 3.0 /. 4.0, ()))->ignore
-  run.log(1030.0, extra("AB25", 0.0, -14.0, ~heading=CompassGeometry.pi /. 2.0, ()))->ignore
+  run.log(1020.0, extra("AB25", 10.0, -12.0, ~heading=Math.Constants.pi *. 3.0 /. 4.0, ()))->ignore
+  run.log(1030.0, extra("AB25", 0.0, -14.0, ~heading=Math.Constants.pi /. 2.0, ()))->ignore
   equal(run.tick(1099.0).alerts, [])
   partial(run.tick(1100.0).alerts, [{"messageKey": "direction.SE", "dueMs": 1100.0}])
-  run.log(1150.0, extra("AB25", 0.0, -14.0, ~heading=CompassGeometry.pi /. 2.0, ()))->ignore
+  run.log(1150.0, extra("AB25", 0.0, -14.0, ~heading=Math.Constants.pi /. 2.0, ()))->ignore
   run.log(2100.0, Input.action("B078", remains, None))->ignore
   run.log(2200.0, laser)->ignore
-  run.log(2220.0, extra("AB25", 10.0, -12.0, ~heading=CompassGeometry.pi *. 3.0 /. 4.0, ()))->ignore
+  run.log(2220.0, extra("AB25", 10.0, -12.0, ~heading=Math.Constants.pi *. 3.0 /. 4.0, ()))->ignore
   equal(run.tick(2300.0).alerts, [])
 })
 

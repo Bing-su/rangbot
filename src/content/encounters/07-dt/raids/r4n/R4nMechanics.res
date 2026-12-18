@@ -36,7 +36,7 @@ let sequenceAlert = (directions, timing) => {
     directions
     ->Array.mapWithIndex((direction, index) => ("dir" ++ Int.toString(index + 1), direction))
     ->Dict.fromArray
-  let options = switch timing {
+  let options: calloutOptions = switch timing {
   | Duration(durationMs) => {severity: Info, values, durationMs}
   | ExpiresAt(expiresAtMs) => {severity: Info, values, expiresAtMs}
   }
@@ -49,7 +49,7 @@ let witchHunt = (first, second) => {
   switch CompassGeometry.bearingRadians(center, first) {
   | Some(bearing) if distance != 0.0 =>
     let outToIn = distance < 15.0
-    let clockwise = if CompassGeometry.absolute(first.x -. second.x) < CompassGeometry.epsilon {
+    let clockwise = if Math.abs(first.x -. second.x) < Float.Constants.epsilon {
       first.x < 100.0 ? first.y < second.y : second.y < first.y
     } else if first.y < 100.0 {
       first.x < second.x

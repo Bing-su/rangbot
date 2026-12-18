@@ -20,7 +20,7 @@ check("p7n", "retains each original source block and the two precast routes betw
   [
     ("fight/opening", 0.0, 400000.0),
     ("fight/forbidden-fruit", 400000.0, 1000000.0),
-    ("fight/hemitheos-holy", 1000000.0, infinity),
+    ("fight/hemitheos-holy", 1000000.0, Float.Constants.positiveInfinity),
   ]->Array.forEach(((id, origin, end)) => {
     let body = document.phases->Array.find(phase => phase.id == id)
     if body == None {

@@ -3,7 +3,7 @@ module Fixture = WickedThunderNormalFixture
 open F
 
 let verify = (title, run) => check(Fixture.raid, title, run)
-let pi = CompassGeometry.pi
+let pi = Math.Constants.pi
 let pending = () => Fixture.run([line(100.0, Fixture.cleave("40000002", "left")), pause(600.0)])
 let headingResult = (~heading=?, ~sampledAtMs=700.0, ()) =>
   Fixture.positionReply([Fixture.sample("40000002", sampledAtMs, heading)])

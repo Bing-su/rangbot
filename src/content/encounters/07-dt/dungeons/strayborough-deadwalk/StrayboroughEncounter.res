@@ -12,7 +12,6 @@ let leonoggCast = castFrom(leonogg)
 let traumerei = "Träumerei"
 let traumereiCast = castFrom(traumerei)
 let phantagenitrix = "Stray Phantagenitrix"
-let info = {severity: Info}
 let initialState = () => {playerIsGhost: false, solidLinesNext: false}
 
 // Lines centered at x=148 do not produce an x=0 sample.
@@ -108,7 +107,7 @@ let encounter = define({
         switch lineX(context) {
         | None => {diagnostic: InsufficientEvidence}
         | Some(x) =>
-          let key = Compass.round(x) > 149.0 ? "global.goLeft" : "global.goRight"
+          let key = Math.round(x) > 149.0 ? "global.goLeft" : "global.goRight"
           {alerts: [authoredAlert(key, ~options=info)]}
         },
     }),

@@ -13,7 +13,6 @@ type tetherContext = {event: tether, world: world}
 
 let boss = "Enuo"
 let cast = castFrom(boss)
-let info = {severity: Info}
 
 let dimensionZero = ({world, event}: markerContext): decision<state> => {
   let target = world.actor(event.data0)

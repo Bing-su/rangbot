@@ -60,12 +60,12 @@ let repeatSchedule = (
   offset,
 ) => {
   requireSource(fixture)
-  schedule(fixture, "fight/opening", 0.0, rowsIn(rows, -.infinity, first))
+  schedule(fixture, "fight/opening", 0.0, rowsIn(rows, Float.Constants.negativeInfinity, first))
   schedule(
     fixture,
     "fight/rotation",
     first,
-    rowsIn(rows, first, infinity)->withoutTransition(first),
+    rowsIn(rows, first, Float.Constants.positiveInfinity)->withoutTransition(first),
   )
   let sourceJump = rows->Array.find(row => row.atMs == last)->Option.flatMap(row => row.jump)
   let expected: Source.jump = {kind: "jump", target: jumpTarget(first)}
@@ -212,7 +212,7 @@ module Shackles = {
       section("fight/opening", 0.0, 417800.0),
       section(path ++ "time-first", 617800.0, 685500.0),
       section(path ++ "aetherial-first", 1010800.0, 1077300.0),
-      section("fight/final", 1077300.0, infinity),
+      section("fight/final", 1077300.0, Float.Constants.positiveInfinity),
     ]->Array.forEach(({id, origin, end}) =>
       schedule(fixture, id, origin, rowsIn(events, origin, end)->withoutEntry(origin))
     )
@@ -262,7 +262,7 @@ module Sunbirds = {
     section("fight/opening", 0.0, 127000.0),
     section("fight/sunbirds", 127000.0, 200000.0),
     section(rebirth, 200000.0, 369300.0),
-    section("fight/rotation", 369300.0, infinity),
+    section("fight/rotation", 369300.0, Float.Constants.positiveInfinity),
   ]->Array.forEach(({id, origin, end}) =>
     Vitest.verify("P3N preserves the source schedule for " ++ id, () => {
       requireSource(fixture)
@@ -389,8 +389,18 @@ module Hesperos = {
   })
   Vitest.verify("P4S retains both Hesperos schedules using the second boss's rebased clock", () => {
     requireSource(savage)
-    schedule(savage, "fight/main", 0.0, rowsIn(savage.rows->withoutWipe, -.infinity, 1000000.0))
-    schedule(savage, "fight/acts", 1000000.0, rowsIn(savage.rows, 1000000.0, infinity))
+    schedule(
+      savage,
+      "fight/main",
+      0.0,
+      rowsIn(savage.rows->withoutWipe, Float.Constants.negativeInfinity, 1000000.0),
+    )
+    schedule(
+      savage,
+      "fight/acts",
+      1000000.0,
+      rowsIn(savage.rows, 1000000.0, Float.Constants.positiveInfinity),
+    )
   })
   Vitest.verify("P4S moves from the door boss into the second fight on Searing Stream", () => {
     let frame = pull(savage)

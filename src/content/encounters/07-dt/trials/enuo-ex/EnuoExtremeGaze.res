@@ -6,7 +6,6 @@ module Position = ActorPositionEvidence
 type tether = {sourceId: string}
 type orbContext = {state: Data.state, event: tether, world: Data.world, context: Data.configured}
 
-let info = {severity: Info}
 let portalDirection = (value: Geometry.portal) => (value :> Geometry.direction)
 
 let orbAlert = (start, darkOrbs, strategy) => {

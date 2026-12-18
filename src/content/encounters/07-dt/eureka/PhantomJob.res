@@ -26,11 +26,10 @@ let phantomJobEffects = [
 ]
 
 type job = {effectId: string, level: float}
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let read = (effectId, count) => {
   // The upper byte identifies the job and may lose its leading zero in the log.
-  {effectId, level: parseInt(count->String.slice(~start=-2), 16)}
+  {effectId, level: Float.parseInt(count->String.slice(~start=-2), ~radix=16)}
 }
 
 let currentPhantomJob = (world: CombatContext.world) => {

@@ -31,7 +31,7 @@ let linePreview = (accretion: accretion, world: Input.world, order) =>
   switch playerEntry(world, accretion.lines) {
   | None => None
   | Some(own) =>
-    let options = {...Rules.info, durationMs: 5000.0}
+    let options = {...info, durationMs: 5000.0}
     let number = Rules.numeric(own.number)
     let priorities = world.player.isRole("healer")
       ? targetsByPriority(accretion, world, order)

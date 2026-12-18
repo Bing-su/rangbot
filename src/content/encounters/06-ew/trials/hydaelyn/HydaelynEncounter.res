@@ -106,6 +106,6 @@ let encounter = define({
       updateState: _ => resetCrystal(),
       alert: authoredAlert("avoidLineEnds", ~options={durationMs: 9000.0}),
     }),
-    cast("echoes", Many(["65B5", "65B6", "65B7"]), callout("echoes", ~options={severity: Info})),
+    cast("echoes", Many(["65B5", "65B6", "65B7"]), callout("echoes", ~options=info)),
   ],
 })

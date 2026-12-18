@@ -1,5 +1,4 @@
 open EncounterTimelineScenario
-@val @scope("Number") external hexId: (string, float) => float = "parseInt"
 let registration = registration("dt-ultimate-futures-rewritten")
 let futures = registration
 let oracle: Input.actor = {id: "40000001", name: "Oracle of Darkness"}
@@ -54,7 +53,7 @@ let observeParty = (run: Driver.driver) => {
             "inParty": true,
             "contentId": 0.0,
             "flags": 1.0,
-            "objectId": hexId(member.id, 16.0),
+            "objectId": Float.parseInt(member.id, ~radix=16),
             "territoryType": 1238.0,
             "partyType": "Party",
           }

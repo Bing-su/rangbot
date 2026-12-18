@@ -19,7 +19,6 @@ type routeContext = {
 let quadrants = ["NW", "NE", "SE", "SW"]
 let raySpells = ["7703", "7704", "7705", "7706"]
 let expectedSafe = [2, 2, 1, 1]
-let info = {severity: Info}
 
 let quadrant = (x, y) =>
   if x > 100.0 {

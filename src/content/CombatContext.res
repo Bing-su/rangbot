@@ -83,7 +83,6 @@ let remove = (entries, key) => {
 let direction4 = CompassGeometry.direction4
 let direction8 = CompassGeometry.direction8
 
-@val external parseInt: (string, int) => float = "parseInt"
 @val @scope("Number") external finite: float => bool = "isFinite"
 
 type jobContext = {world: world}

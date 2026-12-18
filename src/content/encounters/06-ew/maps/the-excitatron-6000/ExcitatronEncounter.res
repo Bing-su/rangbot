@@ -50,7 +50,6 @@ let sphinxCast = castFrom(sphinx)
 let frostWarningLeadMs = 2000.0
 let freezingUpDurationMs = 3000.0
 let frostCastTask = "cast-warning"
-let info = {severity: Info}
 
 // Actor IDs supplied to the instance scope are already canonical. Check their 32-bit width.
 let frostCasterId = stringSchema()->length(8)

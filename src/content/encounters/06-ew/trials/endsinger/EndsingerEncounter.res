@@ -66,7 +66,7 @@ let interstellarSafePair = ({x, y}: Evidence.sample) =>
   }
 
 let captureActor = (world: Evidence.world, id): capture => {actor: world.actor(Some(id)).reference}
-let requestPosition = (world, capture) =>
+let requestPosition = (world, capture: capture) =>
   Evidence.missingPositionRequest(world, [capture.actor], currentPosition, queryTiming)
 
 let doomedStars = bindPositionCast({
@@ -173,7 +173,7 @@ let encounter = define({
       moveAway(),
       ~suppressMs=1000.0,
     ),
-    cast("deaths-aporrhoia", One("663D"), callout("avoidLasers", ~options={severity: Info})),
+    cast("deaths-aporrhoia", One("663D"), callout("avoidLasers", ~options=info)),
     cast("hubris", One("6652"), tankCleave()),
     bindAbility({
       id: "epigonoi",
@@ -186,7 +186,7 @@ let encounter = define({
         let onCardinal =
           eventPosition(event)->Option.mapOr(false, point => point.x == arena || point.y == arena)
         let message = onCardinal ? "intercardinalEdge" : "cardinalEdge"
-        {alerts: [authoredAlert(message, ~options={severity: Info})]}
+        {alerts: [authoredAlert(message, ~options=info)]}
       },
     }),
     interstellar,
@@ -206,7 +206,7 @@ let encounter = define({
     onCast(
       "ultimate-fate",
       {abilityId: One("6B59"), source},
-      callout("tankLimitBreak", ~options={severity: Alarm}),
+      callout("tankLimitBreak", ~options=alarm),
       ~condition=({world}: playerContext) =>
         world.player.isRole("tank") || world.player.isJob("BLU"),
     ),

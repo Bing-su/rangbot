@@ -19,6 +19,6 @@ let marker = (id, markerId) =>
       | Some(firstTarget) =>
         let targeted = world.player.matches(firstTarget) || world.player.matches(event.targetId)
         let message = targeted ? "global.tankCleaveOnYou" : "global.avoidTankCleave"
-        {state: initialState(), alerts: [authoredAlert(message, ~options={severity: Info})]}
+        {state: initialState(), alerts: [authoredAlert(message, ~options=info)]}
       },
   })

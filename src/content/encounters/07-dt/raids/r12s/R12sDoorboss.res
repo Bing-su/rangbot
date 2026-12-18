@@ -148,7 +148,7 @@ let ravenousReachOne_postRun = ({event, state}: context): decision<state> => {
   let reach = event.abilityId == "B49A" ? "W" : "E"
   {
     state: {...state, doorboss: {...state.doorboss, reach: Null.make(reach)}},
-    alerts: [authoredAlert("global.dir" ++ reach, ~options=Rules.info)],
+    alerts: [authoredAlert(CompassGeometry.directionMessageKey(reach), ~options=info)],
   }
 }
 let actOneSafeSpots_postRun = ({state, world}: context): decision<state> =>
@@ -158,7 +158,7 @@ let actOneSafeSpots_postRun = ({state, world}: context): decision<state> =>
     let directions = Model.actOneSafeSpots(state.doorboss, role == Tank)
     directions->Array.length == 0
       ? Rules.insufficient
-      : {alerts: [spotAlert("actSafe", directions, ~options=Rules.info)]}
+      : {alerts: [spotAlert("actSafe", directions, ~options=info)]}
   }
 let actOneTargets_postRun = ({event, state, world}: context): Rules.result => {
   let self = world.player.matches(event.targetId)
@@ -185,7 +185,7 @@ let curtainSpots = (state: state) =>
   }
 let curtainChains_condition = context => Fight.isCurtain(context) && Fight.isYou(context)
 let curtainChains_postRun = ({state}: context): decision<state> => {
-  alerts: [spotAlert("curtainChains", curtainSpots(state), ~options=Rules.info)],
+  alerts: [spotAlert("curtainChains", curtainSpots(state), ~options=info)],
 }
 
 type curtainCapture = {outputId: string, expiresAtMs: float}
@@ -238,7 +238,7 @@ let curtainDirection = bindEffectPositionDecision({
       Model.curtainSafeSpot(state.doorboss.curtainCorner, {x: sample.x, y: sample.y})
     )
     ->Option.map(direction => {
-      let key = "global.dir" ++ direction
+      let key = CompassGeometry.directionMessageKey(direction)
       let expiresAtMs = capture.expiresAtMs
       {
         alerts: [

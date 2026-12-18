@@ -1,5 +1,4 @@
 open EndwalkerDungeonScenario
-@val @scope("Math") external round: float => float = "round"
 @module("$project/tests/fixtures/cactbot/p6n.txt?raw") external source: string = "default"
 @module("$project/src/content/encounters/06-ew/raids/p6n/timeline.kdl?raw")
 external authored: string = "default"
@@ -45,7 +44,7 @@ check(
     async () => {
       let driver = enter()
       let onset = 100.0
-      let dueMs = onset +. round(seconds *. 1000.0) -. 6000.0
+      let dueMs = onset +. Math.round(seconds *. 1000.0) -. 6000.0
       partial(
         driver.log(onset, Input.gain("CF2", boss, player, Some("00"), Some(seconds))).alerts,
         [{"messageKey": key, "speechKey": key, "dueMs": onset, "severity": "info"}],

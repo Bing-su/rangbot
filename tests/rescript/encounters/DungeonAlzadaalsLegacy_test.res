@@ -60,7 +60,7 @@ let rotations: array<rotation> = [
     origin: 2000000.0,
     start: 2151100.0,
     repeat: 2199400.0,
-    end: infinity,
+    end: Float.Constants.positiveInfinity,
     window: 2500.0,
     nextId: "billowing-bolts-21582",
     tailId: "billowing-bolts-22065",

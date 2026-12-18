@@ -8,7 +8,7 @@ let firstCasts = ["82E7", "82E8", "82E1", "82E2"]
 let middleCasts = ["82E3", "82E4", "82E9", "82EA"]
 let finalCasts = ["82E5", "82E6", "82EB", "82EC"]
 let safeSide = leftAttack => leftAttack ? "right" : "left"
-let movement = (previous, next, topDown) => (previous == next) == topDown ? "stay" : "swap"
+let movement = (previous: string, next, topDown) => (previous == next) == topDown ? "stay" : "swap"
 let travel = (twoA: Fight.twoA) => twoA.first == twoA.second ? "back" : "through"
 
 let collectWing = (wing: Fight.wing, mark) => {

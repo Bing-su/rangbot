@@ -27,10 +27,7 @@ type embraceContext = {
   capture: embraceCapture,
 }
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
 let boss = Data.boss
-let info = Data.info
 let cast = castFrom(boss)
 let bladeDirections = matchAbility([("9DFD", Data.Left), ("9DFB", Data.Right), ("9DFF", Data.Out)])
 
@@ -102,7 +99,7 @@ let rules = [
     callout("tankSwap"),
     ~condition=(context: partyEffect) =>
       context.world.player.isRole("tank") &&
-      parseInt(context.event.count, 16) >= 5.0 &&
+      Float.parseInt(context.event.count, ~radix=16) >= 5.0 &&
       isLocalParty(context),
   ),
   bindAbility({

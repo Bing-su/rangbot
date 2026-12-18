@@ -58,9 +58,8 @@ Vitest.verify(
   "src/Main.res",
   "rescript.json",
   "bun.lock",
-  "vite.config.mjs",
+  "vite.config.ts",
   "scripts/BuildRevision.res",
-  "scripts/ViteConfig.res",
 ]->Array.forEach(name =>
   Vitest.verify("distinguishes uncommitted changes to " ++ name, () => {
     let root = fixture()

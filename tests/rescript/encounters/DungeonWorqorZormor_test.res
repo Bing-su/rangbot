@@ -117,7 +117,7 @@ verifyAsync("uses the cardinal add positions and tethers for the first Cold Feat
   run.log(20000.0, Input.cast("8DA9", ryoqor, None, None))->ignore
   run.log(
     20100.0,
-    castAt("40000002", "Rorrloh Teh", "8DAE", -108.0, 109.0, CompassGeometry.pi /. 2.0),
+    castAt("40000002", "Rorrloh Teh", "8DAE", -108.0, 109.0, Math.Constants.pi /. 2.0),
   )->ignore
   run.log(20200.0, castAt("40000003", "Rorrloh Teh", "8DAE", -98.0, 119.0, 0.0))->ignore
   run.log(20210.0, tether("40000002"))->ignore
@@ -173,9 +173,9 @@ verify("uses a generic dodge and clears the previous reminder when the next wave
             castAt("40000010", "Qorrloh Teh", "8DAF", -118.0, 109.0, 0.0),
             castAt("40000011", "Qorrloh Teh", "8DAF", -98.0, 129.0, 0.0),
             castAt("40000012", "Qorrloh Teh", "8DAF", -118.0, 129.0, 0.0),
-            castAt("40000013", "Rorrloh Teh", "8DAE", -108.0, 109.0, CompassGeometry.pi /. 2.0),
+            castAt("40000013", "Rorrloh Teh", "8DAE", -108.0, 109.0, Math.Constants.pi /. 2.0),
             castAt("40000014", "Rorrloh Teh", "8DAE", -98.0, 119.0, 0.0),
-            castAt("40000015", "Rorrloh Teh", "8DAE", -108.0, 129.0, -.CompassGeometry.pi /. 2.0),
+            castAt("40000015", "Rorrloh Teh", "8DAE", -108.0, 129.0, -.Math.Constants.pi /. 2.0),
           ]
     casts->Array.forEachWithIndex(
       (cast, ordinal) => {

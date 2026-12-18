@@ -6,17 +6,18 @@ This guide owns repository setup, check commands and contribution workflow. User
 
 Use versions compatible with the checked-out manifests. Install dependencies from the lockfile.
 
-| Tool               | Version source                                                                                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun                | `packageManager` in [package.json](../package.json)                                                                                                                                 |
-| Node.js            | `engines.node` in the installed `vite-plus` package                                                                                                                                 |
-| .NET SDK and NuGet | [Portable target framework](../Directory.Build.props), [ACT target framework](../dotnet/Rangbot.ActPlugin/ActBuild.props) and [NuGet package versions](../Directory.Packages.props) |
-| Rust               | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock)                                                                                        |
+| Tool               | Version source                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun                | `packageManager` in [package.json](../package.json)                                                                                                                                                                       |
+| Node.js            | `engines.node` in the installed `vite-plus` package                                                                                                                                                                       |
+| .NET SDK and NuGet | [.NET 11 SDK policy](../global.json), [portable target framework](../Directory.Build.props), [ACT target framework](../dotnet/Rangbot.ActPlugin/ActBuild.props) and [NuGet package versions](../Directory.Packages.props) |
+| Rust               | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock)                                                                                                                              |
 
 The [Windows ACT guide](windows-act-plugin.md) lists the additional requirements for live plugin checks.
 
 ```powershell
 bun install --frozen-lockfile
+bun run doctor
 bun run dev
 ```
 
@@ -34,6 +35,8 @@ For immediate triggers, delayed tasks and position replies, [the session](../src
 | [MechanicRounds](../src/engine/session/MechanicRounds.res)     | Open and close rounds and reserve tasks that run once per round |
 | [RuleSchedule](../src/engine/session/RuleSchedule.res)         | Calculate deadlines, order due tasks and decide when to retry   |
 | [RuleTransition](../src/engine/session/RuleTransition.res)     | Select trigger continuations and merge completed state updates  |
+
+The [ReScript package](../rescript.json) compiles application code, scripts and tests together. Type errors in tests fail compilation. Building and packaging never run the test suites. Run `bun run doctor` after installation to check the Bun and Node.js versions and resolve the SDK from the project root.
 
 The Bun scripts compile ReScript before starting Vite, checks and tests. The dev server recompiles changes to ReScript sources before reloading. Run `bun run rescript build` before invoking engine scripts directly on a fresh checkout. Edit the `.res` sources and keep generated `.res.js` files out of Git. The build fingerprint includes the sources and `rescript.json`. Imports prefixed with `#src/` resolve through `package.json` in both Vite and the standalone Bun tools.
 
@@ -56,9 +59,24 @@ bun run test run tests/rescript/content/AuthoringCallbacks_test.res.js
 bun run test run --coverage
 ```
 
-[`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks.
+[`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. The portable projects run on .NET 11. The ACT plugin and smoke tool target .NET Framework 4.8. The web and ACT builds are independent.
 
-`bun run check` compiles and checks ReScript formatting, then runs the Vite+ formatter and Oxlint for tooling and project files.
+| Command                                        | Result                                                                                       |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `bun run build`                                | Production web bundle in `dist/`                                                             |
+| `bun run build:host`                           | Portable host library in Release configuration                                               |
+| `bun run build:act`                            | Merged ACT DLL and native loaders without web assets                                         |
+| `bun run build:windows`                        | Fresh web and ACT outputs with licenses and manifest in `artifacts/windows-inputs/<commit>/` |
+| `bun run package:windows`                      | ZIP and checksum from that exact directory, without recompiling                              |
+| `bun run check:dotnet` and `bun run check:act` | Compile and check formatting for each solution without running tests                         |
+| `bun run test:host`                            | Host checks and packet replay through the ReScript engine                                    |
+| `bun run test:content`                         | Content tests alone. Use `bun run check:content` to include static checks.                   | Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks. |
+
+`bun run check` runs the ReScript compiler and checks canonical formatting across application code, scripts and tests. Vite+ type-checks [vite.config.ts](../vite.config.ts) and [playwright.config.ts](../playwright.config.ts) and checks formatting across the remaining project files. Run `bun run format` to apply formatting. The `rescript_format` step in hk also checks changed ReScript files.
+
+[Compiler warnings](https://rescript-lang.org/docs/manual/warning-numbers/) fail the build. [rescript.json](../rescript.json) enables all warnings with three exceptions. Warning 4 flags catch-all branches that deliberately handle unrelated variants. Warning 9 flags record patterns that select only the fields a callback needs. Warning 102 flags structural equality, including comparisons of options and variants. Use explicit comparisons for functions and opaque host objects. Keep exhaustive matches for domain decisions. Annotate ambiguous records at the function boundary or declaration so declaration order cannot select a different type.
+
+Use `bunx rescript-tools reanalyze -dce` after a build to find unused exports. Review each candidate against Vite entry points, generated imports and externally consumed record fields before removal.
 
 The cactbot importer runs under Node.js and uses TypeScript 7.1's synchronous API to inspect source in memory. If Bun redirects `node` to its own runtime, the importer starts Node.js from the remaining entries on `PATH`.
 
@@ -72,10 +90,11 @@ ACT scans every type and its interfaces before calling `InitPlugin`. .NET Framew
 
 ACT can load the merged DLL from bytes, leaving its assembly location empty. The host calls `CoreWebView2Environment.SetLoaderDllFolderPath` before creating the first control, using the ACT process architecture and the registered plugin directory. Keep the native loaders under `runtimes/win-{x86,x64,arm64}/native/` in both build output and ZIPs.
 
-After `bun run check:act`, run the dependency smoke test on Windows against the unpacked ZIP or the local build. It checks ACT discovery, merged types, loader paths and failures, TOML, JSON and input serialization without opening a window. Both the full smoke test and the dependency test run the first bow match before other regex checks. The plugin and web client share [input configuration error cases](../tests/fixtures/input-config-errors.json).
+After `bun run check:act`, run the dependency smoke test on Windows against the unpacked ZIP or the complete `build:windows` directory. It checks ACT discovery, merged types, loader paths and failures, TOML, JSON and input serialization without opening a window. Both the full smoke test and the dependency test run the first bow match before other regex checks. The plugin and web client share [input configuration error cases](../tests/fixtures/input-config-errors.json).
 
 ```powershell
-dotnet/Rangbot.ActPlugin/tests/bin/Debug/net48/HostSmoke.exe dotnet/Rangbot.ActPlugin/bin/Debug/net48/Rangbot.ActPlugin.dll --dependencies
+$plugin = Resolve-Path "artifacts/windows-inputs/$(git rev-parse HEAD)/Rangbot.ActPlugin.dll"
+dotnet/Rangbot.ActPlugin/tests/bin/Debug/net48/HostSmoke.exe $plugin --dependencies
 ```
 
 Run the same command with `--startup` to check WebView2 initialization on Windows.
@@ -89,7 +108,7 @@ git tag -a v2026.11.26 -m "Rangbot 2026.11.26"
 git push origin v2026.11.26
 ```
 
-The **Windows release** workflow checks content, attests the ZIP and attaches the ZIP and its SHA-256 checksum to a draft. Review both files, start the release notes with the game regions, exact builds and checks performed, then publish the draft. After a game patch, follow the [client update checks](client-updates.md).
+The **Windows release** workflow builds and packages without running tests. For tag pushes it attests the ZIP and attaches the ZIP and its SHA-256 checksum to a draft. Review both files, start the release notes with the game regions, exact builds and checks performed, then publish the draft. After a game patch, follow the [client update checks](client-updates.md).
 
 For a build check, run **Windows release** manually in Actions and download the `rangbot-windows` artifact.
 
@@ -99,7 +118,16 @@ To verify a downloaded release ZIP, use its filename and tag:
 gh attestation verify rangbot-2026.11.26.zip --repo Bing-su/rangbot --signer-workflow Bing-su/rangbot/.github/workflows/release.yaml --source-ref refs/tags/v2026.11.26
 ```
 
-On Windows or Linux, run `bun run package:windows` to build a development ZIP under `artifacts/windows/<commit>/`. For a local release build, run `bun run package:windows --release v2026.11.26` from a clean checkout of that tag. Its output goes to `artifacts/windows/<version>/`.
+On Windows or Linux, run both commands from the same checkout.
+
+```sh
+bun run build:windows
+bun run package:windows
+```
+
+For a tagged build, append `--release v2026.11.26` to **both** commands from a clean checkout of the tag. Both output directories use the version as their label for tags and the full commit ID otherwise. A development build can include uncommitted edits. The packager checks the revision, version, file list and hashes against the build manifest, then writes `artifacts/windows/<label>/`. Move any existing output directory aside before repeating that step. Keep the build directory unchanged until packaging completes.
+
+ZIP entries use stable ordering and a fixed local calendar date. The packager copies the merged DLL and license files unchanged. ILRepack can produce different DLL metadata on each build, so use the checksum distributed with the specific ZIP.
 
 ## Verification by change
 
@@ -107,7 +135,7 @@ On Windows or Linux, run `bun run package:windows` to build a development ZIP un
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Web application                | `bun run check`; behavior tests for changed logic; `bun run build` when bundling is affected                     |
 | Encounter, timeline or catalog | `bun run check:content`; replay cases for affected mechanics                                                     |
-| Host or shared C#              | Both C# checks after the web build; actual ACT checks for changed integration                                    |
+| Host or shared C#              | Both C# checks, `bun run test:host` and actual ACT checks for changed integration                                |
 | Native development tool        | [Rust formatting, workspace tests and Clippy](client-updates.md#check-and-exercise), plus focused behavior tests |
 | UI flow or overlay             | Browser tests plus game display/audio checks when platform behavior changes                                      |
 | Documentation                  | Formatting, local links, source paths and any executable examples affected by the edit                           |
@@ -158,7 +186,7 @@ Install the default browser test runtime with `bunx playwright install --only-sh
 
 ### Compare content compilation modes
 
-Vite precompiles encounter TOML and KDL for production builds and the default unit tests. Each encounter stores its timeline plan as a separate DEFLATE stream inside the bundled data. Reading settings translations leaves the plan compressed. The first timeline access inflates and caches it synchronously. The development server reads the catalogs on first access and compiles message contracts and timelines on demand. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same registered triggers and encounter order.
+Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The bundle stores parameter lists only for messages that take arguments. On first access the loader restores the full contract from the merged English catalog keys. Each encounter stores its timeline plan as a separate DEFLATE stream inside the bundled data. Reading settings translations leaves the plan compressed. The first timeline access inflates and caches it synchronously. The development server reads the catalogs on first access and compiles message contracts and timelines on demand. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same registered triggers and encounter order.
 
 The registry reads encounter metadata up front and binds each encounter's rules and assets on first use. The ACT handshake prepares the rules before subscribing to ordered input. Compilation validates message references in both languages. Live output initializes and caches each encounter's translator on first use, so the first timeline row or alert can render and speak on the same input that produces it.
 

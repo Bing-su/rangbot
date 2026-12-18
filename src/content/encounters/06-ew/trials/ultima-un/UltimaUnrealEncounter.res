@@ -15,7 +15,6 @@ let homingTiming: Window.timing = {collectMs: 500.0, suppressMs: 5000.0}
 let homingAetheroplasm: castMatch = {abilityId: One("6F07")}
 let aethericBoom: castMatch = {abilityId: One("6EF6"), source: boss}
 let boomOrbDirections = ["boomCardinals", "boomNorthSouthFirst", "boomIntercardinals"]
-let info = {severity: Info}
 
 let cue = (id, events, beforeMs, alert) =>
   bindTimelineCue({id, eventId: Many(events), beforeMs, alert})
@@ -86,7 +85,7 @@ let encounter = define({
         | None => {}
         | Some(direction) => {
             state: {...state, boomCasts: state.boomCasts + 1},
-            alerts: [authoredAlert(direction, ~options={severity: Alarm})],
+            alerts: [authoredAlert(direction, ~options=alarm)],
           }
         },
     }),

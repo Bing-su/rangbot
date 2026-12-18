@@ -26,7 +26,6 @@ let oschon = "Oschon"
 let oschonCast = castFrom(oschon)
 let eulogia = "Eulogia"
 let eulogiaCast = castFrom(eulogia)
-let info = {severity: Info}
 let forms = matchAbility([
   ("8A0A", {ordinal: 1, direction: "Left"}),
   ("8A0D", {ordinal: 1, direction: "Right"}),

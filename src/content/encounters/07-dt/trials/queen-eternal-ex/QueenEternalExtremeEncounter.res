@@ -11,7 +11,6 @@ type tether = {sourceId: string}
 type tetherContext = {state: Data.state, world: world, event: tether}
 
 let boss = Data.boss
-let info = {severity: Info}
 let initialState = Data.initialState
 let phases = matchAbility([
   ("A019", Data.Wind),
@@ -149,7 +148,7 @@ let rules =
     onCast(
       "aeroquell",
       {abilityId: One("A025"), source: boss},
-      callout("global.healerGroups", ~options={severity: Info}),
+      callout("global.healerGroups", ~options=info),
       ~suppressMs=1000.0,
     ),
     bindEffect({
@@ -171,13 +170,13 @@ let rules =
     onActionExecution(
       "earth-up",
       {abilityId: One("A01A")},
-      callout("up", ~options={severity: Info}),
+      callout("up", ~options=info),
       ~suppressMs=1000.0,
     ),
     onActionExecution(
       "earth-first-towers",
       {abilityId: One("A028")},
-      callout("downSoak", ~options={severity: Info}),
+      callout("downSoak", ~options=info),
       ~delayMs=14300.0,
     ),
     bindAbility({
@@ -194,7 +193,7 @@ let rules =
       match: {id: One("0011")},
       condition: personalRay,
       updateState: ray,
-      alert: authoredAlert("coneOnYou", ~options={severity: Info}),
+      alert: authoredAlert("coneOnYou", ~options=info),
     }),
     bindAbility({
       id: "earth-empire-towers",
@@ -207,7 +206,7 @@ let rules =
     onCast(
       "weighty-blow",
       {abilityId: One("A033"), source: boss},
-      callout("behindRocks", ~options={severity: Info}),
+      callout("behindRocks", ~options=info),
     ),
     Positions.coronationScan,
     Positions.coronationTether,
@@ -216,7 +215,7 @@ let rules =
       eventKind: StartsUsing,
       match: {abilityId: One("A041"), source: boss},
       updateState: baitAuthority,
-      alert: authoredAlert("global.baitPuddles", ~options={severity: Info}),
+      alert: authoredAlert("global.baitPuddles", ~options=info),
     }),
     bindEffect({
       id: "authority-debuff",
@@ -236,7 +235,7 @@ let rules =
     onHeadMarker(
       "ice-motion",
       One("022A"),
-      callout("moveAround", ~options={severity: Info}),
+      callout("moveAround", ~options=info),
       ~suppressMs=1000.0,
     ),
     Positions.iceTether,
@@ -255,7 +254,7 @@ let rules =
     onCast(
       "tyrannys-grasp",
       {abilityId: One("A055"), source: boss},
-      callout("backTankTowers", ~options={severity: Info}),
+      callout("backTankTowers", ~options=info),
     ),
   ])
 

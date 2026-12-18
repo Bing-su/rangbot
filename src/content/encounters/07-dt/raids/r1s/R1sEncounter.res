@@ -17,7 +17,6 @@ type captured = {actor: Null.t<Evidence.reference>}
 type mouser = {...context, capture: captured}
 
 let initialState = Fight.initialState
-let info = {severity: Info}
 let partnerStacks = authoredAlert("partnerStacks", ~options=info)
 let healerGroups = authoredAlert("global.healerGroups", ~options=info)
 
@@ -36,7 +35,7 @@ let warnMouser = ({event, state}: mouser): decision<state> =>
   switch state.placements->Dict.get(event.sourceId) {
   | None => {diagnostic: InsufficientEvidence}
   | Some(point) if Math.abs(point.y -. 105.0) < 1.0 =>
-    let options = {severity: Info, durationMs: 11000.0}
+    let options: calloutOptions = {severity: Info, durationMs: 11000.0}
     if Math.abs(point.x -. 95.0) < 1.0 {
       {alerts: [authoredAlert("mouserStay", ~options)]}
     } else if Math.abs(point.x -. 105.0) < 1.0 {
@@ -99,7 +98,7 @@ let rules =
     onHeadMarker(
       "nailchipper",
       One("00F4"),
-      callout("outSpread", ~options={severity: Info}),
+      callout("outSpread", ~options=info),
       ~condition=isTarget,
       ~suppressMs=5000.0,
     ),
@@ -130,7 +129,7 @@ let rules =
     onCast(
       "splintering-nails",
       {abilityId: One("9499"), source: "Black Cat"},
-      callout("rolePositions", ~options={severity: Info}),
+      callout("rolePositions", ~options=info),
     ),
   ])
   ->Array.concat(R1sLeaps.rules)

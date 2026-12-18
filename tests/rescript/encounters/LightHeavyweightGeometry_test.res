@@ -81,7 +81,7 @@ check(
   },
 )
 
-let pi = Compass.pi
+let pi = Math.Constants.pi
 [(pi, "E", "W"), (pi /. 2.0, "S", "N"), (0.0, "W", "E"), (-.pi /. 2.0, "N", "S")]->Array.forEach(((
   heading,
   left,

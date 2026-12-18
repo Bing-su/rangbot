@@ -15,7 +15,6 @@ type crystallizeEffect =
   | @as("water") Water
   | @as("unholy") Unholy
   | @as("eruption") Eruption
-let effectKey = (value: crystallizeEffect) => (value :> string)
 type crystallizeAssignment = {name: string, effects: array<crystallizeEffect>}
 type crystallize = {
   effects: dict<crystallizeAssignment>,
@@ -33,7 +32,6 @@ let relativityKey = (value: relativityDebuff) => (value :> string)
 type waterDuration = | @as("short") Short | @as("medium") Medium | @as("long") Long
 let waterKey = (value: waterDuration) => (value :> string)
 type eastWest = | @as("east") East | @as("west") West
-let sideKey = (value: eastWest) => (value :> string)
 type relativityAssignment = {name: string, debuff: relativityDebuff}
 type waterAssignment = {name: string, duration: waterDuration}
 type relativity = {debuffs: dict<relativityAssignment>, lights: dict<string>, yellow: array<string>}
@@ -151,7 +149,6 @@ type captured<'capture> = {...context, capture: 'capture}
 
 let isYou = ({event, world}: context) => world.player.matches(event.targetId)
 let target = (event: Input.event): target => {id: event.targetId, name: event.target}
-let combatWorld = (value: world) => (value :> Input.world)
 
 let rotate8 = CompassGeometry.rotate8
 let isCardinal = CompassGeometry.isCardinal

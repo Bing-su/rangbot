@@ -18,7 +18,6 @@ type actorContext = {capture: actorCapture, world: Evidence.world, query: option
 external trigger: unknown => Compiler.trigger = "%identity"
 @val @scope("Object") external merge: (dict<unit>, 'base, 'patch) => unknown = "assign"
 @val @scope("Number") external maximum: float = "MAX_SAFE_INTEGER"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("Number") external nan: float = "NaN"
 @val external text: 'value => string = "String"
 @send external hex: (int, @as(16) _) => string = "toString"
@@ -325,7 +324,7 @@ test("accepts replies at authored deadlines and expires them one millisecond lat
   )
 })
 
-[0.0, -1.0, 0.5, infinity, nan, maximum]->Array.forEach(timeout =>
+[0.0, -1.0, 0.5, Float.Constants.positiveInfinity, nan, maximum]->Array.forEach(timeout =>
   test(`rejects an invalid query timeout of ${text(timeout)} without issuing a request`, () => {
     let encounter = compile([configured({"request": () => request(~timeout, ())})], ())
     let run = continue(encounter, [])
@@ -823,7 +822,7 @@ test("rejects an overflowing watch deadline before calling the request hook", ()
   invalid(run)
 })
 
-[1000.5, infinity, maximum +. 1.0]->Array.forEach(timeout =>
+[1000.5, Float.Constants.positiveInfinity, maximum +. 1.0]->Array.forEach(timeout =>
   test(`rejects invalid request timeout ${text(timeout)} before applying the watch limit`, () => {
     let rule = configured({"request": () => request(~timeout, ()), "watch": watch})
     let run = continue(compile([rule], ()), [])

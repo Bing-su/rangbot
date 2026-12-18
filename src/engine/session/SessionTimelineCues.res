@@ -6,7 +6,6 @@ type frame = TimelineState.frame
 @new external copyHistory: option<history> => history = "Map"
 let boundOwner = (alert: alert) =>
   alert.timelineOwner->Option.getOrThrow(~message="Timeline cue has no owner")
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 
 let retainAlerts = (frame, active, closesAt, alert) =>
   switch alert.SessionFrame.timelineOwner {
@@ -122,7 +121,11 @@ let prepareCues = (timeline: SessionFrame.structured, active, retain) => {
       let cueLastAt = updatedHistory.contents->Option.orElse(initialHistory)
       target.structured = Some({...timeline, waits: remaining, cueLastAt})
     }
-    Some({firstAtMs: first->Option.mapOr(infinity, cue => cue.atMs), through, finish})
+    Some({
+      firstAtMs: first->Option.mapOr(Float.Constants.positiveInfinity, cue => cue.atMs),
+      through,
+      finish,
+    })
   }
 }
 
@@ -130,7 +133,7 @@ let prepare = (timeline: SessionFrame.structured): delivery => {
   let frame = timeline.frame
   let active = frame.scopes->Array.map(scope => scope.id)->Set.fromArray
   let closed = frame.cancelledScopes->Array.map(scope => (scope.id, scope.atMs))->Map.fromArray
-  let closesAt = id => closed->Map.get(id)->Option.getOr(infinity)
+  let closesAt = id => closed->Map.get(id)->Option.getOr(Float.Constants.positiveInfinity)
   let retain = retainAlerts(frame, active, closesAt, _)
   {closesAt, retain, cues: prepareCues(timeline, active, retain)}
 }

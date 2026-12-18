@@ -145,7 +145,7 @@ let strategyPlan = (path: pathOfLight, world: Input.world, round, strategy) =>
 
 let strategyTower = (path, world, round, strategy) =>
   strategyPlan(path, world, round, strategy)->Option.map(plan => {
-    let options = even(round) ? {...Rules.info, durationMs: 9000.0} : {}
+    let options = even(round) ? {...info, durationMs: 9000.0} : {}
     let round = Rules.numeric(round)
     let (key, values) = switch plan {
     | Move(move) => ("strategyMovement", dict{"round": round, "move": Text(move)})

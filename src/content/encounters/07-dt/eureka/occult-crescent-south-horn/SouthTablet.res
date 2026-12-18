@@ -125,7 +125,7 @@ let rules =
     onCast(
       "tablet-add-summon",
       {source: tablet, abilityId: One("A30D")},
-      callout("addPositionsOut", ~options={severity: Info}),
+      callout("addPositionsOut", ~options=info),
     ),
     bindCastExtra({
       id: "tablet-gravity-towers-collect",

@@ -23,7 +23,7 @@ let encounter = casts(
     )
   )
   ->Array.concat([
-    cast("banish", One("6ABB"), tankBuster(~options={severity: Info}, ())),
-    cast("amorphic-flail", One("6AB9"), callout("global.outOfMelee", ~options={severity: Info})),
+    cast("banish", One("6ABB"), tankBuster(~options=info, ())),
+    cast("amorphic-flail", One("6AB9"), callout("global.outOfMelee", ~options=info)),
   ]),
 )

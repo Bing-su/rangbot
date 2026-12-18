@@ -10,11 +10,7 @@ let encounter = casts(
   ~zoneId="522",
   [
     catoblepasCast("earthquake", One("A93F"), aoe()),
-    catoblepasCast(
-      "thunder-ii",
-      One("A943"),
-      callout("spreadAwayFromRocks", ~options={severity: Info}),
-    ),
+    catoblepasCast("thunder-ii", One("A943"), callout("spreadAwayFromRocks", ~options=info)),
     catoblepasCast("bedeviling-light", One("A942"), callout("hideBehindRock")),
     catoblepasCast("catoblepas-buster", One("A941"), tankBuster()),
     onCast(

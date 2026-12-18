@@ -42,7 +42,7 @@ let marbleRainCrossQuery_request = ({state, nowMs}: captured<rainCapture>) =>
     Some(
       PositionQueryFields.npc({
         bnpcId: frostCrossNpc,
-        notBeforeMs: ReactionTiming.maximum(0.0, nowMs -. spawnOverlapMs),
+        notBeforeMs: Math.max(0.0, nowMs -. spawnOverlapMs),
         maxAgeMs: puddleDeadlineMs +. spawnOverlapMs,
         timeoutMs: puddleDeadlineMs,
       }),
@@ -100,7 +100,7 @@ let collectTwister = bindIcewind({
         PositionQueryFields.actors({
           actorIds: [event.id],
           required: [Heading],
-          notBeforeMs: ReactionTiming.maximum(0.0, nowMs -. 200.0),
+          notBeforeMs: Math.max(0.0, nowMs -. 200.0),
           maxAgeMs: twisterEvidenceMs,
           timeoutMs: twisterEvidenceMs,
         }),
@@ -128,7 +128,7 @@ let collectTwister = bindIcewind({
         }
         {
           state: {...state, marble: {...state.marble, clock: Null.make(turn)}},
-          alerts: [authoredAlert(key, ~options={...Rules.info, values})],
+          alerts: [authoredAlert(key, ~options={...info, values})],
         }
       }
     | _ => Rules.insufficient
@@ -149,7 +149,12 @@ let marbleRainTwoDodge_postRun = ({event, state, capture}: captured<volleyCaptur
     let cross = event.abilityId == "7614"
     let location = Input.point(event.x, event.y)->Option.flatMap(Pattern.puddleLocation)
     Pattern.rainTwoFirstDodge(location, cross)->Option.map((direction): decision<state> => {
-      alerts: [authoredAlert("global.dir" ++ direction, ~options={severity: cross ? Info : Alert})],
+      alerts: [
+        authoredAlert(
+          CompassGeometry.directionMessageKey(direction),
+          ~options={severity: cross ? Info : Alert},
+        ),
+      ],
     })
   | 2 if event.abilityId == "7614" =>
     let key = switch state.marble.side->Null.toOption {
@@ -177,7 +182,7 @@ let marbleImitationRainCount_updateState = ({state}: context) => {
     },
   }
 }
-let isCrossSpawn = event =>
+let isCrossSpawn = (event: SouthHornState.event) =>
   event.change == "Add" && MemoryFields.memoryNpcId(asMemory(event)) == Some(frostCrossNpcHex)
 let marbleRainCrossSpawn_condition = ({event, state}: context) =>
   state.marble.crossSpawns->Dict.has(event.id) || isCrossSpawn(event)
@@ -207,18 +212,18 @@ let marbleRainCrossPattern_postRun = ({state, nowMs}: context): Rules.result =>
     | (Some(side), _, _) if rain == 2 =>
       Some({
         state: next,
-        alerts: [authoredAlert("marbleSide." ++ sideKey(side), ~options=Rules.info)],
+        alerts: [authoredAlert("marbleSide." ++ sideKey(side), ~options=info)],
       })
     | (Some(side), _, _) =>
       let key = state.marble.wickedWater ? "marbleRainLaterAndIce" : "marbleRainLater"
       Some({
         state: next,
-        alerts: [authoredAlert(key, ~options={...Rules.info, values: dict{"side": sideKey(side)}})],
+        alerts: [authoredAlert(key, ~options={...info, values: dict{"side": sideKey(side)}})],
       })
     | (None, Some(clock), Some(axis)) if rain == 7 =>
       Some({
         state: next,
-        alerts: [authoredAlert("twisterOrder." ++ twisterOrder(axis, clock), ~options=Rules.info)],
+        alerts: [authoredAlert("twisterOrder." ++ twisterOrder(axis, clock), ~options=info)],
       })
     | _ => Some({state: next})
     }

@@ -1222,8 +1222,8 @@ check("dancing-mad", "uses the first personal Thunder III hit to announce the sw
 let blasterPacket = heading =>
   `264 108:40000020:BAE3:00000664:0::::${Driver.text(heading)}:E0000000`
 [
-  ("clockwise", -3.0 *. CompassGeometry.pi /. 4.0, "ENE", "2번째: 동북동"),
-  ("counterclockwise", 3.0 *. CompassGeometry.pi /. 4.0, "WNW", "2번째: 서북서"),
+  ("clockwise", -3.0 *. Math.Constants.pi /. 4.0, "ENE", "2번째: 동북동"),
+  ("counterclockwise", 3.0 *. Math.Constants.pi /. 4.0, "WNW", "2번째: 서북서"),
 ]->Array.forEach(((id, heading, dir, ko)) =>
   checkAsync(
     "dancing-mad",
@@ -1231,8 +1231,8 @@ let blasterPacket = heading =>
     async () => {
       let run = enter()
       run.log(86000.0, Input.cast("BB00", chaos, None, None))->ignore
-      equal(run.log(86900.0, blasterPacket(CompassGeometry.pi)).alerts, [])
-      equal(run.log(87000.0, blasterPacket(CompassGeometry.pi)).alerts, [])
+      equal(run.log(86900.0, blasterPacket(Math.Constants.pi)).alerts, [])
+      equal(run.log(87000.0, blasterPacket(Math.Constants.pi)).alerts, [])
       partial(
         run.log(88900.0, blasterPacket(heading)).alerts,
         [
@@ -1272,9 +1272,9 @@ check(
   () => {
     let run = enter()
     run.log(86000.0, Input.cast("BB00", chaos, None, None))->ignore
-    run.log(88100.0, blasterPacket(CompassGeometry.pi))->ignore
+    run.log(88100.0, blasterPacket(Math.Constants.pi))->ignore
     partial(
-      run.log(90100.0, blasterPacket(-3.0 *. CompassGeometry.pi /. 4.0)).alerts,
+      run.log(90100.0, blasterPacket(-3.0 *. Math.Constants.pi /. 4.0)).alerts,
       [{"messageKey": "ultimaBlaster.clockwise", "values": {"first": "N"}}],
     )
     partial(
@@ -1290,7 +1290,7 @@ check(
   () => {
     let run = enter()
     run.log(86000.0, Input.cast("BB00", chaos, None, None))->ignore
-    run.log(88900.0, blasterPacket(-3.0 *. CompassGeometry.pi /. 4.0))->ignore
+    run.log(88900.0, blasterPacket(-3.0 *. Math.Constants.pi /. 4.0))->ignore
     partial(
       run.log(96900.0, mark("01B8", ())).alerts,
       [{"messageKey": "ultimaBlasterNumber", "values": {"number": 8.0}}],
@@ -1301,8 +1301,8 @@ check(
 check("dancing-mad", "keeps the blaster direction unresolved after a skipped heading", () => {
   let run = enter()
   run.log(86000.0, Input.cast("BB00", chaos, None, None))->ignore
-  run.log(86900.0, blasterPacket(CompassGeometry.pi))->ignore
-  run.log(90900.0, blasterPacket(-.CompassGeometry.pi /. 2.0))->ignore
+  run.log(86900.0, blasterPacket(Math.Constants.pi))->ignore
+  run.log(90900.0, blasterPacket(-.Math.Constants.pi /. 2.0))->ignore
   partial(
     run.log(96900.0, mark("01B8", ())).alerts,
     [{"messageKey": "ultimaBlasterNumber", "values": {"number": 8.0}}],
@@ -1314,7 +1314,7 @@ check(
   "recovers the personal number after a mid-fight join on a blaster packet",
   () => {
     let run = enter()
-    run.log(500.0, blasterPacket(CompassGeometry.pi))->ignore
+    run.log(500.0, blasterPacket(Math.Constants.pi))->ignore
     partial(
       run.log(510.0, mark("0152", ())).alerts,
       [{"messageKey": "ultimaBlasterNumber", "values": {"number": 3.0}}],
@@ -1626,7 +1626,7 @@ checkAsync(
     })
     run.log(
       116950.0,
-      `271 10F:${Driver.text(kefka.id)}:${Driver.text(CompassGeometry.pi /. 2.0)}:00:00:100:100:0`,
+      `271 10F:${Driver.text(kefka.id)}:${Driver.text(Math.Constants.pi /. 2.0)}:00:00:100:100:0`,
     )->ignore
     run.log(117000.0, `273 111:${Driver.text(kefka.id)}:0197:1E44:0:0:0`)->ignore
     partial(
@@ -1669,7 +1669,7 @@ check(
     run.log(117030.0, Input.cast("BAE5", kefka, None, None))->ignore
     run.log(
       117040.0,
-      `271 10F:${Driver.text(kefka.id)}:${Driver.text(CompassGeometry.pi /. 2.0)}:00:00:100:100:0`,
+      `271 10F:${Driver.text(kefka.id)}:${Driver.text(Math.Constants.pi /. 2.0)}:00:00:100:100:0`,
     )->ignore
     equal(run.tick(117099.0).alerts, [])
     partial(

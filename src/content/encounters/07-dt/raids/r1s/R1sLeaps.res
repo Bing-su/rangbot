@@ -92,7 +92,7 @@ let rules = [
     match: {abilityId: Many(["9457", "982F"]), source: "Black Cat"},
     condition: hasPaw,
     updateState: rememberCrossing,
-    alert: authoredAlert("proximity", ~options={severity: Info}),
+    alert: authoredAlert("proximity", ~options=info),
   }),
   bindTether({
     id: "soulshade-leaps",

@@ -150,13 +150,13 @@ let encounter = define({
     onCast(
       "petrifaction",
       {abilityId: One("78FC"), source: "Gorgon"},
-      callout("global.lookAway", ~options={severity: Info}),
+      callout("global.lookAway", ~options=info),
       ~suppressMs=1000.0,
     ),
     onActionExecution(
       "gorgon-add",
       {abilityId: One("78FC"), source: "Gorgon"},
-      callout("global.killAdds", ~options={severity: Info}),
+      callout("global.killAdds", ~options=info),
       ~suppressMs=1000.0,
     ),
     onCast(

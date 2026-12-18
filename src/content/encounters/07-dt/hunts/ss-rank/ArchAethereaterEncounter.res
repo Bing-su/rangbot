@@ -36,7 +36,7 @@ let encounter = HuntCasts.encounter(
     cast("obliterate", One("9A5B"), stack()),
     cast("meltdown", One("9A5C"), callout("awayFromFront")),
     temperature("heat", "102D", stopMoving()),
-    temperature("cold", "102E", callout("frozen", ~options={severity: Info})),
+    temperature("cold", "102E", callout("frozen", ~options=info)),
     cast("blizzard", One("9B96"), callout("global.getUnder")),
     cast("fire", One("9B9D"), callout("global.getOut")),
     iceOrFire("ice-left", "9A53", "rightUnder"),

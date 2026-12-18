@@ -9,7 +9,6 @@ let personal = Fight.personal
 
 let flare: castMatch = {abilityId: One("72CE"), source}
 let uplift: castMatch = {abilityId: One("7935"), source}
-let info = {severity: Info}
 let byAbility = (event: event) => event.abilityId
 
 let warnPinion = ({state, event}: context): decision<state> => {
@@ -133,7 +132,7 @@ let rules =
       match: {abilityId: Many(["7914", "7915"]), source},
       postRun: warnConceptual,
     }),
-    onCast("octaflare", {abilityId: One("791D"), source}, spread(~options={severity: Alarm}, ())),
+    onCast("octaflare", {abilityId: One("791D"), source}, spread(~options=alarm, ())),
     bindAbility({
       id: "tetraflare-flamevipers",
       eventKind: StartsUsing,

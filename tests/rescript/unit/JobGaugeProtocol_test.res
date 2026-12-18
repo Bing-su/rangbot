@@ -17,6 +17,7 @@ external tailCases: (
 @get external event: SessionInput.message => unknown = "event"
 @get external gauge: SessionInput.message => Gauge.result = "gauge"
 let equal = LogTest.equal
+let equalResult = (actual, expected: Gauge.result) => equal(actual, expected)
 let partial = EncounterScenario.partial
 let at = EncounterScenario.at
 let check = (name, run) => Vitest.verify("current native job-gauge profile " ++ name, run)
@@ -60,7 +61,7 @@ check("covers every declared gauge, including all three newest job declarations"
 examples->Array.forEach(({job, name, fields}) =>
   check("reads all " ++ name ++ " fields from independent nonzero little-endian vectors", () => {
     let expected: Gauge.event = {layout: Gauge.layout, job, bytes, fields, name}
-    equal(decode(job, ()), Gauge.Decoded({event: expected}))
+    equalResult(decode(job, ()), Gauge.Decoded({event: expected}))
   })
 )
 
@@ -196,7 +197,7 @@ check("uses current Ninja, Bard, DarkKnight and Pictomancer spelling/offsets", (
 
 [(32, 10), (41, 9), (43, 9)]->Array.forEach(((job, requiredBytes)) =>
   check("reports insufficient capture bytes for job " ++ Int.toString(job), () => {
-    equal(
+    equalResult(
       decode(job, ~raw=bytes->Array.slice(~end=8), ()),
       Gauge.Unavailable({reason: Truncated, requiredBytes}),
     )
@@ -205,7 +206,7 @@ check("uses current Ninja, Bard, DarkKnight and Pictomancer spelling/offsets", (
 )
 
 check("requires an identified layout and never reinterprets an opaque producer Data object", () => {
-  equal(
+  equalResult(
     Gauge.parse(
       Replay.raw({
         "Data": {"HutonTimer": 10000, "Ninki": 75},
@@ -215,12 +216,12 @@ check("requires an identified layout and never reinterprets an opaque producer D
     ),
     Gauge.Unavailable({reason: UnidentifiedLayout}),
   )
-  equal(
+  equalResult(
     Gauge.parse(Replay.raw({"GaugeLayout": "older-layout", "Job": 30, "RawData": bytes})),
     Gauge.Unavailable({reason: UnidentifiedLayout}),
   )
-  equal(decode(0, ()), Gauge.Unavailable({reason: UnsupportedJob}))
-  equal(decode(255, ()), Gauge.Unavailable({reason: UnsupportedJob}))
+  equalResult(decode(0, ()), Gauge.Unavailable({reason: UnsupportedJob}))
+  equalResult(decode(255, ()), Gauge.Unavailable({reason: UnsupportedJob}))
 })
 
 [
@@ -276,9 +277,12 @@ check("retains incomplete or unidentified messages without claiming a usable cur
   }
   let unidentified = replay([input(1, 0, payload)])
   let truncated = replay([input(1, 0, merge(dict{}, payload, {"GaugeLayout": Gauge.layout}))])
-  equal(first(unidentified.current.session)->gauge, Gauge.Unavailable({reason: UnidentifiedLayout}))
+  equalResult(
+    first(unidentified.current.session)->gauge,
+    Gauge.Unavailable({reason: UnidentifiedLayout}),
+  )
   let message = first(truncated.current.session)
-  equal(message->gauge, Gauge.Unavailable({reason: Truncated, requiredBytes: 10}))
+  equalResult(message->gauge, Gauge.Unavailable({reason: Truncated, requiredBytes: 10}))
   partial(message->event, payload)
   equal(truncated.current.session.alerts, [])
 })

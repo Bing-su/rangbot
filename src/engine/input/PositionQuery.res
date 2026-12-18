@@ -25,7 +25,7 @@ let actorId =
   text()->matchText(/^[0-9a-f]{1,8}$/i)->transform(value => HexFields.contentHex(value, 8))
 let bnpcId = finiteNumber()->integral->positive->maxFloat(4_294_967_295.0)
 let requestId = text()->minText(1)->limitText(128)->matchText(/^[A-Za-z0-9_.:-]+$/)
-let timing = {
+let timing: timing = {
   maxAgeMs: milliseconds,
   timeoutMs: milliseconds->positive,
   notBeforeMs: milliseconds->optional,

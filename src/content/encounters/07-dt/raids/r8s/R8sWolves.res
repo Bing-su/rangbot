@@ -7,8 +7,6 @@ type context = Fight.context
 type shadowCapture = {slot: Null.t<int>, actor: Null.t<Evidence.reference>}
 type shadow = Fight.captured<shadowCapture>
 
-let boss = Fight.boss
-let info = {severity: Info}
 let elements = ["1127", "1128"]
 let markers = ["005D", "008B"]
 let shadows = ["A3E0", "A3E1"]

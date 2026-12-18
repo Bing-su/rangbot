@@ -5,7 +5,7 @@ type context = {event: CompassGeometry.point, state: state}
 
 let source = "Ornamental Leafman"
 let center: CompassGeometry.point = {x: -300.0, y: -300.0}
-let hedgeMazing = {severity: Info, durationMs: 13200.0}
+let hedgeMazing: calloutOptions = {severity: Info, durationMs: 13200.0}
 let initialState = () => {shrubDirections: []}
 let rotate = TraverseFloor.rotate
 
@@ -65,7 +65,7 @@ let encounter = TraverseFloor.restarting(
     onCast(
       "leafmash",
       {abilityId: One("AC17"), source},
-      callout("awayFromJumps", ~options={severity: Info}),
+      callout("awayFromJumps", ~options=info),
       ~delayMs=beforeCastEnds(5000.0),
     ),
   ],

@@ -243,7 +243,7 @@ check(
 [
   ("fight/opening", 0.0, 500000.0),
   ("fight/reentry", 500000.0, 537400.0),
-  ("fight/rotation", 537400.0, infinity),
+  ("fight/rotation", 537400.0, Float.Constants.positiveInfinity),
 ]->Array.forEach(((id, origin, end)) =>
   check("p12n", `preserves the schedule for ${id} with local timestamps`, () => {
     let parsed = TimelineSourceParity.parse({path: "p12n.txt", source})

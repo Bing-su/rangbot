@@ -87,10 +87,10 @@ check("r5s", "uses actor identity for paired Deep Cuts and clears a half-pair on
       equal(remaining(run, "/middle-4424"), Some(14200.0))
       let right =
         Input.cast("A775", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-          Driver.text(CompassGeometry.pi /. 2.0)
+          Driver.text(Math.Constants.pi /. 2.0)
       let left =
         Input.cast("A776", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-          Driver.text(-.CompassGeometry.pi /. 2.0)
+          Driver.text(-.Math.Constants.pi /. 2.0)
       equal(run.log(2000.0, right).alerts, [])
       partial(
         run.log(2100.0, left).alerts,
@@ -358,10 +358,10 @@ check("r5s", "does not retain Alpha order or a reminder across a wipe", () => {
     }
     let right =
       Input.cast("A775", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-        Driver.text(CompassGeometry.pi /. 2.0)
+        Driver.text(Math.Constants.pi /. 2.0)
     let left =
       Input.cast("A776", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-        Driver.text(-.CompassGeometry.pi /. 2.0)
+        Driver.text(-.Math.Constants.pi /. 2.0)
     let waves = [
       {"atMs": 450000.0, "casts": [right, left]},
       {"atMs": 454000.0, "casts": [right, left]},
@@ -415,10 +415,10 @@ check("r5s", "does not retain Alpha order or a reminder across a wipe", () => {
       let run = driver()
       let casts = [
         Input.cast("A775", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-          Driver.text(CompassGeometry.pi /. 2.0),
+          Driver.text(Math.Constants.pi /. 2.0),
         cast("A725"),
         Input.cast("A776", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-          Driver.text(-.CompassGeometry.pi /. 2.0),
+          Driver.text(-.Math.Constants.pi /. 2.0),
       ]
       run.log(90.0, Input.action("A770", boss, None))->ignore
       run.log(100.0, Input.action("A778", boss, None))->ignore
@@ -451,10 +451,10 @@ check(
     equal(remaining(run, "/frogtourage-4475"), Some(19300.0))
     let right =
       Input.cast("A775", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-        Driver.text(CompassGeometry.pi /. 2.0)
+        Driver.text(Math.Constants.pi /. 2.0)
     let left =
       Input.cast("A776", frog, None, None)->String.slice(~start=0, ~end=-1) ++
-        Driver.text(-.CompassGeometry.pi /. 2.0)
+        Driver.text(-.Math.Constants.pi /. 2.0)
     equal(run.log(200.0, right).alerts, [])
     run.log(300.0, cast("A778"))->ignore
     equal(run.log(400.0, right).alerts, [])

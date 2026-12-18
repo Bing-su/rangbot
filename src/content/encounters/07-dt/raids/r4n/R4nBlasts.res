@@ -35,7 +35,12 @@ let advance = ({state}: stateContext): decision<state> => {
   let alerts = switch (state.blasts->Array.get(0), state.blasts->Array.get(1)) {
   | (Some(current), Some(next)) =>
     let severity = current == next ? Info : Alert
-    [authoredAlert("global.dir" ++ next, ~options={severity, durationMs: 2000.0})]
+    [
+      authoredAlert(
+        CompassGeometry.directionMessageKey(next),
+        ~options={severity, durationMs: 2000.0},
+      ),
+    ]
   | _ => []
   }
   {state: {...state, blasts: state.blasts->Array.slice(~start=1), expectedBlasts: 0}, alerts}

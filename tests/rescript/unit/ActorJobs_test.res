@@ -28,7 +28,6 @@ let change = job => memory("Change", ~fields=":Job:" ++ Int.toString(job), ())
 let remove = memory("Remove", ())
 
 @val @scope("JSON") external stringify: 'value => string = "stringify"
-@val external parseInt: (string, int) => float = "parseInt"
 @val external error: unknown = "Error"
 @send external throws: (Vitest.matcher, unknown) => unit = "toThrow"
 
@@ -47,7 +46,7 @@ let roster = members => OverlayEvent(
       {
         "id": id,
         "job": job,
-        "objectId": parseInt(id, 16),
+        "objectId": Float.parseInt(id, ~radix=16),
         "name": "Player",
         "worldId": 1,
         "level": 100,

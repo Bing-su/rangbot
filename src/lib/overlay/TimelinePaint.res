@@ -1,6 +1,6 @@
 module Canvas = OverlayCanvas
 
-let structureHidden = frame =>
+let structureHidden = (frame: OverlayFrame.t) =>
   frame.OverlayFrame.timelineOptions->Option.mapOr(false, options => !options.structure)
 
 type paint = {

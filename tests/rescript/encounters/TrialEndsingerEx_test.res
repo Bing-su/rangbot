@@ -80,7 +80,7 @@ check(
           actorId: head.id,
           x: 100.0,
           y: 100.0,
-          heading: -.CompassGeometry.pi /. 4.0,
+          heading: -.Math.Constants.pi /. 4.0,
           sampledAtMs: 7000.0,
         },
       ]

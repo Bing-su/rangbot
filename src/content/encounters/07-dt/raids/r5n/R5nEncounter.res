@@ -8,8 +8,8 @@ let encounter = define({
   initialState: PairedTargetCleave.initialState,
   resetOn: PairedTargetCleave.resetOn,
   triggers: [
-    dancingGreen("hustle-west", One("A6C9"), callout("west", ~options={severity: Info})),
-    dancingGreen("hustle-east", One("A6CA"), callout("east", ~options={severity: Info})),
+    dancingGreen("hustle-west", One("A6C9"), callout("west", ~options=info)),
+    dancingGreen("hustle-east", One("A6CA"), callout("east", ~options=info)),
     PairedTargetCleave.marker("deep-cut", "01D7"),
     dancingGreen("full-beat", One("A6FF"), stack()),
     dancingGreen("raidwide", Many(["A6F9", "A6C8"]), aoe()),

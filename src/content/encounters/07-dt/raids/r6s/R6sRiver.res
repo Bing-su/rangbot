@@ -8,39 +8,15 @@ type motion = {event: motionEvent, state: state}
 type turn = {cw: string, ccw: string}
 
 let direction8 = CompassGeometry.direction8
-@val @scope("Number") external parseInt: (string, int) => int = "parseInt"
-let locations = [
-  "49",
-  "4A",
-  "4B",
-  "4C",
-  "4D",
-  "4E",
-  "4F",
-  "50",
-  "51",
-  "52",
-  "53",
-  "54",
-  "55",
-  "56",
-  "57",
-  "58",
-  "59",
-  "5A",
-  "5B",
-  "5C",
-  "5D",
-  "5E",
-  "5F",
-  "60",
-]
+let northwest = ["49", "4A", "4B", "4C", "4D", "4E", "4F", "50"]
+let northeast = ["51", "52", "53", "54", "55", "56", "57", "58"]
+let south = ["59", "5A", "5B", "5C", "5D", "5E", "5F", "60"]
+let locations = northwest->Array.concat(northeast)->Array.concat(south)
 let nextCloud = Map.fromArray([
   ("NE", {cw: "S", ccw: "NW"}),
   ("S", {cw: "NW", ccw: "NE"}),
   ("NW", {cw: "NE", ccw: "S"}),
 ])
-let info = {severity: Info}
 let bearing = (event: Fight.event) =>
   switch (Compass.measured(event.x), Compass.measured(event.y)) {
   | (Some(x), Some(y)) => Compass.bearingRadians(Fight.center, {x, y})
@@ -83,7 +59,7 @@ let warnMove = ({event, state}: motion): decision<state> =>
     | None => {diagnostic: InsufficientEvidence}
     | Some(turn) =>
       let delta = angle -. cloud.angle
-      let signed = Compass.atan2(Math.sin(delta), Math.cos(delta))
+      let signed = Math.atan2(~y=Math.sin(delta), ~x=Math.cos(delta))
       if Math.abs(signed) < 0.0001 {
         {}
       } else {
@@ -124,9 +100,12 @@ let warnSecondTowers = ({state, event}: context): decision<state> => {
   if towers->Array.length < 8 {
     {state: next}
   } else {
-    let ids = towers->Array.map(id => parseInt(id, 16))
-    let nw = ids->Array.filter(id => id <= 0x50)->Array.length
-    let ne = ids->Array.filter(id => id > 0x50 && id <= 0x58)->Array.length
+    let countIn = region =>
+      towers
+      ->Array.filter(location => region->Array.includes(HexFields.hexKey(location)))
+      ->Array.length
+    let nw = countIn(northwest)
+    let ne = countIn(northeast)
     let key = if nw + ne == 0 {
       "towersSouth"
     } else if nw == 4 {

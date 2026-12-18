@@ -10,7 +10,6 @@ type descent = {state: Data.state, event: marker, world: world}
 
 let boss = Data.boss
 let cast = castFrom(boss)
-let info = {severity: Info}
 let flamesOfEventide =
   ["opening", "first-descent", "first-gale", "second-descent"]->Array.flatMap(step => [
     "fight/" ++ step ++ "/flames-of-eventide-warning",

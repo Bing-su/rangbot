@@ -39,7 +39,7 @@ let deadStarsSliceMark_postRun = ({event, state, world}: context): decision<stat
   | Some(_) if targets.volley == Combined => {state: next}
   | Some(values) => {
       state: next,
-      alerts: [authoredAlert("starsCleaves", ~options={...Rules.info, values})],
+      alerts: [authoredAlert("starsCleaves", ~options={...info, values})],
     }
   }
 }
@@ -54,7 +54,7 @@ let deadStarsFirestrike_condition = ({event, state}: context) =>
 let appendTarget = (targets, event: event) =>
   Input.collect(targets, event.sourceId, {id: event.targetId, name: event.target})
 
-let lineStacks = values => authoredAlert("starsLineStacks", ~options={...Rules.info, values})
+let lineStacks = values => authoredAlert("starsLineStacks", ~options={...info, values})
 
 let deadStarsFirestrike_postRun = ({event, state, world}: context): decision<state> => {
   let fire = appendTarget(state.starTargets.fire, event)

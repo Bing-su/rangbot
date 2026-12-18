@@ -3,7 +3,6 @@ module Fight = R4sState
 module Compass = CompassGeometry
 type state = Fight.state
 type context = Fight.context
-let boss = Fight.boss
 
 // Only planned Witchgleams currently contribute to the counter.
 let stackValues = (hits, long) => dict{"stacks": Numeric(Int.toFloat(hits + (long ? 1 : 0)))}
@@ -12,7 +11,9 @@ let mineDirection = (event: Fight.event) =>
   switch (Compass.measured(event.x), Compass.measured(event.y)) {
   | (Some(x), Some(y)) =>
     Compass.bearingRadians({x: 100.0, y: 100.0}, {x, y})->Option.flatMap(bearing =>
-      ["NE", "SE", "SW", "NW"]->Array.get(Float.toInt(Math.floor(bearing /. (Compass.pi /. 2.0))))
+      ["NE", "SE", "SW", "NW"]->Array.get(
+        Float.toInt(Math.floor(bearing /. (Math.Constants.pi /. 2.0))),
+      )
     )
   | _ => None
   }
@@ -161,7 +162,7 @@ let longCondenser = ({state, world}: castContext) =>
   }
 let warnCondenser = ({state}: castContext): decision<state> => {
   alerts: [
-    authoredAlert("condenserReminder", ~options={severity: Info})->withValues(
+    authoredAlert("condenserReminder", ~options=info)->withValues(
       stackValues(state.witchgleamHits, true),
     ),
   ],

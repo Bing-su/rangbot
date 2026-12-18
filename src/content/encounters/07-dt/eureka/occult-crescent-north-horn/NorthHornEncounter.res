@@ -5,7 +5,6 @@ type director = {data0: string}
 type announcement = {event: director, state: state}
 type effect = {targetId: string, effectId: string, count: string}
 type jobContext = {event: effect, world: targetWorld, state: state}
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let names =
   [
@@ -46,7 +45,7 @@ let encounter = define({
       eventKind: ActorControl,
       match: {command: One("80000014")},
       updateState: ({event, state}: announcement) => {
-        let name = names->Map.get(parseInt(event.data0, 16))
+        let name = names->Map.get(Float.parseInt(event.data0, ~radix=16))
         {...state, criticalEncounter: Null.fromOption(name)}
       },
     }),

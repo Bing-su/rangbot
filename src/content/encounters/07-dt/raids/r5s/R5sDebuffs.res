@@ -54,7 +54,7 @@ let burnReminderDelay = ({event}: burnContext) =>
   }
 
 let warnBurn = ({event}: burnContext): decision<state> => {
-  let preview = {severity: Info, durationMs: 7000.0}
+  let preview: calloutOptions = {severity: Info, durationMs: 7000.0}
   let alert = switch burnPattern(event.durationMs) {
   | ShortBurn => authoredAlert("shortBurn", ~options=preview)
   | LongBurn => authoredAlert("longBurn", ~options=preview)

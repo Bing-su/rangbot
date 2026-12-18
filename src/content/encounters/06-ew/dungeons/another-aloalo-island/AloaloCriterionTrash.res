@@ -43,7 +43,7 @@ let tornadoBind_postRun = ({event}: context): decision<state> => {
 let enrage = onCast(
   "islekeeper-ancient-quaga-enrage",
   {abilityId: One("8C2F"), source: "Aloalo Islekeeper"},
-  callout("islekeeperAncientQuagaEnrage", ~options={severity: Alarm}),
+  callout("islekeeperAncientQuagaEnrage", ~options=alarm),
 )
 let rules = (idFor: CriterionActions.idFor, savage) =>
   [
@@ -56,7 +56,7 @@ let rules = (idFor: CriterionActions.idFor, savage) =>
     onCast(
       "monk-hydroshot",
       {abilityId: One(idFor("8C65")), source: "Aloalo Monk"},
-      callout("global.knockbackOnYou", ~options={severity: Info}),
+      callout("global.knockbackOnYou", ~options=info),
       ~condition=Input.isYou,
     ),
     bindAbility({

@@ -110,7 +110,6 @@ type vengeful = {atMs: float, first: Null.t<positioned>}
 let initialTargets = () => {volley: Slice, slice: [], fire: dict{}}
 
 type runeSize = | @as("big") Big | @as("small") Small
-let sizeKey = (value: runeSize) => (value :> string)
 type rune = {
   startedAtMs: float,
   firstPrey: Null.t<runeSize>,
@@ -175,16 +174,12 @@ type context = {
 }
 type captured<'capture> = {...context, capture: 'capture}
 let phantomJob = world => PhantomJob.currentPhantomJob(world)->Null.toOption
-let actor = (world: Input.world, id) => world.actor(id)
 let you = ({event, world}: context) => world.player.matches(event.targetId)
-let executionKey = (event: event) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 let asMemory = (event: event) => (event :> MemoryFields.event)
 
 let direction8: float => direction = CompassGeometry.direction8
 let direction16: float => direction16 = CompassGeometry.direction16
 let rotate8: (direction, float) => direction = CompassGeometry.rotate8
-let rotate16: (direction16, float) => direction16 = CompassGeometry.rotate16
 let intercardinals: array<direction> = CompassGeometry.intercardinals
 let directions16: array<direction16> = CompassGeometry.directions16
 let isCardinal: direction => bool = CompassGeometry.isCardinal

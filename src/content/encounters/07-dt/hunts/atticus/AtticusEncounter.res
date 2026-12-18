@@ -10,14 +10,12 @@ type breathOrder = {
   followup: array<string>,
 }
 
-@val @scope("Math") external maximum: (float, float) => float = "max"
-
 let source = "Atticus the Primogenitor"
 let cast = castFrom(source)
 let initialState = () => {yells: [], collectFromMs: 0.0}
 let breathWarningDelayMs = 200.0
 let castDirections = matchAbility([("985B", "front"), ("985C", "right"), ("985D", "left")])
-let breathMatch = {abilityId: Many(castDirections.keys), source}
+let breathMatch: castMatch = {abilityId: Many(castDirections.keys), source}
 
 // Each trio uses distinct dialogue IDs. Two orders can share the opening line.
 let orders = [
@@ -142,7 +140,7 @@ let encounter = HuntCasts.encounter(
         // Late dialogue still belongs to this cast when its impact goes unobserved.
         state: {
           yells: [],
-          collectFromMs: nowMs +. maximum(0.0, event.castTimeMs -. breathWarningDelayMs),
+          collectFromMs: nowMs +. Math.max(0.0, event.castTimeMs -. breathWarningDelayMs),
         },
       },
     }),

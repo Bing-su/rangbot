@@ -109,7 +109,7 @@ let rules = [
   onCast(
     "bewitching-flight",
     {abilityId: Many(["9671", "8DEF"]), source: "Wicked Thunder"},
-    callout("avoidCleaves", ~options={severity: Info}),
+    callout("avoidCleaves", ~options=info),
   ),
   bindCastExtra({
     id: "burst-position",

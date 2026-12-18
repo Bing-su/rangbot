@@ -43,7 +43,6 @@ let initialState = (): state => {
   catapultCastPending: false,
   seal: 0,
 }
-let info = {severity: Info}
 let geryon = "Geryon the Steer"
 let cast = castFrom(geryon)
 

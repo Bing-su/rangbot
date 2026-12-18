@@ -1,7 +1,5 @@
-@val @scope("Math") external maximum: (float, float) => float = "max"
-
 // Delays are relative to receipt. A shorter cast or effect warns immediately.
-let remaining = (durationMs, leadMs) => maximum(0.0, durationMs -. leadMs)
+let remaining = (durationMs, leadMs) => Math.max(0.0, durationMs -. leadMs)
 
 type cast = {castTimeMs: float}
 type castContext = {event: cast}

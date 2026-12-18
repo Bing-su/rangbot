@@ -58,7 +58,7 @@ let encounter = define({
         | None => {diagnostic: InsufficientEvidence}
         | Some(x) =>
           let key = x < 100.0 ? "turretsWest" : "turretsEast"
-          {alerts: [authoredAlert(key, ~options={severity: Info})]}
+          {alerts: [authoredAlert(key, ~options=info)]}
         },
     }),
     bindMotion({

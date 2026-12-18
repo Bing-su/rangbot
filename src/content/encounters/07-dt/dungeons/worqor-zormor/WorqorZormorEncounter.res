@@ -13,7 +13,6 @@ let kahderyorCast = castFrom(kahderyor)
 let gurfurlur = "Gurfurlur"
 let gurfurlurCast = castFrom(gurfurlur)
 let tileFlags = One("00020001")
-let info = {severity: Info}
 
 let stackAfterWind = ({state}: stateContext): decision<state> => {
   let key = switch state.storm->Null.toOption {

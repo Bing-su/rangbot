@@ -18,7 +18,7 @@ let abilityFor = (id): option<Model.tetherAbility> =>
 let rotationKey = (value: Model.rotation) => (value :> string)
 let initialTetherAlert = (direction, strategy: Model.strategy) =>
   switch (direction, strategy) {
-  | (None, _) => authoredAlert("replicationGetany", ~options=Rules.info)
+  | (None, _) => authoredAlert("replicationGetany", ~options=info)
   | (Some(direction), NoneSelected) =>
     authoredAlert(
       "replicationGetClone",
@@ -76,7 +76,7 @@ let announceAssignment = (state: state, playerId, strategy): decision<state> => 
     | (Some(assignment), _) => {state: next, alerts: [assignmentAlert(assignment, strategy)]}
     | (None, Some(tether)) =>
       let key = "replicationAssigned" ++ Model.tetherKey(tether.ability)
-      {state: next, alerts: [authoredAlert(key, ~options=Rules.info)]}
+      {state: next, alerts: [authoredAlert(key, ~options=info)]}
     | _ => {state, diagnostic: InsufficientEvidence}
     }
   }
@@ -250,7 +250,7 @@ let replicationTwoFirstCloneReplay_postRun = ({event, state, world}: context): d
   switch output {
   | None => {
       alerts: [
-        authoredAlert(near ? "replicationReplayNear" : "replicationReplayFar", ~options=Rules.info),
+        authoredAlert(near ? "replicationReplayNear" : "replicationReplayFar", ~options=info),
       ],
       diagnostic: InsufficientEvidence,
     }

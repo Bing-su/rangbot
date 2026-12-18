@@ -343,12 +343,12 @@ The engine handles receipt, waiting and completion separately: receipt hooks col
 ```rescript
 onCast("raidwide", {abilityId: One("A002")}, aoe())
 onCast("buster", {abilityId: One("A003")}, tankBuster())
-onCast("minor-buster", {abilityId: One("A004")}, tankBuster(~options={severity: Info}, ()))
+onCast("minor-buster", {abilityId: One("A004")}, tankBuster(~options=info, ()))
 ```
 
 Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
 
-For local decisions, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
+Use `~options=info` or `~options=alarm` when only the severity changes. For local decisions, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
 
 When multiple occurrences of a mechanic overlap, use `Instanced.ability` or `Instanced.effect` and provide an `instance` function that identifies the occurrence. Use the corresponding `abilityDecision` or `effectDecision` when `postRun` can return `None`. See [R12S Slaughtershed](../src/content/encounters/07-dt/raids/r12s/R12sSlaughtershed.res).
 

@@ -42,7 +42,7 @@ module NormalReflection = {
     section("second-reflections/torches/reflection/gorgon", 1111700.0, 1135600.0),
     section("second-reflections/sunforge/reflection/gorgon", 1111700.0, 1135600.0),
     section("second-reflections/gorgon-first", 1135600.0, 1317900.0),
-    section("second-reflections/sunforge", 1317900.0, infinity),
+    section("second-reflections/sunforge", 1317900.0, Float.Constants.positiveInfinity),
   ]->Array.forEach(({id, origin, end}) =>
     Vitest.verify("P8N preserves the local clock for " ++ id, () => {
       requireSource(fixture)
@@ -151,7 +151,7 @@ module SavageReflection = {
         section("door/opening", 0.0, 63900.0),
         section(reflection ++ "snake-first", 163900.0, 600000.0),
         section(reflection ++ "beast-first", 1163900.0, 1600000.0),
-        section("final/main", 5000000.0, infinity),
+        section("final/main", 5000000.0, Float.Constants.positiveInfinity),
       ]->Array.forEach(({id, origin, end}) => {
         let rows = rowsIn(events, origin, end)
         if origin == 0.0 {
@@ -235,8 +235,18 @@ module Athena = {
     ->Option.map(row => row.remainingMs)
   Vitest.verify("P12S preserves both source schedules and synchronization windows", () => {
     requireSource(fixture)
-    schedule(fixture, "athena/main", 0.0, rowsIn(fixture.rows->withoutJump, -.infinity, 1000000.0))
-    schedule(fixture, "pallas/main", 1000000.0, rowsIn(fixture.rows, 1000000.0, infinity))
+    schedule(
+      fixture,
+      "athena/main",
+      0.0,
+      rowsIn(fixture.rows->withoutJump, Float.Constants.negativeInfinity, 1000000.0),
+    )
+    schedule(
+      fixture,
+      "pallas/main",
+      1000000.0,
+      rowsIn(fixture.rows, 1000000.0, Float.Constants.positiveInfinity),
+    )
   })
   let spawn = ownerId =>
     Dict.fromArray([

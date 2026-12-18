@@ -1,4 +1,5 @@
 open CompassGeometry
+let pi = Math.Constants.pi
 let equal = LogTest.equal
 module Check = LogTest.Check
 

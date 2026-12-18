@@ -34,11 +34,10 @@ external children: (string, ~options: {"withFileTypes": bool}) => array<entry> =
 let rootInputs = [
   "package.json",
   "bun.lock",
-  "vite.config.mjs",
+  "vite.config.ts",
   "rescript.json",
   "index.html",
   "scripts/BuildRevision.res",
-  "scripts/ViteConfig.res",
 ]
 let virtualId = "virtual:rangbot-build"
 let resolvedId = "\x00" ++ virtualId

@@ -9,7 +9,6 @@ type snapshot = {x: coordinate, y: coordinate}
 type scaleEvent = {sourceId: string, sourceSnapshot: snapshot}
 type scaleContext = {state: state, event: scaleEvent}
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 let sideKey = (value: Data.scaleSide) => (value :> string)
 
 let tetherCollectionMs = 500.0
@@ -23,7 +22,7 @@ let scaleSide = (id, base): option<Data.scaleSide> =>
   base
   ->Null.toOption
   ->Option.flatMap(base => {
-    let offset = parseInt(id, 16) -. base
+    let offset = Float.parseInt(id, ~radix=16) -. base
     offset >= 0.0 && offset < scaleCount
       ? Some(offset < Int.toFloat(scalesPerSide) ? Data.West : Data.East)
       : None
@@ -123,7 +122,7 @@ let recordScales = ({state, event}: scaleContext) => {
     let offsets = x < 0.0 ? westScaleOffsets : eastScaleOffsets
     switch offsets->Map.get(Math.floor(y)) {
     | Some(offset) => // Scale actors have consecutive IDs in physical order.
-      {...state, scaleBase: Null.make(parseInt(event.sourceId, 16) -. offset)}
+      {...state, scaleBase: Null.make(Float.parseInt(event.sourceId, ~radix=16) -. offset)}
     | None => state
     }
   | _ => state

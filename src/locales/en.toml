@@ -554,3 +554,8 @@ versionsUnavailable = "Some versions are unavailable. Check ACT and the game."
 [common]
 cancel = "Cancel"
 copyFailed = "Copy failed"
+
+[deferredPanel]
+loading = "Loading panel…"
+failed = "Couldn’t display this panel."
+retry = "Try again"

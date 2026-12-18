@@ -25,10 +25,8 @@ type chainMark =
 let markKey = (value: chainMark) => (value :> string)
 
 type diveDirection = | @as("circle") Circle | @as("up") Up | @as("down") Down
-let diveDirectionKey = (value: diveDirection) => (value :> string)
 type dive = {number?: int, direction?: diveDirection, x?: float, arrowGroup?: int}
 type side = | @as("west") West | @as("middle") Middle | @as("east") East
-let sideKey = (value: side) => (value :> string)
 type move = | @as("in") In | @as("out") Out | @as("unknown") Unknown
 let moveKey = (value: move) => (value :> string)
 type markedPlayer = {...player, mark: chainMark}
@@ -124,7 +122,7 @@ type captured<'capture> = {...context, capture: 'capture}
 let markerId = ({state, event}: context) =>
   state.markerOffset
   ->Null.toOption
-  ->Option.map(offset => Input.parseInt(event.markerId, 16) -. offset)
+  ->Option.map(offset => Float.parseInt(event.markerId, ~radix=16) -. offset)
 let isYou = ({world, event}: context) => world.player.matches(event.targetId)
 let playerTarget = (event: event): player => {id: event.targetId, name: event.target}
 

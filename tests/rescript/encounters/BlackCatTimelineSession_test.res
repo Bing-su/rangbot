@@ -49,7 +49,6 @@ let sessionFrame = (current: SessionFrame.t) =>
 let origin = (clocks: array<TimelineState.clock>, filter) =>
   clocks->Array.find(clock => filter(clock.id))->Option.map(clock => clock.originMs)
 let primaryOrigin = clocks => origin(clocks, id => id != "fight")
-let bloodyScratch = (frame, atMs) => cast(frame, atMs, "Black Cat", "9340")
 let scratchLog = name =>
   "[12:00:00.000] StartsCasting 14:40000001:" ++ name ++ ":9340:Action:E0000000::4.70:0:0:0:0"
 

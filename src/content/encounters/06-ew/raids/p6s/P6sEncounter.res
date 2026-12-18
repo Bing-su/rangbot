@@ -13,8 +13,6 @@ type player = {id: option<string>, matches: string => bool}
 type world = {player: player}
 type context = {state: state, event: event, world: world}
 
-@val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-
 let cellsDurations = [8600.0, 10600.0, 12500.0, 14400.0, 16400.0, 18300.0, 20200.0, 22200.0]
 let exchangeMarkers = Map.fromArray([
   (0x0163, "global.stackOnYou"),
@@ -27,7 +25,6 @@ let exchangeMarkers = Map.fromArray([
   (0x0168, "stackDonut"),
   (0x016e, "stackDonut"),
 ])
-let info = {severity: Info}
 
 let personal = ({event, world}: context) => world.player.matches(event.targetId)
 let baitOrder = durationMs =>
@@ -42,7 +39,7 @@ let baitOrder = durationMs =>
   }
 
 let marker = ({state, event, world}: context): decision<state> => {
-  let number = parseInt(event.markerId, 16)
+  let number = Float.parseInt(event.markerId, ~radix=16)
   let markerOffset = state.markerOffset->Null.toOption->Option.getOr(number -. Int.toFloat(0x013e))
   let next = {...state, markerOffset: Null.make(markerOffset)}
   if !world.player.matches(event.targetId) {
@@ -266,7 +263,7 @@ let rules = [
     id: "predation-first-in",
     eventKind: StartsUsing,
     match: {abilityId: One("7878"), source},
-    alert: authoredAlert("inBait.1", ~options={severity: Info}),
+    alert: authoredAlert("inBait.1", ~options=info),
     condition: firstBait,
     delayMs: Computed(castLead),
     task: {cancelOn: onCachexia},
@@ -281,7 +278,7 @@ let rules = [
   onActionEffect(
     "predation-out",
     {abilityId: Many(["787A", "787B"]), source},
-    callout("out", ~options={severity: Info}),
+    callout("out", ~options=info),
     ~condition=leaveBait,
     ~suppressMs=1000.0,
   ),

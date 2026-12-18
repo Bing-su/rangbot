@@ -37,7 +37,7 @@ For rollback, close ACT and register the previous installation with its preserve
 
 ## Build from source
 
-Follow [development setup and checks](development.md). Build web assets before the ACT project and keep the complete build output together when testing it. Run `bun run package:windows` on Windows or Linux to create the installable ZIP. The package excludes ACT and user profiles.
+Follow [development setup and checks](development.md). Run `bun run build:windows` and then `bun run package:windows` on Windows or Linux. Keep the complete unpacked directory together when testing the plugin. The package excludes ACT and user profiles.
 
 Build-reference versions are defined by the project manifests linked from the development guide. A successful build or stub host smoke test does not establish behavior in actual ACT.
 

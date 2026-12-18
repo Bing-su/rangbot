@@ -90,7 +90,7 @@ let partySynergy_postRun = ({state}: context) => {
 let synergyPartner_postRun = ({state, world}: context) => {
   let {partners, glitch} = state.partySynergy
   let glitch = glitchName(glitch)
-  let options = {...Rules.info, durationMs: 14000.0}
+  let options = {...info, durationMs: 14000.0}
   let current = world.player.id->Option.flatMap(id => partners->Dict.get(id))
   switch current {
   | None => Rules.alerts([authoredAlert("glitch." ++ glitch, ~options)])
@@ -118,7 +118,7 @@ let opticalUnitLocation_postRun = ({event}: context): Rules.decision =>
     Rules.alerts([
       authoredAlert(
         "eyeLocation",
-        ~options={...Rules.info, durationMs: 4000.0, values: dict{"direction": direction}},
+        ~options={...info, durationMs: 4000.0, values: dict{"direction": direction}},
       ),
     ])
   }
@@ -137,9 +137,7 @@ let spotlight_postRun = ({event, state, world}: context): Rules.decision => {
     }
     {
       state: next,
-      alerts: alerts->Array.concat([
-        authoredAlert("spotlightStacks", ~options={...Rules.info, values}),
-      ]),
+      alerts: alerts->Array.concat([authoredAlert("spotlightStacks", ~options={...info, values})]),
     }
   | _ => {state: next}
   }
@@ -147,7 +145,7 @@ let spotlight_postRun = ({event, state, world}: context): Rules.decision => {
 let optimizedMeteor_condition = context => markerNumber(context) == 346.0 && isYou(context)
 let beyondDefense_postRun = ({event, state, world}: context): Rules.decision =>
   if world.player.matches(event.targetId) {
-    Rules.alerts([authoredAlert("dontStack", ~options={severity: Alarm})])
+    Rules.alerts([authoredAlert("dontStack", ~options=alarm)])
   } else if (
     world.player.id->Option.flatMap(id => state.dynamis.deltaTethers->Dict.get(id)) == Some(Green)
   ) {

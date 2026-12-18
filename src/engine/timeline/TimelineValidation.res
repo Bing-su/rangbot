@@ -1,9 +1,6 @@
 open TimelineScopes
 
 type declaration = {events: array<event>, phases: array<phase>, lifecycle: dict<array<signal>>}
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-@val @scope("Math") external minimum: (float, float) => float = "min"
-@val @scope("Math") external maximum: (float, float) => float = "max"
 
 let ensure = (condition, message) => {
   if !condition {
@@ -18,9 +15,10 @@ let optionsOverlap = (left, right, branch) => {
   let first = TimelineTime.windowBounds(signalTiming(left))
   let second = TimelineTime.windowBounds(signalTiming(right))
   let openMs = branch->Option.mapOr(0.0, (b: branch) => b.openMs)
-  let closeMs = branch->Option.mapOr(infinity, (b: branch) => b.closeMs)
-  maximum(openMs, maximum(first.startMs, second.startMs)) <
-  minimum(closeMs, minimum(first.endMs, second.endMs)) && TimelineSignal.literalOverlap(left, right)
+  let closeMs = branch->Option.mapOr(Float.Constants.positiveInfinity, (b: branch) => b.closeMs)
+  Math.max(openMs, Math.max(first.startMs, second.startMs)) <
+  Math.min(closeMs, Math.min(first.endMs, second.endMs)) &&
+    TimelineSignal.literalOverlap(left, right)
 }
 
 let samePrerequisites = (left, right) => {
@@ -85,9 +83,9 @@ let checkPhaseReentry = (phase, lateSyncs) => {
     })
   )
   lateSyncs->Array.forEach(anchor => {
-    let firstOpening = repeats->Array.reduce(infinity, (opening, entry) =>
+    let firstOpening = repeats->Array.reduce(Float.Constants.positiveInfinity, (opening, entry) =>
       if TimelineSignal.signalsMayOverlap(anchor, entry) {
-        minimum(opening, entry.atMs->Option.getOr(0.0) -. entry.beforeMs)
+        Math.min(opening, entry.atMs->Option.getOr(0.0) -. entry.beforeMs)
       } else {
         opening
       }
@@ -166,7 +164,7 @@ let mergeEnd = (body: merge, loop) =>
         Option.isSome(condition.atMs) && Option.isSome(condition.afterMs),
         "Loop merge requires a finite window",
       )
-      maximum(latest, TimelineTime.windowBounds(signalTiming(condition)).endMs)
+      Math.max(latest, TimelineTime.windowBounds(signalTiming(condition)).endMs)
     })
   }
 

@@ -23,7 +23,6 @@ type targetContext = {event: target, world: world}
 
 let boss = "The Tyrant"
 let cast = castFrom(boss)
-let info = {severity: Info}
 let weaponModels = [("11D1", "sword"), ("11D2", "axe"), ("11D3", "scythe")]
 let weapons = Map.fromArray(weaponModels)
 let modelMatch: extraControlMatch = {

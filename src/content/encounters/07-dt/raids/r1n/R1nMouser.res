@@ -37,11 +37,11 @@ type members = {
 let grouped = (rule: eventGroup<members>) => bindEventGroup(rule)
 
 let teleportTile = (x, y) =>
-  if CompassGeometry.absolute(y -. 105.0) >= 1.0 {
+  if Math.abs(y -. 105.0) >= 1.0 {
     ""
-  } else if CompassGeometry.absolute(x -. 95.0) < 1.0 {
+  } else if Math.abs(x -. 95.0) < 1.0 {
     "SW"
-  } else if CompassGeometry.absolute(x -. 105.0) < 1.0 {
+  } else if Math.abs(x -. 105.0) < 1.0 {
     "SE"
   } else {
     ""

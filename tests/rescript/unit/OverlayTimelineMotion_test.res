@@ -3,7 +3,6 @@ module Motion = OverlayTimelineMotion
 let equal = LogTest.equal
 let partial = EncounterScenario.partial
 let at = EncounterScenario.at
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @send external greaterThan: (Vitest.matcher, float) => unit = "toBeGreaterThan"
 @send external lessThan: (Vitest.matcher, float) => unit = "toBeLessThan"
 
@@ -198,7 +197,7 @@ Vitest.verify(
     render(300.0, status, "off", ~structure=false, ())->ignore
     render(400.0, stopped, "off", ~structure=false, ())->ignore
     equal(Motion.timelineMotionActive(canvas, 401.0), false)
-    equal(Motion.timelineMotionDeadline(canvas), infinity)
+    equal(Motion.timelineMotionDeadline(canvas), Float.Constants.positiveInfinity)
   },
 )
 
@@ -269,7 +268,7 @@ Vitest.verify(
     equal(next.rows, paused.rows)
     equal(next.past, paused.past)
     equal(next.notices, paused.notices)
-    equal(Motion.timelineMotionDeadline(canvas), infinity)
+    equal(Motion.timelineMotionDeadline(canvas), Float.Constants.positiveInfinity)
     render(5300.0, 200.0, true)->ignore
     equal(Motion.timelineMotionDeadline(canvas), 6800.0)
     equal(render(7200.0, 2100.0, true).notices, [])

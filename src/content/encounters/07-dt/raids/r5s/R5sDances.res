@@ -5,7 +5,6 @@ type state = Fight.state
 type context = Fight.context
 type cleave = Fight.cleave
 let boss = Fight.boss
-let info = {severity: Info}
 
 let cardinals = CompassGeometry.cardinals
 let feverDirections = Map.fromArray([("A70A", "N"), ("A70B", "S"), ("A70C", "W"), ("A70D", "E")])
@@ -27,9 +26,12 @@ let cloneSafe = (cleave: cleave) =>
   | Compass.Blank(_) => []
   | Compass.Measured(heading) =>
     let left = cleave.id == "A776"
-    let adjusted = Float.mod(heading +. (left ? -1.0 : 1.0) *. Compass.pi /. 8.0, Compass.pi)
+    let adjusted = Float.mod(
+      heading +. (left ? -1.0 : 1.0) *. Math.Constants.pi /. 8.0,
+      Math.Constants.pi,
+    )
     let facing = Float.toInt(
-      Float.mod(Math.round(2.0 -. adjusted *. 2.0 /. Compass.pi) +. 4.0, 4.0),
+      Float.mod(Math.round(2.0 -. adjusted *. 2.0 /. Math.Constants.pi) +. 4.0, 4.0),
     )
     [facing, mod(facing + (left ? 1 : 3), 4)]->Array.filterMap(index => cardinals->Array.get(index))
   }
@@ -144,7 +146,7 @@ let rules = [
   onCast(
     "hustle-unknown",
     {abilityId: Many(["A724", "A725", "A775", "A776"])},
-    callout("unknown", ~options={severity: Info}),
+    callout("unknown", ~options=info),
     ~condition=unknownHustle,
     ~suppressMs=3000.0,
   ),

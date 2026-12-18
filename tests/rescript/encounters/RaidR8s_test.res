@@ -147,7 +147,7 @@ let crossing = () => {
                 sampledAtMs: 490.0,
                 x: 100.0,
                 y: 92.0,
-                heading: ?(complete ? Some(CompassGeometry.pi /. 4.0) : None),
+                heading: ?(complete ? Some(Math.Constants.pi /. 4.0) : None),
               },
               {
                 actorId: "40000011",
@@ -195,7 +195,7 @@ check("r8s", "keeps immediate Crossing guidance when complete headings are cache
               sampledAtMs: 490.0,
               x: 100.0,
               y: 92.0,
-              heading: CompassGeometry.pi /. 4.0,
+              heading: Math.Constants.pi /. 4.0,
             },
             {actorId: "40000011", sampledAtMs: 490.0, x: 100.0, y: 108.0, heading: 0.0},
           ],
@@ -625,7 +625,7 @@ check("r8s", "includes the Fang instruction observed during the Hero's Blow dela
         request,
         PositionQuery.Positions({
           positions: [
-            {actorId: boss.id, sampledAtMs, x: 100.0, y: 117.5, heading: CompassGeometry.pi /. 2.0},
+            {actorId: boss.id, sampledAtMs, x: 100.0, y: 117.5, heading: Math.Constants.pi /. 2.0},
           ],
         }),
       )
@@ -659,7 +659,7 @@ check("r8s", "keeps Hero's Blow acquisition open after a pre-cast reply", () => 
             sampledAtMs: 590.0,
             x: 100.0,
             y: 117.5,
-            heading: CompassGeometry.pi /. 2.0,
+            heading: Math.Constants.pi /. 2.0,
           },
         ],
       }),

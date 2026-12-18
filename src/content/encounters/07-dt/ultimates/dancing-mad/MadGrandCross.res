@@ -25,7 +25,7 @@ let personalEffect = (effectId, durationMs): option<personalEffect> =>
     ]
     switch (
       key,
-      waves->Array.find(((_, _, duration)) => Compass.absolute(durationMs -. duration) < 2000.0),
+      waves->Array.find(((_, _, duration)) => Math.abs(durationMs -. duration) < 2000.0),
     ) {
     | (Some(key), Some((set, timing, _))) => Some({set, timing, key})
     | _ => None
@@ -44,7 +44,7 @@ let truthSlot = (cross: grandCross, boss, nowMs) =>
   ->Option.flatMap(start => {
     let elapsed = nowMs -. start
     tells
-    ->Array.find(((_, enemy, atMs)) => enemy == boss && Compass.absolute(atMs -. elapsed) < 2000.0)
+    ->Array.find(((_, enemy, atMs)) => enemy == boss && Math.abs(atMs -. elapsed) < 2000.0)
     ->Option.map(((slot, _, _)) => slot)
   })
 let recoverNeoTruth = (cross: grandCross, set, nowMs) =>
@@ -58,9 +58,9 @@ let recoverNeoTruth = (cross: grandCross, set, nowMs) =>
   | _ => cross.truth
   }
 
-let personalFor = (cross: grandCross, set) =>
+let personalFor = (cross: grandCross, set: crossSet) =>
   set == First ? cross.personal.first : cross.personal.third
-let shrieksFor = (cross: grandCross, set) =>
+let shrieksFor = (cross: grandCross, set: crossSet) =>
   set == First ? cross.shrieks.first : cross.shrieks.third
 let update = (state: state, grandCross: grandCross) => {...state, grandCross}
 let recordPersonal = ({state, world, event, nowMs}: context) =>
@@ -99,24 +99,24 @@ let movement = (personal: crossPersonal, real, timing) =>
     None
   }
 let bombMovement = real => real ? "stop" : "move"
-let earlyPersonal = (cross: grandCross, set) =>
+let earlyPersonal = (cross: grandCross, set: crossSet) =>
   switch cross.truth->Dict.get(setKey(set)) {
-  | None => authoredAlert("global.aoe", ~options=Rules.info)
+  | None => authoredAlert("global.aoe", ~options=info)
   | Some(real) =>
     let personal = personalFor(cross, set)
     let bomb = bombMovement(real)
     if personal.shriek == Some(true) {
       let values = dict{"gaze": real ? "away" : "face", "bomb": bomb, "set": setKey(set)}
-      authoredAlert("crossEarlyShriek", ~options={...Rules.info, values})
+      authoredAlert("crossEarlyShriek", ~options={...info, values})
     } else {
       switch personal.fork->Option.orElse(personal.water)->Option.orElse(personal.bomb) {
-      | None => authoredAlert("global.aoe", ~options=Rules.info)
+      | None => authoredAlert("global.aoe", ~options=info)
       | Some(timing) =>
         let values = dict{
           "action": movement(personal, real, timing)->Option.getOr(bomb),
           "timing": durationKey(timing),
         }
-        authoredAlert("crossEarlyPersonal", ~options={...Rules.info, values})
+        authoredAlert("crossEarlyPersonal", ~options={...info, values})
       }
     }
   }
@@ -199,7 +199,7 @@ let shriekCall = (cross: grandCross, set, world: Input.world, early) =>
     }
     let values = dict{"gaze": real ? "away" : "face", "targets": targets, "players": listed}
     early
-      ? authoredAlert("crossShriekLater", ~options={...Rules.info, values})
+      ? authoredAlert("crossShriekLater", ~options={...info, values})
       : authoredAlert("crossShriek", ~options={durationMs: 3000.0, values})
   })
 
@@ -233,7 +233,7 @@ let grandCrossChaosOrder_postRun = ({state, event, nowMs}: context) =>
       "element": truth.real == first ? "puddles" : "donuts",
       "timing": first ? "short" : "long",
     }
-    Some(Rules.alerts([authoredAlert("crossChaosOrder", ~options={...Rules.info, values})]))
+    Some(Rules.alerts([authoredAlert("crossChaosOrder", ~options={...info, values})]))
   | _ => None
   }
 let eventDetail = (event: event) => personalEffect(event.effectId, event.durationMs)
@@ -249,8 +249,8 @@ let grandCrossEarlyPersonal_postRun = ({state, event}: context) =>
 let grandCrossWound_updateState = ({state, event}: context) => {
   let cross = state.grandCross
   switch event.effectId {
-  | "1317" | "15A5" => update(state, {...cross, wound: Null.make(Purple)})
-  | "1318" | "15A6" => update(state, {...cross, wound: Null.make(Blue)})
+  | "1317" | "15A5" => update(state, {...cross, wound: Null.make((Purple: wound))})
+  | "1318" | "15A6" => update(state, {...cross, wound: Null.make((Blue: wound))})
   | "566" | "1558" => update(state, {...cross, deathOrField: Null.make(Death)})
   | _ => update(state, {...cross, deathOrField: Null.make(Field)})
   }
@@ -265,7 +265,7 @@ let grandCrossWound_postRun = ({state}: context): option<Rules.decision> => {
     }
     Some({
       state: update(state, {...cross, woundAnnounced: true}),
-      alerts: [authoredAlert("crossWound", ~options={...Rules.info, values})],
+      alerts: [authoredAlert("crossWound", ~options={...info, values})],
     })
   | _ => None
   }

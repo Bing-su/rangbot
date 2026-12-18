@@ -173,7 +173,7 @@ let idyllicSpawnOrder_rule = Rules.localExtraControl({
         Geometry.cardinals->Array.includes(first.direction)
           ? "idyllicFirstCardinal"
           : "idyllicFirstIntercardinal"
-      Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=Rules.info)]})
+      Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=info)]})
     | _ => None
     },
 })
@@ -335,7 +335,7 @@ let temporalSeven_postRun = ({state}: context): Rules.result => {
   | (Some(sides), Some(platform)) if !pattern.announced =>
     let idyllic = {...state.idyllic, visionSeven: {...pattern, announced: true}}
     let key = "idyllicLater" ++ Model.dodgeKey(sides) ++ platform
-    Some({state: {...state, idyllic}, alerts: [authoredAlert(key, ~options=Rules.info)]})
+    Some({state: {...state, idyllic}, alerts: [authoredAlert(key, ~options=info)]})
   | _ => None
   }
 }

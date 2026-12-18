@@ -4,7 +4,6 @@ module Rules = SouthHornRules
 module Pattern = SouthMarblePatterns
 
 let diveEvidenceMs = 750.0
-let markWater = "0017"
 let noDive = ({state}: context) => state.marble.dive->Null.toOption->Option.isNone
 
 let draconiformDirection = (marble: marble) =>
@@ -119,9 +118,9 @@ let marbleFrigidDiveClear_postRun = ({state}: captured<queuedDive>): decision<st
 let arrangedTowers = point =>
   switch point {
   | Some({Compass.x: x, y}) =>
-    if Compass.absolute(x +. 331.0) < 1.0 || Compass.absolute(x +. 343.0) < 1.0 {
+    if Math.abs(x +. 331.0) < 1.0 || Math.abs(x +. 343.0) < 1.0 {
       "vertical"
-    } else if Compass.absolute(y -. 151.0) < 1.0 || Compass.absolute(y -. 163.0) < 1.0 {
+    } else if Math.abs(y -. 151.0) < 1.0 || Math.abs(y -. 163.0) < 1.0 {
       "horizontal"
     } else {
       "unknown"
@@ -237,7 +236,7 @@ let rules =
       eventKind: StartsUsing,
       match: {source: marbleDragon, abilityId: One("77F1")},
       updateState: marbleImitationStar_updateState,
-      alert: authoredAlert("marbleBleedAoe", ~options={severity: Info}),
+      alert: authoredAlert("marbleBleedAoe", ~options=info),
     }),
     baitUnknown,
   ])

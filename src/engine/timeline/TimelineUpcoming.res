@@ -44,7 +44,6 @@ type projection = {
 }
 
 @val @scope("JSON") external scopeKey: 'a => string = "stringify"
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("Number") external maxSafeInteger: float = "MAX_SAFE_INTEGER"
 
 let compareRows = (left, right) => {
@@ -310,7 +309,7 @@ let rec scheduledRows = (result, scheduled: option<scheduledPhase>, origin) =>
   | Some(next) if origin <= result.horizon && spend(result) =>
     let phase = next.phase
     let next = scheduledPhase(result.frame.document, Some(phase.id))
-    let endMs = next->Option.mapOr(infinity, next => origin +. next.afterMs)
+    let endMs = next->Option.mapOr(Float.Constants.positiveInfinity, next => origin +. next.afterMs)
     let scopeId = previewScopeId(phase.id, origin)
     choiceRows(result, phase.id, origin, endMs, None)
     phase.events->Array.forEach(event =>
@@ -350,7 +349,7 @@ let rec distributeRows = (pending: array<candidate>, index, remaining) => {
   }
 }
 
-let finish = (result, maxRows) => {
+let finish = (result: projection, maxRows) => {
   // Keep each option represented as long as the row limit allows.
   distributeRows(result.alternatives, 0, maxRows)
   let alternatives = result.alternatives->Array.map(candidate => {
@@ -395,7 +394,7 @@ let project = (frame: frame, options) => {
     let next = scheduledPhase(frame.document, frame.phaseId)
     let deadline = switch (next, activeOwner) {
     | (Some(next), Some(owner)) => clock(frame, owner.clockId).originMs +. next.afterMs
-    | _ => infinity
+    | _ => Float.Constants.positiveInfinity
     }
     // The outgoing step can preview its last attack at the transition deadline.
     currentRows(result, deadline, activeOwner->Option.map(owner => owner.id))

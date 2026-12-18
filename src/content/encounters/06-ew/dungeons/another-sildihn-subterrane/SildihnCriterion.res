@@ -88,7 +88,7 @@ let buildRules = (idFor: CriterionActions.idFor) =>
     onCast(
       "infernal-pain",
       {abilityId: One(idFor("7969")), source: dullahan},
-      callout("global.bleedAoe", ~options={severity: Info}),
+      callout("global.bleedAoe", ~options=info),
     ),
     onCast(
       "blighted-gloom",
@@ -98,18 +98,18 @@ let buildRules = (idFor: CriterionActions.idFor) =>
     onCast(
       "kings-will",
       {abilityId: One(idFor("7968")), source: dullahan},
-      callout("bigAutos", ~options={severity: Info}),
+      callout("bigAutos", ~options=info),
     ),
     onCast(
       "hells-nebula",
       {abilityId: One(idFor("796C")), source: armor},
-      callout("hpToOne", ~options={severity: Info}),
+      callout("hpToOne", ~options=info),
       ~condition=hellsNebula_condition,
     ),
     onCast(
       "infernal-weight",
       {abilityId: One(idFor("796B")), source: armor},
-      callout("weightAoeIn", ~options={severity: Info}),
+      callout("weightAoeIn", ~options=info),
     ),
     onCast("dominion-slash", {abilityId: One(idFor("796A")), source: armor}, getBehind()),
   ])

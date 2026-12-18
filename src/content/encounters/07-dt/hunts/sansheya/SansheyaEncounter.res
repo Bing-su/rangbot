@@ -2,7 +2,7 @@ open EncounterDefinition
 
 let source = "Sansheya"
 let cast = castFrom(source)
-let twinScorch = {severity: Alert, durationMs: 6700.0}
+let twinScorch: calloutOptions = {severity: Alert, durationMs: 6700.0}
 let halo = (id, abilityId, key) =>
   cast(id, One(abilityId), callout(key, ~options={durationMs: 7300.0}))
 
@@ -12,7 +12,7 @@ let encounter = casts(
   [
     cast("veil-of-heat", One("9973"), callout("global.getOut")),
     cast("halo-of-heat", One("9974"), callout("global.getIn")),
-    cast("fires-domain", One("9975"), callout("avoidCleave", ~options={severity: Info})),
+    cast("fires-domain", One("9975"), callout("avoidCleave", ~options=info)),
     cast("twinscorch-left", One("9AB1"), rightThenLeft(~options=twinScorch, ())),
     cast("twinscorch-right", One("9AB2"), leftThenRight(~options=twinScorch, ())),
     cast("captive-bolt", One("9980"), stack()),

@@ -93,7 +93,6 @@ type pathOfLight = {
   secondMarks: array<string>,
 }
 type fireMarker = | @as("spread") Spread | @as("stack") Stack
-let fireMarkerKey = (value: fireMarker) => (value :> string)
 type magic = {tells: dict<bool>, tellTimes: dict<float>, fireMarker: Null.t<fireMarker>}
 let initialMagic = (): magic => {tells: dict{}, tellTimes: dict{}, fireMarker: Null.null}
 let hasOnlyIceTell = (magic: magic) =>
@@ -229,7 +228,6 @@ let isCategory = (player: Input.player, category) => player.isCategory(category)
 let center: Compass.point = {x: 100.0, y: 100.0}
 let directions8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 let cardinals = ["N", "E", "S", "W"]
-let octant = point => Compass.bearingRadians(center, point)->Option.map(Input.direction8)
 let direction16 = CompassGeometry.direction16
 let rotate8 = CompassGeometry.rotate8
 let rotate16 = CompassGeometry.rotate16

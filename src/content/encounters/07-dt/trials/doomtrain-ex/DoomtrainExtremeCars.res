@@ -1,7 +1,6 @@
 open EncounterDefinition
 module Data = DoomtrainExtremeState
 
-let info = {severity: Info}
 let turrets = Many(["B271", "B272", "B273", "B276"])
 let turretKey = (state: Data.state) => state.turretSide->Null.mapOr("unknown", Data.turretKey)
 

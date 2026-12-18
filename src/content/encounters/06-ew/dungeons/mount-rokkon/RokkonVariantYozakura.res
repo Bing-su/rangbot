@@ -11,7 +11,6 @@ type mapContext = {state: state, event: mapEvent}
 
 let source = "Yozakura the Fleeting"
 let cast = castFrom(source)
-let info = {severity: Info}
 let sealByAction = matchAbility([("837A", Fire), ("837B", Wind), ("837C", Thunder), ("837D", Rain)])
 let sealDamage = matchAbility([("8375", Fire), ("8376", Wind), ("8377", Rain), ("8378", Thunder)])
 let tatamiSpots = [

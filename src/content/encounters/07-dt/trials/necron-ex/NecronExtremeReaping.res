@@ -17,7 +17,6 @@ type cropContext = {
 type marker = {markerId: string}
 type markerContext = {state: state, event: marker}
 
-let info = {severity: Info}
 let reapingDirection = matchMarkers([
   ("025C", "out"),
   ("025D", "in"),

@@ -6,7 +6,6 @@ let scheduleMatches = (rows, phase, atMs) =>
     phase->Option.getOrThrow->TimelineSourceParity.phaseBody,
     atMs,
   )
-@val external parseInt: (string, int) => float = "parseInt"
 
 let withSource = (fields, source) => {
   let revised = fields->Dict.toArray->Dict.fromArray

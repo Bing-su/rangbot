@@ -21,7 +21,6 @@ external bindCountedCast: countedCast => trigger = "%identity"
 
 let source = "Byakko"
 let cast = castFrom(source)
-let info = {severity: Info}
 
 let encounter = define({
   id: "dt-trial-byakko-un",
@@ -64,7 +63,7 @@ let encounter = define({
       delayMs: Fixed(14000.0),
       guard: ({state, world}: roleContext) =>
         state.roarCount == 2 && Responses.tankOrBlueMage(world.player),
-      alert: authoredAlert("tankLimitBreak", ~options={severity: Alarm}),
+      alert: authoredAlert("tankLimitBreak", ~options=alarm),
     }),
     onHeadMarker("gale-force", One("0065"), callout("dropBubble"), ~condition=isTarget),
     onGainsEffect(
@@ -76,7 +75,7 @@ let encounter = define({
     onHeadMarker(
       "aratama",
       One("0004"),
-      callout("puddlesOnYou", ~options={severity: Alarm}),
+      callout("puddlesOnYou", ~options=alarm),
       ~condition=isTarget,
     ),
     bindMarker({

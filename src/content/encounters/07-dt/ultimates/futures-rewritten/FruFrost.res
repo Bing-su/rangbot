@@ -35,7 +35,7 @@ let lightsteeped = (world: world) =>
   ->Option.flatMap(status => {
     let current = world.statusEffect(keyOfStatus(status.event))
     if current.kind == "active" {
-      current.observation->Option.map(status => Input.parseInt(status.event.count, 16))
+      current.observation->Option.map(status => Float.parseInt(status.event.count, ~radix=16))
     } else {
       None
     }
@@ -152,7 +152,7 @@ let assignFrigidStone = ({event, state, world}: context): option<Rules.decision>
 }
 
 let warnHeavenlyStrike = ({state}: context) => {
-  let options = {durationMs: 3500.0}
+  let options: calloutOptions = {durationMs: 3500.0}
   let alert = switch (state.frost.icicles->Array.get(0), state.frost.icicles->Array.get(1)) {
   | (Some(first), Some(second)) =>
     authoredAlert(
@@ -175,13 +175,13 @@ let warnHolyRotation = ({event, state, context}: context): option<Rules.decision
   ) {
   | (Some(player), Some(add)) =>
     let key = rotation(player, add, context.options.sinboundRotate)
-    Some(Rules.alerts([authoredAlert(key, ~options={...Rules.info, durationMs: 5000.0})]))
+    Some(Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 5000.0})]))
   | _ => None
   }
 let warnFirstSilence = ({context, event}: context) => {
   let stillness = event.abilityId == "9D01"
   if !stillness && context.options.sinboundRotate == "aacc" {
-    Rules.alerts([authoredAlert("stayFront", ~options={...Rules.info, durationMs: 2800.0})])
+    Rules.alerts([authoredAlert("stayFront", ~options={...info, durationMs: 2800.0})])
   } else {
     Rules.alerts([
       authoredAlert(
@@ -230,7 +230,7 @@ let warnMiddleTower = ({state, world}: context): Rules.decision => {
   let alert = switch lightsteeped(world) {
   | None => authoredAlert("middleTowerCheck")
   | Some(2.0) => authoredAlert("middleTowerSoak")
-  | Some(_) => authoredAlert("middleTowerAvoid", ~options=Rules.info)
+  | Some(_) => authoredAlert("middleTowerAvoid", ~options=info)
   }
   {state: next, alerts: [alert]}
 }
@@ -393,7 +393,7 @@ let rules = frostRoutines->Array.concat([
   onLosesEffect(
     "ice-veil-vulnerable",
     {target: "Ice Veil", effectId: One("307")},
-    callout("targetVeil", ~options={severity: Info}),
+    callout("targetVeil", ~options=info),
   ),
   junctionRaidwide,
 ])

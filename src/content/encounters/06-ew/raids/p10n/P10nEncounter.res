@@ -13,7 +13,6 @@ type roleContext = {world: world}
 let source = "Pandæmonium"
 let cast = castFrom(source)
 let initialState = () => {silkspitOnSelf: false, pendingMeltdown: Null.null}
-let info = {severity: Info}
 
 let announceStep = ({world: {player}}: roleContext): decision<state> => {
   let alert = switch player.role() {

@@ -9,18 +9,16 @@ let assignedOrder = (state: state, player: Input.player) =>
   ->Option.map(target => target.order)
 let roundValues = round => dict{"number": Rules.numeric(round)}
 let blasterAlert = (round, order) => {
-  let (key, options) = switch order {
+  let (key, options): (string, calloutOptions) = switch order {
   | Some(order) if order == round => ("blasterTower", {durationMs: 7000.0})
-  | Some(order) if abs(round - order) == 2 => ("blasterTether", {durationMs: 7000.0})
-  | _ => ("round", Rules.info)
+  | Some(order) if Math.Int.abs(round - order) == 2 => ("blasterTether", {durationMs: 7000.0})
+  | _ => ("round", info)
   }
   withValues(authoredAlert(key, ~options), roundValues(round))
 }
 let missileAlert = (round, order) => {
   let alert =
-    order == Some(round)
-      ? authoredAlert("missileSpread")
-      : authoredAlert("round", ~options=Rules.info)
+    order == Some(round) ? authoredAlert("missileSpread") : authoredAlert("round", ~options=info)
   withValues(alert, roundValues(round))
 }
 
@@ -52,9 +50,7 @@ let inLinePartner_postRun = ({state, world}: context): Rules.decision =>
         dict{"number": Rules.numeric(order), "player": Text(partner.name)},
       )
     }
-    Rules.alerts([
-      withValues(authoredAlert(key, ~options={...Rules.info, durationMs: 5000.0}), values),
-    ])
+    Rules.alerts([withValues(authoredAlert(key, ~options={...info, durationMs: 5000.0}), values)])
   }
 let blasterFirst_postRun = ({state, world}: context): Rules.decision =>
   switch assignedOrder(state, world.player) {
@@ -89,7 +85,7 @@ let solarRay_postRun = ({event, state, world}: context): Rules.decision => {
   let alerts = if world.player.matches(event.targetId) {
     [authoredAlert("global.tankBusterOnYou")]
   } else if complete && !(targets->Array.some(world.player.matches)) {
-    [authoredAlert("tankBusters", ~options=Rules.info)]
+    [authoredAlert("tankBusters", ~options=info)]
   } else {
     []
   }
@@ -156,7 +152,7 @@ let rules = [
     id: "wave-cannon-kyrios",
     eventKind: HeadMarker,
     condition: waveCannonKyrios_condition,
-    alert: authoredAlert("laserOnYou", ~options={severity: Info}),
+    alert: authoredAlert("laserOnYou", ~options=info),
   }),
   bindAbility({
     id: "solar-ray",

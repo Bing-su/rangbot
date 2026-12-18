@@ -17,7 +17,7 @@ let cast = castFrom(minotaur)
 let zaratan = castFrom("Orthos Zaratan")
 let stingray = castFrom("Orthos Stingray")
 let ymir = "Orthos Ymir"
-let octuple = {abilityId: One("7C80"), source: minotaur}
+let octuple: castMatch = {abilityId: One("7C80"), source: minotaur}
 let swipeDurationMs = 18000.0
 let swipePatterns = [
   {messageKey: "swipeRepeat", offsets: [0, 2, 1, 3, 0, 2, 1, 3]},

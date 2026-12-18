@@ -6,7 +6,6 @@ type castLocation = {sourceId: string, x: float, y: float, heading: float}
 type extra = {event: castLocation, state: state}
 type puddleLocation = {direction: Data.puddle, x: float, y: float}
 
-let info = Data.info
 let puddles = [
   {direction: Data.N, x: -820.0, y: -835.0},
   {direction: Data.NE, x: -807.0, y: -828.0},

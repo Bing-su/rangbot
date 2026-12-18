@@ -60,7 +60,6 @@ external withState: (methods, @as("state") _, getter) => t = "defineProperty"
 external confirmed: (dict<unit>, option<JSON.t>, evidenceMark) => JSON.t = "assign"
 @val @scope("crypto") external uuid: unit => string = "randomUUID"
 @val @scope("performance") external now: unit => float = "now"
-@val @scope("Math") external round: float => float = "round"
 @new external date: unit => currentDate = "Date"
 @send external isoString: currentDate => string = "toISOString"
 @val @scope("globalThis") external setTimeout: (unit => unit, int) => timer = "setTimeout"
@@ -107,7 +106,7 @@ let create = (options: options): t => {
     let probe = await probeOrFailure(() =>
       readHost(check->Option.isNone || check == Some(ActDiagnostics.Packets))
     )
-    let elapsed = round(now() -. start)
+    let elapsed = Math.round(now() -. start)
     let results =
       check
       ->Option.mapOr(DiagnosticChecks.checks, check => [check])
@@ -198,7 +197,7 @@ let create = (options: options): t => {
         runId,
         {
           code,
-          durationMs: round(now() -. start),
+          durationMs: Math.round(now() -. start),
           mode: "live",
           status: statusText(status),
           testId,

@@ -2,8 +2,7 @@ open EncounterDefinition
 open! DsrState
 module Rules = DsrRules
 
-let directions = Many(["AC3", "AC4", "AC5"])
-let darkJumps = {abilityId: Many(["670E", "670F", "6710"]), source: nidhogg}
+let darkJumps: castMatch = {abilityId: Many(["670E", "670F", "6710"]), source: nidhogg}
 let positions1and3: array<side> = [West, Middle, East]
 let positions2: array<side> = [West, East]
 
@@ -23,7 +22,7 @@ let mine = ({state, world}: context) =>
 let prior = (previousDive, world: Input.world) =>
   world.player.id->Option.flatMap(id => previousDive->Dict.get(id))
 
-let inOutOnly = (inOut, severity, ~durationMs=3000.0, ()) =>
+let inOutOnly = (inOut: DsrState.move, severity, ~durationMs=3000.0, ()) =>
   switch inOut {
   | Unknown => []
   | In | Out =>
@@ -108,7 +107,7 @@ let diveNumbers_postRun = ({state, event, world} as context: context): Rules.dec
     let next = updateDive(state, event.targetId, dive => {...dive, number: num})
     let key = num == 1 ? "diveNumber.num1" : "diveNumber.stackNorthNum"
     let alerts = world.player.matches(event.targetId)
-      ? [withValues(authoredAlert(key, ~options=Rules.info), numberValues(num))]
+      ? [withValues(authoredAlert(key, ~options=info), numberValues(num))]
       : []
     {state: next, alerts}
   }
@@ -182,10 +181,7 @@ let afterEyeOfTyrant_postRun = ({state, world} as context: context): Rules.decis
     let key = soakTowerKey(state, own, wave, prior(state.previousDive, world))
     let alerts = switch key {
     | Some(key) => [
-        authoredAlert(
-          "postStack." ++ key,
-          ~options={...Rules.info, values: moveValue(state.inOut)},
-        ),
+        authoredAlert("postStack." ++ key, ~options={...info, values: moveValue(state.inOut)}),
       ]
     | None if wave != 2 => inOutOnly(state.inOut, Info, ())
     | _ => []
@@ -228,17 +224,14 @@ let diveTowerWave_postRun = ({state, world} as context: context): Rules.decision
 }
 let singleDarkdragonTower_postRun = ({state} as context: context): Rules.decision => {
   let stackAfterGeirskogul = mineNumber(context)->Option.isSome && state.diveWave == 2
-  let alerts = stackAfterGeirskogul ? [] : [authoredAlert("singleTower.text", ~options=Rules.info)]
+  let alerts = stackAfterGeirskogul ? [] : [authoredAlert("singleTower.text", ~options=info)]
   {state: {...state, waitingGeirskogul: true, stackAfterGeirskogul}, alerts}
 }
 let geirskogulMove_condition = ({state}: context) => state.waitingGeirskogul
 let geirskogulMove_postRun = ({state}: context): Rules.decision => {
   let alert = state.stackAfterGeirskogul
-    ? authoredAlert(
-        "geirskogul.stackInOut",
-        ~options={...Rules.info, values: moveValue(state.inOut)},
-      )
-    : authoredAlert("global.moveAway", ~options=Rules.info)
+    ? authoredAlert("geirskogul.stackInOut", ~options={...info, values: moveValue(state.inOut)})
+    : authoredAlert("global.moveAway", ~options=info)
   {state: {...state, waitingGeirskogul: false, stackAfterGeirskogul: false}, alerts: [alert]}
 }
 

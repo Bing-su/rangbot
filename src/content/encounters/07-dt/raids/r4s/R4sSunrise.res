@@ -27,7 +27,7 @@ let sunriseTowerAxis = (point: point, ~afterJump=false) => {
       )
       // The moved clone's landing can be off a cardinal, so round to four sides.
       let northSouth = afterJump
-        ? Float.mod(Math.round(bearing /. (Compass.pi /. 2.0)), 2.0) == 0.0
+        ? Float.mod(Math.round(bearing /. (Math.Constants.pi /. 2.0)), 2.0) == 0.0
         : location == "N" || location == "S"
       Some(northSouth == opposite ? "NS" : "EW")
     }
@@ -133,7 +133,7 @@ let rememberDebuff = ({state, event}: context): decision<state> => {
   let key = "sunriseDebuff" ++ color ++ (long ? "Long" : "Short")
   {
     state: {...state, sunrise: {...state.sunrise, debuff: Null.make(debuff)}},
-    alerts: [authoredAlert(key, ~options={severity: Info})],
+    alerts: [authoredAlert(key, ~options=info)],
   }
 }
 

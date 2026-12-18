@@ -28,7 +28,6 @@ let reign = Many(["A96D", "A96E", "A90F", "A910"])
 let shadows = Many(["A97E", "A3DE", "A97F", "A3DF"])
 let bites = Many(["A97C", "A376", "A97D", "A377"])
 let cancelMoonlight: taskCancellation = {triggerId: One("moonlight-reset")}
-let info = {severity: Info}
 
 let initialState = () => {moonlightOrderKnown: false, received: 0, cleaves: Dict.make(), dash: 0}
 let castDuration = ({event}: castContext) => event.castTimeMs

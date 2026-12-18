@@ -38,7 +38,8 @@ type active = {request: request, utterance: utterance, timer: timer, started: bo
 
 let pending: ref<array<request>> = ref([])
 let active: ref<option<active>> = ref(None)
-let notify = (request, status) => request.onStatus->Option.forEach(report => report(status))
+let notify = (request: request, status) =>
+  request.onStatus->Option.forEach(report => report(status))
 let cancelSynthesis = () => {
   try {
     cancelUtterances(synthesis)

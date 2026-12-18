@@ -87,7 +87,7 @@ let rules = [
   onCast(
     "dead-stars-snowball-flight-positions",
     {source: "Nereid", abilityId: One("A5CE")},
-    callout("snowballWildCharge", ~options={severity: Info}),
+    callout("snowballWildCharge", ~options=info),
   ),
   onCast(
     "dead-stars-snowball-flight-knockback",

@@ -23,7 +23,7 @@ open R9sCoffins
     test.log(100.0, extraCast(id, ~x=90.0, ()))->ignore
     test.log(101.0, extraCast(id, ~x=105.0, ()))->ignore
     test.log(102.0, extraCast(id, ~x=97.0, ()))->ignore
-    test.log(200.0, extraCast("B377", ~x=100.0, ~y=100.0, ~heading=CompassGeometry.pi, ()))->ignore
+    test.log(200.0, extraCast("B377", ~x=100.0, ~y=100.0, ~heading=Math.Constants.pi, ()))->ignore
     let result = test.tick(500.0)
     partial(
       result.alerts,
@@ -93,9 +93,9 @@ let combinations =
   coffinPairs->Array.flatMap(((firstX, secondX, northSouth, westEast, eastWest)) =>
     [
       (0.0, "N", "S", northSouth),
-      (CompassGeometry.pi, "S", "N", northSouth),
-      (CompassGeometry.pi /. 2.0, "W", "E", westEast),
-      (-.CompassGeometry.pi /. 2.0, "E", "W", eastWest),
+      (Math.Constants.pi, "S", "N", northSouth),
+      (Math.Constants.pi /. 2.0, "W", "E", westEast),
+      (-.Math.Constants.pi /. 2.0, "E", "W", eastWest),
     ]->Array.map(((heading, first, second, safe)) => (
       firstX,
       secondX,
@@ -144,21 +144,21 @@ combinations->Array.forEach(((firstX, secondX, heading, first, second, safe)) =>
     "B379",
     "halfMoonCombinedBig",
     (90.0, 102.0),
-    CompassGeometry.pi,
+    Math.Constants.pi,
     {"first": "S", "second": "N", "coffin1": "innerWest", "coffin2": "innerEast"},
   ),
   (
     "B37B",
     "halfMoonCombined",
     (97.0, 110.0),
-    CompassGeometry.pi /. 2.0,
+    Math.Constants.pi /. 2.0,
     {"first": "W", "second": "E", "coffin1": "outside", "coffin2": "outside"},
   ),
   (
     "B37D",
     "halfMoonCombinedBig",
     (102.0, 110.0),
-    -.CompassGeometry.pi /. 2.0,
+    -.Math.Constants.pi /. 2.0,
     {"first": "E", "second": "W", "coffin1": "unknown", "coffin2": "unknown"},
   ),
 ]->Array.forEach(((id, messageKey, (firstX, secondX), heading, values)) =>
@@ -188,7 +188,7 @@ check(
     test.log(101.0, extraCast("B368", ~x=97.0, ()))->ignore
     test.log(
       200.0,
-      extraCast("B377", ~x=100.0, ~y=100.0, ~heading=CompassGeometry.pi /. 2.0, ()),
+      extraCast("B377", ~x=100.0, ~y=100.0, ~heading=Math.Constants.pi /. 2.0, ()),
     )->ignore
     partial(
       test.tick(500.0).alerts,

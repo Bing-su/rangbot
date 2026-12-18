@@ -85,6 +85,9 @@ type calloutOptions = {
   values?: dict<string>,
 }
 
+let info: calloutOptions = {severity: Info}
+let alarm: calloutOptions = {severity: Alarm}
+
 external compilerInput: definition<'state> => EncounterCompiler.definition = "%identity"
 let define = definition => EncounterCompiler.create(compilerInput(definition))
 // Static alerts and runtime cues share the engine's authored alert slot.

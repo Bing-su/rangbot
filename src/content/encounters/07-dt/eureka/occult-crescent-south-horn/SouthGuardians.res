@@ -23,7 +23,7 @@ let rules = [
   onGainsEffect(
     "guardian-golem-toxic-minerals",
     {effectId: One("115C")},
-    callout("oracleRecuperation", ~options={severity: Info}),
+    callout("oracleRecuperation", ~options=info),
     ~condition=guardianGolemToxicMinerals_condition,
     ~delayMs=Computed(guardianGolemToxicMinerals_delayMs),
     ~suppressMs=1000.0,
@@ -57,13 +57,13 @@ let rules = [
   onCast(
     "guardian-weapon-whirl",
     {abilityId: One("A708"), source: "Guardian Weapon"},
-    callout("global.outOfMelee", ~options={severity: Info}),
+    callout("global.outOfMelee", ~options=info),
   ),
   bindCombatantName({
     id: "master-lockward",
     eventKind: AddedCombatant,
     match: {name: "Master Lockward"},
-    alert: authoredAlert("masterLockwardSpawned", ~options={severity: Info}),
+    alert: authoredAlert("masterLockwardSpawned", ~options=info),
   }),
   bindAbility({
     id: "tower-manticore-hammer",

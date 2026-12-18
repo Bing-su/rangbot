@@ -54,14 +54,14 @@ let nextTower = (genesis: Fight.genesis, playerId, strategy) =>
   | (Some(lastTower), Some(role), Some(tilt)) =>
     let switchKey = lastTower == "light" ? "darkTowerSwitch" : "lightTowerSwitch"
     if genesis.towers == 1 && strategy == "not" {
-      role == "not" || shortRole(role) ? [authoredAlert(switchKey, ~options={severity: Info})] : []
+      role == "not" || shortRole(role) ? [authoredAlert(switchKey, ~options=info)] : []
     } else if tilt == lastTower {
       [authoredAlert(switchKey)]
     } else {
       let shouldRemind =
         strategy != "agnostic" && (genesis.towers != 1 || role == "one" || shortRole(role))
       let key = lastTower == "light" ? "lightTower" : "darkTower"
-      shouldRemind ? [authoredAlert(key, ~options={severity: Info})] : []
+      shouldRemind ? [authoredAlert(key, ~options=info)] : []
     }
   | _ => []
   }
@@ -70,7 +70,7 @@ let roleFromEffect = (event: Fight.event, prior) =>
   switch event.effectId {
   | "DF8" => Some(event.durationMs > 18000.0 ? "longLight" : "shortLight")
   | "DF9" => Some(event.durationMs > 18000.0 ? "longDark" : "shortDark")
-  | "E09" => Fight.parseInt(event.count, 16) == 1.0 ? Some("one") : prior
+  | "E09" => Float.parseInt(event.count, ~radix=16) == 1.0 ? Some("one") : prior
   | "E22" => Some(prior->Option.getOr("not"))
   | _ => prior
   }
@@ -118,7 +118,7 @@ let warnSlimes = ({state, world}: context): decision<state> => {
   {
     state: {...state, genesis: {...state.genesis, towers}},
     alerts: towers == 3 && role == Some("not")
-      ? [authoredAlert("slimeTethers", ~options={severity: Alarm})]
+      ? [authoredAlert("slimeTethers", ~options=alarm)]
       : [],
   }
 }

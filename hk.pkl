@@ -11,8 +11,23 @@ local linters = new Mapping {
 
     ["tombi-format"] = Builtins.tombi_format
     ["dotnet_format"] = Builtins.dotnet_format
-    ["vp_fmt"] = Builtins.vp_fmt
-    ["vp_lint"] = Builtins.vp_lint
+    // Both Vite+ tools load compiled ReScript plugins, including on a clean checkout.
+    ["vite_config"] = new Step {
+        glob = Builtins.vp_fmt.glob!! + Builtins.vp_lint.glob!!
+        check = "bun run rescript build -q"
+    }
+    ["vp_fmt"] = (Builtins.vp_fmt) {
+        depends = List("vite_config")
+    }
+    ["vp_lint"] = (Builtins.vp_lint) {
+        depends = List("vite_config")
+    }
+
+    ["rescript_format"] = new Step {
+        glob = List("*.res", "*.resi")
+        check = "bunx rescript format --check {{files}}"
+        fix = "bunx rescript format {{files}}"
+    }
 
     ["kdlfmt"] = new Step {
         glob = List("*.kdl")

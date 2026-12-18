@@ -65,7 +65,6 @@ let translateTimeline = (catalog, key, options: translationOptions) =>
   ContentRuntime.translateTimeline(catalog, key, Some(options))
 
 @send external formatNumber: (numberFormat, float) => string = "format"
-@val @scope("Math") external ceil: float => float = "ceil"
 @val @scope("JSON") external jsonKey: 'value => string = "stringify"
 let mechanicIcons = Map.fromArray([
   ("global.aoe", CombatIcon.Raidwide),
@@ -132,7 +131,7 @@ let diagnosticRow = (entry: NativeTimeline.upcomingRow, locale): TimelineLayout.
   let row: TimelineLayout.entry = {
     label,
     lang,
-    remaining: locale.numbers->formatNumber(ceil(entry.remainingMs /. 1000.0)),
+    remaining: locale.numbers->formatNumber(Math.ceil(entry.remainingMs /. 1000.0)),
     remainingMs: entry.remainingMs,
   }
   switch entry.progress {

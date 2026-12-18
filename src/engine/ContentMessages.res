@@ -168,7 +168,7 @@ let validate = analysis =>
   Catalog.allLocales->Array.forEach(locale => {
     let catalog = Catalog.pick(analysis.catalogs, locale)
     catalog.messages
-    ->Rules.entries
+    ->Dict.toArray
     ->Array.forEach(((key, value)) =>
       Catalog.alternatives(value)->Array.forEach(
         message => parametersIn(analysis, locale, key, message)->ignore,
@@ -186,7 +186,7 @@ let messageContract = (catalogs: Catalog.catalogs) => {
   catalogs.en.messages
   ->Dict.keysToArray
   ->Array.map(key => (key, parametersForMessage(analysis, key)))
-  ->Rules.fromEntries
+  ->Dict.fromArray
 }
 
 let inspectParameters = (catalogs: Catalog.catalogs) => {
@@ -195,7 +195,7 @@ let inspectParameters = (catalogs: Catalog.catalogs) => {
   Catalog.allLocales->Array.flatMap(locale => {
     let catalog = Catalog.pick(catalogs, locale)
     catalog.messages
-    ->Rules.entries
+    ->Dict.toArray
     ->Array.flatMap(((key, value)) =>
       switch Catalog.get(baseline, key) {
       | None => []

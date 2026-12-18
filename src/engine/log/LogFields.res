@@ -13,7 +13,6 @@ type descriptor = {value: unknown}
 @get external tagValue: schema => string = "value"
 @val @scope("Object") external copy: (dict<unit>, header) => header = "assign"
 @val @scope("Object") external own: ('value, string) => bool = "hasOwn"
-@val @scope("Object") external entries: dict<'value> => array<(string, 'value)> = "entries"
 @val @scope("Object")
 external descriptor: ('data, string) => option<descriptor> = "getOwnPropertyDescriptor"
 @val @scope("Object")
@@ -30,7 +29,7 @@ let byKind =
     let fields = fields(schema)
     let kind = tagValue(fields->Dict.getUnsafe("kind"))
     let canonicalIds =
-      entries(fields)->Array.filterMap(((name, schema)) =>
+      Dict.toArray(fields)->Array.filterMap(((name, schema)) =>
         LogHexSchema.width(schema)->Option.map(width => (name, width))
       )
     (kind, {fields, canonicalIds})

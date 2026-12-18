@@ -6,7 +6,7 @@ open Instruction
 @val @scope("globalThis") external devicePixelRatio: option<float> = "devicePixelRatio"
 
 let size = baseSize
-let pi = CompassGeometry.pi
+let pi = Math.Constants.pi
 let fullTurn = pi *. 2.0
 let imageCache = Map.make()
 
@@ -62,7 +62,7 @@ let lineTo = (context, point: point) => Canvas.line(context, point.x *. size, po
 
 let paintArrow = (context, last: point, previous: point) => {
   // The arrow follows the final segment of the path.
-  let angle = CompassGeometry.atan2(last.y -. previous.y, last.x -. previous.x)
+  let angle = Math.atan2(~y=last.y -. previous.y, ~x=last.x -. previous.x)
   let length = size *. 0.09
   let endX = last.x *. size
   let endY = last.y *. size

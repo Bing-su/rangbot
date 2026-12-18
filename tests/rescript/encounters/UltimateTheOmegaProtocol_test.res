@@ -1,5 +1,4 @@
 open EncounterTimelineScenario
-@val @scope("Number") external hexId: (string, float) => float = "parseInt"
 @module("$project/src/content/encounters/06-ew/ultimates/the-omega-protocol/timeline.kdl?raw")
 external timeline: string = "default"
 let omega: Input.actor = {id: "40000001", name: "Omega"}
@@ -100,7 +99,7 @@ let sniperTarget = (index): Input.actor => {
                   "flags": 1.0,
                   "inParty": true,
                   "contentId": 0.0,
-                  "objectId": hexId(actor.id, 16.0),
+                  "objectId": Float.parseInt(actor.id, ~radix=16),
                   "territoryType": 1122.0,
                   "partyType": "Party",
                 }

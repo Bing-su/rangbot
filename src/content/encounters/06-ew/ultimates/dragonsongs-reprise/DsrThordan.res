@@ -77,7 +77,7 @@ let spiralThrustSafe_postRun = context => {
       Rules.alerts([
         authoredAlert(
           "spiral.safeSpots",
-          ~options={...Rules.info, values: dict{"dir1": dir1, "dir2": dir2}},
+          ~options={...info, values: dict{"dir1": dir1, "dir2": dir2}},
         ),
       ])
     | _ => Rules.alerts([])
@@ -96,7 +96,7 @@ let dragonRageLocation_postRun = context =>
       silentAlert(
         "rage.thordanLocation",
         {
-          ...Rules.info,
+          ...info,
           durationMs: 7000.0,
           values: dict{"dir": rotate8(direction, 4.0)},
         },
@@ -112,7 +112,7 @@ let sanctityDirection_postRun = context => {
   | Some(knight) if knight.x > 100.0 => "sanctity.counterclock"
   | _ => "sanctity.unknown"
   }
-  Rules.alerts([authoredAlert(key, ~options={...Rules.info, durationMs: 13000.0})])
+  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 13000.0})])
 }
 
 let collectKnight = name =>
@@ -143,13 +143,13 @@ let swords = ({state, event, world}: context, marker): Rules.decision => {
   let swordOne = one ? target : state.swordOne
   let swordTwo = one ? state.swordTwo : target
   let alerts = world.player.matches(event.targetId)
-    ? [authoredAlert(one ? "sword.sword1" : "sword.sword2", ~options={severity: Alarm})]
+    ? [authoredAlert(one ? "sword.sword1" : "sword.sword2", ~options=alarm)]
     : []
   switch (swordOne->Null.toOption, swordTwo->Null.toOption) {
   | (Some(first), Some(second)) =>
     let combined = silentAlert(
       "swordNames.text",
-      {...Rules.info, values: dict{"name1": first.name, "name2": second.name}},
+      {...info, values: dict{"name1": first.name, "name2": second.name}},
     )
     {
       state: {...state, swordOne: Null.null, swordTwo: Null.null},
@@ -179,9 +179,7 @@ let meteors = ({state, event, world}: context): Rules.decision => {
       | _ => "meteorRole.unknownMeteors"
       }
       let values = dict{"player1": player1.name, "player2": player2.name}
-      alerts->Array.concat([
-        authoredAlert(key, ~options={...Rules.info, durationMs: 10000.0, values}),
-      ])
+      alerts->Array.concat([authoredAlert(key, ~options={...info, durationMs: 10000.0, values})])
     | _ => alerts
     }
     {state: {...state, meteors: seen}, alerts}

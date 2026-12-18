@@ -69,7 +69,6 @@ let marchPatterns = Map.fromArray([
   ("0D,1A,1C", {first: "NE", second: "SE", moveAfter: Null.make(Laser)}),
 ])
 
-let info = {severity: Info}
 let headingEvidence: Evidence.options = {required: "heading", maxAgeMs: 1000.0}
 let initialState = () => {turrets: [], tethers: Dict.make(), orbs: [], moveAfter: Null.null}
 let layoutKey = (locations, observed) =>

@@ -3,16 +3,14 @@ let maximumSeconds = 10_000_000_000.0
 let defaultWindowMs = 2500.0
 
 let ticksPerSecond = 10.0
-@val @scope("Math") external round: float => float = "round"
-@val @scope("Math") external absolute: float => float = "abs"
 
 let isAuthoredTime = seconds => {
   let ticks = seconds *. ticksPerSecond
-  absolute(ticks -. round(ticks)) <= 1e-7
+  Math.abs(ticks -. Math.round(ticks)) <= 1e-7
 }
 
 let toMilliseconds = seconds =>
-  round(seconds *. ticksPerSecond) *. (millisecondsPerSecond /. ticksPerSecond)
+  Math.round(seconds *. ticksPerSecond) *. (millisecondsPerSecond /. ticksPerSecond)
 
 type offsets = {beforeMs: float, afterMs: option<float>}
 
@@ -30,14 +28,12 @@ type timing = {atMs: option<float>, beforeMs: float, afterMs?: float}
 
 type bounds = {startMs: float, endMs: float}
 
-@val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
-
-let windowBoundsAt = (timing, anchor) =>
+let windowBoundsAt = (timing: timing, anchor) =>
   switch anchor {
-  | None => {startMs: -.infinity, endMs: infinity}
+  | None => {startMs: Float.Constants.negativeInfinity, endMs: Float.Constants.positiveInfinity}
   | Some(atMs) => {
       startMs: atMs -. timing.beforeMs,
-      endMs: atMs +. timing.afterMs->Option.getOr(infinity),
+      endMs: atMs +. timing.afterMs->Option.getOr(Float.Constants.positiveInfinity),
     }
   }
 

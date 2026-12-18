@@ -24,7 +24,6 @@ type personalMarker = {event: marker, world: targetWorld}
 
 let source = "Barbariccia"
 let cast = castFrom(source)
-let info = {severity: Info}
 let chains = matchMarkers([
   ("016F", "circle"),
   ("0170", "triangle"),

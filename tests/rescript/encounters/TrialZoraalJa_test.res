@@ -125,7 +125,7 @@ check("zoraal-ja", "recovers the intermission from the hit without inventing the
   })
 )
 
-[(CompassGeometry.pi, "backThenFront"), (0.0, "frontThenBack")]->Array.forEach(((heading, key)) =>
+[(Math.Constants.pi, "backThenFront"), (0.0, "frontThenBack")]->Array.forEach(((heading, key)) =>
   check(
     "zoraal-ja",
     `uses the first sword's heading ${Driver.text(heading)}, suppressing the second cast`,
