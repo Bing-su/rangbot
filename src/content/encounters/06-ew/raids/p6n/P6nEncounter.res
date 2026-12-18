@@ -24,14 +24,13 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={severity: Info})]}
       },
     }),
-    bindEffect({
-      id: "glossomorph-direction",
-      eventKind: GainsEffect,
-      match: {effectId: One("CF2")},
-      condition: isEffectTarget,
-      delayMs: Computed(effectLeadTime(6000.0, _)),
-      alert: authoredAlert("faceOutside"),
-    }),
+    onGainsEffect(
+      "glossomorph-direction",
+      {effectId: One("CF2")},
+      callout("faceOutside"),
+      ~condition=isEffectTarget,
+      ~delayMs=beforeExpiry(6000.0),
+    ),
     bindMarker({
       id: "strophe-ixou",
       eventKind: HeadMarker,
@@ -41,18 +40,11 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={severity: Info})]}
       },
     }),
-    bindMarker({
-      id: "dark-ashes",
-      eventKind: HeadMarker,
-      match: {markerId: One("0065")},
-      condition: isTarget,
-      response: spread(),
-    }),
-    bindAbility({
-      id: "aetherial-exchange",
-      eventKind: ActionEffect,
-      match: {abilityId: One("784D"), source, targetIndex: 0},
-      alert: authoredAlert("oppositeTetheredSafespot"),
-    }),
+    onHeadMarker("dark-ashes", One("0065"), spread(), ~condition=isTarget),
+    onActionEffect(
+      "aetherial-exchange",
+      {abilityId: One("784D"), source, targetIndex: 0},
+      callout("oppositeTetheredSafespot"),
+    ),
   ],
 })

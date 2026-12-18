@@ -1,6 +1,5 @@
 open EncounterDefinition
 open! SouthHornState
-module Rules = SouthHornRules
 
 let criticalEncounter_updateState = ({state}: context) => {...state, sisyphusWedge: Unknown}
 let arenaUnsealed_updateState = ({state}: context) => {
@@ -11,8 +10,9 @@ let arenaUnsealed_updateState = ({state}: context) => {
 let squareCue = (id, eventId, messageKey) =>
   bindTimelineCue({
     id,
-    on: {kind: TimelineCue, eventId: One(eventId), beforeMs: 7000.0},
-    alert: Rules.rawCue({messageKey: messageKey}),
+    eventId: One(eventId),
+    beforeMs: 7000.0,
+    alert: explicitAlert({messageKey: messageKey}),
   })
 
 let rules =

@@ -18,19 +18,24 @@ type row = {
   displayGroup?: string,
 }
 
-type item
-
-@get external kind: item => option<string> = "kind"
-external asRow: item => row = "%identity"
+type optionRow = {
+  id?: string,
+  label: string,
+  actions: array<row>,
+  omitted: int,
+  confirmationKey?: string,
+}
+type choice = {id: string, options: array<optionRow>}
+type item = Entry(row) | Choice(choice)
 
 let entry = item =>
-  switch kind(item) {
-  | Some("choice") => None
-  | _ => Some(asRow(item))
+  switch item {
+  | Entry(row) => Some(row)
+  | Choice(_) => None
   }
 
 let isChoice = item =>
-  switch kind(item) {
-  | Some("choice") => true
-  | _ => false
+  switch item {
+  | Entry(_) => false
+  | Choice(_) => true
   }

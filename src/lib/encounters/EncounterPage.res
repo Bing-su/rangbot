@@ -5,31 +5,9 @@ type output = LiveOutput.controller
 external positionView: SettingsController.state => OverlayPositionControls.state = "%identity"
 external appearanceView: SettingsController.state => OverlaySettings.appearance = "%identity"
 external strategyView: SettingsController.state => EncounterStrategies.state = "%identity"
-external settingView: EncounterStrategies.setting => SettingsController.choiceOption = "%identity"
 
-@module("#src/settings/AlertOutput.res.js") @scope("alertOutput")
-external includesSound: string => bool = "includesSound"
-@module("#src/settings/AlertOutput.res.js") @scope("alertOutput")
-external alertOutput: ValidatedChoice.schema<string> = "schema"
-@module("#src/settings/LanguagePreferences.res.js") @scope("languagePreferences")
-external contentLanguage: ValidatedChoice.schema<string> = "contentLanguage"
 let languageChoices = LanguageOptions.choices
-@module("#src/settings/SurfaceOptions.res.js") @scope("overlayScale")
-external scale: ValidatedChoice.schema<int> = "schema"
-@module("#src/settings/SurfaceOptions.res.js") @scope("presentation")
-external density: ValidatedChoice.schema<string> = "timelineDensity"
-@module("#src/settings/SurfaceOptions.res.js") @scope("presentation")
-external style: ValidatedChoice.schema<string> = "style"
-
 let openPainter = PreviewPainter.openPainter
-
-type trainingDuration = {alertDurationMs: float}
-@val @scope("Object")
-external trainingOptions: (
-  trainingDuration,
-  SettingsController.appearance,
-  SettingsController.visibility,
-) => SummerfordPort.options = "assign"
 
 @send
 external deliveryText: (
@@ -114,13 +92,13 @@ module Audio = {
     let snapshot = preferences.state
     let failures = output.state
     let enabled = preferences.audioEnabled
-    let choices = ValidatedChoice.choices(alertOutput)->Array.map((value): SettingSelect.choice => {
-      value,
-      label: text("audio.outputMode." ++ value),
+    let choices = AlertOutput.modes->Array.map((mode): SettingSelect.choice => {
+      let value = (mode :> string)
+      {value, label: text("audio.outputMode." ++ value)}
     })
-    let setOutput = ValidatedChoice.change(alertOutput, mode => {
+    let setOutput = ValidatedChoice.change(AlertOutput.schema, mode => {
       preferences.savePreferences({alertOutput: mode})->ignore
-      if !includesSound(mode) {
+      if !AlertOutput.includesSound(mode) {
         Speech.cancel()
         Sound.cancel()
       }
@@ -147,7 +125,7 @@ module Audio = {
         </label>
         {SettingSelect.make({
           id: "alertOutput",
-          value: snapshot.alertOutput,
+          value: (snapshot.alertOutput :> string),
           choices,
           change: setOutput,
         })}
@@ -191,12 +169,12 @@ let overlayControls = (preferences: preferences): OverlaySettings.controls => {
   preview: preferences.previewOverlay,
   togglePositioning: preferences.toggleSurfacePositioning,
   cancel: preferences.cancelSurfacePositioning,
-  scale: ValidatedChoice.change(scale, preferences.selectOverlayScale),
-  density: ValidatedChoice.change(density, value =>
+  scale: ValidatedChoice.change(SurfaceOptions.overlayScale.schema, preferences.selectOverlayScale),
+  density: ValidatedChoice.change(SurfaceOptions.timelineDensity, value =>
     preferences.savePreferences({timelineDensity: value})->ignore
   ),
   timelineOptions: value => preferences.savePreferences({timelineOptions: value})->ignore,
-  style: ValidatedChoice.change(style, value =>
+  style: ValidatedChoice.change(SurfaceOptions.style, value =>
     preferences.savePreferences({overlayStyle: value})->ignore
   ),
   resize: preferences.resizeSurface,
@@ -225,11 +203,11 @@ let make = (
       preferences.leaveOverlay()
     }
   }
-  let changeLanguage = ValidatedChoice.change(contentLanguage, value =>
-    preferences.savePreferences({contentLanguage: value})->ignore
+  let changeLanguage = ValidatedChoice.change(LanguagePreferences.contentLanguage, value =>
+    preferences.savePreferences({contentLanguage: (value :> string)})->ignore
   )
   let chooseOption = (id, setting, value) =>
-    preferences.selectContentOption(id, settingView(setting), value)->ignore
+    preferences.selectContentOption(id, setting, value)->ignore
   let language =
     <SettingSelect.Row
       id="content-language"
@@ -243,10 +221,10 @@ let make = (
     />
   let trainingPanel: OverlaySettings.trainingPanel = {
     presentation: {
-      options: trainingOptions(
-        {alertDurationMs: 4000.0},
+      options: OverlayModel.options(
         preferences.appearance,
         preferences.visibility,
+        ~alertDurationMs=4000.0,
       ),
       uiLanguage,
       contentLanguage: activeContentLanguage,

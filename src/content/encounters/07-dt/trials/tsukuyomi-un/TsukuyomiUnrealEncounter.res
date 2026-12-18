@@ -9,10 +9,9 @@ type effect = {effectId: string, targetId: string}
 type effectContext = {state: state, event: effect, world: targetWorld}
 type stateContext = {state: state}
 type castTarget = {targetId: string, target: string}
-type player = {isRole: string => bool}
+type player = ActorView.t
 type world = {player: player}
 type tormentContext = {event: castTarget, world: world}
-external asTargetWorld: world => targetWorld = "%identity"
 
 let source = "Tsukuyomi"
 let cast = castFrom(source)
@@ -20,12 +19,12 @@ let info = {severity: Info}
 let emptyMoonlight = (): moonlight => {lit: Null.null, shadowed: Null.null}
 
 let torment = ({event, world}: tormentContext): decision<state> => {
-  let isPersonal = isTarget({event: {targetId: event.targetId}, world: asTargetWorld(world)})
+  let isPersonal = world.player.matches(Some(event.targetId))
   let alert = if isPersonal {
     authoredAlert("global.tankBusterOnYou")
-  } else if world.player.isRole("tank") {
+  } else if world.player.isRole("tank", None) {
     authoredAlert("tankSwap", ~options={severity: Alarm})
-  } else if world.player.isRole("healer") && event.target != "" {
+  } else if world.player.isRole("healer", None) && event.target != "" {
     authoredAlert("global.tankBusterOnPlayer", ~options={values: dict{"player": event.target}})
   } else {
     authoredAlert("outOfFront", ~options=info)
@@ -92,26 +91,14 @@ let encounter = define({
       match: {abilityId: Many(["B14E", "B14F"]), source},
       postRun: blade,
     }),
-    bindMarker({
-      id: "meteor",
-      eventKind: HeadMarker,
-      match: {markerId: One("0083")},
-      condition: isTarget,
-      alert: authoredAlert("meteorOnYou", ~options={severity: Alarm}),
-    }),
-    bindMarker({
-      id: "lunacy-stack",
-      eventKind: HeadMarker,
-      match: {markerId: One("003E")},
-      alert: authoredAlert("global.stackMarker"),
-    }),
-    bindMarker({
-      id: "hagetsu-spread",
-      eventKind: HeadMarker,
-      match: {markerId: One("0017")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker(
+      "meteor",
+      One("0083"),
+      callout("meteorOnYou", ~options={severity: Alarm}),
+      ~condition=isTarget,
+    ),
+    onHeadMarker("lunacy-stack", One("003E"), callout("global.stackMarker")),
+    onHeadMarker("hagetsu-spread", One("0017"), spread(), ~condition=isTarget),
     bindBattleTalk({
       id: "dance-of-the-dead",
       eventKind: BattleTalk2,

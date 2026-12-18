@@ -3,17 +3,9 @@ type t = dict<value>
 type textMode = RuleMatcher.textMode
 type options = {eventKind: string, id: string, textMode?: textMode}
 type matcher = {eventKind: string, match: t, textMode: option<textMode>}
-type schema
-type textListSchema
 type patterns = {patterns: array<array<string>>}
 
-@module("../engine/session/RuleMatcher.res.js") @scope("encounterLogRule")
-external schema: schema = "matcherSchema"
 @module("es-toolkit") external omit: (t, array<string>) => t = "omit"
-@module("zod") @scope("z") external stringSchema: unit => textListSchema = "string"
-@module("zod") @scope("z") external array: textListSchema => textListSchema = "array"
-@send external parseMatcher: (schema, matcher) => matcher = "parse"
-@send external readStrings: (textListSchema, array<option<value>>) => array<string> = "parse"
 @val @scope("Object") external merge: (t, t, t) => t = "assign"
 @val @scope("Object") external own: ('value, string) => bool = "hasOwn"
 @val @scope("Object") external entries: t => array<(string, option<value>)> = "entries"
@@ -31,7 +23,10 @@ let alternatives = value =>
 let normalize = (input, eventKind, textMode) => {
   let phase = input->Dict.get("phase")
   let fields = omit(input, ["phase"])
-  let normalized = parseMatcher(schema, {eventKind, match: fields, textMode}).match
+  let normalized = RuleMatcher.parse(
+    RuleMatcher.matcherSchema,
+    ({eventKind, match: fields, textMode}: matcher),
+  ).match
   phase->Option.forEach(phase => normalized->Dict.set("phase", phase))
   normalized
 }
@@ -67,9 +62,9 @@ let intersect = (left, right, ignoreCase, mode) => {
   }
 }
 
-let strings = array(stringSchema())
+let strings = ZodSchema.array(ZodSchema.text())
 let literalPatterns = value => [
-  readStrings(strings, alternatives(value))->Array.map(TranslationRules.escape),
+  ZodSchema.parse(strings, alternatives(value))->Array.map(TranslationRules.escape),
 ]
 
 let patternGroups = value =>

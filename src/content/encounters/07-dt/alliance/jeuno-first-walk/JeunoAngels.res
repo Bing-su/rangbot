@@ -90,39 +90,28 @@ let rules = [
     },
   }),
   interruptCast("angels-meteor", "Ark Angel TT", "A08A"),
-  bindAbility({
-    id: "spiral-finish",
-    eventKind: StartsUsing,
-    match: {source: "Ark Angel MR", abilityId: One("A06C")},
-    delayMs: Fixed(5500.0),
-    response: knockback(~options={durationMs: 3000.0}, ()),
-  }),
-  bindMarker({
-    id: "angels-havoc-spiral-clockwise",
-    eventKind: HeadMarker,
-    match: {markerId: One("00A7")},
-    alert: authoredAlert("angels-havoc-spiral-clockwise.clockwise", ~options=Data.infoFor(5000.0)),
-  }),
-  bindMarker({
-    id: "angels-havoc-spiral-counterclockwise",
-    eventKind: HeadMarker,
-    match: {markerId: One("00A8")},
-    alert: authoredAlert(
-      "angels-havoc-spiral-counterclockwise.counterclockwise",
-      ~options=Data.infoFor(5000.0),
-    ),
-  }),
+  onCast(
+    "spiral-finish",
+    {source: "Ark Angel MR", abilityId: One("A06C")},
+    knockback(~options={durationMs: 3000.0}, ()),
+    ~delayMs=Fixed(5500.0),
+  ),
+  onHeadMarker(
+    "angels-havoc-spiral-clockwise",
+    One("00A7"),
+    callout("angels-havoc-spiral-clockwise.clockwise", ~options=Data.infoFor(5000.0)),
+  ),
+  onHeadMarker(
+    "angels-havoc-spiral-counterclockwise",
+    One("00A8"),
+    callout("angels-havoc-spiral-counterclockwise.counterclockwise", ~options=Data.infoFor(5000.0)),
+  ),
   onCast(
     "angels-dragonfall",
     {source: "Ark Angel GK", abilityId: One("A07E")},
     callout("angels-dragonfall.stacks", ~options=Data.alertFor(3000.0)),
   ),
-  bindMarker({
-    id: "angels-arrogance-incarnate",
-    eventKind: HeadMarker,
-    match: {markerId: One("0131")},
-    response: stack(~options={durationMs: 3000.0}, ()),
-  }),
+  onHeadMarker("angels-arrogance-incarnate", One("0131"), stack(~options={durationMs: 3000.0}, ())),
   onCast(
     "angels-guillotine",
     {source: "Ark Angel TT", abilityId: One("A067")},
@@ -144,19 +133,17 @@ let rules = [
     match: {npcBaseId: One("18260")},
     alert: authoredAlert("angels-proud-palisade.killShield", ~options=Data.alertFor(3000.0)),
   }),
-  bindEffect({
-    id: "angels-mijin-gakure",
-    eventKind: LosesEffect,
-    match: {effectId: One("1140")},
-    condition: Data.canInterrupt,
-    alert: authoredAlert("angels-mijin-gakure.interruptHM", ~options=Data.alarmFor(3000.0)),
-  }),
-  bindTether({
-    id: "angels-chasing-tether",
-    eventKind: Tether,
-    match: {id: One("0125")},
-    condition: personalTether,
-    alert: authoredAlert("angels-chasing-tether.runFromTether", ~options=Data.alertFor(10000.0)),
-  }),
+  onLosesEffect(
+    "angels-mijin-gakure",
+    {effectId: One("1140")},
+    callout("angels-mijin-gakure.interruptHM", ~options=Data.alarmFor(3000.0)),
+    ~condition=Data.canInterrupt,
+  ),
+  onTether(
+    "angels-chasing-tether",
+    One("0125"),
+    callout("angels-chasing-tether.runFromTether", ~options=Data.alertFor(10000.0)),
+    ~condition=personalTether,
+  ),
   interruptCast("angels-critical-reaver", "Ark Angel HM", "A13B"),
 ]

@@ -82,7 +82,7 @@ let rules = [
         : state,
     alert: authoredAlert("global.stackMarker"),
   }),
-  cast("memory-of-the-pyre", One("AB30"), tankBuster({})),
+  cast("memory-of-the-pyre", One("AB30"), tankBuster()),
   bindAbility({
     id: "turmoil",
     eventKind: ActionEffect,

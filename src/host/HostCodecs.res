@@ -1,6 +1,71 @@
 open ZodSchema
 
 type raw = unknown
+type diagnosticStatus =
+  | @as("displayed") Displayed
+  | @as("unavailable") Unavailable
+  | @as("failed") Failed
+type layout = {
+  group: string,
+  family: string,
+  opcode: int,
+  minimumPayloadBytes: int,
+  actualPayloadBytes: Nullable.t<int>,
+  lengthMismatches: float,
+  lastMismatchBytes: Nullable.t<int>,
+  received: float,
+  produced: float,
+  decodeRejected: float,
+  queueRejected: float,
+}
+type sample = {family: string, captureOnly: bool, matching: float, mismatched: float}
+type inventory = {
+  status: string,
+  build: Nullable.t<string>,
+  region: Nullable.t<string>,
+  groups: array<string>,
+  captureOnlyGroups: array<string>,
+  layouts: Nullable.t<array<layout>>,
+  samples: array<sample>,
+}
+type surface = | @as("timeline") Timeline | @as("alerts") Alerts | @as("diagnostic") Diagnostic
+type positionable = | @as("timeline") TimelinePosition | @as("alerts") AlertsPosition
+type positionUpdate = {
+  surface: positionable,
+  enabled: bool,
+  size?: SurfacePosition.size,
+  position?: SurfacePosition.position,
+}
+type input
+type languageUpdate = {sourceId: string, locale: Null.t<LanguagePreferences.pluginLanguage>}
+type position = {left: float, top: float}
+type packetMessage = Capture(inventory) | ReplayStatus(string)
+type result = {ok: bool}
+type surfaceResult = {surface: positionable, ok: bool}
+type presentation = {
+  surface: surface,
+  frameId: float,
+  ok: bool,
+  diagnostic: Nullable.t<diagnosticStatus>,
+}
+type bridge
+type chrome = {webview: bridge}
+type environment = {chrome: chrome}
+type sharedBuffer = Js.TypedArray2.ArrayBuffer.t
+type diagnosticEnvelope = {requestId: string}
+type positionReply = {
+  kind: string,
+  sourceId: string,
+  sequence: float,
+  elapsedMs: float,
+  payload: string,
+}
+type pluginEntry = {id: int, time: float, level: string, source: string, code: string}
+type pluginLog = {entries: array<pluginEntry>}
+type inputEnvelope = {kind: string}
+type metadata = {surface: surface, capacity: int}
+type sharedEvent = {additionalData: metadata, getBuffer: unit => sharedBuffer}
+type positionReplyPayload = {requestId: string, result: PositionQuery.reply}
 type packetCounts = {
   networkCast: float,
   networkZone: float,
@@ -12,7 +77,7 @@ type countsWire = {
   live: float,
   imported: float,
   packetProfile?: string,
-  gameLogLanguage?: raw,
+  gameLogLanguage?: languageUpdate,
   shapes?: packetCounts,
 }
 type counts = {
@@ -20,7 +85,7 @@ type counts = {
   live: float,
   imported: float,
   packetProfile?: string,
-  gameLogLanguage?: raw,
+  gameLogLanguage?: languageUpdate,
   captureCounts: option<packetCounts>,
 }
 type countFields = {captureCounts: option<packetCounts>}
@@ -145,7 +210,7 @@ let diagnosticResponse: t<HostProbeFields.evidence> = message(
     "replayEvidence": replayEvidence->nullable,
   },
 )
-let language: t<raw> = strict({
+let language: t<languageUpdate> = strict({
   "sourceId": OrderedInputCodec.sourceIdentifier,
   "locale": LanguagePreferences.languagePreferences.pluginLanguage->nullable,
 })
@@ -171,7 +236,7 @@ let start = message(
     "logLanguage": LanguagePreferences.languagePreferences.pluginLanguage->nullish,
   },
 )
-let packetCaptureStatus = message(
+let packetCaptureStatus: t<inventory> = message(
   "packetCaptureStatus",
   {
     "status": captureStatus,
@@ -209,7 +274,7 @@ let bridgeMethods: t<raw> = object({
 })
 // Preserve the original WebView receiver when extracting the bridge.
 let bridge = custom(value => safeParse(bridgeMethods, value).data->Option.isSome)
-let bridgeEnvironment: t<raw> = object({"chrome": object({"webview": bridge})})
+let bridgeEnvironment: t<environment> = object({"chrome": object({"webview": bridge})})
 let diagnosticEnvelope = object({"kind": literal("hostDiagnostics"), "requestId": text()})
 let positionReplyEnvelope = message(
   "positionQueryResult",
@@ -234,9 +299,11 @@ let inputConfigError = message(
     "detail": text()->matchText(/^ChatFilter(?:\[\d{1,3}\])?: [A-Za-z0-9_]{1,100}$/),
   },
 )
+type replayNotice = {status: string}
+let replayNotice: t<replayNotice> = message("packetReplayStatus", {"status": replayStatus})
 let packetCapture = union([
-  packetCaptureStatus,
-  message("packetReplayStatus", {"status": replayStatus}),
+  packetCaptureStatus->transform(value => Capture(value)),
+  replayNotice->transform(value => ReplayStatus(value.status)),
 ])
 let overlayBuffer = object({
   "additionalData": message(
@@ -254,7 +321,7 @@ let surfacePresented = message(
     "surface": surface,
     "frameId": positiveCounter,
     "ok": boolean(),
-    "diagnostic": enumeration(["displayed", "unavailable", "failed"])->nullish,
+    "diagnostic": enumeration([Displayed, Unavailable, Failed])->nullish,
   },
 )
 let surfacePreviewStatus = message(
@@ -265,29 +332,29 @@ let surfacePreviewStatus = message(
 let chatRules: t<raw> = variant(ChatRuleCodecs.chatRulesSchema)
 
 type codecs = {
-  bridgeEnvironment: t<raw>,
-  diagnosticEnvelope: t<raw>,
+  bridgeEnvironment: t<environment>,
+  diagnosticEnvelope: t<diagnosticEnvelope>,
   diagnosticResponse: t<HostProbeFields.evidence>,
   counts: t<counts>,
-  pluginLog: t<raw>,
-  packetCapture: t<raw>,
-  overlayStatus: t<raw>,
-  positionStatus: t<raw>,
-  positionRestore: t<raw>,
-  scaleStatus: t<raw>,
+  pluginLog: t<pluginLog>,
+  packetCapture: t<packetMessage>,
+  overlayStatus: t<result>,
+  positionStatus: t<positionUpdate>,
+  positionRestore: t<surfaceResult>,
+  scaleStatus: t<result>,
   scale: t<SurfaceOptions.scale>,
-  hostPosition: t<raw>,
+  hostPosition: t<position>,
   surfaceSize: t<SurfaceOptions.dimensions>,
   chatRules: t<raw>,
-  positionReplyEnvelope: t<raw>,
-  positionReplyPayload: t<raw>,
-  inputEnvelope: t<raw>,
-  inputConfigError: t<raw>,
-  start: t<raw>,
-  orderedInput: t<OrderedInputCodec.source>,
-  overlayBuffer: t<raw>,
-  surfacePresented: t<raw>,
-  surfacePreviewStatus: t<raw>,
+  positionReplyEnvelope: t<positionReply>,
+  positionReplyPayload: t<positionReplyPayload>,
+  inputEnvelope: t<inputEnvelope>,
+  inputConfigError: t<input>,
+  start: t<input>,
+  orderedInput: t<input>,
+  overlayBuffer: t<sharedEvent>,
+  surfacePresented: t<presentation>,
+  surfacePreviewStatus: t<surfaceResult>,
 }
 let hostCodecs: codecs = {
   bridgeEnvironment,
@@ -309,7 +376,7 @@ let hostCodecs: codecs = {
   inputEnvelope,
   inputConfigError,
   start,
-  orderedInput: OrderedInputCodec.inputProtocol,
+  orderedInput: variant(OrderedInputCodec.inputProtocol),
   overlayBuffer,
   surfacePresented,
   surfacePreviewStatus,

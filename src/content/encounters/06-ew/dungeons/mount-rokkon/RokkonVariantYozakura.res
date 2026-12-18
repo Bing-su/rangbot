@@ -37,7 +37,7 @@ let bloomWarning = seals =>
   }
 
 let rules = [
-  cast("glory-neverlasting", One("83A9"), tankBuster({})),
+  cast("glory-neverlasting", One("83A9"), tankBuster()),
   cast("windblossom", One("8369"), callout("global.getIn", ~options=info)),
   cast("fireblossom", One("8368"), callout("global.getOut", ~options=info)),
   onCast("shadowflight", {abilityId: One("8380"), source: "Mirrored Yozakura"}, moveAway()),
@@ -113,11 +113,5 @@ let rules = [
       {state: {...state, tatami: []}, alerts: [authoredAlert(message)]}
     },
   }),
-  bindMarker({
-    id: "root-arrangement",
-    eventKind: HeadMarker,
-    match: {markerId: One("00C5")},
-    condition: isTarget,
-    alert: authoredAlert("chasingAoe"),
-  }),
+  onHeadMarker("root-arrangement", One("00C5"), callout("chasingAoe"), ~condition=isTarget),
 ]

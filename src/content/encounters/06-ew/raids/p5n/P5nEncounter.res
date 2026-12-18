@@ -102,14 +102,8 @@ let encounter = define({
         {alerts: [authoredAlert(key)]}
       },
     }),
-    bindAbility({
-      id: "ruby-glow",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["76D4", "76D5"]), source},
-      suppressMs: Fixed(1000.0),
-      response: aoe(),
-    }),
-    cast("crunch", Many(["76F0", "76F1"]), tankBuster({})),
+    onCast("ruby-glow", {abilityId: Many(["76D4", "76D5"]), source}, aoe(), ~suppressMs=1000.0),
+    cast("crunch", Many(["76F0", "76F1"]), tankBuster()),
     bindAbility({
       id: "count-topaz-stones",
       eventKind: StartsUsing,
@@ -148,26 +142,14 @@ let encounter = define({
       match: {abilityId: One("78EB"), source},
       updateState: ({state}: stateContext) => {...state, acidicSlaver: true},
     }),
-    bindMarker({
-      id: "venom-rain",
-      eventKind: HeadMarker,
-      match: {markerId: One("0178")},
-      condition: isTarget,
-      response: spread(),
-    }),
-    bindMarker({
-      id: "venom-pool",
-      eventKind: HeadMarker,
-      match: {markerId: One("0064")},
-      response: stack(),
-    }),
-    bindAbility({
-      id: "starving-stampede",
-      eventKind: StartsUsing,
-      match: {abilityId: One("79E9"), source},
-      delayMs: Fixed(2000.0),
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("starvingStampede", ~options={...info, durationMs: 5000.0}),
-    }),
+    onHeadMarker("venom-rain", One("0178"), spread(), ~condition=isTarget),
+    onHeadMarker("venom-pool", One("0064"), stack()),
+    onCast(
+      "starving-stampede",
+      {abilityId: One("79E9"), source},
+      callout("starvingStampede", ~options={...info, durationMs: 5000.0}),
+      ~delayMs=Fixed(2000.0),
+      ~suppressMs=5000.0,
+    ),
   ],
 })

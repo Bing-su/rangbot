@@ -30,11 +30,11 @@ external asCueBinding: EncounterCompiler.output => cueBinding = "%identity"
 external encounterInput: EncounterCompiler.encounter => unknown = "%identity"
 let registration = name =>
   EncounterRegistry.registry->Array.find(entry => entry.id == name)->Option.getOrThrow
-let bindings = (entry: EncounterCompiler.registration, key) =>
+let bindings = (entry: EncounterRegistry.registration, key) =>
   entry.encounter.timelineTriggers
   ->Array.map(asCueBinding)
   ->Array.filter(rule => rule.messageKey == key)
-let driver = (entry: EncounterCompiler.registration, id, zone, observedPull) => {
+let driver = (entry: EncounterRegistry.registration, id, zone, observedPull) => {
   let run = Driver.create({encounter: encounterInput(entry.encounter)}, id, None, None)
   run.next(Driver.wire(Input.zone(1.0, 0.0, zone)))->ignore
   if observedPull {

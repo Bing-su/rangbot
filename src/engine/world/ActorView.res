@@ -2,12 +2,8 @@ open WorldLog
 
 type reference = {id: string, generation: Null.t<float>}
 type role = string
-type definition = {
-  abbreviation: string,
-  combatRole: option<role>,
-  category: string,
-  capabilities: array<string>,
-}
+type definition = GameJobs.job
+let roleName = (job: definition) => job.combatRole->Option.map(role => (role :> string))
 @tag("kind")
 type job =
   | @as("unobserved") Unobserved({observation?: ActorJobs.observation, definition?: definition})
@@ -42,9 +38,6 @@ type t = {...methods, reference: Null.t<reference>}
 
 @val @scope("Object")
 external withReference: (methods, getterFields) => t = "defineProperties"
-@module("../../resources/ffxiv/GameJobs.res.js") @scope("jobs")
-external lookup: int => option<definition> = "get"
-
 let jobResult = (observation, elapsedMs, maxAgeMs) => {
   let freshness = ObservationFreshness.observationFreshness(observation, elapsedMs, maxAgeMs, (
     sample: ActorJobs.observation,
@@ -53,9 +46,9 @@ let jobResult = (observation, elapsedMs, maxAgeMs) => {
     switch freshness {
     | ObservationFreshness.Unobserved(_) => Unobserved({})
     | ObservationFreshness.Available({ageMs, observation}) =>
-      Available({ageMs, observation, definition: lookup(observation.job)})
+      Available({ageMs, observation, definition: GameJobs.jobs.get(observation.job)})
     | ObservationFreshness.Stale({ageMs, observation}) =>
-      Stale({ageMs, observation, definition: lookup(observation.job)})
+      Stale({ageMs, observation, definition: GameJobs.jobs.get(observation.job)})
     },
   )
 }
@@ -80,7 +73,7 @@ let actorView = (state: ActorJobs.state, id, elapsedMs, unbound) => {
   let observation = observationFor(record, id, unbound)
   let matches = other =>
     switch (id, other) {
-    | (Some(id), Some(other)) => Some(id) == ActorJobs.normalizeId(other)
+    | (Some(id), Some(other)) => Some(id) == ActorIdentity.normalizeActorId(other)
     | _ => false
     }
   let reference = () =>
@@ -100,7 +93,7 @@ let actorView = (state: ActorJobs.state, id, elapsedMs, unbound) => {
     | Available({definition}) => definition
     | _ => None
     }
-  let role = maxAgeMs => definition(maxAgeMs)->Option.flatMap(value => value.combatRole)
+  let role = maxAgeMs => definition(maxAgeMs)->Option.flatMap(roleName)
   let methods = {
     id,
     generation: removed ? None : generation,
@@ -112,10 +105,10 @@ let actorView = (state: ActorJobs.state, id, elapsedMs, unbound) => {
     role,
     isRole: (expected, maxAgeMs) => role(maxAgeMs) == Some(expected),
     isCategory: (category, maxAgeMs) =>
-      definition(maxAgeMs)->Option.mapOr(false, value => value.category == category),
+      definition(maxAgeMs)->Option.mapOr(false, value => (value.category :> string) == category),
     hasCapability: (capability, maxAgeMs) =>
       definition(maxAgeMs)->Option.mapOr(false, value =>
-        value.capabilities->Array.includes(capability)
+        value.capabilities->Array.some(item => (item :> string) == capability)
       ),
   }
   freeze(

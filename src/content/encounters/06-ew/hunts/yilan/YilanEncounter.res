@@ -2,19 +2,19 @@ open EncounterDefinition
 
 let source = "Yilan"
 let cast = HuntCasts.from(source)
-let ids = HuntForcedMarch.effectIds
+let ids = ForcedMarch.effectIds
 
 let march = (id, effectId, message, ~leadMs=?) => {
   let delayMs = switch leadMs {
-  | Some(leadMs) => Computed(HuntForcedMarch.beforeExpiry(leadMs))
+  | Some(leadMs) => beforeExpiry(leadMs)
   | None => Fixed(0.0)
   }
   onGainsEffect(
     id,
     {effectId: One(effectId), source},
-    ~condition=HuntForcedMarch.isYou,
+    callout(message),
+    ~condition=isEffectTarget,
     ~delayMs,
-    authoredAlert(message),
   )
 }
 

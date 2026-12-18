@@ -140,34 +140,31 @@ let encounter = define({
   triggers: [
     cast("raidwide", Many(["7905", "78FE", "79AB"]), aoe()),
     cast("scorching-fang", One("78EE"), callout("global.sides")),
-    bindAbility({
-      id: "suns-pinion",
-      eventKind: StartsUsing,
-      match: {abilityId: One("78EF"), source},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("goMiddle"),
-    }),
+    onCast(
+      "suns-pinion",
+      {abilityId: One("78EF"), source},
+      callout("goMiddle"),
+      ~suppressMs=1000.0,
+    ),
     cast("flameviper", One("7908"), tankCleave()),
-    bindAbility({
-      id: "petrifaction",
-      eventKind: StartsUsing,
-      match: {abilityId: One("78FC"), source: "Gorgon"},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("global.lookAway", ~options={severity: Info}),
-    }),
+    onCast(
+      "petrifaction",
+      {abilityId: One("78FC"), source: "Gorgon"},
+      callout("global.lookAway", ~options={severity: Info}),
+      ~suppressMs=1000.0,
+    ),
     onActionEffect(
       "gorgon-add",
       {abilityId: One("78FC"), source: "Gorgon"},
       callout("global.killAdds", ~options={severity: Info}),
       ~suppressMs=1000.0,
     ),
-    bindAbility({
-      id: "abyssal-fires",
-      eventKind: StartsUsing,
-      match: {abilityId: One("78F1"), source},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("goMiddle"),
-    }),
+    onCast(
+      "abyssal-fires",
+      {abilityId: One("78F1"), source},
+      callout("goMiddle"),
+      ~suppressMs=1000.0,
+    ),
     bindCombatant({
       id: "collect-vents",
       eventKind: AddedCombatant,
@@ -197,11 +194,6 @@ let encounter = define({
       updateState: collectTorch,
     }),
     torchFlame,
-    onCast(
-      "hemitheos-flare",
-      {abilityId: One("7907"), source},
-      spread(),
-      ~options={condition: isTarget},
-    ),
+    onCast("hemitheos-flare", {abilityId: One("7907"), source}, spread(), ~condition=isTarget),
   ],
 })

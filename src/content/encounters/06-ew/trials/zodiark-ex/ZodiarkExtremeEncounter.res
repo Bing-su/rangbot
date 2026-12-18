@@ -7,13 +7,12 @@ let rules = [
   cast("ania", One("6B63"), tankBusterSwap(~options={swapWithoutTarget: true}, ())),
   cast("kokytos", One("6C60"), bigAoe()),
   cast("phobos", One("67F0"), callout("global.bleedAoe")),
-  bindAbility({
-    id: "algedon-knockback",
-    eventKind: StartsUsing,
-    match: {abilityId: One("67EE"), source: Data.zodiark},
-    delayMs: Fixed(3000.0),
-    response: knockback(),
-  }),
+  onCast(
+    "algedon-knockback",
+    {abilityId: One("67EE"), source: Data.zodiark},
+    knockback(),
+    ~delayMs=Fixed(3000.0),
+  ),
   bindAbility({
     id: "styx",
     eventKind: StartsUsing,

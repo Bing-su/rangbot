@@ -35,14 +35,13 @@ type frostGain = {
 }
 type frostEvents = {@as("StartsUsing") cast: frostCast, @as("GainsEffect") gain: frostGain}
 type frostMatch = {source: string}
-type frostGroup = {id: string, eventGroup: string, match: frostMatch, events: frostEvents}
 type stringSchema
 
 @module("zod") @scope("z") external stringSchema: unit => stringSchema = "string"
 @send external length: (stringSchema, int) => stringSchema = "length"
 @send external parse: (stringSchema, string) => string = "parse"
 @val external number: float => float = "Number"
-external bindFrost: frostGroup => trigger = "%identity"
+let bindFrost = (rule: matchedEventGroup<frostMatch, frostEvents>) => bindMatchedEventGroup(rule)
 
 let face = "Lucky Face"
 let faceCast = castFrom(face)
@@ -123,12 +122,12 @@ let encounter = define({
     faceCast("face-right-safe", Many(["6D55", "6D5B"]), goRight()),
     faceCast("face-in", Many(["6D5F", "6DBA"]), callout("global.getIn")),
     faceCast("face-out", Many(["6D5D", "6DBB"]), callout("global.getOut")),
-    faceCast("heart-on-fire-iv", One("6D4D"), tankBuster({})),
+    faceCast("heart-on-fire-iv", One("6D4D"), tankBuster()),
     onCast(
       "heart-on-fire-iii",
       {abilityId: One("6D62"), source: face},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     faceCast("tempers-flare", One("6D4E"), aoe()),
     sphinxCast("icewind-twister", One("6D69"), callout("global.getIn")),

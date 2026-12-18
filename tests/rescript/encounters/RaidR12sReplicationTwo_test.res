@@ -1,5 +1,5 @@
 open EncounterTimelineScenario
-open LindwurmReplicationModel
+open R12sReplicationModel
 
 module Check = LogTest.Check
 type operation = replicationCollection => replicationCollection

@@ -61,14 +61,6 @@ let elementOf = npcId =>
   | _ => None
   }
 
-let meteorPattern = (field, memoryNpcId, memoryNumber) =>
-  RaidCollector.onMemoryAdd(~id="meteor-pattern", ~field, (state, event) =>
-    switch (elementOf(memoryNpcId(event)), memoryNumber(event, "PosX")) {
-    | (Some(element), Some(x)) => observeMeteor(state, element, x)
-    | _ => state
-    }
-  )
-
 let record = (values, id, value) => {
   let next = values->Dict.copy
   next->Dict.set(id, value)
@@ -92,14 +84,6 @@ let gainDoom = (state, target: RaidCollector.target) =>
 let gainPyretic = (state, target: RaidCollector.target) =>
   target.self ? {...state, pyretic: true} : state
 
-let meteorStatus = (field, matchEffects) =>
-  RaidCollector.onGain(
-    ~id="meteor-status",
-    ~field,
-    ~matchEffects,
-    [("12A0", gainPyretic), ("1044", gainLight), ("D24", gainDoom)],
-  )
-
 type towerAssignment = FireEarth | Holy
 
 let towerAssignment = (state, readParty, isSelf) => {
@@ -117,24 +101,6 @@ let towerAssignment = (state, readParty, isSelf) => {
       Some(Holy)
     | _ => None
     }
-  }
-}
-
-type positionRequest = {
-  actorIds: array<string>,
-  maxAgeMs: float,
-  timeoutMs: float,
-}
-
-let requestPosition = (state, playerId, remainingMs) => {
-  let timeoutMs = switch remainingMs {
-  | Some(limit) => min(1000.0, limit)
-  | None => 1000.0
-  }
-  switch playerId {
-  | Some(id) if known(state.pattern) && timeoutMs > 0.0 =>
-    Some({actorIds: [id], maxAgeMs: 100.0, timeoutMs})
-  | _ => None
   }
 }
 

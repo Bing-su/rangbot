@@ -1,23 +1,25 @@
 module Compass = CompassGeometry
 module Evidence = PositionEvidence
 
-type player = {
-  id: option<string>,
-  matches: string => bool,
-  role: unit => option<string>,
-  isRole: string => bool,
-  isJob: string => bool,
-  hasCapability: string => bool,
-}
 type actor = {
   ...Evidence.actor,
   role: unit => option<string>,
+  isRole: string => bool,
+  isCategory: string => bool,
+}
+type player = {
+  ...actor,
+  isJob: string => bool,
+  hasCapability: string => bool,
 }
 type member = {id: string, name: Null.t<string>, job: option<string>, inParty: bool}
 type rosterEvent = {party: array<member>}
 type roster = {event: rosterEvent}
 type membership = {partyCount: int, members: array<string>}
+type statusEvent = {...StatusEffects.identity, kind: string, count: string}
+type statusApplication = {event: statusEvent}
 type world = {
+  latestStatusApplication: (string, StatusEffects.effectIds) => option<statusApplication>,
   player: player,
   actor: option<string> => actor,
   actorPosition: ActorPositionEvidence.read,
@@ -25,7 +27,7 @@ type world = {
   partyMembership: unit => option<membership>,
   combatStart: unit => option<Evidence.combatStart>,
 }
-external positionWorld: world => Evidence.world = "%identity"
+let positionWorld = (value: world) => (value :> Evidence.world)
 
 type snapshot = {x: Compass.logCoordinate, y: Compass.logCoordinate, heading: Compass.logCoordinate}
 type event = {
@@ -56,8 +58,8 @@ type query<'state, 'capture> = {
   capture: 'capture,
   query: option<PositionQueryFields.outcome>,
 }
-external executionFields: event => ActionExecutions.fields = "%identity"
-let executionKey = event => event->executionFields->ActionExecutions.actionExecutionKey
+let executionKey = (event: event) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 let isYou = ({world, event}: input<'state>) => world.player.matches(event.targetId)
 let targetName = event => event.target == "" ? "???" : event.target
 

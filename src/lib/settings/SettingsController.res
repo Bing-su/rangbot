@@ -6,16 +6,16 @@ module Store = ControllerStore
 type surface = OverlayPreview.surface
 type sampleStatus = | @as("idle") Idle | @as("unavailable") Unavailable
 type editable = {
-  alertOutput: string,
+  alertOutput: AlertOutput.alertOutputMode,
   contentLanguage: string,
-  logLanguage: string,
+  logLanguage: LanguagePreferences.log,
   overlayAlerts: bool,
   overlayScale: int,
-  overlayStyle: string,
+  overlayStyle: OverlayTheme.style,
   overlayTimeline: bool,
   soundEnabled: bool,
   speechEnabled: bool,
-  timelineDensity: string,
+  timelineDensity: SurfaceOptions.density,
   timelineOptions: TimelineSettings.options,
   triggerOptions: dict<string>,
   uiLanguage: string,
@@ -41,15 +41,8 @@ type runtimeState = {
 }
 type state = {...editable, ...runtimeState}
 
-type appearance = {
-  scale: int,
-  style: string,
-  timelineDensity: string,
-  timelineOptions: TimelineSettings.options,
-  surfaceSizes: Geometry.surfaces<Geometry.size>,
-  surfaceOpacity: Geometry.surfaces<SurfaceGeometry.opacity>,
-}
-type visibility = {overlayTimeline: bool, overlayAlerts: bool}
+type appearance = OverlayFrame.appearance
+type visibility = OverlayFrame.visibility
 type getter<'value> = {get: unit => 'value, enumerable: bool, configurable: bool}
 type getters = {
   state: getter<state>,
@@ -59,19 +52,17 @@ type getters = {
 }
 
 type preferencesPatch = {
-  alertOutput?: string,
+  alertOutput?: AlertOutput.alertOutputMode,
   contentLanguage?: string,
   overlayAlerts?: bool,
-  overlayStyle?: string,
+  overlayStyle?: OverlayTheme.style,
   overlayTimeline?: bool,
   soundEnabled?: bool,
   speechEnabled?: bool,
-  timelineDensity?: string,
+  timelineDensity?: SurfaceOptions.density,
   timelineOptions?: TimelineSettings.options,
   uiLanguage?: string,
 }
-type choiceOption = {id: string, kind: string, unavailableReasonKey?: string}
-type choice = {value: string, unavailableReasonKey?: string}
 type notice = Geometry.notice
 type dimension = SurfaceGeometry.dimension
 type opacityLayer = SurfaceGeometry.layer
@@ -105,8 +96,8 @@ type methods = {
   load: unit => unit,
   savePreferences: preferencesPatch => bool,
   context: unit => ReplayRecording.context,
-  selectLogLanguage: string => unit,
-  selectContentOption: (string, choiceOption, string) => bool,
+  selectLogLanguage: LanguagePreferences.log => unit,
+  selectContentOption: (string, ContentOptions.optionDefinition, string) => bool,
 }
 type actions = {...controls, ...methods}
 type controller = {
@@ -116,29 +107,6 @@ type controller = {
   visibility: visibility,
   audioEnabled: bool,
 }
-
-type settingsModel = {defaults: Storage.saved, version: int}
-type validator<'value>
-type validated<'value> = {data: option<'value>}
-type sizeDefinition = {schema: validator<Geometry.size>, defaults: Geometry.surfaces<Geometry.size>}
-type opacityDefinition = {percentage: validator<float>}
-
-@module("#src/settings/SettingsCodec.res.js") external settings: settingsModel = "settings"
-@module("#src/settings/SurfaceOptions.res.js") external sizes: sizeDefinition = "surfaceSize"
-@module("#src/settings/SurfaceOptions.res.js")
-external opacity: opacityDefinition = "surfaceOpacity"
-@send external safeParse: (validator<'value>, 'value) => validated<'value> = "safeParse"
-@module("#src/settings/LanguagePreferences.res.js") @scope("languagePreferences")
-external resolveLogLanguage: (string, option<LiveConnection.language>) => string =
-  "resolveLogLanguage"
-@module("#src/settings/AlertOutput.res.js") @scope("alertOutput")
-external includesSound: string => bool = "includesSound"
-@module("#src/settings/AlertOutput.res.js") @scope("alertOutput")
-external includesText: string => bool = "includesText"
-@module("../../settings/ContentOptions.res.js")
-external optionValue: (choiceOption, string) => string = "optionValue"
-@module("../../settings/ContentOptions.res.js")
-external optionStorageKey: (string, string) => string = "optionStorageKey"
 
 @val @scope("performance") external now: unit => float = "now"
 @val external clone: 'value => 'value = "structuredClone"
@@ -152,12 +120,6 @@ external withGeometry: (dict<unit>, state, Geometry.geometry) => state = "assign
 @val @scope("Object") external copyOptions: (dict<unit>, dict<string>) => dict<string> = "assign"
 @val @scope("globalThis") external getStorageReader: Storage.storageReader = "localStorage"
 @val @scope("globalThis") external getStorageWriter: Storage.storageWriter = "localStorage"
-@get external loadKind: Storage.loadResult => string = "kind"
-@get external loaded: Storage.loadResult => Storage.saved = "value"
-@get external choices: choiceOption => array<choice> = "choices"
-@get external position: Host.positionUpdate => option<Geometry.position> = "position"
-@get external size: Host.positionUpdate => option<Geometry.size> = "size"
-@get external enabled: Host.positionUpdate => bool = "enabled"
 external geometryState: state => Geometry.geometry = "%identity"
 external hostSurface: surface => Host.positionable = "%identity"
 external viewSurface: Host.positionable => surface = "%identity"
@@ -273,7 +235,7 @@ let overlayControls = (store: Store.t<state, unit>, options: options, saveSettin
       | SurfaceGeometry.Width => {...size, width: value}
       | SurfaceGeometry.Height => {...size, height: value}
       }
-      switch safeParse(sizes.schema, next).data {
+      switch ZodSchema.safeParse(SurfaceOptions.surfaceSize.schema, next).data {
       | None =>
         update(state => {...state, sizeFailed: true})
         false
@@ -294,14 +256,14 @@ let overlayControls = (store: Store.t<state, unit>, options: options, saveSettin
           Some(clone(position)),
         ),
       })
-      let default = Geometry.forSurface(sizes.defaults, surface)
+      let default = Geometry.forSurface(SurfaceOptions.surfaceSize.defaults, surface)
       saveGeometry(surface, clone(default))
     })
   let setOpacity = (layer, value) =>
     batch(() => {
       let state = getSnapshot()
       let surface = state.selectedSurface
-      switch safeParse(opacity.percentage, value).data {
+      switch ZodSchema.safeParse(SurfaceOptions.surfaceOpacity.percentage, value).data {
       | None => false
       | Some(value) =>
         let current = Geometry.forSurface(state.opacitySettings, surface)
@@ -396,7 +358,7 @@ let overlayControls = (store: Store.t<state, unit>, options: options, saveSettin
       Host.listenPosition((surface, data) =>
         receivePosition(
           viewSurface(surface),
-          {enabled: enabled(data), position: position(data), size: size(data)},
+          {enabled: data.enabled, position: data.position, size: data.size},
         )
       ),
       Host.listenPositionRestore((surface, ok) => receivePositionRestore(viewSurface(surface), ok)),
@@ -451,7 +413,7 @@ let overlayControls = (store: Store.t<state, unit>, options: options, saveSettin
 let create = (options: options): controller => {
   let initial = combine(
     Dict.make(),
-    editable(settings.defaults),
+    editable(SettingsCodec.defaults),
     {
       overlaySample: Idle,
       overlayFailed: false,
@@ -462,7 +424,7 @@ let create = (options: options): controller => {
       surfacePreviewTarget: OverlayPreview.Timeline,
       selectedSurface: OverlayPreview.Timeline,
       positionRestoreFailed: noPositions,
-      sizeBeforePositioning: clone(settings.defaults.surfaceSizes),
+      sizeBeforePositioning: clone(SettingsCodec.defaults.surfaceSizes),
       sizeFailed: false,
       settingsFailed: false,
       settingsApplyFailed: false,
@@ -479,14 +441,16 @@ let create = (options: options): controller => {
     update(state => {...state, settingsFailed: true})
   }
   let loadSettings = () => {
-    let result = Storage.load(() => getStorageReader)
-    switch loadKind(result) {
-    | "loaded" =>
-      let value = editable(loaded(result))
-      update(state => withPreferences(Dict.make(), state, value))
-      update(state => {...state, settingsWritable: true})
-    | "missing" => update(state => {...state, settingsWritable: true})
-    | _ => failSettings()
+    switch Storage.load(() => getStorageReader) {
+    | Loaded({value}) | Missing({value}) =>
+      let preferences = editable(value)
+      update(state => {
+        let restored = withPreferences(Dict.make(), state, preferences)
+        {...restored, settingsWritable: true, settingsFailed: false}
+      })
+    | Unsupported(_) | Invalid(_) | Error(_) =>
+      update(state => {...state, settingsWritable: false})
+      failSettings()
     }
   }
 
@@ -512,7 +476,7 @@ let create = (options: options): controller => {
       timelineOptions: state.timelineOptions,
       triggerOptions: candidate->Option.getOr(state.triggerOptions),
       uiLanguage: state.uiLanguage,
-      version: settings.version,
+      version: SettingsCodec.version,
       surfaceSizes: {
         timeline: sizeFor(OverlayPreview.Timeline),
         alerts: sizeFor(OverlayPreview.Alerts),
@@ -534,7 +498,7 @@ let create = (options: options): controller => {
     let state = getSnapshot()
     let detected = options.detectedLogLanguage->Option.flatMap(detected => detected())
     {
-      logLanguage: resolveLogLanguage(state.logLanguage, detected),
+      logLanguage: LanguagePreferences.resolveLogLanguage(state.logLanguage, detected),
       options: state.triggerOptions,
     }
   }
@@ -551,17 +515,21 @@ let create = (options: options): controller => {
     }
   }
 
-  let selectContentOption = (encounterId, option: choiceOption, value) => {
+  let selectContentOption = (encounterId, option: ContentOptions.optionDefinition, value) => {
+    let fields = ContentOptions.fields(option)
     let unavailable =
-      option.unavailableReasonKey->Option.isSome ||
-        (option.kind == "select" &&
-          choices(option)->Array.some(choice =>
+      fields.unavailableReasonKey->Option.isSome ||
+        switch option {
+        | Toggle(_) => false
+        | Select({choices}) =>
+          choices->Array.some(choice =>
             choice.value == value && choice.unavailableReasonKey->Option.isSome
-          ))
+          )
+        }
     if unavailable {
       false
     } else {
-      let encoded = try Some(optionValue(option, value)) catch {
+      let encoded = try Some(ContentOptions.optionValue(option, Some(value))) catch {
       | _ => None
       }
       switch encoded {
@@ -570,7 +538,7 @@ let create = (options: options): controller => {
         false
       | Some(encoded) =>
         let candidate = copyOptions(Dict.make(), getSnapshot().triggerOptions)
-        candidate->Dict.set(optionStorageKey(encounterId, option.id), encoded)
+        candidate->Dict.set(ContentOptions.optionStorageKey(encounterId, fields.id), encoded)
         if saveSettings(Some(candidate)) {
           update(state => {...state, triggerOptions: candidate})
           applyContext()
@@ -608,7 +576,7 @@ let create = (options: options): controller => {
     withControls(Dict.make(), methods, controls),
     {
       state: getter(getSnapshot),
-      appearance: getter(() => {
+      appearance: getter((): appearance => {
         let state = getSnapshot()
         {
           scale: state.overlayScale,
@@ -623,10 +591,10 @@ let create = (options: options): controller => {
         let state = getSnapshot()
         {
           overlayTimeline: state.overlayTimeline,
-          overlayAlerts: state.overlayAlerts && includesText(state.alertOutput),
+          overlayAlerts: state.overlayAlerts && AlertOutput.includesText(state.alertOutput),
         }
       }),
-      audioEnabled: getter(() => includesSound(getSnapshot().alertOutput)),
+      audioEnabled: getter(() => AlertOutput.includesSound(getSnapshot().alertOutput)),
     },
   )
 }

@@ -15,7 +15,7 @@ type lightContext = {event: lightCast, world: world}
 type personalContext = {event: targetEvent, world: targetWorld, state: state}
 type spectrum = {event: targetEvent, world: world, state: state}
 
-external crystalKey: crystal => string = "%identity"
+let crystalKey = (value: crystal) => (value :> string)
 
 let source = "Hydaelyn"
 let cast = castFrom(source)
@@ -71,7 +71,8 @@ let equinoxCues = [None, Some(Spread), Some(Groups), Some(Stack)]->Array.map(cry
   let id = "equinox-" ++ crystal->Option.mapOr("plain", crystalKey)
   bindTimelineCue({
     id,
-    on: {kind: TimelineCue, eventId: equinoxRows, beforeMs: 3500.0},
+    eventId: equinoxRows,
+    beforeMs: 3500.0,
     condition: ({state}: timelineContext<state>) =>
       state->Option.mapOr(false, current => current.crystal == Null.fromOption(crystal)),
     alert,

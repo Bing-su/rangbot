@@ -70,7 +70,7 @@ let buildRules = (idFor: CriterionActions.idFor) =>
       {abilityId: One(idFor("7961")), source: belladonna},
       callout("global.lookAway"),
     ),
-    onCast("deracinator", {abilityId: One(idFor("7962")), source: belladonna}, tankBuster({})),
+    onCast("deracinator", {abilityId: One(idFor("7962")), source: belladonna}, tankBuster()),
     onCast("left-sweep", {abilityId: One(idFor("7964")), source: kaluk}, goRight()),
     onCast("right-sweep", {abilityId: One(idFor("7963")), source: kaluk}, goLeft()),
     onCast("creeping-ivy", {abilityId: One(idFor("7965")), source: kaluk}, getBehind()),
@@ -104,7 +104,7 @@ let buildRules = (idFor: CriterionActions.idFor) =>
       "hells-nebula",
       {abilityId: One(idFor("796C")), source: armor},
       callout("hpToOne", ~options={severity: Info}),
-      ~options={condition: hellsNebula_condition},
+      ~condition=hellsNebula_condition,
     ),
     onCast(
       "infernal-weight",

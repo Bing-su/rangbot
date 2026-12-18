@@ -73,7 +73,7 @@ let properties = node => {
   node->propertyPairs->objectFromEntries
 }
 
-type schema<'a>
+type schema<'a> = ZodSchema.t<'a>
 type parsed<'a> = {data: option<'a>}
 @module("zod") @scope("z") external textSchema: unit => schema<string> = "string"
 @module("zod") @scope("z") external booleanSchema: unit => schema<bool> = "boolean"

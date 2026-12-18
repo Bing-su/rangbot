@@ -2,7 +2,7 @@ module Frame = SessionFrame
 type session = Frame.t
 type active = RoutedTimeline.active
 
-type diagnostic
+type diagnostic = {...TimelineState.diagnostic, contentId: string}
 type preparedRoute = {
   initialSession: session,
   encounter: Frame.encounter,
@@ -84,7 +84,7 @@ let atTerritory = (state, observation: session, zoneId, prepared: preparedRoute,
 
 let timelineDiagnostics = (active: array<active>) =>
   active->Array.flatMap(({id, session}) =>
-    switch RoutedTimeline.structured(session) {
+    switch session.structured {
     | None => []
     | Some({frame}) =>
       frame.diagnostics->Array.map(diagnostic =>
@@ -94,8 +94,7 @@ let timelineDiagnostics = (active: array<active>) =>
   )
 
 let wasCleared = (session: session) => {
-  let running =
-    RoutedTimeline.structured(session)->Option.mapOr(false, structured => structured.frame.running)
+  let running = session.structured->Option.mapOr(false, structured => structured.frame.running)
   session.encounterReset->Option.isSome || (session.cleared && !running)
 }
 

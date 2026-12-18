@@ -62,4 +62,4 @@ let promathia = "Promathia"
 let shantotto = "Shantotto the Demon"
 let info: EncounterDefinition.calloutOptions = {severity: Info}
 
-external puddleKey: puddle => string = "%identity"
+let puddleKey = (value: puddle) => (value :> string)

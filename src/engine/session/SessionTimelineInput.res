@@ -1,43 +1,15 @@
-type session = SessionTimelineCues.session
-type frame = SessionTimelineCues.frame
-type input
+type session = SessionFrame.t
+type input = SessionInput.t
 
-type encounter = {zoneId: option<string>}
-type world = WorldState.t
-type overlayMessage = TimelineInput.overlayMessage
-type logEvent = TimelineInput.logEvent
-type parsedLog = {kind: string, event: logEvent}
-type actionObservation = {skipTimelineAbility: option<bool>}
-
-@get external zoneId: session => option<string> = "zoneId"
-@get external encounter: session => encounter = "encounter"
-@get external world: session => world = "world"
-@get external elapsedMs: session => float = "elapsedMs"
-@get external sequence: session => option<float> = "sequence"
-@get external sourceChange: session => option<SessionLifecycle.sourceChange> = "sourceChange"
-@get external actionObservation: session => option<actionObservation> = "actionObservation"
-external lifecycle: session => SessionLifecycle.state = "%identity"
-@get external inputKind: input => string = "kind"
-@get external message: input => option<overlayMessage> = "message"
-@get external parsed: input => parsedLog = "parsed"
-
-@module("../timeline/TimelineRuntime.res.js") @scope("timelineRuntime")
-external step: (
-  frame,
-  TimelineExecution.input,
-  ~options: TimelineExecution.stepOptions=?,
-) => frame = "step"
-
-let timelineObservation = (current, input) =>
-  if zoneId(current) != encounter(current).zoneId {
+let timelineObservation = (current: session, input: input) =>
+  if current.zoneId != Some(current.encounter.zoneId) {
     None
   } else {
     // Wrapped LogLine messages already take the numbered log path.
-    switch inputKind(input) {
-    | "overlayEvent" => input->message->TimelineInput.message
+    switch input.kind {
+    | "overlayEvent" => TimelineInput.message(input.message)
     | "log" =>
-      let log = parsed(input)
-      log.kind == "event" ? TimelineInput.observation(log.event) : None
+      input.parsed->Option.flatMap(LogInput.observation)->Option.flatMap(TimelineInput.observation)
     | _ => None
     }
   }
@@ -48,10 +20,10 @@ let observations = (current, input, signalKinds) =>
     switch signal.kind {
     | "InCombat" =>
       // First snapshots and restored observations do not establish a transition.
-      let transition = WorldState.combatTransition(world(current), sequence(current))
+      let transition = WorldState.combatTransition(current.world, current.sequence)
       [TimelineInput.withCombatTransition(signal, transition)]
     | "Ability"
-      if actionObservation(current)->Option.flatMap(action => action.skipTimelineAbility) ==
+      if current.actionObservation->Option.flatMap(action => action.skipTimelineAbility) ==
         Some(true) => []
     | _ => [signal]
     }
@@ -65,23 +37,23 @@ let advance = (
   frame,
   signalKinds: TimelineSubscription.kindSet,
 ) => {
-  let atMs = elapsedMs(current)
+  let atMs = current.elapsedMs
   let action = SessionLifecycle.timelineAction(
-    lifecycle(current),
-    sourceChange(current),
-    zoneId(current) != zoneId(previous),
+    (current :> SessionLifecycle.state),
+    current.sourceChange,
+    current.zoneId != previous.SessionFrame.zoneId,
   )
   switch action {
-  | ResetOnly => step(frame, Reset({atMs, sequence: None}))
+  | ResetOnly => TimelineRuntime.step(frame, TimelineExecution.Reset({atMs, sequence: None}), None)
   | Advance | ResetBeforeSignals =>
-    step(
+    TimelineRuntime.step(
       frame,
-      Advance({
+      TimelineExecution.Advance({
         atMs,
-        sequence: sequence(current),
+        sequence: current.sequence,
         signals: observations(current, input, signalKinds),
       }),
-      ~options={resetBeforeSignals: action == ResetBeforeSignals},
+      Some({resetBeforeSignals: action == ResetBeforeSignals}),
     )
   }
 }

@@ -149,7 +149,7 @@ let rules = [
     match: {id: One("7DC"), param1: One("1454")},
     updateState: prongedPassageSeal_updateState,
   }),
-  Rules.castDecision({
+  bindPositionCastDecision({
     id: "pronged-bhoot-interrupt",
     eventKind: StartsUsing,
     match: {abilityId: One("A903"), source: "Tower Bhoot"},
@@ -157,7 +157,7 @@ let rules = [
     request: prongedBhootInterrupt_request,
     postRun: prongedBhootInterrupt_postRun,
   }),
-  Rules.castDecision({
+  bindPositionCastDecision({
     id: "pronged-arcane-spear-first",
     eventKind: StartsUsing,
     match: {abilityId: One("A441"), source: "Trap"},
@@ -172,7 +172,7 @@ let rules = [
     request: prongedDenseDarkness_request,
     postRun: prongedDenseDarkness_postRun,
   }),
-  Rules.castDecision({
+  bindPositionCastDecision({
     id: "pronged-ancient-aero",
     eventKind: StartsUsing,
     match: {abilityId: One("A61F"), source: "Tower Idol"},
@@ -187,13 +187,12 @@ let rules = [
     request: prongedCloseOrFar_request,
     postRun: prongedCloseOrFar_postRun,
   }),
-  bindAbility({
-    id: "pronged-arcane-spear-last",
-    eventKind: StartsUsing,
-    match: {abilityId: One("A6F4"), source: "Trap"},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("arcaneSpearCharge"),
-  }),
+  onCast(
+    "pronged-arcane-spear-last",
+    {abilityId: One("A6F4"), source: "Trap"},
+    callout("arcaneSpearCharge"),
+    ~suppressMs=1000.0,
+  ),
   bindAbilitySources({
     id: "pronged-bombshell-drop",
     eventKind: StartsUsing,

@@ -24,7 +24,7 @@ type sample = {x: float, y: float, heading?: float, sampledAtMs: float}
 type sampledAt = {sampledAtMs: float}
 @val @scope("Object")
 external datedSample: (dict<unit>, Position.position, sampledAt) => sample = "assign"
-external querySample: PositionQueryFields.sample => sample = "%identity"
+
 type outcome = PositionQueryFields.outcome
 type request = PositionQueryFields.request
 
@@ -43,25 +43,20 @@ type result =
   | @as("available") Available({sample: sample})
   | @as("missing") Missing({reason: missingReason})
 
-@module("#src/engine/ActorIdentity.res.js")
-external sameActor: (option<string>, option<string>) => bool = "sameActor"
-
 let inspectSamples = (view, id, options: options, query) => {
   let observation = view.actorPosition(id, {maxAgeMs: options.maxAgeMs})
-  let kind = Position.kind(observation)
-  let observed = if kind == "available" {
-    let current = Position.observation(observation)
+  let observed = switch observation {
+  | Available({observation: current}) =>
     Some(datedSample(Dict.make(), current.event, {sampledAtMs: current.elapsedMs}))
-  } else {
-    None
+  | _ => None
   }
   let queried =
     query
     ->PositionQueryFields.positions
     ->Option.flatMap(positions =>
-      positions->Array.find(sample => sameActor(Some(id), Some(sample.actorId)))
+      positions->Array.find(sample => ActorIdentity.sameActor(Some(id), Some(sample.actorId)))
     )
-    ->Option.map(querySample)
+    ->Option.map(position => (position :> sample))
   let notBefore = options.notBeforeMs->Option.getOr(0.0)
   let insideWindow = (sample: sample) => sample.sampledAtMs >= notBefore
   let usable = sample =>
@@ -77,12 +72,12 @@ let inspectSamples = (view, id, options: options, query) => {
       Heading
     } else if Option.isSome(observed) || Option.isSome(queried) {
       BeforeWindow
-    } else if kind == "stale" {
-      Stale
-    } else if kind == "invalidated" {
-      Invalidated
     } else {
-      Unobserved
+      switch observation {
+      | Stale(_) => Stale
+      | Invalidated(_) => Invalidated
+      | _ => Unobserved
+      }
     }
     Missing({reason: reason})
   }

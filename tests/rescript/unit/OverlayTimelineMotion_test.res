@@ -32,7 +32,7 @@ let frame: F.frame = {
 }
 let row = (entry, ~top=90.0, ()): TimelineChoiceLayout.row => {entry, top, height: 28.0, ordinal: 0}
 let animate = (canvas, frame, rows, ~width=380.0, ~pastSlots=?, ()) => {
-  let planned = Motion.planMotion(canvas, F.preview(frame), rows, width, pastSlots, None)
+  let planned = Motion.planMotion(canvas, frame, rows, width, pastSlots, None)
   planned.commit()
   planned
 }
@@ -58,14 +58,7 @@ Vitest.verify("discards motion from a superseded frame before paint", () => {
   let canvas = canvas()
   let entry = {...F.row("Hit"), id: "one"}
   let plan = (at, top) =>
-    Motion.planMotion(
-      canvas,
-      F.preview({...frame, renderAtMs: at}),
-      [row(entry, ~top, ())],
-      380.0,
-      None,
-      None,
-    )
+    Motion.planMotion(canvas, {...frame, renderAtMs: at}, [row(entry, ~top, ())], 380.0, None, None)
   plan(0.0, 90.0).commit()
   plan(100.0, 160.0)->ignore
   equal(plan(600.0, 90.0).rows->Array.get(0)->Option.map(row => row.top), Some(90.0))

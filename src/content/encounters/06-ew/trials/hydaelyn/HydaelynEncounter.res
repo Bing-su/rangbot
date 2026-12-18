@@ -1,7 +1,7 @@
 open EncounterDefinition
 
 type crystal = | @as("spread") Spread | @as("partyStack") PartyStack
-external crystalKey: crystal => string = "%identity"
+let crystalKey = (value: crystal) => (value :> string)
 type state = {crystal: Null.t<crystal>}
 type position = GetIn | GetOut | Check
 type stateContext = {state: state}
@@ -97,7 +97,7 @@ let encounter = define({
       "echo-crystalline-blizzard",
       {abilityId: One("6C5A"), source: echo},
       spread(~options={severity: Alert}, ()),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     bindAbility({
       id: "parhelic-circle",

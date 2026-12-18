@@ -1,7 +1,7 @@
 module Board = ZoraalJaBoard
 type corner = | @as("north") North | @as("east") East | @as("south") South | @as("west") West
-external cornerKey: corner => string = "%identity"
-external tileKey: Board.tile => string = "%identity"
+let cornerKey = (value: corner) => (value :> string)
+let tileKey = (value: Board.tile) => (value :> string)
 let corners = [North, East, South, West]
 let innerTiles: array<Board.tile> = [InsideNorth, InsideSouth, InsideEast, InsideWest]
 

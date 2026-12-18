@@ -262,13 +262,6 @@ let screamAssignment_updateState = ({state, event}: context) => {
   }
 }
 
-external effectDecision: logRule<
-  effectEvent,
-  effectMatch,
-  context,
-  state,
-  option<decision<state>>,
-> => trigger = "%identity"
 let screamPreview_postRun = ({state, world}: context): option<decision<state>> =>
   world.player.id->Option.flatMap(mine =>
     state.gladiator.scream
@@ -304,13 +297,12 @@ let rules = (idFor: CriterionActions.idFor) => {
   let rings = [idFor("7660"), idFor("7661"), idFor("7662")]
   let faces = [idFor("766F"), idFor("7670")]
   let accursedVisage = idFor("768D")
-  let nothingRemains = bindAbility({
-    id: "nothing-beside-remains",
-    eventKind: StartsUsing,
-    match: {abilityId: One(idFor("768C")), source: gladiator},
-    response: spread(),
-    suppressMs: Fixed(1000.0),
-  })
+  let nothingRemains = onCast(
+    "nothing-beside-remains",
+    {abilityId: One(idFor("768C")), source: gladiator},
+    spread(),
+    ~suppressMs=1000.0,
+  )
   [
     onCast("flash-of-steel", {abilityId: One(idFor("7671")), source: gladiator}, aoe()),
     bindAbility({
@@ -333,7 +325,7 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: One("6854"), source: gladiator},
       postRun: sculptorPassion_postRun,
     }),
-    onCast("mighty-smite", {abilityId: One(idFor("7672")), source: gladiator}, tankBuster({})),
+    onCast("mighty-smite", {abilityId: One(idFor("7672")), source: gladiator}, tankBuster()),
     bindEffect({
       id: "lingering-echoes",
       eventKind: GainsEffect,
@@ -405,20 +397,19 @@ let rules = (idFor: CriterionActions.idFor) => {
       {abilityId: One(idFor("7666")), source: gladiator},
       callout("middleShivaCircles", ~options={severity: Info}),
     ),
-    bindAbility({
-      id: "curse-of-monument",
-      eventKind: ActionEffect,
-      match: {abilityId: One(idFor("7666")), source: gladiator},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("breakChains", ~options={severity: Info}),
-    }),
+    onActionEffect(
+      "curse-of-monument",
+      {abilityId: One(idFor("7666")), source: gladiator},
+      callout("breakChains", ~options={severity: Info}),
+      ~suppressMs=1000.0,
+    ),
     bindEffect({
       id: "scream-assignment",
       eventKind: GainsEffect,
       match: {effectId: Many(["BBC", "BBD"])},
       updateState: screamAssignment_updateState,
     }),
-    effectDecision({
+    bindEffectDecision({
       id: "scream-preview",
       eventKind: GainsEffect,
       match: {effectId: Many(["BBC", "BBD"])},
@@ -426,21 +417,19 @@ let rules = (idFor: CriterionActions.idFor) => {
       suppressMs: Fixed(1000.0),
       postRun: screamPreview_postRun,
     }),
-    bindAbility({
-      id: "scream-soak-second",
-      eventKind: ActionEffect,
-      match: {abilityId: One(idFor("7678")), source: gladiator},
-      condition: screamSoakSecond_condition,
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("screamSoakSecond", ~options={severity: Info}),
-    }),
-    bindAbility({
-      id: "scream-spread-second",
-      eventKind: ActionEffect,
-      match: {abilityId: One(idFor("766A")), source: gladiator},
-      condition: screamSpreadSecond_condition,
-      suppressMs: Fixed(1000.0),
-      response: spread(),
-    }),
+    onActionEffect(
+      "scream-soak-second",
+      {abilityId: One(idFor("7678")), source: gladiator},
+      callout("screamSoakSecond", ~options={severity: Info}),
+      ~condition=screamSoakSecond_condition,
+      ~suppressMs=1000.0,
+    ),
+    onActionEffect(
+      "scream-spread-second",
+      {abilityId: One(idFor("766A")), source: gladiator},
+      spread(),
+      ~condition=screamSpreadSecond_condition,
+      ~suppressMs=1000.0,
+    ),
   ]
 }

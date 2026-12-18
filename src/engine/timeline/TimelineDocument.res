@@ -15,7 +15,6 @@ type brand
 @val @scope("Object") external freezeCompiled: compiled => compiled = "freeze"
 external compiledValue: 'value => compiled = "%identity"
 external sourceValue: 'value => source = "%identity"
-external asPlan: TimelineCompiler.plan => TimelinePlan.timeline = "%identity"
 
 let compiledDocuments = createBrand()
 
@@ -44,7 +43,7 @@ let readPlan = (input: source) =>
     compile(text, None)
   }
 
-let read = input => asPlan(readPlan(input))
+let read = readPlan
 
 let hashSchema: ZodSchema.t<hash> = ZodSchema.object({"sha256": ZodSchema.text()})
 let sourceForHash = input =>

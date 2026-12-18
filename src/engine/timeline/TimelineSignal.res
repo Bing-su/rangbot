@@ -1,8 +1,6 @@
 type field = ZodSchema.t<unknown>
 
-@module("../log/LogFields.res.js") external fieldOf: (string, string) => option<field> = "fieldOf"
-@module("../log/LogFields.res.js")
-external sameLiteral: (option<field>, string, string) => bool = "sameLiteral"
+let fieldOf = LogFields.fieldOf
 let hexWidth = field => field->Option.flatMap(LogHexSchema.width)
 
 let signalField = (kind, key) =>
@@ -13,7 +11,8 @@ let signalField = (kind, key) =>
   | _ => fieldOf(kind, key)
   }
 
-let sameSignalLiteral = (kind, key, left, right) => sameLiteral(signalField(kind, key), left, right)
+let sameSignalLiteral = (kind, key, left: string, right) =>
+  LogFields.sameLiteral(signalField(kind, key), LogFields.rawLiteral(Text(left)), Text(right))
 
 let compileSignalPattern = (source, ignoreCase): HexFields.pattern =>
   RegExp.fromString("^(?:" ++ source ++ ")(?![\\s\\S])", ~flags=ignoreCase ? "i" : "")

@@ -113,41 +113,28 @@ let encounter = define({
     }),
     ambujamCast("fountain", One("731A"), callout("dodgeFountains", ~options=info)),
     chariotCast("diffusion-ray", One("6F1E"), aoe()),
-    chariotCast("rail-cannon", One("6F1F"), tankBuster({})),
-    bindAbility({
-      id: "articulated-bits",
-      eventKind: StartsUsing,
-      match: {abilityId: One("6F19"), source: chariot},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("avoidBitLasers", ~options=info),
-    }),
-    bindAbility({
-      id: "graviton-cannon",
-      eventKind: StartsUsing,
-      match: {abilityId: One("7373"), source: chariot},
-      condition: ({event, world}: castContext) =>
+    chariotCast("rail-cannon", One("6F1F"), tankBuster()),
+    onCast(
+      "articulated-bits",
+      {abilityId: One("6F19"), source: chariot},
+      callout("avoidBitLasers", ~options=info),
+      ~suppressMs=5000.0,
+    ),
+    onCast(
+      "graviton-cannon",
+      {abilityId: One("7373"), source: chariot},
+      spread(),
+      ~condition=({event, world}: castContext) =>
         isTarget({event: {targetId: event.targetId}, world}),
-      delayMs: Computed(
+      ~delayMs=Computed(
         ({event}: castContext) => ReactionTiming.remaining(event.castTimeMs, 4000.0),
       ),
-      response: spread(),
-    }),
+    ),
     kapikuluCast("billowing-bolts", One("6F70"), aoe()),
     kapikuluCast("spin-out", One("6F63"), callout("avoidSpikes", ~options=info)),
     kapikuluCast("power-serge", One("6F6A"), callout("avoidTetheredColor", ~options=info)),
-    bindMarker({
-      id: "magnitude-opus",
-      eventKind: HeadMarker,
-      match: {markerId: One("00A1")},
-      response: stack(),
-    }),
-    bindMarker({
-      id: "rotary-gale",
-      eventKind: HeadMarker,
-      match: {markerId: One("0060")},
-      condition: isTarget,
-      response: spread(),
-    }),
-    kapikuluCast("crewel-slice", One("6F72"), tankBuster({})),
+    onHeadMarker("magnitude-opus", One("00A1"), stack()),
+    onHeadMarker("rotary-gale", One("0060"), spread(), ~condition=isTarget),
+    kapikuluCast("crewel-slice", One("6F72"), tankBuster()),
   ],
 })

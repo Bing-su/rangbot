@@ -26,31 +26,23 @@ let rules =
   [
     onCast("raidwide", {abilityId: Many(["C381", "C334"]), source: boss}, aoe()),
     onCast("lightless-world", {abilityId: One("C36D"), source: boss}, bigAoe()),
-    bindAbility({
-      id: "meltdown",
-      eventKind: StartsUsing,
-      match: {abilityId: One("C378"), source: boss},
-      alert: authoredAlert("meltdown", ~options=info),
-    }),
-    bindAbility({
-      id: "chains-of-condemnation",
-      eventKind: ActionEffect,
-      match: {abilityId: One("C378"), source: boss},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("stopThenSpread", ~options={durationMs: 5000.0, countdownMs: 2000.0}),
-    }),
-    bindAbility({
-      id: "airy-emptiness",
-      eventKind: StartsUsing,
-      match: {abilityId: One("C370"), source: boss},
-      alert: authoredAlert("global.stackWithPartner", ~options=info),
-    }),
-    bindAbility({
-      id: "healer-groups",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["C371", "C37D"]), source: boss},
-      alert: authoredAlert("global.healerGroups", ~options=info),
-    }),
+    onCast("meltdown", {abilityId: One("C378"), source: boss}, callout("meltdown", ~options=info)),
+    onActionEffect(
+      "chains-of-condemnation",
+      {abilityId: One("C378"), source: boss},
+      callout("stopThenSpread", ~options={durationMs: 5000.0, countdownMs: 2000.0}),
+      ~suppressMs=5000.0,
+    ),
+    onCast(
+      "airy-emptiness",
+      {abilityId: One("C370"), source: boss},
+      callout("global.stackWithPartner", ~options=info),
+    ),
+    onCast(
+      "healer-groups",
+      {abilityId: Many(["C371", "C37D"]), source: boss},
+      callout("global.healerGroups", ~options=info),
+    ),
     bindAbility({
       id: "deep-freeze",
       eventKind: StartsUsing,
@@ -60,23 +52,14 @@ let rules =
       updateState: collectFlare,
       postRun: announceFlares,
     }),
-    bindAbility({
-      id: "dimension-zero",
-      eventKind: StartsUsing,
-      match: {abilityId: One("C37F"), source: boss},
-      alert: authoredAlert("global.stackMarker"),
-    }),
-    bindTether({
-      id: "endless-chase",
-      eventKind: Tether,
-      match: {id: Many(["0194", "0195"])},
-      condition: isTarget,
-      suppressMs: Fixed(8000.0),
-      alert: authoredAlert(
-        "chasingPuddle",
-        ~options={...info, durationMs: 13800.0, countdownMs: 13800.0},
-      ),
-    }),
+    onCast("dimension-zero", {abilityId: One("C37F"), source: boss}, callout("global.stackMarker")),
+    onTether(
+      "endless-chase",
+      Many(["0194", "0195"]),
+      callout("chasingPuddle", ~options={...info, durationMs: 13800.0, countdownMs: 13800.0}),
+      ~condition=isTarget,
+      ~suppressMs=8000.0,
+    ),
   ]
   ->Array.concat(EnuoExtremePositions.rules)
   ->Array.concat(EnuoExtremeGaze.rules)

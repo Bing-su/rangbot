@@ -13,12 +13,11 @@ let encounter = define({
     PairedTargetCleave.marker("deep-cut", "01D7"),
     dancingGreen("full-beat", One("A6FF"), stack()),
     dancingGreen("raidwide", Many(["A6F9", "A6C8"]), aoe()),
-    bindAbility({
-      id: "eighth-beats",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["A702", "A703"]), source: "Dancing Green"},
-      suppressMs: Fixed(5000.0),
-      response: spread(),
-    }),
+    onCast(
+      "eighth-beats",
+      {abilityId: Many(["A702", "A703"]), source: "Dancing Green"},
+      spread(),
+      ~suppressMs=5000.0,
+    ),
   ],
 })

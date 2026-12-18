@@ -210,13 +210,7 @@ let dueTime = (frame, occurrence: occurrence) => {
   dueMs
 }
 
-type timedEntry = {
-  joinedChoiceId: option<string>,
-  phaseIndex: int,
-  afterMs: float,
-  entrySyncs: array<TimelineScopes.signal>,
-}
-@get external timedEntries: TimelinePlan.timeline => dict<timedEntry> = "scheduledPhases"
+type timedEntry = TimelinePlan.timedEntry
 @val @scope("Object") external hasOwnEntry: (dict<timedEntry>, string) => bool = "hasOwn"
 
 type scheduledPhase = {
@@ -228,12 +222,12 @@ type scheduledPhase = {
 
 let scheduledPhase = (document, from) =>
   switch from {
-  | Some(from) if hasOwnEntry(timedEntries(document), from) =>
+  | Some(from) if hasOwnEntry(document.TimelinePlan.scheduledPhases, from) =>
     let missing = () => JsError.throwWithMessage("Missing scheduled phase for " ++ from)
-    switch timedEntries(document)->Dict.get(from) {
+    switch document.TimelinePlan.scheduledPhases->Dict.get(from) {
     | None => missing()
     | Some(entry) =>
-      let phases = document->TimelinePlan.scopeDocument->TimelineScopes.phases
+      let phases = document.TimelinePlan.phases
       switch phases->Array.get(entry.phaseIndex) {
       | None => missing()
       | Some(phase) =>

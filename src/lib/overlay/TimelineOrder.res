@@ -2,8 +2,6 @@ open OverlayRows
 
 type layoutRow = TimelineChoiceLayout.row
 let entry = (layout: layoutRow) => layout.entry
-@get external timeline: OverlayPreview.frame => array<item> = "timeline"
-@get external timeOffset: OverlayPreview.frame => option<float> = "timeOffsetMs"
 
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 
@@ -150,8 +148,8 @@ let nextLayoutChange = (timeline, offset) =>
 type rowOrder = {entries: array<item>, priority: array<row>, until: float}
 
 let orderTimeline = frame => {
-  let offset = frame->timeOffset->Option.getOr(0.0)
-  let timeline = timeline(frame)
+  let offset = frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0)
+  let timeline = frame.OverlayFrame.timeline
   let entries = orderedEntries(timeline, offset)
   {entries, priority: priorityEntries(entries, offset), until: nextLayoutChange(timeline, offset)}
 }

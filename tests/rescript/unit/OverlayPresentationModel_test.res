@@ -4,17 +4,8 @@ let equal = LogTest.equal
 let partial = EncounterScenario.partial
 let at = EncounterScenario.at
 let sourceId = "presentation"
-external sizes: SurfacePosition.surfaces<SurfacePosition.size> => Model.sizes = "%identity"
-external opacity: SurfacePosition.surfaces<SurfaceGeometry.opacity> => Model.opacity = "%identity"
-external instruction: Instruction.scene => Model.instruction = "%identity"
 @new @scope("Intl") external numbers: string => Model.numberFormat = "NumberFormat"
 @val @scope("JSON") external encode: 'value => string = "stringify"
-@get external rows: OverlayPreview.frame => array<OverlayRows.item> = "timeline"
-@get external title: OverlayPreview.frame => option<string> = "title"
-@get
-external status: OverlayPreview.frame => option<OverlayTimelineStatus.status> = "timelineStatus"
-external choice: OverlayRows.item => Model.choice = "%identity"
-
 let timeline = `timeline 2 "Raid title" {
     start "GameLog" code="0038" line="start"
     event "hit" 2 name="Attack" duration=2 icon="mechanic.raidwide"
@@ -97,34 +88,40 @@ let setup = async (~secondRaid=false, ~authored=timeline, ()) => {
     contentFor: id => id == Some("raid") ? raidCatalog : globalCatalog,
   }
   let options: Model.options = {
-    surfaceSizes: sizes(SurfaceOptions.surfaceSize.defaults),
-    surfaceOpacity: opacity(SurfaceOptions.surfaceOpacity.defaults),
+    surfaceSizes: SurfaceOptions.surfaceSize.defaults,
+    surfaceOpacity: SurfaceOptions.surfaceOpacity.defaults,
     overlayTimeline: true,
     overlayAlerts: true,
     alertDurationMs: 4000.0,
     scale: 100.0,
-    style: "dark",
-    timelineDensity: "compact",
+    style: Dark,
+    timelineDensity: Compact,
   }
   let alerts: Model.alerts = [
-    {contentId: "global", dueMs: 10000.0, messageKey: "warning", instruction: None},
+    {contentId: "global", dueMs: 10000.0, messageKey: "warning"},
     {
       contentId: "raid",
       dueMs: 10000.0,
       durationMs: 1000.0,
       messageKey: "warning",
       values: dict{"target": ContentRuntime.Text("A")},
-      severity: "alarm",
+      severity: Alarm,
       icon: Stack,
-      instruction: Some(instruction(Diagrams.diagram.grid3x3({column: 1, row: 1, north: Top}))),
+      instruction: Diagrams.diagram.grid3x3({column: 1, row: 1, north: Top}),
     },
-    {contentId: "raid", dueMs: 10000.0, messageKey: "absent", instruction: None},
+    {contentId: "raid", dueMs: 10000.0, messageKey: "absent"},
   ]
   (state, alerts, locale, options, ui)
 }
-let choices = frame => rows(frame)->Array.filter(OverlayRows.isChoice)->Array.map(choice)
-let entries = frame => rows(frame)->Array.filterMap(OverlayRows.entry)
-let labels = (options: array<Model.optionRow>) =>
+let choices = (frame: OverlayFrame.t) =>
+  frame.timeline->Array.filterMap(item =>
+    switch item {
+    | Choice(choice) => Some(choice)
+    | Entry(_) => None
+    }
+  )
+let entries = (frame: OverlayFrame.t) => frame.timeline->Array.filterMap(OverlayRows.entry)
+let labels = (options: array<OverlayRows.optionRow>) =>
   options->Array.map(option => option.actions->Array.get(0)->Option.map(action => action.label))
 let firstChoiceLabel = frame =>
   choices(frame)
@@ -181,7 +178,7 @@ Vitest.verifyAsync(
     let korean = {...locale, contentFor: _ => empty}
     let hidden = project(state, [], korean, options)
     equal(hidden.timeline, [])
-    equal(rows(hidden.frame), [])
+    equal(hidden.frame.timeline, [])
     let english = project(state, [], {...korean, contentLanguage: "en"}, options)
     partial(english.timeline, [{"label": "Attack", "remainingMs": 1500.0}])
     equal(entries(english.frame)->Array.some(row => row.label == "Attack"), true)
@@ -201,7 +198,7 @@ Vitest.verifyAsync(
         overlayTimeline: false,
         overlayAlerts: false,
         scale: 150.0,
-        style: "light",
+        style: Light,
       },
     )
     partial(model.frame, {"timeline": [], "alerts": [], "scale": 150.0, "style": "light"})
@@ -249,7 +246,7 @@ Vitest.verifyAsync(
     )
     partial(second.frame, {"title": "Raid title", "language": "ko"})
     equal(firstChoiceLabel(second.frame), Some("경로 1 · 미확정"))
-    equal(title(first.frame), Some("전투 제목"))
+    equal(first.frame.title, Some("전투 제목"))
     equal(encode(state), before)
   },
 )
@@ -276,7 +273,7 @@ Vitest.verifyAsync(
       {OverlayTimelineStatus.age: 100.0, label: "전체 공격"},
     )
     [live, replay]->Array.forEach(model =>
-      equal(status(model.frame)->Option.map(status => status.completed), Some(expected))
+      equal(model.frame.timelineStatus->Option.map(status => status.completed), Some(expected))
     )
   },
 )
@@ -296,7 +293,7 @@ Vitest.verifyAsync("returns an empty presentation before a source is connected",
   let (_, _, locale, options, _) = await setup()
   let model = Model.create(None, [], locale, options)
   partial(model, {"alerts": [], "timeline": [], "frame": {"alerts": [], "timeline": []}})
-  equal(title(model.frame), None)
+  equal(model.frame.title, None)
 })
 
 Vitest.verifyAsync(
@@ -354,7 +351,7 @@ Vitest.verifyAsync(
     let confirmed = lanes->Array.get(1)->Option.flatMap(option => option.confirmationKey)
     equal(confirmed->Option.isSome, true)
     let signal =
-      status(after)->Option.flatMap(status =>
+      after.timelineStatus->Option.flatMap(status =>
         status.signals->Array.find(signal => signal.label == "Path 2 confirmed")
       )
     partial(

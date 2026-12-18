@@ -1,6 +1,3 @@
-external optionLabels: array<TimelineScopes.branchOption> => array<TimelinePlan.displayOption> =
-  "%identity"
-
 @tag("kind")
 type transition =
   | @as("selected")
@@ -15,10 +12,10 @@ type transition =
   | @as("exited") ExitedLoop({id: string})
   | @as("running") RunningLoop({id: string, count: int, total: option<int>})
 
-let selected = (id, options: array<TimelinePlan.displayOption>, optionId) => {
-  let index = options->Array.findIndex(option => option.id == optionId)
+let selected = (id, options, optionId, label: 'option => TimelinePlan.displayOption) => {
+  let index = options->Array.findIndex(option => label(option).id == optionId)
   switch options->Array.get(index) {
-  | Some(option) => SelectedChoice({id, optionId, number: index + 1, name: option.name})
+  | Some(option) => SelectedChoice({id, optionId, number: index + 1, name: label(option).name})
   | None => JsError.throwWithMessage("Missing selected option")
   }
 }
@@ -38,7 +35,14 @@ let transitions = (frame: TimelineState.frame, phase) => {
       ->Array.find(item => item.id == id)
       ->Option.flatMap(item => item.optionId)
       ->Option.forEach(optionId =>
-        result->Array.push(selected(id, definition->TimelineScopes.options->optionLabels, optionId))
+        result->Array.push(
+          selected(
+            id,
+            definition.options,
+            optionId,
+            option => (option :> TimelinePlan.displayOption),
+          ),
+        )
       )
     | Waiting | Open => ()
     }
@@ -85,7 +89,7 @@ let projectStatus = (frame: TimelineState.frame, includeHistory) => {
     ->Array.forEach(choice => {
       switch phaseId {
       | Some(id) if choice.options->Array.some(option => option.id == id) =>
-        signals->Array.push(selected(choice.id, choice.options, id))
+        signals->Array.push(selected(choice.id, choice.options, id, option => option))
       | _ => ()
       }
       // Selection windows close even when the display traversal exhausts its budget.
@@ -100,9 +104,7 @@ let projectStatus = (frame: TimelineState.frame, includeHistory) => {
     })
     Some({
       generation: frame.generation,
-      phaseName: document
-      ->TimelinePlan.scopeDocument
-      ->TimelineScopes.phases
+      phaseName: document.TimelinePlan.phases
       ->Array.find(item => Some(item.id) == phaseId)
       ->Option.flatMap(item => item.name),
       clockId: clock->Option.map(clock => clock.id),

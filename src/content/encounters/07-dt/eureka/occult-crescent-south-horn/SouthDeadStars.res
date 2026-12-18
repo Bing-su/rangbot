@@ -43,7 +43,6 @@ let deadStarsVengefulStart_updateState = ({state, nowMs}: context) => {
   vengeful: Null.make({atMs: nowMs, first: Null.null}),
 }
 let deadStarsVengefulImpact_updateState = ({state}: context) => {...state, vengeful: Null.null}
-let deadStarsFistfightAoe_delayMs = ReactionTiming.beforeCastEnds(5200.0)
 let deadStarsCollateralDamageSpread_delayMs = ({event}: context) => event.castTimeMs +. 2000.0
 
 let vengefulLandings = Rules.abilityExtraDecision({
@@ -121,31 +120,27 @@ let rules =
       {source: "Phobos", abilityId: One("A5FD")},
       bigAoe(~options={durationMs: 7000.0}, ()),
     ),
-    bindAbility({
-      id: "dead-stars-fistfight",
-      eventKind: StartsUsing,
-      match: {source: "Phobos", abilityId: One("A5E7")},
-      alert: authoredAlert("outOfMiddleGroups", ~options={severity: Info}),
-    }),
-    bindAbility({
-      id: "dead-stars-fistfight-aoe",
-      eventKind: StartsUsing,
-      match: {source: combined, abilityId: One("A5E9")},
-      suppressMs: Fixed(1000.0),
-      delayMs: Computed(deadStarsFistfightAoe_delayMs),
-      response: bigAoe(),
-    }),
-    bindAbility({
-      id: "dead-stars-collateral-damage",
-      eventKind: StartsUsing,
-      match: {source: combined, abilityId: One("A5ED")},
-      alert: authoredAlert("jetsThenSpread", ~options={severity: Info}),
-    }),
-    bindAbility({
-      id: "dead-stars-collateral-damage-spread",
-      eventKind: StartsUsing,
-      match: {source: combined, abilityId: One("A5ED")},
-      delayMs: Computed(deadStarsCollateralDamageSpread_delayMs),
-      alert: authoredAlert("global.spread"),
-    }),
+    onCast(
+      "dead-stars-fistfight",
+      {source: "Phobos", abilityId: One("A5E7")},
+      callout("outOfMiddleGroups", ~options={severity: Info}),
+    ),
+    onCast(
+      "dead-stars-fistfight-aoe",
+      {source: combined, abilityId: One("A5E9")},
+      bigAoe(),
+      ~delayMs=beforeCastEnds(5200.0),
+      ~suppressMs=1000.0,
+    ),
+    onCast(
+      "dead-stars-collateral-damage",
+      {source: combined, abilityId: One("A5ED")},
+      callout("jetsThenSpread", ~options={severity: Info}),
+    ),
+    onCast(
+      "dead-stars-collateral-damage-spread",
+      {source: combined, abilityId: One("A5ED")},
+      callout("global.spread"),
+      ~delayMs=Computed(deadStarsCollateralDamageSpread_delayMs),
+    ),
   ])

@@ -49,7 +49,7 @@ let addScope = (
     frame.branches->Array.push({
       childId: None,
       definition,
-      id: identity((id, Definition.branchId(definition))),
+      id: identity((id, definition.TimelineScopes.branchKey)),
       scopeId: id,
       status: BranchWindow.Waiting,
     })
@@ -129,7 +129,7 @@ let start = (frame: transaction) => {
   frame.generation = frame.generation + 1
   frame.running = true
   frame.clocks->Array.push({id: "fight", originMs: frame.atMs, originBasis: Observed})
-  let events = frame.document->TimelinePlan.scopeDocument->Definition.fightEvents
+  let events = frame.document
   let owner = addScope(frame, ~id=fightScopeId(frame), ~clockId="fight", ~events=events.events, ())
   owner.phaseSyncs = Some(TimelinePlan.fightSyncs(frame.document))
 }
@@ -173,10 +173,7 @@ let phaseOwner = (frame: frame) =>
   frame.scopes->Array.find(owner => owner.parentId == Some(fightScopeId(frame)))
 
 let activePhase = (frame: frame) =>
-  frame.document
-  ->TimelinePlan.scopeDocument
-  ->Definition.phases
-  ->Array.find(phase => Some(phase.id) == frame.phaseId)
+  frame.document.TimelinePlan.phases->Array.find(phase => Some(phase.id) == frame.phaseId)
 
 let enter = (
   frame: transaction,
@@ -206,8 +203,8 @@ let enter = (
     ~clockId=id,
     ~parentId=fightScopeId(frame),
     ~events=phase.events,
-    ~branches=Definition.branches(phase),
-    ~loops=Definition.loops(phase),
+    ~branches=phase.TimelineScopes.branches,
+    ~loops=phase.TimelineScopes.loops,
     ~resumeAtMs,
     (),
   )
@@ -244,9 +241,9 @@ let canResume = (frame: transaction) =>
     // A control-only waiting step has no scheduled work to interrupt.
     phase.events->Array.length == 0 &&
     phase.syncs->Array.length == 0 &&
-    phase->Definition.sequences->Array.length == 0 &&
-    phase->Definition.branches->Array.length == 0 &&
-    phase->Definition.loops->Array.length == 0 &&
+    phase.TimelineScopes.sequences->Array.length == 0 &&
+    phase.TimelineScopes.branches->Array.length == 0 &&
+    phase.TimelineScopes.loops->Array.length == 0 &&
     !(frame.document->TimelinePlan.choices->Array.some(choice => choice.stepId == phase.id)) &&
     Option.isNone(scheduledPhase(frame.document, Some(phase.id)))
   }
@@ -259,10 +256,7 @@ let phaseCandidates = (frame: transaction, observation, previous) => {
     frame.document->TimelinePlan.choices->Array.find(choice => Some(choice.stepId) == frame.phaseId)
   let closedThrough =
     previous->Option.flatMap(owner => clock(frame, owner.clockId).elapsedBeforeCorrectionMs)
-  frame.document
-  ->TimelinePlan.scopeDocument
-  ->Definition.phases
-  ->Array.flatMap(phase => {
+  frame.document.TimelinePlan.phases->Array.flatMap(phase => {
     let choiceOption =
       activeChoice->Option.mapOr(false, choice =>
         choice.options->Array.some(option => option.id == phase.id)
@@ -364,10 +358,7 @@ let control = (frame: transaction, observation: TimelineSignal.observation) => {
     let resumes =
       Option.isNone(role) &&
       !frame.running &&
-      frame.document
-      ->TimelinePlan.scopeDocument
-      ->Definition.phases
-      ->Array.some(phase =>
+      frame.document.TimelinePlan.phases->Array.some(phase =>
         phase.enter->Array.some(signal =>
           Option.isSome(signal.resumeAtMs) &&
           Option.isNone(signal.from) &&

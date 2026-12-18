@@ -55,7 +55,7 @@ Vitest.verify(
         {count, nested: {history: state.nested.history->Array.concat([count])}}
       },
       postRun: ({state}) => {
-        alerts: [Callouts.callout("count", Some({values: dict{"count": Replay.raw(state.count)}}))],
+        alerts: [Callouts.callout("count", Some({values: dict{"count": Number(state.count)}}))],
       },
     }
     let registration = compile(

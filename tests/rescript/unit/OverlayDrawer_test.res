@@ -10,10 +10,10 @@ external iconId: string => CombatIcon.id = "%identity"
 external surface: string => OverlayPreview.surface = "%identity"
 let status = (frame: F.frame) => frame.timelineStatus->Option.getOrThrow
 let clear = array => array->Array.splice(~start=0, ~remove=array->Array.length, ~insert=[])
-let viewport = (canvas, frame) => OverlayTimelineLayout.timelineViewport(canvas, F.preview(frame))
+let viewport = (canvas, frame) => OverlayTimelineLayout.timelineViewport(canvas, frame)
 let plan = (surface, frame, age, paused, motion, visible) =>
-  SurfacePlan.surfacePlan(surface, F.preview(frame), age, paused, motion, visible)
-let visibleAlerts = frame => OverlayVisibility.visibleAlerts(F.preview(frame))
+  SurfacePlan.surfacePlan(surface, frame, age, paused, motion, visible)
+let visibleAlerts = frame => OverlayVisibility.visibleAlerts(frame)
 let frame = {
   ...F.blank,
   alerts: ["info", "alert", "alarm"]->Array.map(F.textAlert),
@@ -25,7 +25,6 @@ let frame = {
 }
 let choice = (id, actions, followUp, icon) =>
   F.choice({
-    kind: "choice",
     id,
     options: actions->Array.mapWithIndex((label, index): TimelineChoiceLayout.optionRow => {
       let first: OverlayRows.row = {

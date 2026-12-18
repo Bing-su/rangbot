@@ -9,18 +9,24 @@ let encounter = casts(
     cast(
       "left-hammer-slammer",
       One("6B65"),
-      rightThenLeft({
-        severity: Alarm,
-        speechKey: "global.rightThenLeftSpeech",
-      }),
+      rightThenLeft(
+        ~options={
+          severity: Alarm,
+          speechKey: "global.rightThenLeftSpeech",
+        },
+        (),
+      ),
     ),
     cast(
       "right-hammer-slammer",
       One("6B66"),
-      leftThenRight({
-        severity: Alarm,
-        speechKey: "global.leftThenRightSpeech",
-      }),
+      leftThenRight(
+        ~options={
+          severity: Alarm,
+          speechKey: "global.leftThenRightSpeech",
+        },
+        (),
+      ),
     ),
     cast("bone-shaker", One("6B78"), aoe()),
   ],

@@ -11,7 +11,7 @@ type imageTether =
   | @as("unknown") Unknown
 type trapWave = | @as("first") First | @as("second") Second | @as("third") Third
 type magicElement = | @as("fire") Fire | @as("ice") Ice | @as("thunder") Thunder
-external magicKey: magicElement => string = "%identity"
+let magicKey = (value: magicElement) => (value :> string)
 type towerKind =
   | @as("blue") Blue
   | @as("purple") Purple
@@ -19,13 +19,13 @@ type towerKind =
   | @as("eye") Eye
   | @as("fakeEye") FakeEye
 type arrow = | @as("up") Up | @as("down") Down | @as("right") Right | @as("left") Left
-external arrowKey: arrow => string = "%identity"
+let arrowKey = (value: arrow) => (value :> string)
 type element = | @as("fire") Fire | @as("water") Water
-external elementKey: element => string = "%identity"
+let elementKey = (value: element) => (value :> string)
 type wind = | @as("head") Head | @as("tail") Tail
-external windKey: wind => string = "%identity"
+let windKey = (value: wind) => (value :> string)
 type hero = | @as("chaos") Chaos | @as("exdeath") Exdeath
-external heroKey: hero => string = "%identity"
+let heroKey = (value: hero) => (value :> string)
 type bowelsPlayer = {element: element, name: string}
 type bowels = {
   hero: Null.t<hero>,
@@ -38,7 +38,7 @@ type bowels = {
 type line = {number: int, name: string}
 type accretion = {lines: dict<line>, active: dict<string>, observedTargets: array<string>}
 type spin = | @as("clockwise") Clockwise | @as("counterclockwise") Counterclockwise
-external spinKey: spin => string = "%identity"
+let spinKey = (value: spin) => (value :> string)
 type blaster = {jumpSeen: bool, first: Null.t<string>, rotation: Null.t<spin>}
 type actorReference = Null.t<PositionEvidence.reference>
 type holePosition = {actor: PositionEvidence.reference, direction: string}
@@ -54,7 +54,7 @@ type blackHoles = {
 }
 
 type crossSet = | @as("first") First | @as("third") Third
-external setKey: crossSet => string = "%identity"
+let setKey = (value: crossSet) => (value :> string)
 type crossDuration = | @as("short") Short | @as("long") Long
 type crossPersonal = {
   shriek?: bool,
@@ -68,7 +68,7 @@ type truthSample = {atMs: float, real: bool}
 type manaCharge = {real: bool, observedAtMs: float}
 type mana = {started: bool, releasedAfterMs: Null.t<float>, charged: dict<manaCharge>}
 type wound = | @as("purple") Purple | @as("blue") Blue
-external woundKey: wound => string = "%identity"
+let woundKey = (value: wound) => (value :> string)
 type deathOrField = | @as("death") Death | @as("field") Field
 type grandCross = {
   openedAtMs: Null.t<float>,
@@ -84,7 +84,7 @@ type grandCross = {
   mana: mana,
 }
 type pathMarker = | @as("stack") Stack | @as("cone") Cone | @as("spread") Spread
-external markerKey: pathMarker => string = "%identity"
+let markerKey = (value: pathMarker) => (value :> string)
 type pathMark = {marker: pathMarker, name: string}
 type pathOfLight = {
   nextRound: Null.t<int>,
@@ -93,7 +93,7 @@ type pathOfLight = {
   secondMarks: array<string>,
 }
 type fireMarker = | @as("spread") Spread | @as("stack") Stack
-external fireMarkerKey: fireMarker => string = "%identity"
+let fireMarkerKey = (value: fireMarker) => (value :> string)
 type magic = {tells: dict<bool>, tellTimes: dict<float>, fireMarker: Null.t<fireMarker>}
 let initialMagic = (): magic => {tells: dict{}, tellTimes: dict{}, fireMarker: Null.null}
 let hasOnlyIceTell = (magic: magic) =>
@@ -109,10 +109,10 @@ type knockDown = {
   blizzardStarted: bool,
 }
 type facing = | @as("east") East | @as("west") West
-external facingKey: facing => string = "%identity"
+let facingKey = (value: facing) => (value :> string)
 type trines = {startedAtMs: Null.t<float>, first: dict<string>, facing: Null.t<facing>}
 type gaze = | @as("away") Away | @as("towards") Towards
-external gazeKey: gaze => string = "%identity"
+let gazeKey = (value: gaze) => (value :> string)
 type towers = {
   actors: dict<towerKind>,
   highestId: Null.t<float>,
@@ -224,10 +224,8 @@ let isYou = ({event, world}: context) => world.player.matches(event.targetId)
 let playerEntry = (world: Input.world, entries) =>
   world.player.id->Option.flatMap(id => entries->Dict.get(id))
 
-external memory: event => MemoryFields.event = "%identity"
-type categorizedPlayer = {isCategory: string => bool}
-external asCategorized: Input.player => categorizedPlayer = "%identity"
-let isCategory = (player, category) => asCategorized(player).isCategory(category)
+let memory = (event: event) => (event :> MemoryFields.event)
+let isCategory = (player: Input.player, category) => player.isCategory(category)
 let center: Compass.point = {x: 100.0, y: 100.0}
 let directions8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 let cardinals = ["N", "E", "S", "W"]

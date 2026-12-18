@@ -15,7 +15,7 @@ let swipe: castMatch = {abilityId: Many(["83F0", "83F1"]), source: "Devilish Thr
 let thrallCenter: Compass.point = {x: -40.0, y: -300.0}
 let rules = [
   cast("enkyo", One("83F5"), aoe()),
-  cast("splitting-cry", One("83F6"), tankBuster({})),
+  cast("splitting-cry", One("83F6"), tankBuster()),
   cast("noble-pursuit", One("83E6"), callout("betweenRingsOutsideLine")),
   cast("thunder-vortex", One("83F4"), callout("global.getUnder", ~options={severity: Info})),
   bindAbility({

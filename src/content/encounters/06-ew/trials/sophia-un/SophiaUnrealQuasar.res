@@ -10,7 +10,7 @@ type scaleEvent = {sourceId: string, sourceSnapshot: snapshot}
 type scaleContext = {state: state, event: scaleEvent}
 
 @val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-external sideKey: Data.scaleSide => string = "%identity"
+let sideKey = (value: Data.scaleSide) => (value :> string)
 
 let tetherCollectionMs = 500.0
 let tetherSuppressionMs = 5000.0

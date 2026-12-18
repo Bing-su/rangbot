@@ -1,10 +1,10 @@
 open EncounterTimelineScenario
 
 let raid = registration("dt-raid-r12s")
-let settings = LindwurmSettings.settings
+let settings = R12sSettings.settings
 @get external options: RuleTask.triggerContext => ContentOptions.active = "options"
 @send external matchesError: (Vitest.matcher, string) => unit = "toThrow"
-external authoredOptions: ContentOptions.active => LindwurmState.options = "%identity"
+external authoredOptions: ContentOptions.active => R12sState.options = "%identity"
 
 let defaults = option =>
   switch option {
@@ -20,8 +20,8 @@ check(
     settings.options->Array.forEach(option =>
       equal(actual->Dict.get(ContentOptions.fields(option).id), Some(defaults(option)))
     )
-    let configuration: LindwurmState.options = authoredOptions(actual)
-    let _replication: LindwurmReplicationModel.strategy = configuration.replication2Strategy
+    let configuration: R12sState.options = authoredOptions(actual)
+    let _replication: R12sReplicationModel.strategy = configuration.replication2Strategy
     let _uptime: bool = configuration.uptimeKnockbackStrat
   },
 )

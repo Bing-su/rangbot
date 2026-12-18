@@ -1,10 +1,12 @@
+type surface = | @as("timeline") Timeline | @as("alerts") Alerts
+type opacity = {background: float, content: float}
 type size = {width: float, height: float}
 
 type position = {left: float, top: float}
 
 type action = | @as("on") Start | @as("off") Finish | @as("cancel") Cancel
 
-type pending = {surface: OverlayPreview.surface, action: action}
+type pending = {surface: surface, action: action}
 
 type notice = {enabled: bool, size: option<size>, position: option<position>}
 
@@ -25,13 +27,13 @@ type result = {geometry: geometry, save: bool}
 
 let forSurface = (values, surface) =>
   switch surface {
-  | OverlayPreview.Timeline => values.timeline
+  | Timeline => values.timeline
   | Alerts => values.alerts
   }
 
 let withSurface = (values, surface, value) =>
   switch surface {
-  | OverlayPreview.Timeline => {...values, timeline: value}
+  | Timeline => {...values, timeline: value}
   | Alerts => {...values, alerts: value}
   }
 

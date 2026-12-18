@@ -1,9 +1,9 @@
 open ZodSchema
 
 type saved = {
-  alertOutput: string,
+  alertOutput: AlertOutput.alertOutputMode,
   contentLanguage: string,
-  logLanguage: string,
+  logLanguage: LanguagePreferences.log,
   uiLanguage: string,
   overlayPosition?: SurfacePosition.position,
   alertsPosition: option<SurfacePosition.position>,
@@ -13,9 +13,9 @@ type saved = {
   overlayTimeline: bool,
   triggerOptions: dict<string>,
   overlayScale: int,
-  timelineDensity: string,
+  timelineDensity: SurfaceOptions.density,
   timelineOptions: TimelinePreferences.options,
-  overlayStyle: string,
+  overlayStyle: OverlayTheme.style,
   surfaceSizes: SurfacePosition.surfaces<SurfacePosition.size>,
   surfaceOpacity: SurfacePosition.surfaces<SurfaceGeometry.opacity>,
   version: int,
@@ -33,19 +33,18 @@ type header = {version: int}
 @module("smol-toml") external stringifyToml: saved => string = "stringify"
 @get external language: unknown => option<string> = "logLanguage"
 @set external setLanguage: (unknown, string) => unit = "logLanguage"
-external alertOutputName: AlertOutput.alertOutputMode => string = "%identity"
 
 let version = 12
 let defaults: saved = {
-  alertOutput: alertOutputName(AlertOutput.defaultMode),
+  alertOutput: AlertOutput.defaultMode,
   alertsPosition: None,
   contentLanguage: "followUi",
-  logLanguage: "followPlugin",
+  logLanguage: FollowPlugin,
   overlayAlerts: true,
   overlayScale: SurfaceOptions.overlayScale.defaultValue,
-  overlayStyle: "light",
+  overlayStyle: Light,
   overlayTimeline: true,
-  timelineDensity: "comfortable",
+  timelineDensity: Comfortable,
   timelineOptions: TimelinePreferences.defaults,
   surfaceSizes: SurfaceOptions.surfaceSize.defaults,
   surfaceOpacity: SurfaceOptions.surfaceOpacity.defaults,
@@ -93,7 +92,7 @@ let read = raw => {
   | _ =>
     // The old version-12 default meant the same thing as following the plugin.
     if language(document) == Some("unknown") {
-      setLanguage(document, defaults.logLanguage)
+      setLanguage(document, (defaults.logLanguage :> string))
     }
     switch safeParse(settingsSchema, document).data {
     | Some(value) => Loaded({value: value})

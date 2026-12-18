@@ -12,12 +12,10 @@ type state = {
 }
 
 type castEvent = {abilityId: string}
-type actionEvent = {abilityId: string, sourceId: string, actionSequence: string}
+type actionEvent = ActionExecutions.fields
 type context<'event> = {event: 'event, state: state, world: ObservedCombat.world}
 
-@module("#src/engine/log/ActionExecutions.res.js")
-external actionExecutionKey: actionEvent => string = "actionExecutionKey"
-external directionValue: direction => string = "%identity"
+let directionValue = (value: direction) => (value :> string)
 
 let source = "Ruminator"
 let indicatorCount = 4
@@ -57,7 +55,7 @@ let initialState = () => {
   received: Dict.make(),
 }
 
-let inCombat = context => ObservedCombat.observedInCombat(context.world.combatState())
+let inCombat = context => ObservedCombat.observedInCombat(context.world.combatState(None))
 
 let startTrace = ({event, state}: context<castEvent>) => {
   let opening = event.abilityId == "68FA" ? Out : In
@@ -155,7 +153,7 @@ let startSequence = (context: context<castEvent>): decision<state> => {
 
 let advanceSequence = (context: context<actionEvent>): decision<state> => {
   let {event, state} = context
-  let execution = actionExecutionKey(event)
+  let execution = ActionExecutions.actionExecutionKey(event)
   if state.received->Dict.has(execution) {
     {}
   } else {

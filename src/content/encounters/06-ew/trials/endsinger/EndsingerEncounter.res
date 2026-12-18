@@ -30,14 +30,6 @@ type player = {isRole: string => bool, isJob: string => bool}
 type world = {player: player}
 type playerContext = {world: world}
 
-external bindPositionTether: positionRule<
-  tetherEvent,
-  tetherMatch,
-  'context,
-  'state,
-  decision<'state>,
-  'capture,
-> => trigger = "%identity"
 external bindPositionToggle: positionRule<
   nameToggle,
   toggleMatch,
@@ -210,15 +202,13 @@ let encounter = define({
       match: {abilityId: Many(["6B58", "6B5B"]), source},
       updateState: later,
     }),
-    onCast("nemesis", {abilityId: One("664E"), source}, spread(), ~options={condition: isTarget}),
+    onCast("nemesis", {abilityId: One("664E"), source}, spread(), ~condition=isTarget),
     onCast(
       "ultimate-fate",
       {abilityId: One("6B59"), source},
       callout("tankLimitBreak", ~options={severity: Alarm}),
-      ~options={
-        condition: ({world}: playerContext) =>
-          world.player.isRole("tank") || world.player.isJob("BLU"),
-      },
+      ~condition=({world}: playerContext) =>
+        world.player.isRole("tank") || world.player.isJob("BLU"),
     ),
   ],
 })

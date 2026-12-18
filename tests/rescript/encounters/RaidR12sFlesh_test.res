@@ -1,5 +1,5 @@
 open EncounterTimelineScenario
-open LindwurmFleshModel
+open R12sFleshModel
 check("r12s-flesh", "classifies order effects without exposing dictionary membership rules", () => {
   equal(["BBC", "BBD", "BBE", "D7B"]->Array.map(inLineOrder), [1.0, 2.0, 3.0, 4.0])
   ["1290", "1292", "unknown", "constructor", "__proto__"]->Array.forEach(effect => {

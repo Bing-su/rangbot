@@ -23,8 +23,6 @@ external bindEncounter: (liveContent, @as("encounter") _, encounterGetter) => Ru
 @get external catalogs: EncounterRegistry.registration => EncounterAssets.catalogs = "catalogs"
 @get external encounter: EncounterRegistry.registration => EncounterRegistry.encounter = "encounter"
 
-@module("#src/settings/LanguagePreferences.res.js") @scope("languagePreferences")
-external fromBrowser: array<string> => string = "fromBrowser"
 @val @scope("navigator") external languages: array<string> = "languages"
 
 let liveContents = systemLanguage =>
@@ -44,7 +42,7 @@ let mount = async () => {
   | Some(target) => target
   | None => JsError.throwWithMessage("Application root not found")
   }
-  let systemLanguage = fromBrowser(languages)
+  let systemLanguage = (LanguagePreferences.fromBrowser(languages) :> string)
   let liveContents = liveContents(systemLanguage)
   let i18n = await AppI18n.createI18n(systemLanguage, None)
   // Let the browser handle pending layout and input before mounting the settings UI.

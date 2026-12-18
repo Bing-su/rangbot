@@ -18,7 +18,7 @@ let boomOrbDirections = ["boomCardinals", "boomNorthSouthFirst", "boomIntercardi
 let info = {severity: Info}
 
 let cue = (id, events, beforeMs, alert) =>
-  bindTimelineCue({id, on: {kind: TimelineCue, eventId: Many(events), beforeMs}, alert})
+  bindTimelineCue({id, eventId: Many(events), beforeMs, alert})
 
 let encounter = define({
   id: "ew-trial-ultima-un",
@@ -64,7 +64,7 @@ let encounter = define({
       delayMs: Fixed(homingTiming.collectMs),
       suppressMs: Fixed(homingTiming.suppressMs),
       postRun: ({event, state, world}: homingContext) => {
-        let relation = classifyTarget({event, world}).relation
+        let relation = Responses.targetRelation(world, event.targetId)
         let onSelf = state.homing->Null.mapOr(false, homing => homing.onSelf)
         let message = if onSelf || relation == Self {
           "homingOnYou"

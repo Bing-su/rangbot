@@ -1,10 +1,5 @@
 open EncounterDefinition
 
-type event = {effectId: string}
-type context = {event: event, world: HuntForcedMarch.world}
-
-@module("#src/content/Responses.res.js") external isYou: context => bool = "isYou"
-
 let source = "Queen Hawk"
 let cast = castFrom(source)
 let march = DawntrailMarch.directions
@@ -20,8 +15,8 @@ let encounter = casts(
       id: "forced-march",
       eventKind: GainsEffect,
       match: {effectId: Many(march.keys), source},
-      condition: isYou,
-      postRun: ({event}: context) =>
+      condition: isEffectTarget,
+      postRun: ({event}: targetedEffectContext) =>
         switch march.get(event.effectId) {
         | None => {}
         | Some(direction) => {
@@ -32,6 +27,6 @@ let encounter = casts(
         },
     }),
     cast("straight-spindle", One("9A42"), callout("global.awayFromFront")),
-    cast("frenzied-sting", One("9A41"), tankBuster({})),
+    cast("frenzied-sting", One("9A41"), tankBuster()),
   ],
 )

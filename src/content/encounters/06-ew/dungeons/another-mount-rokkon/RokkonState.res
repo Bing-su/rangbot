@@ -8,9 +8,9 @@ type group =
   | @as("partner") Partner
   | @as("stack") Stack
   | @as("spread") Spread
-external groupKey: group => string = "%identity"
+let groupKey = (value: group) => (value :> string)
 type range = | @as("in") In | @as("out") Out
-external rangeKey: range => string = "%identity"
+let rangeKey = (value: range) => (value :> string)
 type stackOrder =
   | @as("meleeRolesPartners") MeleeRolesPartners | @as("rolesPartners") RolesPartners
 type partyMember = {id: string, name: string}
@@ -24,13 +24,13 @@ type wailing = {
   vortex: Null.t<vortex>,
 }
 type color = | @as("blue") Blue | @as("orange") Orange
-external colorKey: color => string = "%identity"
+let colorKey = (value: color) => (value :> string)
 type tower = {blue?: status, orange?: status}
 type rotation = {direction: string, color: string}
 type marker = {id: string, direction: string}
 type tether = {sourceId: string, targetId: string, target: string}
 type ghostTask = | @as("spread") Spread | @as("tower") Tower
-external ghostKey: ghostTask => string = "%identity"
+let ghostKey = (value: ghostTask) => (value :> string)
 type sparks = {round: int, effects: array<status>, second: Null.t<group>}
 type openingKind = | @as("fleeting") Fleeting | @as("double") Double
 type opening = {kind: openingKind, expiresAtMs: float}
@@ -111,5 +111,4 @@ type options = {stackOrder: stackOrder}
 type configuration = {options: options}
 type context = {...Input.input<state>, context: configuration}
 type query = {...context, query: option<PositionQueryFields.outcome>}
-external basic: context => Input.input<state> = "%identity"
-let isYou = context => Input.isYou(context->basic)
+let isYou = ({world, event}: context) => world.player.matches(event.targetId)

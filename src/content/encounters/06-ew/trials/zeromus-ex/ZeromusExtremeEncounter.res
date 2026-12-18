@@ -17,13 +17,12 @@ type sableContext = {state: state, event: sable, world: world}
 type tether = {sourceId: string, targetId: string, source: string, target: string}
 type tetherContext = {event: tether, world: world}
 
-external executionFields: sable => ActionExecutions.fields = "%identity"
-
 let boss = Data.boss
 let info = {severity: Info}
 let flow = matchLocations([("02", Data.North), ("03", Data.Middle), ("04", Data.South)])
 
-let sableKey = event => ActionExecutions.actionExecutionKey(executionFields(event))
+let sableKey = (event: sable) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
 let sableThread = ({state, event, world}: sableContext): decision<state> => {
   let count = state.sableExecutions->Array.length == 0 ? 6.0 : 7.0
@@ -113,12 +112,9 @@ let rift = ({state}: Data.context) => {...state, phase: Data.TwoPhase, stack: Nu
 let cue = (id, eventId, alert) =>
   bindTimelineCue({
     id,
-    on: {
-      kind: TimelineCue,
-      eventId: One(eventId),
-      beforeMs: 13000.0,
-      suppressMs: 20000.0,
-    },
+    eventId: One(eventId),
+    beforeMs: 13000.0,
+    suppressMs: 20000.0,
     alert,
   })
 
@@ -130,13 +126,7 @@ let encounter = define({
     cue("flare-cue", "fight/opening/flare-1018", authoredAlert("global.getTowers", ~options=info)),
     cue("big-bang-cue", "fight/opening/big-bang-1581", authoredAlert("global.spread")),
     cue("big-crunch-cue", "fight/opening/big-crunch-2880", authoredAlert("global.spread")),
-    bindEffect({
-      id: "abyssal-nox",
-      eventKind: GainsEffect,
-      match: {effectId: One("6E9")},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("healToFull"),
-    }),
+    onGainsEffect("abyssal-nox", {effectId: One("6E9")}, callout("healToFull"), ~suppressMs=5000.0),
     bindAbility({
       id: "sable-thread",
       eventKind: ActionEffect,
@@ -188,12 +178,11 @@ let encounter = define({
       },
     }),
     ZeromusExtremeBlasts.rule,
-    bindAbility({
-      id: "crunch-or-bang",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["8B4C", "8B4D"]), source: boss},
-      alert: authoredAlert("global.bleedAoe", ~options=info),
-    }),
+    onCast(
+      "crunch-or-bang",
+      {abilityId: Many(["8B4C", "8B4D"]), source: boss},
+      callout("global.bleedAoe", ~options=info),
+    ),
     bindEffect({
       id: "forked-lightning",
       eventKind: GainsEffect,
@@ -228,21 +217,14 @@ let encounter = define({
       suppressMs: Fixed(10000.0),
       postRun: darkStack,
     }),
-    bindEffect({
-      id: "acceleration-bomb",
-      eventKind: GainsEffect,
-      match: {effectId: One("A61")},
-      condition: isEffectTarget,
-      delayMs: Computed(effectLeadTime(3000.0, _)),
-      response: stopEverything(),
-    }),
-    bindMarker({
-      id: "bait-tethers",
-      eventKind: HeadMarker,
-      match: {markerId: One("0146")},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("groupMiddle"),
-    }),
+    onGainsEffect(
+      "acceleration-bomb",
+      {effectId: One("A61")},
+      stopEverything(),
+      ~condition=isEffectTarget,
+      ~delayMs=beforeExpiry(3000.0),
+    ),
+    onHeadMarker("bait-tethers", One("0146"), callout("groupMiddle"), ~suppressMs=5000.0),
     bindTether({
       id: "break-tether",
       eventKind: Tether,
@@ -314,13 +296,12 @@ let encounter = define({
       match: {abilityId: One("8C0D"), source: boss},
       updateState: rift,
     }),
-    bindAbility({
-      id: "nostalgia",
-      eventKind: ActionEffect,
-      match: {abilityId: One("8B6B"), source: boss},
-      suppressMs: Fixed(5000.0),
-      response: bigAoe(),
-    }),
+    onActionEffect(
+      "nostalgia",
+      {abilityId: One("8B6B"), source: boss},
+      bigAoe(),
+      ~suppressMs=5000.0,
+    ),
     bindMapEffect({
       id: "flow-of-the-abyss",
       eventKind: MapEffect,
@@ -341,13 +322,12 @@ let encounter = define({
       condition: ({event, world}: personalContext) => isTarget({event, world}),
       postRun: ({state}: personalContext) => consumeFlow(state, "global.spread", "Spread"),
     }),
-    bindAbility({
-      id: "akh-rhai-followup",
-      eventKind: ActionEffect,
-      match: {abilityId: One("8B74"), source: boss},
-      suppressMs: Fixed(5000.0),
-      response: moveAway(),
-    }),
+    onActionEffect(
+      "akh-rhai-followup",
+      {abilityId: One("8B74"), source: boss},
+      moveAway(),
+      ~suppressMs=5000.0,
+    ),
     bindMarker({
       id: "umbral-prism",
       eventKind: HeadMarker,

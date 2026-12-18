@@ -13,7 +13,7 @@ let encounter = casts(
       "wild-horn",
       {abilityId: One("7E7C"), source: "Orthos Behemoth"},
       knockback(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     onCast(
       "dread-gaze",

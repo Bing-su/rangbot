@@ -1,21 +1,9 @@
 open TimelineRecordingCodec
 
-type fields = dict<string>
-type signal = {kind: string, fields: fields}
-type inputKind = | @as("advance") Advance
-type input = {kind: inputKind, atMs: float, sequence?: int, signals: array<signal>}
-type runtimeOptions = {trace: bool}
-type stepOptions = {deferSettlement: bool}
-
-@module("./TimelineRuntime.res.js") @scope("timelineRuntime")
-external create: (TimelinePlan.timeline, @as(json`[]`) _, runtimeOptions) => TimelineState.frame =
-  "create"
-@module("./TimelineRuntime.res.js") @scope("timelineRuntime")
-external step: (TimelineState.frame, input, ~options: stepOptions=?) => TimelineState.frame = "step"
 @val @scope("Number") external isFinite: float => bool = "isFinite"
 
 let run = (document, recording, cutoffMs, ~trace=false, onFrame) => {
-  let initial = create(document, {trace: trace})
+  let initial = TimelineRuntime.create(document, None, Some({trace: trace}))
   if !isFinite(cutoffMs) || cutoffMs < 0.0 || cutoffMs > recording.endMs {
     JsError.throwWithMessage("Cutoff is outside recording")
   }
@@ -28,20 +16,23 @@ let run = (document, recording, cutoffMs, ~trace=false, onFrame) => {
       | Some(next) => next.atMs == atMs
       | None => false
       }
-      let next = step(
+      let next = TimelineRuntime.step(
         frame,
-        {
-          kind: Advance,
+        TimelineExecution.Advance({
           atMs,
-          sequence: index,
+          sequence: Some(Int.toFloat(index)),
           signals: [{kind: observation.kind, fields: observation.fields}],
-        },
-        ~options={deferSettlement: deferSettlement},
+        }),
+        Some({deferSettlement: deferSettlement}),
       )
       onFrame(frame, next, Some(observation))
       play(next, index + 1)
     | _ =>
-      let settled = step(frame, {kind: Advance, atMs: cutoffMs, signals: []})
+      let settled = TimelineRuntime.step(
+        frame,
+        TimelineExecution.Advance({atMs: cutoffMs, sequence: None, signals: []}),
+        None,
+      )
       onFrame(frame, settled, None)
       settled
     }

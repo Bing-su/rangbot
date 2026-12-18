@@ -35,7 +35,7 @@ let progression = [
       | Some(phase) => {...changePhase(state, phase), brightwing: 1}
       },
   }),
-  Rules.executionSources({
+  bindExecutionSources({
     id: "effect-phase",
     eventKind: ActionExecution,
     match: {abilityId: Many(effectPhases.keys), sources: Many([thordan, nidhogg])},
@@ -80,17 +80,14 @@ let resolveVow = (world: Input.world, state: option<state>) => {
 }
 let mortalVow = bindTimelineCue({
   id: "mortal-vow",
-  on: {
-    kind: TimelineCue,
-    eventId: Many([
-      "dragons/main/mortal-vow-35430",
-      "dragons/main/mortal-vow-35770",
-      "dragons/main/mortal-vow-36111",
-      "dragons/main/mortal-vow-36451",
-      "dragons/main/mortal-vow-36791",
-    ]),
-    beforeMs: 3700.0,
-  },
+  eventId: Many([
+    "dragons/main/mortal-vow-35430",
+    "dragons/main/mortal-vow-35770",
+    "dragons/main/mortal-vow-36111",
+    "dragons/main/mortal-vow-36451",
+    "dragons/main/mortal-vow-36791",
+  ]),
+  beforeMs: 3700.0,
   alert: withResolver(
     Dict.make(),
     authoredAlert("mortalVow", ~options={...Rules.info, durationMs: 3700.0}),
@@ -103,7 +100,8 @@ let rules =
   ->Array.concat([
     bindTimelineCue({
       id: "eyes-resentment",
-      on: {kind: TimelineCue, eventId: One("eyes/main/resentment-15102"), beforeMs: 5000.0},
+      eventId: One("eyes/main/resentment-15102"),
+      beforeMs: 5000.0,
       alert: authoredAlert("global.bleedAoe", ~options={severity: Info}),
     }),
     mortalVow,

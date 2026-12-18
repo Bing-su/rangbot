@@ -117,7 +117,9 @@ let awaitingThrust = ({state}: snapshotContext) => state.phase == 2 && !state.th
 let cue = (id, events, beforeMs, alert, ~condition=?) =>
   bindTimelineCue({
     id,
-    on: {kind: TimelineCue, eventId: Many(events), beforeMs, suppressMs: 5000.0},
+    eventId: Many(events),
+    beforeMs,
+    suppressMs: 5000.0,
     ?condition,
     alert,
   })
@@ -173,21 +175,10 @@ let encounter = define({
         {...state, mainTank: mainTank->Option.mapOr(state.mainTank, Null.make)}
       },
     }),
-    bindMarker({
-      id: "lightning-storm",
-      eventKind: HeadMarker,
-      match: {markerId: One("0018")},
-      condition: isTarget,
-      response: spread(),
-    }),
-    bindMarker({
-      id: "dragons-rage",
-      eventKind: HeadMarker,
-      match: {markerId: One("003E")},
-      response: stack(),
-    }),
+    onHeadMarker("lightning-storm", One("0018"), spread(), ~condition=isTarget),
+    onHeadMarker("dragons-rage", One("003E"), stack()),
     cast("ancient-quaga", One("89C4"), aoe()),
-    cast("heavenly-heel", One("89C6"), tankBuster({})),
+    cast("heavenly-heel", One("89C6"), tankBuster()),
     bindTether({
       id: "holy-chains",
       eventKind: Tether,
@@ -208,13 +199,12 @@ let encounter = define({
         }
       },
     }),
-    bindAbility({
-      id: "conviction",
-      eventKind: StartsUsing,
-      match: {abilityId: One("89DC"), source: "Ser Hermenost"},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("global.getTowers", ~options=info),
-    }),
+    onCast(
+      "conviction",
+      {abilityId: One("89DC"), source: "Ser Hermenost"},
+      callout("global.getTowers", ~options=info),
+      ~suppressMs=5000.0,
+    ),
     bindAbility({
       id: "dragons-gaze",
       eventKind: StartsUsing,
@@ -313,28 +303,15 @@ let encounter = define({
         {state: {...state, defamationCount: state.defamationCount + 1}, alerts: [alert]}
       },
     }),
-    bindTether({
-      id: "spiral-pierce",
-      eventKind: Tether,
-      match: {id: One("0005")},
-      condition: isTarget,
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("pierceYou"),
-    }),
-    bindMarker({
-      id: "hiemal-storm",
-      eventKind: HeadMarker,
-      match: {markerId: One("001D")},
-      condition: isTarget,
-      alert: authoredAlert("icePuddleYou"),
-    }),
-    bindMarker({
-      id: "comet-puddles",
-      eventKind: HeadMarker,
-      match: {markerId: One("000B")},
-      condition: isTarget,
-      alert: authoredAlert("meteorYou"),
-    }),
+    onTether(
+      "spiral-pierce",
+      One("0005"),
+      callout("pierceYou"),
+      ~condition=isTarget,
+      ~suppressMs=5000.0,
+    ),
+    onHeadMarker("hiemal-storm", One("001D"), callout("icePuddleYou"), ~condition=isTarget),
+    onHeadMarker("comet-puddles", One("000B"), callout("meteorYou"), ~condition=isTarget),
     bindMarker({
       id: "fury-spear",
       eventKind: HeadMarker,

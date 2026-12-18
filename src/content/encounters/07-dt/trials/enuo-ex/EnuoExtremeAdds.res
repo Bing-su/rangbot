@@ -93,13 +93,12 @@ let rules = [
     delayMs: Fixed(100.0),
     postRun: assignment,
   }),
-  bindAbility({
-    id: "curse-of-the-flesh",
-    eventKind: ActionEffect,
-    match: {abilityId: One("C369"), source: "Soothing Shadow"},
-    condition: isTarget,
-    alert: authoredAlert("cleanseDebuff", ~options={severity: Info}),
-  }),
+  onActionEffect(
+    "curse-of-the-flesh",
+    {abilityId: One("C369"), source: "Soothing Shadow"},
+    callout("cleanseDebuff", ~options={severity: Info}),
+    ~condition=isTarget,
+  ),
   bindAbility({
     id: "drain-touch",
     eventKind: StartsUsing,
@@ -108,18 +107,16 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: interruptShadow,
   }),
-  bindAbility({
-    id: "weight-of-nothing",
-    eventKind: StartsUsing,
-    match: {abilityId: One("C365"), source: "Protective Shadow"},
-    condition: isTarget,
-    response: tankCleave(),
-  }),
-  bindAbility({
-    id: "demon-eye",
-    eventKind: StartsUsing,
-    match: {abilityId: One("C366"), source: "Aggressive Shadow"},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("lookMiddle", ~options={severity: Info}),
-  }),
+  onCast(
+    "weight-of-nothing",
+    {abilityId: One("C365"), source: "Protective Shadow"},
+    tankCleave(),
+    ~condition=isTarget,
+  ),
+  onCast(
+    "demon-eye",
+    {abilityId: One("C366"), source: "Aggressive Shadow"},
+    callout("lookMiddle", ~options={severity: Info}),
+    ~suppressMs=1000.0,
+  ),
 ]

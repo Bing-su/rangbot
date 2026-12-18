@@ -156,16 +156,8 @@ let rules = [
     guard: hallowedWings_guard,
     postRun: hallowedWings_postRun,
   }),
-  onCast(
-    "hot-wing",
-    {abilityId: One("6D2B"), source: nidhogg},
-    castAlert(authoredAlert("hotWing.text")),
-  ),
-  onCast(
-    "hot-tail",
-    {abilityId: One("6D2D"), source: nidhogg},
-    castAlert(authoredAlert("hotTail.text")),
-  ),
+  onCast("hot-wing", {abilityId: One("6D2B"), source: nidhogg}, callout("hotWing.text")),
+  onCast("hot-tail", {abilityId: One("6D2D"), source: nidhogg}, callout("hotTail.text")),
   bindEffect({
     id: "boiling-freezing",
     eventKind: GainsEffect,
@@ -174,14 +166,13 @@ let rules = [
     delayMs: Computed(boilingFreezing_delayMs),
     postRun: boilingFreezing_postRun,
   }),
-  bindEffect({
-    id: "pyretic",
-    eventKind: GainsEffect,
-    match: {effectId: One("B52")},
-    condition: isYou,
-    delayMs: Computed(pyretic_delayMs),
-    alert: authoredAlert("pyretic.text", ~options={severity: Info, durationMs: 4000.0}),
-  }),
+  onGainsEffect(
+    "pyretic",
+    {effectId: One("B52")},
+    callout("pyretic.text", ~options={severity: Info, durationMs: 4000.0}),
+    ~condition=isYou,
+    ~delayMs=Computed(pyretic_delayMs),
+  ),
   bindEffect({
     id: "flame-assignments",
     eventKind: GainsEffect,

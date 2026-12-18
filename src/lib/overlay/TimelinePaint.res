@@ -1,17 +1,7 @@
 module Canvas = OverlayCanvas
 
-type timelineOptions = {structure?: bool}
-
-@get external title: OverlayPreview.frame => option<string> = "title"
-@get external elapsedMs: OverlayPreview.frame => option<float> = "elapsedMs"
-@get external timeOffsetMs: OverlayPreview.frame => option<float> = "timeOffsetMs"
-@get external language: OverlayPreview.frame => option<string> = "language"
-@get
-external status: OverlayPreview.frame => option<OverlayTimelineStatus.status> = "timelineStatus"
-@get external options: OverlayPreview.frame => option<timelineOptions> = "timelineOptions"
-
 let structureHidden = frame =>
-  frame->options->Option.mapOr(false, options => options.structure == Some(false))
+  frame.OverlayFrame.timelineOptions->Option.mapOr(false, options => !options.structure)
 
 type paint = {
   context: Canvas.context,
@@ -47,8 +37,8 @@ let paintCountdown = (context, text, font, right, y) => {
 }
 
 let elapsedLabel = frame => {
-  let elapsed = frame->elapsedMs->Option.getOr(0.0)
-  let offset = frame->timeOffsetMs->Option.getOr(0.0)
+  let elapsed = frame.OverlayFrame.elapsedMs->Option.getOr(0.0)
+  let offset = frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0)
   let seconds = Math.floor((elapsed +. offset) /. 1000.0)
   let minutes = Math.floor(seconds /. 60.0)
   let secondOfMinute = Float.mod(seconds, 60.0)
@@ -57,9 +47,7 @@ let elapsedLabel = frame => {
 }
 
 let paintHeader = ({context, frame, foreground, width}: paint, timer, clock, missingPaths) =>
-  frame
-  ->title
-  ->Option.forEach(title => {
+  frame.OverlayFrame.title->Option.forEach(title => {
     Canvas.font(context, "600 14px " ++ OverlayTheme.font)
     Canvas.fillStyle(context, foreground)
     Canvas.fittedText(context, title, 12.0, 19.0, width -. 100.0)
@@ -81,7 +69,7 @@ let paintHeader = ({context, frame, foreground, width}: paint, timer, clock, mis
 
 let paintNow = ({context, width, frame, muted}: paint, top, slots, past) => {
   let pastRowHeight = OverlayTimelineLayout.pastRowHeight
-  let language = frame->language->Option.getOr("en")
+  let language = frame.OverlayFrame.language->Option.getOr("en")
   past->Array.forEachWithIndex(({label, age, opacity}: OverlayTimelineMotion.pastRow, index) => {
     let y = top +. (slots -. Int.toFloat(index) -. 0.5) *. pastRowHeight
     Canvas.alpha(context, opacity)
@@ -95,7 +83,7 @@ let paintNow = ({context, width, frame, muted}: paint, top, slots, past) => {
   })
   Canvas.alpha(context, 1.0)
   let y = top +. slots *. pastRowHeight +. OverlayTimelineLayout.nowLineHeight /. 2.0
-  let label = frame->status->Option.mapOr("", status => status.nowLabel)
+  let label = frame.OverlayFrame.timelineStatus->Option.mapOr("", status => status.nowLabel)
   Canvas.font(context, "600 11px " ++ OverlayTheme.font)
   Canvas.fillStyle(context, OverlayTheme.palette(frame).progress)
   Canvas.text(context, label, 12.0, y)
@@ -148,7 +136,7 @@ let noticeWidth = (context, notices) =>
   )
 
 let paintNotice = ({context, frame, width}: paint, notices, noticeIcons, missingPaths) => {
-  if frame->title->Option.isSome && !structureHidden(frame) {
+  if frame.OverlayFrame.title->Option.isSome && !structureHidden(frame) {
     let palette = OverlayTheme.palette(frame)
     Canvas.font(context, "600 12px " ++ OverlayTheme.font)
     let left = missingPaths->Option.mapOr(12.0, text => 20.0 +. measure(context, text))
@@ -167,7 +155,7 @@ let paintNotice = ({context, frame, width}: paint, notices, noticeIcons, missing
       }
     })
     let phaseWidth = right.contents -. left
-    switch frame->status->Option.flatMap(status => status.phase) {
+    switch frame.OverlayFrame.timelineStatus->Option.flatMap(status => status.phase) {
     | Some(phase) if phase != "" && phaseWidth >= 24.0 =>
       Canvas.fillStyle(context, palette.muted)
       let label =

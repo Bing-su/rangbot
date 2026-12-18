@@ -1,28 +1,18 @@
-type alert
+type alert = SessionFrame.alert
 
-@get external outputId: alert => option<string> = "outputId"
-@get external display: alert => option<bool> = "display"
-@get external dueMs: alert => float = "dueMs"
-@get external messageKey: alert => string = "messageKey"
-@get external speechKey: alert => option<string> = "speechKey"
-@get external sound: alert => option<string> = "sound"
+let dueMs = (alert: alert) => alert.dueMs
+let messageKey = (alert: alert) => alert.messageKey
+let speechKey = (alert: alert) => alert.speechKey
 
-type owner = {outputId: string}
-type audio = {dueMs: float, speechKey: option<string>, sound: option<string>}
-
-// Keep the session's optional fields and payloads, including instructions and values.
-@val @scope("Object") external copyWithOwner: (dict<unit>, alert, owner) => alert = "assign"
-@val @scope("Object") external copyWithAudio: (dict<unit>, alert, audio) => alert = "assign"
-
-type operation =
+type operation = SessionFrame.outputOperation =
   | @as("emitted") Emitted
   | @as("updated") Updated
   | @as("restored") Restored
 
 @tag("kind")
-type change =
-  | @as("upsert") Upsert({id: string, alert: alert, operation: operation})
+type change = SessionFrame.alertChange =
   | @as("retract") Retract({id: string})
+  | @as("upsert") Upsert({id: string, operation: operation, alert: alert})
 
 type presentation = {announce: array<alert>, visible: array<alert>}
 
@@ -30,17 +20,13 @@ type severityOrder = {alarm: int, alert: int, info: int}
 
 let severityOrder = {alarm: 0, alert: 1, info: 2}
 
-let canDisplay = alert =>
-  switch display(alert) {
-  | Some(false) => false
-  | _ => true
-  }
+let canDisplay = (alert: alert) => alert.display != Some(false)
 
 let updateAnnouncement = (announcements, id, alert, operation) => {
   if (
     (operation == Emitted && canDisplay(alert)) ||
     Option.isSome(speechKey(alert)) ||
-    Option.isSome(sound(alert))
+    Option.isSome(alert.sound)
   ) {
     announcements->Map.set(id, alert)
   } else {
@@ -52,15 +38,8 @@ let updateAnnouncement = (announcements, id, alert, operation) => {
       | Some(key) if key == messageKey(queued) => Some(messageKey(alert))
       | text => text
       }
-      let updated = copyWithAudio(
-        Dict.make(),
-        alert,
-        {
-          dueMs: dueMs(queued),
-          speechKey: text,
-          sound: sound(queued),
-        },
-      )
+      // The engine also attaches fields outside the presentation contract.
+      let updated = {...alert, dueMs: queued.dueMs, speechKey: ?text, sound: ?queued.sound}
       announcements->Map.set(id, updated)
     })
   }
@@ -72,10 +51,10 @@ let presentAlerts = (active, changes) => {
     switch change {
     | Retract({id}) =>
       announcements->Map.delete(id)->ignore
-      visible->Array.filter(alert => outputId(alert) != Some(id))
+      visible->Array.filter(alert => alert.SessionFrame.outputId != Some(id))
     | Upsert({id, alert, operation}) =>
-      let visible = visible->Array.filter(alert => outputId(alert) != Some(id))
-      let owned = copyWithOwner(Dict.make(), alert, {outputId: id})
+      let visible = visible->Array.filter(alert => alert.SessionFrame.outputId != Some(id))
+      let owned = {...alert, outputId: id}
       if canDisplay(owned) {
         visible->Array.push(owned)
       }

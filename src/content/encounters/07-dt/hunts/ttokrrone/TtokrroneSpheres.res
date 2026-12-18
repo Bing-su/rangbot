@@ -32,8 +32,8 @@ type flank = | @as("left") Left | @as("middle") Middle | @as("right") Right
 type safeSpot = {end: end, flank: flank}
 let arenaCentre: CompassGeometry.point = {x: 53.0, y: -825.0}
 
-external endName: end => string = "%identity"
-external flankName: flank => string = "%identity"
+let endName = (value: end) => (value :> string)
+let flankName = (value: flank) => (value :> string)
 
 // Within each half the source prefers the right flank. Crossed patterns start at the back.
 let safeSpots = pattern =>

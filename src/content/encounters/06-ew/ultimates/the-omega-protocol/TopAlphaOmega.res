@@ -164,36 +164,27 @@ let unlimitedWaveCannonDodges = bindFlare({
 let rules = [
   bindTimelineCue({
     id: "flash-gale-tank-autos",
-    on: {
-      kind: TimelineCue,
-      eventId: Many([
-        "alpha-omega/main/flash-gale-1-11728",
-        "alpha-omega/main/flash-gale-1-12070",
-        "alpha-omega/main/flash-gale-1-12493",
-        "alpha-omega/main/flash-gale-1-12832",
-        "alpha-omega/main/flash-gale-1-13201",
-      ]),
-      beforeMs: 5500.0,
-    },
+    eventId: Many([
+      "alpha-omega/main/flash-gale-1-11728",
+      "alpha-omega/main/flash-gale-1-12070",
+      "alpha-omega/main/flash-gale-1-12493",
+      "alpha-omega/main/flash-gale-1-12832",
+      "alpha-omega/main/flash-gale-1-13201",
+    ]),
+    beforeMs: 5500.0,
     alert: authoredAlert("tankAutos", ~options={severity: Info}),
   }),
   bindTimelineCue({
     id: "wave-cannon-protean",
-    on: {
-      kind: TimelineCue,
-      eventId: Many([
-        "alpha-omega/main/wave-cannon-1-12360",
-        "alpha-omega/main/wave-cannon-1-12699",
-      ]),
-      beforeMs: 6000.0,
-    },
+    eventId: Many(["alpha-omega/main/wave-cannon-1-12360", "alpha-omega/main/wave-cannon-1-12699"]),
+    beforeMs: 6000.0,
     alert: authoredAlert("protean", ~options={durationMs: 5000.0}),
   }),
   onCast(
     "alpha-cosmo-memory",
     {abilityId: One("7BA1"), source: alphaOmega},
     callout("tankLimit", ~options={severity: Alarm}),
-    ~options={condition: alphaCosmoMemory_condition},
+    ~condition=alphaCosmoMemory_condition,
   ),
   bindAbility({
     id: "cosmo-arrow-open",
@@ -249,12 +240,11 @@ let rules = [
     updateState: unlimitedWaveCannonCasters_updateState,
   }),
   unlimitedWaveCannonDodges,
-  bindAbility({
-    id: "wave-cannon-wild-charge",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7BA9"), source: alphaOmega},
-    delayMs: Fixed(5000.0),
-    alert: authoredAlert("lineCharge"),
-  }),
+  onCast(
+    "wave-cannon-wild-charge",
+    {abilityId: One("7BA9"), source: alphaOmega},
+    callout("lineCharge"),
+    ~delayMs=Fixed(5000.0),
+  ),
   onCast("cosmo-meteor", {abilityId: One("7BB0"), source: alphaOmega}, callout("baitMiddle")),
 ]

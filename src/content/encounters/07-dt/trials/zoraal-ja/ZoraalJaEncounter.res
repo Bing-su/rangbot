@@ -104,7 +104,7 @@ let encounter = define({
   initialState,
   triggers: [
     cast("raidwide", Many(["934B", "934C", "9354", "9356"]), aoe()),
-    cast("patricidal-pique", One("9353"), tankBuster({})),
+    cast("patricidal-pique", One("9353"), tankBuster()),
     bindCastExtra({
       id: "double-edged-swords",
       eventKind: StartsUsingExtra,
@@ -118,26 +118,24 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={durationMs: 7300.0})]}
       },
     }),
-    bindAbility({
-      id: "shadow-burst",
-      eventKind: StartsUsing,
-      match: {abilityId: One("934D"), source: "Shadow Of Tural"},
-      delayMs: Fixed(3000.0),
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("awayFromAdds", ~options=info),
-    }),
+    onCast(
+      "shadow-burst",
+      {abilityId: One("934D"), source: "Shadow Of Tural"},
+      callout("awayFromAdds", ~options=info),
+      ~delayMs=Fixed(3000.0),
+      ~suppressMs=1000.0,
+    ),
     cast(
       "vorpal-contracting",
       One("934E"),
       callout("contracting", ~options={...info, durationMs: 9500.0}),
     ),
-    bindAbility({
-      id: "vorpal-expanding",
-      eventKind: StartsUsing,
-      match: {abilityId: One("934E"), source: boss},
-      delayMs: Fixed(11500.0),
-      alert: authoredAlert("expanding", ~options={...info, durationMs: 9500.0}),
-    }),
+    onCast(
+      "vorpal-expanding",
+      {abilityId: One("934E"), source: boss},
+      callout("expanding", ~options={...info, durationMs: 9500.0}),
+      ~delayMs=Fixed(11500.0),
+    ),
     cast("intermission-raidwide", One("9370"), bigAoe(~options={severity: Alert}, ())),
     cast("smiting-circuit-under", One("9366"), callout("global.getUnder")),
     cast("smiting-circuit-out", One("9367"), callout("global.getOut")),

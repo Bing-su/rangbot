@@ -70,8 +70,7 @@ check("preserves disabled syncs, duration bars and bilingual labels independentl
     Some(8700.0),
   )
   equal(find("fight/main/sync-89"), None)
-  let phase =
-    document->TimelinePlan.scopeDocument->TimelineScopes.phases->Array.get(0)->Option.getOrThrow
+  let phase = document.TimelinePlan.phases->Array.get(0)->Option.getOrThrow
   equal(phase.syncs->Array.some(sync => sync.signal.atMs == Some(8900.0)), true)
   equal(translatedText(instance, "Bloody Scratch", Some("ko")), Some("피묻은 손톱자국"))
   ContentCatalog.read(korean).names

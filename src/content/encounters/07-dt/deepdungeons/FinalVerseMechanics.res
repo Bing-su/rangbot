@@ -27,9 +27,9 @@ let vengeanceTriggers = [
     id: "refresh-vengeance",
     eventKind: GainsEffect,
     match: {effectId: Many(["11CF", "11D0"])},
-    condition: HuntForcedMarch.isYou,
+    condition: isEffectTarget,
     task: {key: _ => "vengeance", policy: ReplacePending},
-    delayMs: Computed(HuntForcedMarch.beforeExpiry(10000.0)),
+    delayMs: beforeExpiry(10000.0),
     alert: authoredAlert("refreshVengeance", ~options={severity: Info}),
   }),
 ]

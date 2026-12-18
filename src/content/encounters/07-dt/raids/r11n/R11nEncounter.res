@@ -21,9 +21,6 @@ type playerContext = {world: world}
 type target = {targetId: string, target: string, sourceId?: string}
 type targetContext = {event: target, world: world}
 
-@module("#src/content/Responses.res.js") @scope("responses")
-external targetedStack: calloutOptions => response<targetContext, state> = "stack"
-
 let boss = "The Tyrant"
 let cast = castFrom(boss)
 let info = {severity: Info}
@@ -173,13 +170,12 @@ let announceDomination = ({state}: stateContext): decision<state> => {
 }
 
 let avalanche = (id, abilityId, key) =>
-  bindAbility({
+  onCast(
     id,
-    eventKind: StartsUsing,
-    match: {abilityId, source: boss},
-    delayMs: Computed(ReactionTiming.beforeCastEnds(6000.0)),
-    alert: authoredAlert(key, ~options=info),
-  })
+    {abilityId, source: boss},
+    callout(key, ~options=info),
+    ~delayMs=beforeCastEnds(6000.0),
+  )
 
 let encounter = define({
   id: "dt-raid-r11n",
@@ -192,13 +188,12 @@ let encounter = define({
     cast("axe", One("B3BA"), callout("axe", ~options=info)),
     cast("scythe", One("B3BC"), callout("global.getIn")),
     cast("sword", One("B3BE"), callout("global.intercards")),
-    bindMarker({
-      id: "void-stardust",
-      eventKind: HeadMarker,
-      match: {markerId: One("0276")},
-      condition: isTarget,
-      alert: authoredAlert("stardust", ~options=info),
-    }),
+    onHeadMarker(
+      "void-stardust",
+      One("0276"),
+      callout("stardust", ~options=info),
+      ~condition=isTarget,
+    ),
     bindCastExtra({
       id: "domination-collect",
       eventKind: StartsUsingExtra,
@@ -213,36 +208,23 @@ let encounter = define({
       suppressMs: Fixed(1000.0),
       postRun: announceDomination,
     }),
-    bindMarker({
-      id: "raw-steel-buster",
-      eventKind: HeadMarker,
-      match: {markerId: One("0258")},
-      condition: ({event, world}: targetContext) =>
-        world.player.isRole("tank") || world.player.matches(event.targetId),
-      response: sharedTankBuster(),
-    }),
-    bindMarker({
-      id: "raw-steel-spread",
-      eventKind: HeadMarker,
-      match: {markerId: One("0137")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker("raw-steel-buster", One("0258"), sharedTankBuster(), ~condition=(
+      {event, world}: targetContext,
+    ) => world.player.isRole("tank") || world.player.matches(event.targetId)),
+    onHeadMarker("raw-steel-spread", One("0137"), spread(), ~condition=isTarget),
     cast("charybdistopia", One("B3D7"), callout("hpToOne", ~options=info)),
-    bindAbility({
-      id: "one-and-only",
-      eventKind: StartsUsing,
-      match: {abilityId: One("B3DC"), source: boss},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(5000.0)),
-      response: aoe(),
-    }),
-    bindAbility({
-      id: "cosmic-kiss",
-      eventKind: StartsUsing,
-      match: {abilityId: One("B3DE"), source: "Comet"},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("global.getTowers", ~options=info),
-    }),
+    onCast(
+      "one-and-only",
+      {abilityId: One("B3DC"), source: boss},
+      aoe(),
+      ~delayMs=beforeCastEnds(5000.0),
+    ),
+    onCast(
+      "cosmic-kiss",
+      {abilityId: One("B3DE"), source: "Comet"},
+      callout("global.getTowers", ~options=info),
+      ~suppressMs=1000.0,
+    ),
     bindTether({
       id: "foregone-fatality",
       eventKind: Tether,
@@ -257,10 +239,12 @@ let encounter = define({
       id: "massive-meteor",
       eventKind: HeadMarker,
       match: {markerId: One("013E")},
-      postRun: ({event, world} as context: targetContext) => {
+      postRun: ({event, world} as context: Responses.context<Responses.target>) => {
         let options =
-          !world.player.matches(event.targetId) && world.player.isRole("tank") ? info : {}
-        targetedStack(options).evaluate(context)
+          !world.player.matches(Some(event.targetId)) && world.player.isRole("tank", None)
+            ? Some(calloutFields(info))
+            : None
+        Responses.responses.stack(options).evaluate(context)->responseDecision
       },
     }),
     cast("double-tyrannhilation", One("B3E5"), callout("hide")),
@@ -279,23 +263,17 @@ let encounter = define({
           {alerts: [authoredAlert(opposite ? "nwse" : "nesw", ~options=info)]}
         },
     }),
-    bindAbility({
-      id: "explosion",
-      eventKind: StartsUsing,
-      match: {abilityId: One("B3ED"), source: boss},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("knockbackTowers"),
-    }),
+    onCast(
+      "explosion",
+      {abilityId: One("B3ED"), source: boss},
+      callout("knockbackTowers"),
+      ~suppressMs=1000.0,
+    ),
     cast("avalanche-west", Many(["B3F3", "B3F5"]), callout("westTower", ~options=info)),
     cast("avalanche-east", Many(["B3EF", "B3F1"]), callout("eastTower", ~options=info)),
     avalanche("avalanche-north", Many(["B3F0", "B3F6"]), "north"),
     avalanche("avalanche-south", Many(["B3F2", "B3F4"]), "south"),
     cast("heartbreak-kick", One("B3FF"), callout("towerStack", ~options={durationMs: 9000.0})),
-    bindMarker({
-      id: "great-wall-of-fire",
-      eventKind: HeadMarker,
-      match: {markerId: One("0256")},
-      response: sharedTankBuster(),
-    }),
+    onHeadMarker("great-wall-of-fire", One("0256"), sharedTankBuster()),
   ],
 })

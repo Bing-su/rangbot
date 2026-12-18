@@ -5,15 +5,13 @@ open MadPhase
 
 let lines = matchEffects([("BBC", 1), ("BBD", 2), ("BBE", 3)])
 type target = {id: string, name: string}
-type actorRoles = {isRole: string => bool}
-external actorRoles: Input.actor => actorRoles = "%identity"
 let targetsByPriority = (accretion: accretion, world: Input.world, order) => {
   let first = []
   let second = []
   accretion.active
   ->Dict.toArray
   ->Array.forEach(((id, name)) => {
-    let actor = actorRoles(world.actor(Some(id)))
+    let actor = world.actor(Some(id))
     let line = accretion.lines->Dict.get(id)->Option.map(line => line.number)
     if order == "line" ? line == Some(1) : actor.isRole("healer") {
       first->Array.push({id, name})->ignore
@@ -144,7 +142,7 @@ let rules = [
     condition: inP3,
     updateState: accretionTargets_updateState,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "accretion-preview",
     eventKind: GainsEffect,
     match: {effectId: Many(["BBC", "BBD", "BBE"])},
@@ -161,7 +159,7 @@ let rules = [
     condition: inP3,
     updateState: accretionCleared_updateState,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "accretion-next-heal",
     eventKind: GainsEffect,
     match: {effectId: One("D2C")},

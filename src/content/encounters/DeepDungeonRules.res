@@ -24,7 +24,7 @@ let mimicInterrupt = (id, abilityId) =>
     id,
     {abilityId: One(abilityId), source: "Mimic"},
     callout("interruptMimic"),
-    ~options={condition: hasSilence},
+    ~condition=hasSilence,
   )
 
 let duplicateItem = (id, logIds, lookup) =>

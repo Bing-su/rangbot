@@ -1,37 +1,6 @@
-type values
-
-type alert = {
-  contentId?: string,
-  messageKey: string,
-  display?: bool,
-  speechKey?: string,
-  values?: values,
-}
-
-type contentFailure = {contentId?: string, hook: string, messageKey: string, reason: string}
-
-type operation = | @as("emitted") Emit | @as("updated") Update | @as("restored") Restore
-
-@tag("kind")
-type change =
-  | @as("retract") Retract({id: string})
-  | @as("upsert") Upsert({operation: operation, alert: alert})
-
-type fault = {kind: string, id: string}
-type timelineFrame = {timelineError: option<fault>}
-type structured = {frame: timelineFrame}
-type activeSession = {structured: option<structured>}
-type encounter = {id: string, session: activeSession}
-type session = {
-  elapsedMs: float,
-  sequence: option<float>,
-  contentFailures: array<contentFailure>,
-  alerts: array<alert>,
-  alertChanges: array<change>,
-}
-type state = {session: session, sessions: array<encounter>}
-
-type frame = {state: state, outcome: string}
+type alert = SessionFrame.alert
+type contentFailure = SessionFrame.contentFailure
+type frame = RoutedSession.stepResult
 
 @tag("kind")
 type guidance =
@@ -77,12 +46,12 @@ let emptyInspection = () => {
 
 type inspection = {append: (frame, bool) => unit, snapshot: unit => report}
 
-let changeRow = (time, change) =>
+let changeRow = (time, change: SessionFrame.alertChange) =>
   switch change {
   | Retract(_) => Withdrawn({time: time})
-  | Upsert({operation: Emit, alert}) => Emitted({time, alert})
-  | Upsert({operation: Update, alert}) => Updated({time, alert})
-  | Upsert({operation: Restore, alert}) => Restored({time, alert})
+  | Upsert({operation: Emitted, alert}) => Emitted({time, alert})
+  | Upsert({operation: Updated, alert}) => Updated({time, alert})
+  | Upsert({operation: Restored, alert}) => Restored({time, alert})
   }
 
 let num = flag => flag ? 1 : 0
@@ -98,14 +67,14 @@ let createReplayInspection = (): inspection => {
         current->Set.add(encounter.id)
         suspended.contents->Set.has(encounter.id)
           ? None
-          : Some({kind: error.kind, id: error.id, contentId: encounter.id})
+          : Some({kind: (error.kind :> string), id: error.id, contentId: encounter.id})
       | None => None
       }
     )
     suspended := current
     let previous = report.contents
     let session = frame.state.session
-    let gap = frame.outcome == "discontinuity"
+    let gap = frame.outcome == Discontinuity
     let time = session.elapsedMs
     let failures = session.contentFailures->Array.length
     let newFaults = timelineFaults->Array.length

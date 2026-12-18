@@ -29,8 +29,6 @@ let pathGroup = (path: pathOfLight, world: Input.world): option<pathGroup> => {
   }
 }
 
-type actorRoles = {isRole: string => bool, isCategory: string => bool}
-external roles: Input.actor => actorRoles = "%identity"
 let priorityTowerSide = (path: pathOfLight, world: Input.world, members: array<string>, marker) => {
   let player = world.player
   if player.isRole("healer") {
@@ -40,7 +38,7 @@ let priorityTowerSide = (path: pathOfLight, world: Input.world, members: array<s
       if player.matches(id) {
         false
       } else {
-        let actor = roles(world.actor(Some(id)))
+        let actor = world.actor(Some(id))
         if player.isRole("tank") {
           actor.isRole("healer")
         } else if isCategory(player, "melee") {

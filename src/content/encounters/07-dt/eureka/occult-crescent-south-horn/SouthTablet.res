@@ -13,7 +13,6 @@ let tabletRoomSeal_updateState = ({state}: context) => {
   ...state,
   tablet: {...Fight.initialTablet(), rotation: Null.make(0.0)},
 }
-let tabletKnockbackReminder_delayMs = ReactionTiming.beforeCastEnds(6000.0)
 let tabletOccultChisel_condition = ({event, state}: context) =>
   state.tablet.chisel->Dict.keysToArray->Array.length < 3 &&
     !Dict.has(state.tablet.chisel, event.targetId)
@@ -89,25 +88,22 @@ let rules =
       updateState: tabletRoomSeal_updateState,
     }),
     onCast("tablet-demonic-dark", {source: tablet, abilityId: One("A306")}, bigAoe()),
-    bindAbility({
-      id: "tablet-ray-out",
-      eventKind: StartsUsing,
-      match: {source: tablet, abilityId: Many(["A2F3", "A2F6"])},
-      alert: authoredAlert("global.getOut"),
-    }),
-    bindAbility({
-      id: "tablet-ray-in",
-      eventKind: StartsUsing,
-      match: {source: tablet, abilityId: Many(["A2F4", "A2F7"])},
-      alert: authoredAlert("tabletMovement.inKnockback"),
-    }),
-    bindAbility({
-      id: "tablet-knockback-reminder",
-      eventKind: StartsUsing,
-      match: {source: tablet, abilityId: Many(["A2F4", "A2F7", "A2E5", "AA01"])},
-      delayMs: Computed(tabletKnockbackReminder_delayMs),
-      response: knockback(),
-    }),
+    onCast(
+      "tablet-ray-out",
+      {source: tablet, abilityId: Many(["A2F3", "A2F6"])},
+      callout("global.getOut"),
+    ),
+    onCast(
+      "tablet-ray-in",
+      {source: tablet, abilityId: Many(["A2F4", "A2F7"])},
+      callout("tabletMovement.inKnockback"),
+    ),
+    onCast(
+      "tablet-knockback-reminder",
+      {source: tablet, abilityId: Many(["A2F4", "A2F7", "A2E5", "AA01"])},
+      knockback(),
+      ~delayMs=beforeCastEnds(6000.0),
+    ),
     bindMarker({
       id: "tablet-occult-chisel",
       eventKind: HeadMarker,
@@ -126,12 +122,11 @@ let rules =
   ->Array.concat(SouthTabletCometeor.rules)
   ->Array.concat(SouthTabletPositions.rules)
   ->Array.concat([
-    bindAbility({
-      id: "tablet-add-summon",
-      eventKind: StartsUsing,
-      match: {source: tablet, abilityId: One("A30D")},
-      alert: authoredAlert("addPositionsOut", ~options={severity: Info}),
-    }),
+    onCast(
+      "tablet-add-summon",
+      {source: tablet, abilityId: One("A30D")},
+      callout("addPositionsOut", ~options={severity: Info}),
+    ),
     bindCastExtra({
       id: "tablet-gravity-towers-collect",
       eventKind: StartsUsingExtra,

@@ -24,13 +24,11 @@ let observedLocalAssignment = (bowels: bowels, world: Input.world) => {
     players->Array.length == 4 &&
     players->Array.filter(player => player.element == Fire)->Array.length == 2)
 }
-type actorRoles = {isRole: string => bool}
-external actorRoles: Input.actor => actorRoles = "%identity"
 let waterBait = (bowels: bowels, world: Input.world) =>
   switch bowels.players
   ->Dict.toArray
   ->Array.filter(((id, target)) =>
-    target.element == Water && target.name != "" && actorRoles(world.actor(Some(id))).isRole("dps")
+    target.element == Water && target.name != "" && world.actor(Some(id)).isRole("dps")
   ) {
   | [(_, target)] => target.name
   | _ => ""

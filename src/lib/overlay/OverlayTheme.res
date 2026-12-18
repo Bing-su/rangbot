@@ -1,9 +1,7 @@
-type style = | @as("light") Light | @as("dark") Dark
+type style = OverlayFrame.style = | @as("light") Light | @as("dark") Dark
 
 // Settings uses these keys for persisted theme preferences.
 let styles = [Light, Dark]
-
-@get external style: OverlayPreview.frame => style = "style"
 
 let font = "\"Inter Variable\", \"Malgun Gothic\", sans-serif"
 let numberFont = "\"Inter Tabular\", " ++ font
@@ -65,7 +63,7 @@ let light: palette = {
 }
 
 let palette = frame =>
-  switch style(frame) {
+  switch frame.OverlayFrame.style {
   | Light => light
   | Dark => dark
   }

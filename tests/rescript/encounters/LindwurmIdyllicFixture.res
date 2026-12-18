@@ -11,7 +11,7 @@ let positions = [
   (80.0, 100.0),
   (80.0, 80.0),
 ]
-let slot = (index): LindwurmReplicationModel.cloneAssignment => {
+let slot = (index): R12sReplicationModel.cloneAssignment => {
   direction: CompassGeometry.directions8->Array.get(Int.fromFloat(index))->Option.getOr("N"),
   cloneId: hex(1073741840.0 +. index)->String.toUpperCase,
   playerId: hex(268435457.0 +. index)->String.toUpperCase,

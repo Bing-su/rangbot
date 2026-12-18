@@ -21,6 +21,7 @@ type live = {
   frames: array<frame>,
   posted: array<string>,
   stop: unit => unit,
+  subscribe: unit => unit => unit,
   send: unknown => unit,
 }
 type started = {sourceId: string, logLanguage: Null.t<string>}
@@ -57,9 +58,6 @@ external configErrors: {"invalidRegex": {"expected": rejection}} = "default"
 external withEncounter: ({"id": string}, string, getter<unknown>) => Router.route = "defineProperty"
 @val @scope("Object") external addEnvelope: (dict<unit>, unknown, envelope) => unknown = "assign"
 @val @scope("JSON") external parse: string => unknown = "parse"
-external liveRoutes: array<Router.route> => array<Connection.route> = "%identity"
-external registryRoutes: array<EncounterRegistry.registration> => array<Router.route> = "%identity"
-external routed: Connection.state => RoutedSession.state = "%identity"
 external contentValues: RuleTask.values => ContentRuntime.values = "%identity"
 
 let test = Vitest.verify
@@ -68,8 +66,8 @@ let partial = EncounterScenario.partial
 let raw = Replay.raw
 let send = (live, input) => live.send(raw(input))
 let unknownContext = (): Recording.context => {logLanguage: "unknown"}
-let availableRoutes = () => registryRoutes(EncounterRegistry.registry)
-let session = live => live.connection.state->Option.getOrThrow->routed
+let availableRoutes = () => EncounterRegistry.routes(EncounterRegistry.registry)
+let session = live => live.connection.state->Option.getOrThrow
 let current = live => session(live).session
 let recorded = live => live.connection.recordingSnapshot()->Option.getOrThrow
 let recordedInputs = live => recorded(live).inputs
@@ -137,7 +135,7 @@ let reply = (live, sequence, at, sampledAtMs) =>
     },
   )
 
-let setup = (~encounters=[], ()): live => {
+let setup = (~encounters=[], ~onFrame=() => (), ()): live => {
   fakeTimers({toFake: ["setInterval", "clearInterval", "performance"]})
   let target = target()
   let posted = []
@@ -159,18 +157,23 @@ let setup = (~encounters=[], ()): live => {
   let cleared = ref(0)
   let frames = []
   let connection = Connection.createLiveConnection()
-  let stop = connection.start({
-    encounters: () => liveRoutes(encounters),
-    context: () => context.contents(),
-    contentLanguage: () => {
-      languageRequests := languageRequests.contents + 1
-      language.contents
-    },
-    diagnostic: (kind, detail) => diagnostics->Array.push((kind, detail)),
-    connected: () => connected := connected.contents + 1,
-    cleared: () => cleared := cleared.contents + 1,
-    frame: (frame, input) => frames->Array.push((frame, input)),
-  })
+  let subscribe = () =>
+    connection.start({
+      encounters: () => encounters,
+      context: () => context.contents(),
+      contentLanguage: () => {
+        languageRequests := languageRequests.contents + 1
+        language.contents
+      },
+      diagnostic: (kind, detail) => diagnostics->Array.push((kind, detail)),
+      connected: () => connected := connected.contents + 1,
+      cleared: () => cleared := cleared.contents + 1,
+      frame: (frame, input) => {
+        frames->Array.push((frame, input))
+        onFrame()
+      },
+    })
+  let stop = subscribe()
   let send = data => target->dispatch(message("message", {"data": data}))->ignore
   {
     connection,
@@ -183,6 +186,7 @@ let setup = (~encounters=[], ()): live => {
     frames,
     posted,
     stop,
+    subscribe,
     send,
   }
 }
@@ -387,6 +391,7 @@ test("replays actual host records and query replies through the same router", ()
   ("zone", live => log(live, 4.0, 30.0, "Territory 01:456:Other", ())),
   ("timeout", live => tick(live, 4.0, ~at=1002.0, ())),
   ("stop", live => live.stop()),
+  ("replacement source", live => start(live, ~sourceId="next", ())),
   ("accepted", live => reply(live, 4.0, 30.0, 30.0)),
 ]->Array.forEach(((end, finish)) =>
   test("cancels host acquisition from a secondary encounter on " ++ end, () => {
@@ -742,7 +747,7 @@ let scenarios: array<scenario> = [
 let replyToAcquisition = (live, send, query: acquisition) => {
   send(raw({"kind": "tick", "elapsedMs": query.at}))
   let (frame, _) = latest(live.frames)
-  let request = frame.state->routed
+  let request = frame.state
   let requestId = request.session.positionRequests->Array.get(0)->Option.getOrThrow
   let reply = (elapsedMs, x, y, heading, sampledAtMs) =>
     send(
@@ -769,12 +774,7 @@ let replyToAcquisition = (live, send, query: acquisition) => {
 }
 
 let captureScenario = (scenario, language) => {
-  let encounters = availableRoutes()->Array.map((entry): Router.route => {
-    id: entry.id,
-    encounter: entry.encounter,
-    zoneIds: ?entry.zoneIds,
-  })
-  let live = setup(~encounters, ())
+  let live = setup(~encounters=availableRoutes(), ())
   let sourceId = "private-recording-source"
   live.language := language
   arm(live)
@@ -956,4 +956,47 @@ test("publishes one snapshot after the accepted host update and ignores other so
   equal(changes->Array.length, 1)
   equal(live.connection.getSnapshot().revision, 2.0)
   live.stop()
+})
+
+test("disposal clears host state and retires the previous cleanup", () => {
+  let live = setup()
+  start(live, ())
+  heartbeat(live)
+  live.stop()
+  let snapshot = live.connection.getSnapshot()
+  equal(snapshot.state, None)
+  equal(snapshot.counts, None)
+  equal(snapshot.canControlOverlays, false)
+  equal(snapshot.observed.inputSource, None)
+  equal(live.cleared.contents, 1)
+  let stop = live.subscribe()
+  arm(live)
+  start(live, ~sourceId="next", ())
+  live.stop()
+  expectStatus(live, Recording)
+  stop()
+  expectStatus(live, Stopped)
+})
+
+test("replacing an active subscription leaves a single listener and watchdog", () => {
+  let live = setup()
+  let stop = live.subscribe()
+  start(live, ())
+  tick(live, 1.0, ())
+  equal(live.connected.contents, 1)
+  equal(live.frames->Array.length, 1)
+  stop()
+  equal(timerCount(), 0)
+})
+
+test("a frame callback can stop the connection without restoring the session", () => {
+  let stop = ref(() => ())
+  let live = setup(~onFrame=() => stop.contents(), ())
+  stop := live.stop
+  start(live, ())
+  tick(live, 1.0, ())
+  equal(live.frames->Array.length, 1)
+  equal(live.connection.getSnapshot().state, None)
+  equal(live.connection.observed.processedThrough, None)
+  equal(timerCount(), 0)
 })

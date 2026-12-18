@@ -19,8 +19,6 @@ type state = {records: dict<record>, issues: array<issue>}
 type rosterMember = {id: string, job: int}
 type roster = {party: array<rosterMember>}
 
-@module("../ActorIdentity.res.js")
-external normalizeId: string => option<string> = "normalizeActorId"
 @module("es-toolkit") external omit: (record, array<string>) => record = "omit"
 @get external addedJob: event => string = "job"
 external memory: event => MemoryFields.event = "%identity"
@@ -67,7 +65,7 @@ let withdrawRoster = (previous, issue) => {
 let observeRoster = (previous, event, receipt: receipt) => {
   let members =
     event.party->Array.filterMap(member =>
-      normalizeId(member.id)->Option.map(id => (id, member.job))
+      ActorIdentity.normalizeActorId(member.id)->Option.map(id => (id, member.job))
     )
   let ids = members->Array.map(((id, _)) => id)->Set.fromArray
   // A missing roster entry only withdraws the job learned from the roster.
@@ -89,7 +87,7 @@ let observeRoster = (previous, event, receipt: receipt) => {
 }
 
 let observePlayer = (previous, id, job, receipt: receipt, source) =>
-  switch normalizeId(id) {
+  switch ActorIdentity.normalizeActorId(id) {
   | None => previous
   | Some(id) =>
     let records = copy(Dict.make(), previous.records)
@@ -159,7 +157,7 @@ let observeLog = (previous, event, receipt: receipt) =>
     let id = switch change {
     | Added(id) | Removed(id) | MemoryAdded(id) | MemoryChanged(id) => id
     }
-    switch normalizeId(id) {
+    switch ActorIdentity.normalizeActorId(id) {
     | None => previous
     | Some(id) =>
       switch change {

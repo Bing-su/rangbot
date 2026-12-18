@@ -44,21 +44,14 @@ let rewindEcho = bindEffect({
 })
 
 let rules = [
-  bindAbility({
-    id: "elegeia",
-    eventKind: ActionEffect,
-    match: {abilityId: One("6FF6"), source: boss},
-    suppressMs: Fixed(1000.0),
-    response: aoe(),
-  }),
+  onActionEffect("elegeia", {abilityId: One("6FF6"), source: boss}, aoe(), ~suppressMs=1000.0),
   cast("telos", One("702E"), bigAoe()),
-  bindAbility({
-    id: "telomania",
-    eventKind: ActionEffect,
-    match: {abilityId: One("72C3"), source: boss},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("global.bleedAoe", ~options=info),
-  }),
+  onActionEffect(
+    "telomania",
+    {abilityId: One("72C3"), source: boss},
+    callout("global.bleedAoe", ~options=info),
+    ~suppressMs=1000.0,
+  ),
   bindAbility({
     id: "elenchos",
     eventKind: StartsUsing,
@@ -74,22 +67,20 @@ let rules = [
   }),
   cast("hubris", One("702C"), tankCleave(~options={severity: Alert}, ())),
   cast("grip-of-despair", One("701D"), callout("stackMiddle", ~options=info)),
-  bindEffect({
-    id: "grip-of-despair-chains",
-    eventKind: GainsEffect,
-    match: {effectId: One("BB1")},
-    condition: isTarget,
-    alert: authoredAlert("breakChains"),
-  }),
-  bindAbility({
-    id: "eironeia",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["702F", "7030"]), source: boss},
-    suppressMs: Fixed(4000.0),
-    condition: ({state}: Data.context) =>
+  onGainsEffect(
+    "grip-of-despair-chains",
+    {effectId: One("BB1")},
+    callout("breakChains"),
+    ~condition=isTarget,
+  ),
+  onCast(
+    "eironeia",
+    {abilityId: Many(["702F", "7030"]), source: boss},
+    callout("global.healerGroups", ~options=info),
+    ~condition=({state}: Data.context) =>
       elenchosCombos->Array.get(state.elenchosCount - 1) != Some("Groups"),
-    alert: authoredAlert("global.healerGroups", ~options=info),
-  }),
+    ~suppressMs=4000.0,
+  ),
 ]
 
 let encounter = define({

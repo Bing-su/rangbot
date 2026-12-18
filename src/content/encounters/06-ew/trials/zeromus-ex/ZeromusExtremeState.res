@@ -34,4 +34,4 @@ let initialState = () => {
   flow: Null.null,
 }
 
-external laneKey: lane => string = "%identity"
+let laneKey = (value: lane) => (value :> string)

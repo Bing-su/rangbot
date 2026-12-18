@@ -1,25 +1,16 @@
-type actor = {matches: string => bool}
-type world = {
-  actor: string => actor,
-  combatState: unit => ObservationFreshness.result<ObservedCombat.observation>,
-}
+type world = WorldState.queries
 type event = {abilityId: string, sourceId: string, targetId: string}
 type context = {event: event, world: world}
-type relation = | @as("self") Self | @as("other") Other | @as("unknown") Unknown
-type classification = {relation: relation}
-@module("#src/content/Responses.res.js")
-external classifyTarget: context => classification = "classifyTarget"
-
-let inCombat = context => ObservedCombat.observedInCombat(context.world.combatState())
+let inCombat = context => ObservedCombat.observedInCombat(context.world.combatState(None))
 
 let relation = context => {
   let {event, world} = context
 
   // A cast targeting its own caster does not identify a marker recipient.
-  if world.actor(event.sourceId).matches(event.targetId) {
-    Unknown
+  if world.actor(Some(event.sourceId)).matches(Some(event.targetId)) {
+    Responses.Unknown
   } else {
-    classifyTarget(context).relation
+    Responses.targetRelation(world, event.targetId)
   }
 }
 

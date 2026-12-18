@@ -17,7 +17,7 @@ type diagnostic =
   | @as("omega.clones") OmegaClones
   | @as("sigma.position") SigmaPosition
   | @as("sigma.weapon") SigmaWeapon
-external check: diagnostic => EncounterDefinition.diagnostic = "%identity"
+let check = (value: diagnostic) => EncounterDiagnostic((value :> string))
 let diagnostic = (key): decision => {diagnostic: check(key)}
 let actorRequest = actorIds =>
   PositionQueryFields.actors({actorIds, maxAgeMs: 1000.0, timeoutMs: 500.0})

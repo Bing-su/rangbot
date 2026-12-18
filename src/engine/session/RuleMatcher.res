@@ -1,4 +1,4 @@
-type schema<'value>
+type schema<'value> = ZodSchema.t<'value>
 type value = unknown
 type patternGroups = {patterns: array<array<string>>}
 type event = LogInput.event
@@ -7,7 +7,7 @@ type issue = {code: string, message: string, path?: array<string>}
 type issues
 type validated<'value> = {data: option<'value>}
 
-type textMode =
+type textMode = ChatRuleCodecs.mode =
   | @as("exact") Exact
   | @as("prefix") Prefix
   | @as("suffix") Suffix
@@ -28,9 +28,7 @@ type weakMap
 external record: (schema<string>, schema<'value>) => schema<dict<'value>> = "record"
 @module("zod") @scope("z") external strict: 'shape => schema<'value> = "strictObject"
 @module("zod") @scope("z") external never: value = "NEVER"
-@module("../chat/ChatRuleCodecs.res.js") external mode: schema<textMode> = "chatTextMode"
-@module("../chat/ChatRuleCodecs.res.js")
-external chatRule: schema<TimelineSubscription.chatRule> = "chatRuleSchema"
+let mode = ChatRuleCodecs.chatTextMode
 external asMatcherSchema: LogFields.schema => schema<value> = "%identity"
 let hexLiteral = field => asMatcherSchema(LogHexSchema.literal(field))
 @send external finite: schema<float> => schema<float> = "finite"
@@ -158,9 +156,13 @@ let chatSubscriptions = (matcher: matcher) =>
     switch (matcher.match->Dict.get("code"), matcher.match->Dict.get("text")) {
     | (Some(code), Some(lines)) =>
       alternatives(code)->Array.flatMap(code =>
-        alternatives(lines)->Array.map(line =>
-          parse(chatRule, {"code": code, "mode": matcher.textMode, "text": line})
-        )
+        alternatives(lines)->Array.map(line => {
+          let rule = parse(
+            ChatRuleCodecs.chatRuleSchema,
+            {"code": code, "mode": matcher.textMode, "text": line},
+          )
+          ChatRuleCodecs.forHost(rule)
+        })
       )
     | _ => JsError.throwWithMessage("GameLog rules require code and bounded text alternatives")
     }
@@ -202,6 +204,7 @@ let matches = (event: event, matcher: matcher) =>
       }
     })
 
+external executionEvent: ActionExecutions.execution => event = "%identity"
 let matchingEvent = (log, execution, matcher: matcher) =>
   (matcher.eventKind == "ActionExecution" ? execution : log)->Option.filter(event =>
     matches(event, matcher)

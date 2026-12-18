@@ -11,10 +11,6 @@ external addResources: (I18nextRuntime.instance, string, string, dict<string>) =
 @module("lucide") external search: ShellIcon.icon = "Search"
 @module("lucide") external clear: ShellIcon.icon = "X"
 external settings: EncounterSettings.definition => unknown = "%identity"
-external strategyList: array<EncounterCompiler.registration> => array<
-  EncounterStrategies.registration,
-> = "%identity"
-
 let registrations = ["first", "second"]->Array.map(id => {
   let catalog = `[settings]
 title="${id}"
@@ -80,11 +76,17 @@ module Fixture = {
     <EncounterStrategies
       state={(state :> EncounterStrategies.state)}
       currentEncounterId={None}
-      change={(id, option, value) =>
-        preferences.selectContentOption(id, EncounterPage.settingView(option), value)->ignore}
+      change={(id, option, value) => preferences.selectContentOption(id, option, value)->ignore}
       text={key => LocalizedText.text(translate, key)}
       translate
-      registrations={strategyList(registrations)}
+      registrations={registrations->Array.map((entry): EncounterRegistry.registration => {
+        id: entry.id,
+        zoneIds: entry.zoneIds,
+        settings: ?entry.settings,
+        catalogs: entry.catalogs,
+        encounter: entry.encounter,
+        navigationPath: [],
+      })}
       icons
     />
   }

@@ -10,9 +10,9 @@ let temperature = (id, effectId, ~alert=?, ~response=?, ()) =>
     id,
     eventKind: GainsEffect,
     match: {effectId: One(effectId)},
-    condition: HuntForcedMarch.isYou,
-    delayMs: Computed(HuntForcedMarch.beforeExpiry(3000.0)),
-    suppressMs: Computed(({event}: HuntForcedMarch.context) => event.durationMs),
+    condition: isEffectTarget,
+    delayMs: beforeExpiry(3000.0),
+    suppressMs: Computed(({event}: targetedEffectContext) => event.durationMs),
     ?alert,
     ?response,
   })

@@ -1,29 +1,3 @@
-type file
-type rawCatalogs = ContentCatalog.catalogs
-type entry = {id: string, catalogs: rawCatalogs}
-type recording = {revision: string, encounterIds: array<string>, contentLanguage: string}
-type schema
-type input = {kind: string, elapsedMs: float}
-type replayed = {input: input, frame: ReplayReport.frame}
-type iterator
-type iteration = {value: replayed, done?: bool}
-
-@module("../../content/EncounterRegistry.res.js") external registry: array<entry> = "registry"
-@module("../../engine/session/ReplayCodecs.res.js")
-external recordingSchema: schema = "replayRecordingSchema"
-@module("../../engine/Replay.res.js") @scope("replay")
-external frames: (array<entry>, recording) => iterator = "recordingFrames"
-let yieldToBrowser = BrowserTask.yieldToBrowser
-external asTimelineRecording: recording => ReplayTimeline.recording = "%identity"
-
-@send external parse: (schema, JSON.t) => recording = "parse"
-@send external next: iterator => iteration = "next"
-@send external close: iterator => unit = "return"
-@get external frameState: ReplayReport.frame => ReplayTimeline.state = "state"
-@send external readText: file => promise<string> = "text"
-@get external fileName: file => string = "name"
-@get external fileSize: file => int = "size"
-
 type status = Empty | Running | Complete | Cancelled | Invalid | TooLarge
 type playback = {timeline: ReplayTimeline.timeline, contentLanguage: string}
 type snapshot = {
@@ -36,7 +10,7 @@ type snapshot = {
   playback: option<playback>,
 }
 type inspection = {
-  load: file => promise<unit>,
+  load: RecordingFile.t => promise<unit>,
   cancel: unit => unit,
   dispose: unit => unit,
   getSnapshot: unit => snapshot,
@@ -73,10 +47,10 @@ let create = (): inspection => {
   }
   let active = request => request == version.contents
 
-  let scan = async (recording, request) => {
+  let scan = async (entries, recording, request) => {
     let report = ReplayReport.createReplayInspection()
-    let timeline = recording->asTimelineRecording->ReplayTimeline.collectReplayTimeline
-    let stream = frames(registry, recording)
+    let stream = Replay.openRecording(EncounterRegistry.routes(entries), recording)
+    let timeline = ReplayTimeline.collectReplayTimeline(stream.inputs)
     let continuing = ref(true)
     let index = ref(0)
     let progress = () => {
@@ -86,18 +60,16 @@ let create = (): inspection => {
     }
     let failed = try {
       while continuing.contents && active(request) {
-        let event = next(stream)
-        if event.done == Some(true) {
-          continuing := false
-        } else {
-          let {input, frame} = event.value
+        switch stream.next() {
+        | None => continuing := false
+        | Some({input, frame}) =>
           // Record source loss independently from observation gaps reported by the engine.
           report.append(frame, input.kind == "sourceLost")
-          timeline.append(frameState(frame), input.elapsedMs)
+          timeline.append(frame.state, input.elapsedMs)
           index := index.contents + 1
           if mod(index.contents, 100) == 0 {
             progress()
-            await yieldToBrowser()
+            await BrowserTask.yieldToBrowser()
           }
         }
       }
@@ -105,7 +77,6 @@ let create = (): inspection => {
     } catch {
     | error => Some(error)
     }
-    close(stream)
     progress()
     switch failed {
     | Some(error) => throw(error)
@@ -113,10 +84,11 @@ let create = (): inspection => {
     }
   }
 
-  let inspect = async (recording, request) => {
+  let inspect = async (recording: ReplayRecording.recording, request) => {
     publish(snapshot => {...snapshot, recordedRevision: Some(recording.revision)})
-    let prepared = await registry
-    ->Array.filter(entry => recording.encounterIds->Array.includes(entry.id))
+    let ids = Set.fromArray(recording.encounterIds)
+    let entries = EncounterRegistry.registry->Array.filter(entry => ids->Set.has(entry.id))
+    let prepared = await entries
     ->Array.map(async entry => {
       let catalog = await ContentRuntime.createI18n(recording.contentLanguage, entry.catalogs)
       (entry.id, catalog)
@@ -124,7 +96,7 @@ let create = (): inspection => {
     ->Promise.all
     if active(request) {
       publish(snapshot => {...snapshot, catalogs: Map.fromArray(prepared)})
-      let timeline = await scan(recording, request)
+      let timeline = await scan(entries, recording, request)
       if active(request) {
         let playback =
           timeline->Option.map(timeline => {timeline, contentLanguage: recording.contentLanguage})
@@ -136,14 +108,14 @@ let create = (): inspection => {
   let load = async file => {
     version := version.contents + 1
     let request = version.contents
-    publish(_ => empty(request, Running, fileName(file)))
+    publish(_ => empty(request, Running, RecordingFile.name(file)))
     try {
-      if file->fileSize > 20_000_000 {
+      if RecordingFile.tooLarge(file) {
         publish(snapshot => {...snapshot, status: TooLarge})
       } else {
-        let text = await readText(file)
+        let text = await RecordingFile.readText(file)
         if active(request) {
-          await inspect(parse(recordingSchema, JSON.parseOrThrow(text)), request)
+          await inspect(ReplayRecording.read(Replay.raw(JSON.parseOrThrow(text))), request)
         }
       }
     } catch {

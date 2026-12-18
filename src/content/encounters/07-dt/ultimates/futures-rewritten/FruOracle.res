@@ -28,11 +28,10 @@ let rules =
       match: {abilityId: One("9D62"), source: oracle},
       postRun: blackHalo_postRun,
     }),
-    bindAbility({
-      id: "memorys-end",
-      eventKind: StartsUsing,
-      match: {abilityId: One("9D6C"), source: oracle},
-      delayMs: Fixed(5000.0),
-      response: bigAoe(),
-    }),
+    onCast(
+      "memorys-end",
+      {abilityId: One("9D6C"), source: oracle},
+      bigAoe(),
+      ~delayMs=Fixed(5000.0),
+    ),
   ])

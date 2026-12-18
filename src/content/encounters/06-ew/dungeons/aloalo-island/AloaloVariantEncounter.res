@@ -64,13 +64,12 @@ let encounter = define({
     quaquaCast("water-spear", One("8B9F"), callout("awayFromSpears", ~options=info)),
     quaquaCast("poison-spear", One("8BA3"), callout("spreadingSpearPuddles", ~options=info)),
     quaquaCast("violet-storm", One("8B95"), getBehind()),
-    bindAbility({
-      id: "arcane-intervention",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8BAE"), source: quaqua},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("lookAwayFromRings", ~options=info),
-    }),
+    onCast(
+      "arcane-intervention",
+      {abilityId: One("8BAE"), source: quaqua},
+      callout("lookAwayFromRings", ~options=info),
+      ~suppressMs=1000.0,
+    ),
     bindAbility({
       id: "tidal-roar",
       eventKind: StartsUsing,
@@ -89,13 +88,13 @@ let encounter = define({
       callout("outThenIn", ~options={...info, speechKey: "global.outThenInSpeech"}),
     ),
     ketudukeCast("fluke-typhoon", One("8A84"), callout("bubblesTwoTiles", ~options=info)),
-    bindTether({
-      id: "water-three",
-      eventKind: Tether,
-      match: {id: One("0001"), source: "Summoned Apa"},
-      condition: isTarget,
-      alert: authoredAlert("stretchTether", ~options=info),
-    }),
+    onTether(
+      "water-three",
+      One("0001"),
+      callout("stretchTether", ~options=info),
+      ~source="Summoned Apa",
+      ~condition=isTarget,
+    ),
     ketudukeCast("tidal-wave", One("8D12"), callout("knockbackThenBubble")),
     bindCombatant({
       id: "zaratan",
@@ -115,7 +114,7 @@ let encounter = define({
       delayMs: Fixed(18000.0),
       alert: authoredAlert("getInBubble"),
     }),
-    ketudukeCast("hydroblast", One("8AA3"), tankBuster({})),
+    ketudukeCast("hydroblast", One("8AA3"), tankBuster()),
   ]
   ->Array.concat(AloaloVariantLala.rules)
   ->Array.concat([
@@ -142,7 +141,7 @@ let encounter = define({
       postRun: triggerHappy,
     }),
     staticeCast("aero-four", One("8929"), aoe()),
-    staticeCast("trickshot", One("8928"), tankBuster({})),
+    staticeCast("trickshot", One("8928"), tankBuster()),
     staticeCast("fair-flight", One("8946"), callout("standOnCushion", ~options=info)),
     loquloquiCast("long-lost-light", One("87BC"), aoe()),
     loquloquiCast(
@@ -150,7 +149,7 @@ let encounter = define({
       One("87C4"),
       callout("glowingAddsExpand", ~options={...info, durationMs: 10000.0}),
     ),
-    loquloquiCast("protective-will", One("87BE"), tankBuster({})),
+    loquloquiCast("protective-will", One("87BE"), tankBuster()),
     loquloquiCast(
       "o-petals-unfurl",
       One("87C5"),

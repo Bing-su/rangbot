@@ -79,8 +79,8 @@ let predictDodge = (first, second, eastWest, setting): dodgePair => {
   }
 }
 
-external tetherKey: deltaTether => string = "%identity"
-external trioKey: trio => string = "%identity"
+let tetherKey = (value: deltaTether) => (value :> string)
+let trioKey = (value: trio) => (value :> string)
 let deltaTethers_postRun = ({event, state, world}: context): Rules.decision => {
   let color: deltaTether = event.effectId == "D70" ? Green : Blue
   let deltaTethers = Input.collect(state.dynamis.deltaTethers, event.targetId, color)

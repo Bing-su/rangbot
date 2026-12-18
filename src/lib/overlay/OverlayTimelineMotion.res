@@ -19,19 +19,19 @@ type stateCache
 @send external lookup: (stateCache, canvas) => option<state> = "get"
 @send external store: (stateCache, canvas, state) => unit = "set"
 @send external clear: (stateCache, canvas) => unit = "delete"
-@get external status: OverlayPreview.frame => option<status> = "timelineStatus"
-@get external renderAt: OverlayPreview.frame => option<float> = "renderAtMs"
-@get external positioning: OverlayPreview.frame => option<bool> = "positioning"
-@get external density: OverlayPreview.frame => string = "timelineDensity"
-type timelineSize = {height: float}
-type surfaceSizes = {timeline: timelineSize}
-@get external sizes: OverlayPreview.frame => surfaceSizes = "surfaceSizes"
 
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("Math") external minimum: (float, float) => float = "min"
 @val @scope("Math") external maximum: (float, float) => float = "max"
 @val @scope("Math") external absolute: float => float = "abs"
-type cacheKey = (string, float, float, option<string>, string, string)
+type cacheKey = (
+  string,
+  float,
+  float,
+  option<string>,
+  OverlayFrame.density,
+  TimelinePreferences.motion,
+)
 @val @scope("JSON") external encodeKey: cacheKey => string = "stringify"
 type correctionFormat = {signDisplay: string, maximumFractionDigits: int}
 @send external localizeSeconds: (float, string, correctionFormat) => string = "toLocaleString"
@@ -135,13 +135,11 @@ type timelineMotion = {
   commit: unit => unit,
 }
 
-external asShownRows: array<TimelineChoiceLayout.row> => array<Motion.shownRow> = "%identity"
-
 let moveRows = (state: state, previous, rows, transition: Motion.transition, selected) => {
   let consumed = Set.make()
   let shown = rows->Array.map((row: TimelineChoiceLayout.row) =>
     switch row.entry.id {
-    | None => Motion.asShownRow({...row, top: row.top})
+    | None => {...row, top: row.top}
     | Some(id) =>
       let source = transitionSource(row, id, previous, selected)
       source->Option.forEach(moving => consumed->Set.add(moving))
@@ -262,27 +260,31 @@ let composeRows = (state: state, previous, rows, transition: Motion.transition, 
 }
 
 let staticPlan = (canvas, rows): timelineMotion => {
-  rows: asShownRows(rows),
+  rows,
   past: [],
   notices: [],
   commit: () => states->clear(canvas),
 }
 
 let planMotion = (canvas, frame, rows, width, pastSlots, minimumTop): timelineMotion =>
-  switch (renderAt(frame), status(frame), OverlayPreview.timelineKey(frame)) {
-  | (Some(renderAtMs), Some(status), Some(timelineKey)) if positioning(frame) != Some(true) =>
-    let options =
-      frame->OverlayCountdown.options->Option.getOr(OverlayCountdown.timelineOptions.defaults)
+  switch (
+    frame.OverlayFrame.renderAtMs,
+    frame.OverlayFrame.timelineStatus,
+    frame.OverlayFrame.timelineKey,
+  ) {
+  | (Some(renderAtMs), Some(status), Some(timelineKey))
+    if frame.OverlayFrame.positioning != Some(true) =>
+    let options = frame.OverlayFrame.timelineOptions->Option.getOr(TimelinePreferences.defaults)
     let key = encodeKey((
       timelineKey,
       width,
-      sizes(frame).timeline.height,
-      OverlayCountdown.language(frame),
-      density(frame),
+      frame.OverlayFrame.surfaceSizes.timeline.height,
+      frame.OverlayFrame.language,
+      frame.OverlayFrame.timelineDensity,
       options.motion,
     ))
     let previous = states->lookup(canvas)->Option.filter(stored => stored.key == key)
-    let playback = OverlayClock.playback(frame)
+    let playback = frame.OverlayFrame.playback
     // A seek changes the key. Between seeks the sampled playback clock can only advance.
     let now = switch playback {
     | None => renderAtMs
@@ -296,7 +298,7 @@ let planMotion = (canvas, frame, rows, width, pastSlots, minimumTop): timelineMo
     if options.structure {
       // A seek, resize or new encounter establishes the baseline.
       previous->Option.forEach(previous =>
-        captureNotices(state, previous.status, frame->OverlayCountdown.language->Option.getOr("en"))
+        captureNotices(state, previous.status, frame.OverlayFrame.language->Option.getOr("en"))
       )
     } else {
       state.notices->Map.clear
@@ -307,15 +309,15 @@ let planMotion = (canvas, frame, rows, width, pastSlots, minimumTop): timelineMo
       width,
       minimumTop: minimumTop->Option.getOr(0.0),
       duration,
-      reduced: options.motion == "reduced",
+      reduced: options.motion == Reduced,
       firstFrame: Option.isNone(previous),
     }
     let displayed = composeRows(state, previous, rows, transition, options.structure)
     let (past, notices) = finishMotion(
       state,
-      pastSlots->Option.getOr(OverlayCountdown.timelineOptions.defaults.history),
+      pastSlots->Option.getOr(TimelinePreferences.defaults.history),
       duration,
-      frame->OverlayClock.timeOffset->Option.getOr(0.0),
+      frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0),
     )
 
     // The live surface scheduler expects a performance.now() deadline.

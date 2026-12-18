@@ -1,8 +1,6 @@
 open ZodSchema
 
 module Fields = PositionQueryFields
-type code = | @as("unavailable") Unavailable | @as("stale") Stale
-type unavailable = {kind: code}
 type request = {
   ...Fields.timing,
   actorIds?: array<string>,
@@ -11,10 +9,7 @@ type request = {
   targetName?: string,
 }
 @tag("kind")
-type reply =
-  | @as("positions") Positions({positions: array<Fields.sample>, sampledAtMs?: float})
-  | @as("distance") Distance({distance: float, sampledAtMs: float})
-  | @as("unavailable") UnavailableReply({reason?: string})
+type reply = | ...Fields.reply
 type outcome = Fields.outcome
 type timing = {maxAgeMs: t<float>, timeoutMs: t<float>, notBeforeMs: t<option<float>>}
 type replyFields = {requestId: t<string>, result: t<reply>}
@@ -23,9 +18,6 @@ type search = {positions: array<Fields.sample>, sampledAtMs?: float}
 type distance
 
 @val @scope("Object") external assign: (dict<unknown>, timing, 'fields) => 'other = "assign"
-external outcome: reply => outcome = "%identity"
-external missing: unavailable => outcome = "%identity"
-
 // Queries can search the complete native actor table, including NPCs.
 let maximumActors = 629
 let milliseconds = finiteNumber()->integral->nonnegativeFloat
@@ -124,29 +116,29 @@ let tooOld = (request: request, nowMs, sampledAtMs) =>
   sampledAtMs < Option.getOr(request.notBeforeMs, 0.0) ||
   nowMs -. sampledAtMs > request.maxAgeMs
 
-let validatePositionResult = (request, reply, nowMs) =>
+let validatePositionResult = (request, reply: reply, nowMs): outcome =>
   switch reply {
   | Positions({positions, ?sampledAtMs}) =>
     if !coversRequest(request, positions) {
-      missing({kind: Unavailable})
+      UnavailableReply({})
     } else {
       let stale = tooOld(request, nowMs, _)
       if (
         sampledAtMs->Option.mapOr(false, stale) ||
           positions->Array.some(position => stale(position.sampledAtMs))
       ) {
-        missing({kind: Stale})
+        Stale({})
       } else {
-        outcome(reply)
+        (reply :> outcome)
       }
     }
   | Distance({sampledAtMs}) =>
     if request.targetName->Option.isNone {
-      missing({kind: Unavailable})
+      UnavailableReply({})
     } else if tooOld(request, nowMs, sampledAtMs) {
-      missing({kind: Stale})
+      Stale({})
     } else {
-      outcome(reply)
+      (reply :> outcome)
     }
-  | UnavailableReply(_) => outcome(reply)
+  | UnavailableReply(_) => (reply :> outcome)
   }

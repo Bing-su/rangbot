@@ -21,22 +21,13 @@ type loaded<'props> = {make: React.component<'props>}
 type panel<'props> = Pending | Ready(React.component<'props>) | Failed
 
 let create = load => {
-  let request = ref(None)
-  let loadOnce = () =>
-    switch request.contents {
-    | Some(request) => request
-    | None =>
-      let pending = load()
-      request := Some(pending)
-      pending
-    }
   (input, translate: LocalizedText.t) => {
     let (panel, setPanel) = React.useState(() => Pending)
     React.useEffect0(() => {
       let mounted = ref(true)
       let resolve = async () => {
         try {
-          let {make} = await loadOnce()
+          let {make} = await load()
           if mounted.contents {
             setPanel(_ => Ready(make))
           }

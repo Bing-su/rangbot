@@ -1,30 +1,20 @@
 open TimelineInspection
 
 type recording = TimelineRecordingCodec.recording
-type assets = {timeline: option<source>}
-
-@module("../../content/EncounterAssets.res.js")
-external loadAssets: string => assets = "loadEncounterAssets"
 @val @scope("JSON") external displayJson: 'a => string = "stringify"
 
-type file
-type fileList
-@get external fileSize: file => int = "size"
-@send external readText: file => promise<string> = "text"
-@get external files: {..} => Nullable.t<fileList> = "files"
-@send external item: (fileList, int) => Nullable.t<file> = "item"
 @get external inputValue: {..} => string = "value"
 @val external stringOfError: exn => string = "String"
 
 let read = async (file, source, text) => {
-  if file->fileSize > 20000000 {
+  if RecordingFile.tooLarge(file) {
     JsError.throwWithMessage(text("timelineAuthoring.tooLarge"))
   }
-  let contents = await readText(file)
+  let contents = await RecordingFile.readText(file)
   let value = JSON.parseOrThrow(contents)
   switch ZodSchema.safeParse(TimelineRecordingCodec.browserProjection, value).data {
   | Some(projection) =>
-    let expected = await sourceSha256(source->Option.getOr(rawSource("")))
+    let expected = await sourceSha256(source)
     if expected != projection.timelineHash {
       JsError.throwWithMessage(text("timelineAuthoring.wrongTimeline"))
     }
@@ -201,7 +191,11 @@ module Trace = {
   </>
 }
 
-type loadState = Empty | Loaded(recording) | Failed(string)
+type loadState =
+  | Empty
+  | Reading(string)
+  | Loaded({name: string, source: source, recording: recording})
+  | Failed({name: string, message: string})
 let entryClass = "h-9 w-full min-w-0 rounded-md border border-input px-2.5 py-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
 
 @react.component
@@ -209,16 +203,26 @@ let make = (~source: option<source>, ~text: string => string) => {
   let (showExample, setShowExample) = React.useState(() => false)
   let (filter, setFilter) = React.useState(() => "")
   let (recording, setRecording) = React.useState(() => Empty)
+  let fileName = switch recording {
+  | Empty => ""
+  | Reading(name) | Loaded({name}) | Failed({name}) => name
+  }
   let (cutoff, setCutoff) = React.useState(() => 0.0)
   let request = React.useRef(0)
   let activeSource = React.useMemo2(
-    () => showExample ? loadAssets("./encounters/07-dt/raids/r12s").timeline : source,
+    () =>
+      showExample
+        ? EncounterAssets.loadEncounterAssets(
+            "./encounters/07-dt/raids/r12s",
+          ).timeline->Option.map(compiled => TimelineDocument.Compiled(compiled))
+        : source,
     (showExample, source),
   )
   let plan = React.useMemo1(() => activeSource->Option.map(inspect), [activeSource])
   let projection = React.useMemo3(() =>
     switch (activeSource, recording) {
-    | (Some(active), Loaded(recording)) => Some(replayValidated(active, recording, cutoff))
+    | (Some(active), Loaded({source, recording})) if source === active =>
+      Some(replayValidated(active, recording, cutoff))
     | _ => None
     }
   , (activeSource, recording, cutoff))
@@ -227,14 +231,16 @@ let make = (~source: option<source>, ~text: string => string) => {
     setCutoff(_ => 0.0)
     Some(() => request.current = request.current + 1)
   }, [activeSource])
-  let load = async file => {
+  let load = async (file, source) => {
     request.current = request.current + 1
     let version = request.current
+    let name = RecordingFile.name(file)
+    setRecording(_ => Reading(name))
     try {
-      let loaded = await read(file, activeSource, text)
+      let loaded = await read(file, source, text)
       if version == request.current {
         setCutoff(_ => 0.0)
-        setRecording(_ => Loaded(loaded))
+        setRecording(_ => Loaded({name, source, recording: loaded}))
       }
     } catch {
     | error =>
@@ -243,7 +249,7 @@ let make = (~source: option<source>, ~text: string => string) => {
         | JsExn(error) => error->JsExn.message->Option.getOr(text("diagnosticLog.error"))
         | error => stringOfError(error)
         }
-        setRecording(_ => Failed(message))
+        setRecording(_ => Failed({name, message}))
       }
     }
   }
@@ -305,18 +311,30 @@ let make = (~source: option<source>, ~text: string => string) => {
               accept=".json,application/json"
               onChange={event =>
                 ReactEvent.Form.currentTarget(event)
-                ->files
-                ->Nullable.toOption
-                ->Option.flatMap(files => files->item(0)->Nullable.toOption)
-                ->Option.forEach(file => load(file)->ignore)}
+                ->RecordingFile.take
+                ->Option.forEach(file =>
+                  activeSource->Option.forEach(source => load(file, source)->ignore)
+                )}
             />
           </label>
         </div>
+        {fileName == ""
+          ? React.null
+          : <p
+              className="break-all text-sm"
+              role="status"
+              ariaBusy={switch recording {
+              | Reading(_) => true
+              | _ => false
+              }}
+            >
+              {React.string(fileName)}
+            </p>}
         {switch recording {
-        | Empty => React.null
-        | Failed(message) =>
+        | Empty | Reading(_) => React.null
+        | Failed({message}) =>
           <p role="alert" className="text-sm text-destructive"> {React.string(message)} </p>
-        | Loaded(recording) =>
+        | Loaded({recording}) =>
           <label htmlFor="observation-cutoff" className="block space-y-1 text-sm">
             {React.string(text("timelineAuthoring.cutoff"))}
             <NumericSetting

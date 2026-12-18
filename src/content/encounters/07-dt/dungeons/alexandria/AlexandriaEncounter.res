@@ -137,55 +137,33 @@ let encounter = define({
     antivirusCast("cytolysis", One("8E23"), aoe()),
     amalgamCast("amalgam-raidwide", Many(["8DF1", "8DE3"]), aoe()),
     amalgamCast("supercell-matrix-triangle", One("98E0"), callout("outsideLightningTriangle")),
-    bindAbility({
-      id: "supercell-matrix-lasers",
-      eventKind: StartsUsing,
-      match: {abilityId: One("98E2"), source: amalgam},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("avoidWallLasers"),
-    }),
+    onCast(
+      "supercell-matrix-lasers",
+      {abilityId: One("98E2"), source: amalgam},
+      callout("avoidWallLasers"),
+      ~suppressMs=1000.0,
+    ),
     amalgamCast("centralized-current", One("8DE7"), callout("global.sides")),
     amalgamCast("split-current", One("8DEB"), callout("getMiddle")),
-    bindMarker({
-      id: "static-spark",
-      eventKind: HeadMarker,
-      match: {markerId: One("008B")},
-      condition: isTarget,
-      response: spread(),
-    }),
-    bindMarker({
-      id: "amalgamight",
-      eventKind: HeadMarker,
-      match: {markerId: One("00DA")},
-      condition: ({state}: stateContext) => state.marker00DA->Null.toOption == Some(Tankbuster),
-      response: tankBuster({}),
-    }),
-    bindMarker({
-      id: "superbolt",
-      eventKind: HeadMarker,
-      match: {markerId: One("00A1")},
-      response: stack(),
-    }),
+    onHeadMarker("static-spark", One("008B"), spread(), ~condition=isTarget),
+    onHeadMarker("amalgamight", One("00DA"), tankBuster(), ~condition=({state}: stateContext) =>
+      state.marker00DA->Null.toOption == Some(Tankbuster)
+    ),
+    onHeadMarker("superbolt", One("00A1"), stack()),
     amalgamCast("ternary-charge", One("9955"), callout("outThenIn", ~options={severity: Info})),
     eliminatorCast("disruption", One("8F9D"), aoe()),
     eliminatorCast("partition-left", One("9951"), goRight()),
     eliminatorCast("partition-right", Many(["985F", "9946"]), goLeft()),
     eliminatorCast("terminate", One("9ABF"), callout("avoidHandLaser")),
-    bindAbility({
-      id: "halo-of-destruction",
-      eventKind: StartsUsing,
-      match: {abilityId: One("9AC0"), source: eliminator},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("underElimbit"),
-    }),
-    bindMarker({
-      id: "electray",
-      eventKind: HeadMarker,
-      match: {markerId: One("00DA")},
-      condition: (context: markContext) =>
-        context.state.marker00DA->Null.toOption == Some(Spread) && isOnPlayer(context),
-      response: spread(),
-    }),
+    onCast(
+      "halo-of-destruction",
+      {abilityId: One("9AC0"), source: eliminator},
+      callout("underElimbit"),
+      ~suppressMs=1000.0,
+    ),
+    onHeadMarker("electray", One("00DA"), spread(), ~condition=(context: markContext) =>
+      context.state.marker00DA->Null.toOption == Some(Spread) && isOnPlayer(context)
+    ),
     onActionEffect(
       "eliminator-stack",
       {abilityId: Many(["8FAA", "8FB2"]), source: eliminator},
@@ -200,13 +178,7 @@ let encounter = define({
       response: aoe(),
     }),
     eliminatorCast("impact", One("8FBA"), knockback()),
-    bindMarker({
-      id: "light-of-salvation",
-      eventKind: HeadMarker,
-      match: {markerId: One("0216")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker("light-of-salvation", One("0216"), spread(), ~condition=isTarget),
     eliminatorCast("elimination", One("8FBB"), callout("avoidMultipleLasers")),
   ],
 })

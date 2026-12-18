@@ -51,7 +51,7 @@ let encounter = HuntCasts.encounter(
       id: "thermobaric-explosive",
       eventKind: StartsUsing,
       match: {abilityId: One("656E"), source},
-      condition: context => ObservedCombat.observedInCombat(context.world.combatState()),
+      condition: context => ObservedCombat.observedInCombat(context.world.combatState(None)),
       // A malformed first observation must leave the other blast eligible to warn.
       suppressMs: Computed(context => Option.isSome(explosiveEdge(context)) ? 1000.0 : 0.0),
       postRun: context =>

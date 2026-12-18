@@ -29,12 +29,6 @@ let encounter = casts(
     ),
     tiamat("dark-wyrmwing", One("7C65"), callout("getMiddle")),
     tiamat("dark-wyrmtail", One("7C63"), callout("global.sides")),
-    bindMarker({
-      id: "whei-morn",
-      eventKind: HeadMarker,
-      match: {markerId: One("00C5")},
-      condition: isTarget,
-      alert: authoredAlert("chasingPuddles"),
-    }),
+    onHeadMarker("whei-morn", One("00C5"), callout("chasingPuddles"), ~condition=isTarget),
   ],
 )

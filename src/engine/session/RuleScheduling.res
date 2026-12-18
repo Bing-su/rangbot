@@ -77,7 +77,7 @@ let continueWatch = (task: Task.t, context: Task.continuation, elapsedMs) =>
   switch (task.watch, task.rule.watch) {
   | (Some(watch), Some(policy)) =>
     let matched = switch context.query {
-    | Some({kind: "positions" | "distance"}) => policy.until(context)
+    | Some(Positions(_) | Distance(_)) => policy.until(context)
     | _ => false
     }
     if Validate.condition(matched)->Option.isNone {

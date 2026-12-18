@@ -34,8 +34,6 @@ type lifecycle = {
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val external setTimeout: (unit => unit, float) => timer = "setTimeout"
 @val external clearTimeout: option<timer> => unit = "clearTimeout"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external clearOverlays: unit => unit = "clearOverlays"
 
 let sameCheckpoint = (a, b) =>
   switch (a, b) {
@@ -117,7 +115,7 @@ let createLiveSurfaceController = failed => {
   let sourceDeadline = (configuration: Renderer.settings, now) => {
     let sourceAt = if Renderer.sourceExpired(configuration, now) {
       if !lifecycle.cleared {
-        clearOverlays()
+        HostClient.hostClient.clearOverlays(None)->ignore
         timeline.invalidate()
         alerts.invalidate()
       }
@@ -160,7 +158,7 @@ let createLiveSurfaceController = failed => {
     } catch {
     | _ =>
       if !lifecycle.disposed {
-        clearOverlays()
+        HostClient.hostClient.clearOverlays(None)->ignore
         failed()
       }
     }

@@ -6,16 +6,12 @@ type api = {
 }
 
 @val @scope("JSON") external key: ChatRuleCodecs.hostRule => string = "stringify"
-external hostRule: TimelineSubscription.chatRule => ChatRuleCodecs.hostRule = "%identity"
-external matcher: RuleTask.matcher => RuleMatcher.matcher = "%identity"
-let subscribe = rule => RuleMatcher.encounterLogRule.chatSubscriptions(matcher(rule))
-
 let forSession = (state: SessionFrame.t) => {
   let encounter = state.encounter
   let resets =
-    encounter.resetOn->Array.flatMap((rule: RuleTask.matcher) =>
-      rule.combatTransition->Option.isSome ? [] : subscribe(rule)
-    )
+    encounter.resetOn
+    ->Array.filterMap(SessionFrame.logReset)
+    ->Array.flatMap(RuleMatcher.chatSubscriptions)
   switch state.structured {
   | Some(timeline) => timeline.chatRules->Array.concat(resets)
   | None => resets->Array.concat(SessionInitialize.chat(encounter, []))
@@ -27,10 +23,7 @@ let fromSessions = sessions => {
   let filtered =
     sessions
     ->Array.flatMap(forSession)
-    ->Array.filterMap(source => {
-      let filter = hostRule(source)
-      // Host subscriptions compare only filter fields; encounter timing is irrelevant here.
-      let rule: ChatRuleCodecs.hostRule = {code: filter.code, mode: filter.mode, text: filter.text}
+    ->Array.filterMap(rule => {
       let signature = key(rule)
       if unique->Set.has(signature) {
         None

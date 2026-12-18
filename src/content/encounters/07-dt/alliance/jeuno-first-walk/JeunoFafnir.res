@@ -96,13 +96,12 @@ let rules = [
       ],
     },
   }),
-  bindMarker({
-    id: "fafnir-horrid-roar-spread",
-    eventKind: HeadMarker,
-    match: {markerId: One("01F3")},
-    condition: isTarget,
-    response: spread(~options={durationMs: 3000.0}, ()),
-  }),
+  onHeadMarker(
+    "fafnir-horrid-roar-spread",
+    One("01F3"),
+    spread(~options={durationMs: 3000.0}, ()),
+    ~condition=isTarget,
+  ),
   cast(
     "fafnir-absolute-terror",
     One("9F8D"),

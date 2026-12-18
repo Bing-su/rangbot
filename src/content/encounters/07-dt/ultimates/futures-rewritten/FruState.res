@@ -2,7 +2,7 @@ module Input = CombatContext
 module Compass = CompassGeometry
 
 type element = | @as("fire") Fire | @as("lightning") Lightning
-external elementKey: element => string = "%identity"
+let elementKey = (value: element) => (value :> string)
 type partyActor = {id: string, name: Null.t<string>}
 type target = {id: string, name: string}
 type darklitChain = (partyActor, partyActor)
@@ -15,7 +15,7 @@ type crystallizeEffect =
   | @as("water") Water
   | @as("unholy") Unholy
   | @as("eruption") Eruption
-external effectKey: crystallizeEffect => string = "%identity"
+let effectKey = (value: crystallizeEffect) => (value :> string)
 type crystallizeAssignment = {name: string, effects: array<crystallizeEffect>}
 type crystallize = {
   effects: dict<crystallizeAssignment>,
@@ -29,11 +29,11 @@ type relativityDebuff =
   | @as("mediumFire") MediumFire
   | @as("longFire") LongFire
   | @as("ice") Ice
-external relativityKey: relativityDebuff => string = "%identity"
+let relativityKey = (value: relativityDebuff) => (value :> string)
 type waterDuration = | @as("short") Short | @as("medium") Medium | @as("long") Long
-external waterKey: waterDuration => string = "%identity"
+let waterKey = (value: waterDuration) => (value :> string)
 type eastWest = | @as("east") East | @as("west") West
-external sideKey: eastWest => string = "%identity"
+let sideKey = (value: eastWest) => (value :> string)
 type relativityAssignment = {name: string, debuff: relativityDebuff}
 type waterAssignment = {name: string, duration: waterDuration}
 type relativity = {debuffs: dict<relativityAssignment>, lights: dict<string>, yellow: array<string>}
@@ -56,7 +56,7 @@ let initialApocalypse = (): apocalypse => {
 }
 type frostMechanic = | @as("diamond") Diamond | @as("mirror") Mirror | @as("rampant") Rampant
 type kick = | @as("getIn") GetIn | @as("getOut") GetOut
-external kickKey: kick => string = "%identity"
+let kickKey = (value: kick) => (value :> string)
 type frostState = {
   mechanic: Null.t<frostMechanic>,
   firstSlap: Null.t<string>,
@@ -84,7 +84,7 @@ type oraclePhase =
   | @as("crystallize") Crystallize
   | @as("done") Done
 type utopian = | @as("stacks") Stacks | @as("spread") Spread
-external utopianKey: utopian => string = "%identity"
+let utopianKey = (value: utopian) => (value :> string)
 type placement = {facing: string, actor: PositionEvidence.reference}
 type faithTether = {id: string, element: element}
 type darklit = {chains: array<darklitChain>, stacks: array<string>}
@@ -118,14 +118,13 @@ let initialState = (): state => {
 let frost = "Usurper of Frost"
 let oracle = "Oracle of Darkness"
 let center: Compass.point = {x: 100.0, y: 100.0}
-type statusKey = {effectId: string, sourceId: string, targetId: string}
-type statusEvent = {...statusKey, count: string}
-type application = {event: statusEvent}
+type statusKey = StatusEffects.identity
+type statusEvent = Input.statusEvent
+type application = Input.statusApplication
 type effectResult = {kind: string, observation?: application}
-external keyOfStatus: statusEvent => statusKey = "%identity"
+let keyOfStatus = (value: statusEvent) => (value :> statusKey)
 type world = {
   ...Input.world,
-  latestStatusApplication: (string, array<string>) => option<application>,
   statusEffect: statusKey => effectResult,
 }
 type options = {
@@ -148,7 +147,7 @@ type captured<'capture> = {...context, capture: 'capture}
 
 let isYou = ({event, world}: context) => world.player.matches(event.targetId)
 let target = (event: Input.event): target => {id: event.targetId, name: event.target}
-external combatWorld: world => Input.world = "%identity"
+let combatWorld = (value: world) => (value :> Input.world)
 
 let rotate8 = CompassGeometry.rotate8
 let isCardinal = CompassGeometry.isCardinal

@@ -23,34 +23,15 @@ type appPatch = {
 }
 type store = ControllerStore.t<appState, appPatch>
 
-type route = LiveConnection.route
-type contentRoute = {id: string, zoneIds: option<array<string>>}
-type encounterGetter = {
-  get: unit => EncounterRegistry.encounter,
-  enumerable: bool,
-  configurable: bool,
-}
-@val @scope("Object")
-external bindRouteEncounter: (contentRoute, @as("encounter") _, encounterGetter) => route =
-  "defineProperty"
 let routeEntry = (entry: contentEntry) =>
-  bindRouteEncounter(
-    {id: entry.id, zoneIds: entry.zoneIds},
-    {
-      get: () => entry.encounter,
-      enumerable: true,
-      configurable: true,
-    },
-  )
+  EncounterRegistry.lazyRoute(entry.id, entry.zoneIds, () => entry.encounter)
 
 type locale = {uiLanguage: string, contentLanguage: string, translate: LocalizedText.t}
-external execution: LiveConnection.session => SessionFrame.t = "%identity"
 type connection = LiveConnection.t
 type appearance = SettingsController.appearance
 type preferences = SettingsController.controller
 type output = LiveOutput.controller
 external hostSize: SurfacePosition.size => HostClient.size = "%identity"
-type timelineVisibility = {timelineVisible: bool}
 
 type t = {
   connection: connection,
@@ -76,18 +57,6 @@ type t = {
 @send external getFixedT: (i18n, string) => LocalizedText.t = "getFixedT"
 external text: LocalizedText.t => string => string = "%identity"
 @val @scope("Date") external now: unit => float = "now"
-@val @scope("Object")
-external frameWithAppearance: (
-  dict<unit>,
-  appearance,
-  DiagnosticPreview.sample,
-) => OverlayPreview.frame = "assign"
-@val @scope("Object")
-external withVisibility: (
-  dict<unit>,
-  OverlayPreview.frame,
-  timelineVisibility,
-) => OverlayPreview.frame = "assign"
 let viewingOverlay = (state: appState) =>
   state.primaryTab == "encounter" && state.encounterTab == "overlay"
 
@@ -149,7 +118,8 @@ let create = ({i18n, liveContents}: options): t => {
   })
   let previewFrame = (timeline, alerts) => {
     let {uiLanguage, translate} = locale()
-    let sample = DiagnosticPreview.sample(
+    DiagnosticPreview.sample(
+      preferences.appearance,
       text(translate)("overlay.timelineLabel"),
       uiLanguage,
       text(translate)("overlay.alerts"),
@@ -157,16 +127,11 @@ let create = ({i18n, liveContents}: options): t => {
       timeline,
       alerts,
     )
-    frameWithAppearance(Dict.make(), preferences.appearance, sample)
   }
   let diagnosticFrame = () => previewFrame(true, true)
   let settingsPreviewFrame = () => {
     let {overlayTimeline, overlayAlerts} = preferences.visibility
-    withVisibility(
-      Dict.make(),
-      previewFrame(overlayTimeline, overlayAlerts),
-      {timelineVisible: overlayTimeline},
-    )
+    {...previewFrame(overlayTimeline, overlayAlerts), timelineVisible: overlayTimeline}
   }
   let runPreview = async (kind: DiagnosticChecks.preview, report: DiagnosticController.report) =>
     try {
@@ -237,7 +202,7 @@ let create = ({i18n, liveContents}: options): t => {
     store.patch({
       diagnosticEntries: DiagnosticRecord.appendExecution(
         store.getSnapshot().diagnosticEntries,
-        execution(session),
+        session,
         now(),
         Some(diagnosticModel.state.recordExecution),
       ),
@@ -256,19 +221,20 @@ let create = ({i18n, liveContents}: options): t => {
     } else if next.state.clearedContentIds->Array.length > 0 {
       output.clearContentAlerts(next.state.clearedContentIds)
     }
-    if next.outcome == "discontinuity" || event.kind == "sourceLost" {
+    if next.outcome == Discontinuity || event.kind == "sourceLost" {
       logDiagnostic(DiagnosticRecord.InputLost, None)
     }
     let timeline = next.state.timelineDiagnostics
-    if timeline->Array.some(item => item.kind == "unresolved") {
+    if timeline->Array.some(item => item.kind == TimelineState.Unresolved) {
       logDiagnostic(DiagnosticRecord.TimelineUnresolved, None)
     }
-    if timeline->Array.some(item => item.kind == "skipped") {
+    if timeline->Array.some(item => item.kind == TimelineState.SkippedCue) {
       logDiagnostic(DiagnosticRecord.TimelineSkipped, None)
     }
     if (
       timeline->Array.some(item =>
-        item.kind == "violation" || (item.kind == "ambiguous" && item.id != "sync")
+        item.kind == TimelineState.Violation ||
+          (item.kind == TimelineState.Ambiguous && item.id != "sync")
       )
     ) {
       logDiagnostic(DiagnosticRecord.TimelineError, None)

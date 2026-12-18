@@ -5,9 +5,6 @@ module Measure = OverlayTimelineMeasure
 module Countdown = OverlayCountdown
 
 type paintedRow = {row: OverlayRowMotion.shownRow, icon: option<Canvas.image>, failed: bool}
-type surfaceOpacity = {background: float, content: float}
-type surfaceOpacities = {timeline: surfaceOpacity}
-@get external surfaceOpacity: OverlayPreview.frame => surfaceOpacities = "surfaceOpacity"
 
 let rowIcon = (entry: OverlayRows.row) =>
   switch (entry.icon, entry.kind) {
@@ -176,7 +173,7 @@ let paintProgressBar = (
   let entry = row.entry
   let palette = OverlayTheme.palette(frame)
   let accent = focused ? palette.focus : palette.progress
-  let horizon = Countdown.progressRange(entry, Countdown.options(frame))
+  let horizon = Countdown.progressRange(entry, frame.OverlayFrame.timelineOptions)
   switch (horizon, remaining) {
   | (Some(horizon), Some(remaining)) if row.sharesCountdown != Some(true) && remaining <= horizon =>
     let filled = (width -. 12.0) *. Math.min(1.0, remaining /. Math.max(1.0, horizon))
@@ -223,7 +220,7 @@ let paintProgressLayer = (
 
 let paintEvent = (paint: Paint.paint, painted: paintedRow, hasIcons) => {
   let row = painted.row
-  let offset = paint.frame->Countdown.timeOffset->Option.getOr(0.0)
+  let offset = paint.frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0)
   let remaining = Countdown.remainingTime(row.entry, offset)
   let focus = row.focusAmount->Option.getOr(row.focused == Some(true) ? 1.0 : 0.0)
   paintRowGuides(paint, row)
@@ -269,7 +266,7 @@ let paintRow = (paint: Paint.paint, painted: paintedRow, hasIcons, geometry) => 
 }
 
 let loadTitleIcon = (frame, loadIcon, icon, color) =>
-  Paint.title(frame)->Option.isSome ? loadIcon(icon, color) : Promise.resolve(None)
+  frame.OverlayFrame.title->Option.isSome ? loadIcon(icon, color) : Promise.resolve(None)
 
 let drawTimeline = async (canvas, frame, loadIcon: Canvas.iconLoader, viewport, current) => {
   let {scale, width, height, hasIcons, geometry, visible} = switch viewport {
@@ -287,7 +284,7 @@ let drawTimeline = async (canvas, frame, loadIcon: Canvas.iconLoader, viewport, 
           Some(visible.pastSlots),
           Some(visible.minimumTop),
         )
-  let options = frame->Countdown.options->Option.getOr(Countdown.timelineOptions.defaults)
+  let options = frame.OverlayFrame.timelineOptions->Option.getOr(TimelinePreferences.defaults)
   let notices = options.structure ? motion.notices : []
   let palette = OverlayTheme.palette(frame)
   let (rows, timer, clock, noticeIcons) = await Promise.all4((
@@ -311,7 +308,7 @@ let drawTimeline = async (canvas, frame, loadIcon: Canvas.iconLoader, viewport, 
       motion.commit()
       false
     } else {
-      let opacity = surfaceOpacity(frame).timeline
+      let opacity = frame.OverlayFrame.surfaceOpacity.timeline
       Canvas.alpha(context, opacity.background /. 100.0)
       Canvas.fillStyle(context, palette.background)
       Canvas.rect(context, 0.0, 0.0, width, height)

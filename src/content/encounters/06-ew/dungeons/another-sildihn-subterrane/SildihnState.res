@@ -26,7 +26,7 @@ type gladiator = {
   scream: dict<scream>,
 }
 type color = | @as("blue") Blue | @as("orange") Orange
-external colorKey: color => string = "%identity"
+let colorKey = (value: color) => (value :> string)
 type shadow = {
   round: int,
   fonts: int,

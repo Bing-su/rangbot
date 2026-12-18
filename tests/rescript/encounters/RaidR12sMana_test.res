@@ -1,5 +1,5 @@
 open EncounterTimelineScenario
-open LindwurmManaModel
+open R12sManaModel
 let registration = registration("dt-raid-r12s")
 let boss: Input.actor = {id: "40000001", name: "Lindwurm"}
 let add = (id, npc) =>

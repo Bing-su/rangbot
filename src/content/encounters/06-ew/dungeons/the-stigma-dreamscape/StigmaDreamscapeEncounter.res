@@ -22,8 +22,7 @@ type exitEvents = {
   @as("WasDefeated") defeated: exitHandler<defeatedMatch, defeatedContext>,
   @as("RemovedCombatant") removed: exitHandler<removedMatch, removedContext>,
 }
-type exitRule = {id: string, eventGroup: string, events: exitEvents}
-external bindExit: exitRule => trigger = "%identity"
+let bindExit = (rule: eventGroup<exitEvents>) => bindEventGroup(rule)
 
 type spawn = {x: CompassGeometry.logCoordinate}
 type spawnContext = {event: spawn, state: state}
@@ -73,13 +72,12 @@ let stigmaExit = bindExit({
 })
 
 let mindhack = (effectId, message) =>
-  bindEffect({
-    id: message,
-    eventKind: GainsEffect,
-    match: {effectId: One(effectId)},
-    condition: isTarget,
-    alert: authoredAlert(message, ~options=info),
-  })
+  onGainsEffect(
+    message,
+    {effectId: One(effectId)},
+    callout(message, ~options=info),
+    ~condition=isTarget,
+  )
 
 let encounter = define({
   id: "ew-dungeon-the-stigma-dreamscape",
@@ -96,27 +94,15 @@ let encounter = define({
     omegaCast("right-side-cannons", One("6321"), goRight()),
     omegaCast("forward-interceptors", One("6322"), getBehind()),
     omegaCast("rear-interceptors", One("6324"), callout("goInFrontOfBoss", ~options=info)),
-    bindMarker({
-      id: "chemical-missile",
-      eventKind: HeadMarker,
-      match: {markerId: One("008B")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker("chemical-missile", One("008B"), spread(), ~condition=isTarget),
     bindMarker({
       id: "electric-slide",
       eventKind: HeadMarker,
       match: {markerId: One("0121")},
       postRun: electricSlide,
     }),
-    bindTether({
-      id: "guided-missile",
-      eventKind: Tether,
-      match: {id: One("0011")},
-      condition: isTarget,
-      alert: authoredAlert("guidedMissileSelf"),
-    }),
-    omegaCast("mustard-bomb", One("632B"), tankBuster({})),
+    onTether("guided-missile", One("0011"), callout("guidedMissileSelf"), ~condition=isTarget),
+    omegaCast("mustard-bomb", One("632B"), tankBuster()),
     lambdaCast("assault-cannon", One("63AB"), callout("lastDashWall")),
     bindMarker({
       id: "sniper-cannon",
@@ -132,7 +118,7 @@ let encounter = define({
           }
         },
     }),
-    lambdaCast("wheel", One("63B5"), tankBuster({})),
+    lambdaCast("wheel", One("63B5"), tankBuster()),
     lambdaCast("atomic-flame", One("63B4"), aoe()),
     bindAbility({
       // Other dragons also appear outside this arena. Only Stigma-4's casts confirm engagement.
@@ -156,13 +142,12 @@ let encounter = define({
         {alerts: [authoredAlert(message, ~options=info)]}
       },
     }),
-    bindAbility({
-      id: "rush",
-      eventKind: StartsUsing,
-      match: {abilityId: One("642D"), source: "Proto-rocket Punch"},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("avoidSideDashes"),
-    }),
+    onCast(
+      "rush",
+      {abilityId: One("642D"), source: "Proto-rocket Punch"},
+      callout("avoidSideDashes"),
+      ~suppressMs=5000.0,
+    ),
     bindAbility({
       id: "electromagnetic-release",
       eventKind: StartsUsing,

@@ -112,7 +112,7 @@ let rules = [
   cast("floral-figure", One("8880"), callout("seedsDonuts", ~options=info)),
   cast("faunal-figure", One("8882"), callout("armadilloAoes", ~options=info)),
   cast("constructive-figure", One("8884"), callout("treeLines", ~options=info)),
-  cast("strategic-strike", One("887E"), tankBuster({})),
+  cast("strategic-strike", One("887E"), tankBuster()),
   bindEffect({
     id: "calculated-trajectory",
     eventKind: GainsEffect,

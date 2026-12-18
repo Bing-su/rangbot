@@ -9,12 +9,9 @@ type state = {
 }
 type cast = {sourceId: string, castTimeMs: float}
 type telegraph = {heading: float}
-type action = {sourceId: string, abilityId: string, actionSequence: string}
+type action = ActionExecutions.fields
 type swipePattern = {messageKey: string, offsets: array<int>}
 type context<'event> = OrthosFloor.context<state, 'event>
-
-@module("#src/engine/log/ActionExecutions.res.js")
-external actionExecutionKey: action => string = "actionExecutionKey"
 
 let minotaur = "Servomechanical Minotaur 16"
 let cast = castFrom(minotaur)
@@ -101,7 +98,7 @@ let startSwipes = ({event, nowMs, state}: context<cast>): decision<state> => {
 }
 
 let finishSwipes = ({event, state, world}: context<action>): decision<state> => {
-  let resolution = actionExecutionKey(event)
+  let resolution = ActionExecutions.actionExecutionKey(event)
   let otherActor =
     state.octuple
     ->Null.toOption
@@ -129,7 +126,7 @@ let encounter = OrthosFloor.restarting(
       "aqua-spear",
       {abilityId: One("7EF4"), source: "Orthos Rockfin"},
       breakLineOfSight(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     onCast(
       "crab-dribble",

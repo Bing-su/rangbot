@@ -5,11 +5,7 @@ type movement = In | Out
 type attack = {charge: polarity, move: movement}
 type state = {charge: Null.t<polarity>}
 type castEvent = {abilityId: string}
-type effectEvent = {effectId: string}
 type castContext = {event: castEvent, state: state}
-type effectContext = {event: effectEvent, world: HuntForcedMarch.world}
-
-@module("#src/content/Responses.res.js") external isYou: effectContext => bool = "isYou"
 
 let source = "Urna Variabilis"
 let cast = castFrom(source)
@@ -59,8 +55,8 @@ let encounter = HuntCasts.encounter(
       id: "magnetron-charge",
       eventKind: GainsEffect,
       match: {effectId: Many(["FE7", "FE8"]), source},
-      condition: isYou,
-      updateState: ({event}: effectContext) => {
+      condition: isEffectTarget,
+      updateState: ({event}: targetedEffectContext) => {
         charge: Null.make(event.effectId == "FE7" ? Positive : Negative),
       },
     }),

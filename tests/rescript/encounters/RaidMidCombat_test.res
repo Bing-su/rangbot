@@ -214,7 +214,7 @@ raids->Array.forEach(raid =>
               "on": {"kind": "timelineCue", "eventId": event.id},
             }),
         )
-      let phases = raid.document->TimelinePlan.scopeDocument->TimelineScopes.phases
+      let phases = raid.document.TimelinePlan.phases
       phases->Array.forEach(
         phase =>
           phase.TimelineScopes.enter->Array.forEach(

@@ -2,10 +2,9 @@ type direction = string
 
 type rotation = | @as("clockwise") Clockwise | @as("counterclockwise") Counterclockwise
 
-type portal = N | NE | E | SE | S | SW | W | NW | @as("middle") Middle
-external portalKey: portal => string = "%identity"
-external asPortal: direction => portal = "%identity"
-external rotationKey: rotation => string = "%identity"
+type portal = | ...CompassGeometry.sector | @as("middle") Middle
+let portalKey = (value: portal) => (value :> string)
+let rotationKey = (value: rotation) => (value :> string)
 
 type gaze = {cone: direction, first: direction, last: direction}
 
@@ -23,7 +22,7 @@ let portalDirection = (point: CompassGeometry.point) =>
     Middle
   } else {
     CompassGeometry.bearingRadians(center, point)->Option.mapOr(Middle, bearing =>
-      asPortal(direction8(bearing))
+      (CompassGeometry.sectorAt(bearing) :> portal)
     )
   }
 

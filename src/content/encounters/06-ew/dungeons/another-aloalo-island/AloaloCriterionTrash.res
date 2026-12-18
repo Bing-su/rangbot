@@ -57,7 +57,7 @@ let rules = (idFor: CriterionActions.idFor, savage) =>
       "monk-hydroshot",
       {abilityId: One(idFor("8C65")), source: "Aloalo Monk"},
       callout("global.knockbackOnYou", ~options={severity: Info}),
-      ~options={condition: Input.isYou},
+      ~condition=Input.isYou,
     ),
     bindAbility({
       id: "wood-golem-interrupt",

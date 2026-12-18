@@ -9,7 +9,7 @@ type effectReference = {targetId: string, sourceId: string, effectId: string}
 type statusObservation = {applicationSequence: float}
 type status = {kind: string, observation: option<statusObservation>}
 type actor = {id: option<string>, matches: option<string> => bool}
-type player = {hasCapability: string => bool}
+type player = ActorView.t
 type world = {
   actor: string => actor,
   player: player,

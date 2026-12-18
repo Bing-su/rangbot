@@ -40,7 +40,8 @@ let timedCast = (id, ability, key, durationMs) =>
 let rules = [
   bindTimelineCue({
     id: "third-rail-bait",
-    on: {kind: TimelineCue, eventId: thirdRailBaits, beforeMs: 2000.0},
+    eventId: thirdRailBaits,
+    beforeMs: 2000.0,
     alert: authoredAlert("global.baitPuddles", ~options=info),
   }),
   bindAbility({
@@ -73,20 +74,10 @@ let rules = [
       phase: nextCar->Map.get(state.phase)->Option.getOr(state.phase),
     },
   }),
-  bindAbility({
-    id: "third-rail-move",
-    eventKind: ActionEffect,
-    match: {abilityId: One("B261")},
-    alert: authoredAlert("global.move"),
-  }),
-  bindMarker({
-    id: "later-tankbusters",
-    eventKind: HeadMarker,
-    match: {markerId: One("0157")},
-    condition: ({event, world, state}: player) =>
-      isTarget({event, world}) && (state.phase == Car3 || state.phase == Car4),
-    response: tankBuster({}),
-  }),
+  onActionEffect("third-rail-move", {abilityId: One("B261")}, callout("global.move")),
+  onHeadMarker("later-tankbusters", One("0157"), tankBuster(), ~condition=(
+    {event, world, state}: player,
+  ) => isTarget({event, world}) && (state.phase == Car3 || state.phase == Car4)),
   timedCast("three-towers", "B250", "threeTowers", 15000.0),
   bindAbility({
     id: "four-towers",

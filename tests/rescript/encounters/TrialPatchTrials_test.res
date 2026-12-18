@@ -426,3 +426,14 @@ check(
     )
   },
 )
+
+["00C5", "0178"]->Array.forEach(id =>
+  check("patch-trials", `calls Zeromus spread marker ${id} only for the player`, () => {
+    let {driver} = enter("zeromus", "490", ())
+    equal(driver.log(100.0, marker(id, ~actor=other, ())).alerts, [])
+    partial(
+      driver.log(200.0, marker(id, ())).alerts,
+      [{"messageKey": "global.spread", "dueMs": 200.0}],
+    )
+  })
+)

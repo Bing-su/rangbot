@@ -11,8 +11,6 @@ let source = "Ketuduke"
 let crystalsMatch: combatantMatch = {npcNameId: One("12607")}
 let bubbleNet: effectMatch = {effectId: Many(["ECC", "E9F"])}
 let hydroBuff: castMatch = {abilityId: Many(["8AB8", "8AB4"]), source}
-type blankSpeech = {messageKey: string, severity: severity}
-external withoutSpeech: blankSpeech => authoredAlert = "%identity"
 
 type axes = {horizontal: array<Fight.crystal>, vertical: array<Fight.crystal>}
 let crystalAxes = (crystals: array<Fight.crystal>): option<axes> => {
@@ -29,7 +27,7 @@ let fettersWarning = (ketuduke: ketuduke, spread) =>
     | (false, true) => "fettersStackSplit"
     | _ => "fettersStackColumn"
     }
-    [withoutSpeech({messageKey: key, severity: Info})]
+    [explicitAlert({messageKey: key, severity: Info})]
   | _ => []
   }
 
@@ -50,7 +48,7 @@ let hydroPosition = (ketuduke: ketuduke, world: Input.world, spread) =>
     let alert = authoredAlert(key, ~options={durationMs: 10000.0, values})
     let extra =
       buff == Bubble
-        ? [withoutSpeech({messageKey: "bubbleAnything", severity: Info})]
+        ? [explicitAlert({messageKey: "bubbleAnything", severity: Info})]
         : fettersWarning(ketuduke, spread)
     [alert]->Array.concat(extra)
   }

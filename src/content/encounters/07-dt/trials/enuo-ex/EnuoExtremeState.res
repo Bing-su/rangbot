@@ -41,4 +41,4 @@ let initialState = () => {
   cones: [],
 }
 
-external stackKey: stack => string = "%identity"
+let stackKey = (value: stack) => (value :> string)

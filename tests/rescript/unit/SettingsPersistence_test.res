@@ -47,7 +47,6 @@ let setup = raw => {
 let load = stored => Codec.decode(stored->Map.get(key))
 let refuseWrite = () =>
   stub("localStorage", {"setItem": () => JsError.throwWithMessage("Storage unavailable")})
-external choice: ContentOptions.optionDefinition => Controller.choiceOption = "%identity"
 let booleanOption = defaultValue => {
   let parsed = ZodSchema.parse(
     ContentOptionSchema.contentSettingsSchema,
@@ -58,7 +57,7 @@ let booleanOption = defaultValue => {
       ],
     },
   )
-  choice(EncounterScenario.at(parsed.options, 0))
+  EncounterScenario.at(parsed.options, 0)
 }
 afterEach(restore)
 
@@ -67,11 +66,11 @@ check("applies the output mode without overwriting either overlay switch", () =>
   controller.savePreferences({
     overlayTimeline: false,
     overlayAlerts: true,
-    alertOutput: "sound",
+    alertOutput: Sound,
   })->ignore
   equal(controller.visibility, {"overlayTimeline": false, "overlayAlerts": false})
   equal(controller.audioEnabled, true)
-  controller.savePreferences({alertOutput: "text"})->ignore
+  controller.savePreferences({alertOutput: Text})->ignore
   equal(controller.visibility, {"overlayTimeline": false, "overlayAlerts": true})
   equal(controller.audioEnabled, false)
   controller.savePreferences({overlayAlerts: false})->ignore
@@ -225,4 +224,25 @@ check("publishes one completed position change and keeps the prior snapshot inta
   unsubscribe()
   controller.selectSurface(Alerts)
   equal(calls.contents, 1)
+})
+
+check("locks writes after a failed reload and recovers after a valid reload", () => {
+  let {controller, stored} = setup(None)
+  let unsupported = "version = 999"
+  stored->Map.set(key, unsupported)
+  controller.load()
+  equal(controller.savePreferences({soundEnabled: false}), false)
+  equal(stored->Map.get(key), Some(unsupported))
+  stored->Map.set(key, encode(Codec.defaults))
+  controller.load()
+  equal(controller.state.settingsFailed, false)
+  equal(controller.savePreferences({soundEnabled: true}), true)
+})
+
+check("restores defaults when a previously loaded settings file was removed", () => {
+  let {controller, stored} = setup(Some(encode({...Codec.defaults, overlayScale: 150})))
+  stored->Map.clear
+  controller.load()
+  equal(controller.state.overlayScale, Codec.defaults.overlayScale)
+  equal(stored->Map.size, 0)
 })

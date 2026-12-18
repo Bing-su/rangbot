@@ -47,7 +47,7 @@ let encounter = define({
   zoneId: Zone("3B8"),
   initialState,
   triggers: [
-    onCast("minduruva-bio", {abilityId: Many(["62A9", "62CA"]), source: minduruva}, tankBuster({})),
+    onCast("minduruva-bio", {abilityId: Many(["62A9", "62CA"]), source: minduruva}, tankBuster()),
     bindAbility({
       id: "count-transmutes",
       eventKind: StartsUsing,
@@ -69,7 +69,7 @@ let encounter = define({
     onCast(
       "sanduruva-isitva",
       {abilityId: Many(["62A9", "62C0"]), source: sanduruva},
-      tankBuster({}),
+      tankBuster(),
     ),
     onActionEffect(
       "manusya-berserk",
@@ -82,7 +82,7 @@ let encounter = define({
       callout("stillClone", ~options={severity: Info}),
     ),
     cinduruva("samsara", One("62B9"), aoe()),
-    cinduruva("cinduruva-isitva", One("62A9"), tankBuster({})),
+    cinduruva("cinduruva-isitva", One("62A9"), tankBuster()),
     cinduruva("delta-thunder-stack", One("62B8"), stack()),
   ],
 })

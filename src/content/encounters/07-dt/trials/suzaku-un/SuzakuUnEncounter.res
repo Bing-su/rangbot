@@ -5,14 +5,8 @@ let encounter = define({
   zoneId: Zone("4F8"),
   triggers: [
     onCast("raidwide", {abilityId: Many(["A7FC", "A807"]), source: "Suzaku"}, aoe()),
-    bindMarker({
-      id: "rekindle",
-      eventKind: HeadMarker,
-      match: {markerId: One("008B")},
-      response: spread(),
-      condition: isTarget,
-    }),
-    onCast("cremate", {abilityId: One("A7FB"), source: "Suzaku"}, tankBuster({})),
+    onHeadMarker("rekindle", One("008B"), spread(), ~condition=isTarget),
+    onCast("cremate", {abilityId: One("A7FB"), source: "Suzaku"}, tankBuster()),
     onCast(
       "phantom-flurry-buster",
       {abilityId: One("A804"), source: "Suzaku"},
@@ -23,12 +17,7 @@ let encounter = define({
       {abilityId: One("A804"), source: "Suzaku"},
       getBehind(),
     ),
-    bindMarker({
-      id: "scathing-net",
-      eventKind: HeadMarker,
-      match: {markerId: One("00A1")},
-      response: stack(),
-    }),
+    onHeadMarker("scathing-net", One("00A1"), stack()),
     onCast(
       "mesmerizing-melody",
       {abilityId: One("A802"), source: "Suzaku"},

@@ -1559,7 +1559,7 @@ cases->Array.forEach(({name, id, run}) =>
           ((language, catalog)) => {
             let render = key => {
               // Require a local key so English fallback cannot hide a missing translation.
-              equal(ContentCatalog.own(catalog.ContentCatalog.messages, key), true)
+              equal(ContentCatalog.own(catalog.ContentCatalogSchema.messages, key), true)
               switch ContentRuntime.translate(
                 i18n,
                 key,

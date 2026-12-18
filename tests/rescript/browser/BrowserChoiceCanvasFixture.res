@@ -1,12 +1,8 @@
 module Browser = BrowserFixture
 module Router = EncounterRouter
 module Model = OverlayModel
-type dimensions = {width: float, height: float}
-type surfaces = {timeline: dimensions, alerts: dimensions}
 type timestamp = {renderAtMs: float}
 external raw: 'value => unknown = "%identity"
-external sizes: surfaces => Model.sizes = "%identity"
-external opacity: SurfacePosition.surfaces<SurfaceOptions.opacity> => Model.opacity = "%identity"
 @new @scope("Intl") external numbers: string => Model.numberFormat = "NumberFormat"
 @send external translateFor: (I18nextRuntime.instance, string) => LocalizedText.t = "getFixedT"
 @val @scope("JSON") external stringify: 'value => string = "stringify"
@@ -82,10 +78,10 @@ let options: Model.options = {
   overlayAlerts: false,
   alertDurationMs: 4000.0,
   scale: 100.0,
-  style: "dark",
-  timelineDensity: "comfortable",
-  surfaceSizes: sizes({timeline: {width, height: 440.0}, alerts: {width: 320.0, height: 440.0}}),
-  surfaceOpacity: opacity(SurfaceOptions.surfaceOpacity.defaults),
+  style: Dark,
+  timelineDensity: Comfortable,
+  surfaceSizes: {timeline: {width, height: 440.0}, alerts: {width: 320.0, height: 440.0}},
+  surfaceOpacity: SurfaceOptions.surfaceOpacity.defaults,
 }
 let frame = Model.create(Some(Router.timelineProjection(state)), [], locale, options).frame
 let canvas = Browser.element("canvas", "Missing canvas")

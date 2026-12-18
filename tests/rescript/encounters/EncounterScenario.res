@@ -3,9 +3,9 @@ module Driver = EncounterDriver
 
 let registration = id =>
   EncounterRegistry.registry
-  ->Array.find(entry => entry.EncounterCompiler.id == id)
+  ->Array.find(entry => entry.EncounterRegistry.id == id)
   ->Option.getOrThrow(~message="Missing encounter registration " ++ id)
-let createDriver = (registration: EncounterCompiler.registration, id, language, options) =>
+let createDriver = (registration: EncounterRegistry.registration, id, language, options) =>
   Driver.create(
     {encounter: EncounterCompiler.unknown(registration.encounter)},
     id,

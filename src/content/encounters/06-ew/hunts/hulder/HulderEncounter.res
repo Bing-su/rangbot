@@ -13,7 +13,7 @@ let encounter = casts(
     ),
     cast("tempestuous-wrath", One("69C3"), callout("followCharge", ~options={severity: Info})),
     cast("rotting-elegy", One("69C4"), callout("global.getUnder")),
-    cast("storm-of-color", One("69C6"), tankBuster({severity: Info})),
+    cast("storm-of-color", One("69C6"), tankBuster(~options={severity: Info}, ())),
     cast("ode-to-lost-love", One("69C5"), aoe()),
   ],
 )

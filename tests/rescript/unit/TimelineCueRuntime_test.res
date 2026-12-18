@@ -12,7 +12,7 @@ let binding = (id, beforeMs, eventId) =>
 let using = (document, bindings) => TimelineRuntime.create(document, Some(bindings), None)
 let scheduling =
   Example.bindings->Array.map(rule =>
-    binding(rule.id, rule.on.beforeMs->Option.getOr(0.0), rule.on.eventId)
+    binding(rule.id, rule.beforeMs->Option.getOr(0.0), rule.eventId)
   )
 let start = () => using(document, scheduling)->hit(0.0, "A000")
 let boundIds = (frame: TimelineState.frame) => frame.cues->Array.map(cue => cue.bindingId)

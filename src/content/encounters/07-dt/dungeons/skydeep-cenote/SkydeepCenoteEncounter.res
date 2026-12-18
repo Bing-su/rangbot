@@ -13,14 +13,6 @@ type stateContext = {state: state}
 type ceremony = {param1: string}
 type ability = {abilityId: string, targetIndex: int}
 type extra = {id: string, x: float}
-type movement = ActorSetPos
-type motionRule = {
-  id: string,
-  eventKind: movement,
-  condition: context<Compass.point> => bool,
-  updateState: context<Compass.point> => state,
-}
-external bindMovement: motionRule => trigger = "%identity"
 
 let featherRay = "Feather Ray"
 let firearms = "Firearms"
@@ -119,13 +111,12 @@ let encounter = define({
   initialState,
   triggers: [
     onCast("immersion", {abilityId: One("8F83"), source: featherRay}, aoe()),
-    bindMarker({
-      id: "nuisance-wave",
-      eventKind: HeadMarker,
-      match: {markerId: One("0202")},
-      condition: isTarget,
-      alert: authoredAlert("lookAwayFromParty", ~options=info),
-    }),
+    onHeadMarker(
+      "nuisance-wave",
+      One("0202"),
+      callout("lookAwayFromParty", ~options=info),
+      ~condition=isTarget,
+    ),
     onActionEffect(
       "blowing-bubbles",
       {abilityId: Many(["8F7C", "9783"]), source: featherRay},
@@ -141,10 +132,10 @@ let encounter = define({
         bubbles: Null.make({west: [], east: []}),
       },
     }),
-    bindMovement({
+    observeActor({
       id: "collect-bubble-cells",
       eventKind: ActorSetPos,
-      condition: ({state}) => Option.isSome(state.bubbles->Null.toOption),
+      condition: ({state}: context<Compass.point>) => Option.isSome(state.bubbles->Null.toOption),
       updateState: addBubble,
     }),
     bindAbility({
@@ -165,7 +156,7 @@ let encounter = define({
         },
     }),
     onCast("dynamic-dominance", {abilityId: One("8E60"), source: firearms}, aoe()),
-    onCast("pummel", {abilityId: One("8E5F"), source: firearms}, tankBuster({})),
+    onCast("pummel", {abilityId: One("8E5F"), source: firearms}, tankBuster()),
     bindAbility({
       id: "mirror-maneuver",
       eventKind: StartsUsing,
@@ -224,20 +215,18 @@ let encounter = define({
       resolve: ({event}: context<ability>) =>
         dict{"direction": event.abilityId == "8F60" ? "NE" : "NW"},
     }),
-    bindAbility({
-      id: "destructive-heat",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8F65"), source: maulskull},
-      condition: ({state}: stateContext) => state.seenShatter,
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("spreadAfter", ~options={...info, durationMs: 7000.0}),
-    }),
-    bindAbility({
-      id: "building-heat",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8F66"), source: maulskull},
-      condition: ({state}: stateContext) => state.seenShatter,
-      alert: authoredAlert("stackAfter", ~options={...info, durationMs: 7000.0}),
-    }),
+    onCast(
+      "destructive-heat",
+      {abilityId: One("8F65"), source: maulskull},
+      callout("spreadAfter", ~options={...info, durationMs: 7000.0}),
+      ~condition=({state}: stateContext) => state.seenShatter,
+      ~suppressMs=1000.0,
+    ),
+    onCast(
+      "building-heat",
+      {abilityId: One("8F66"), source: maulskull},
+      callout("stackAfter", ~options={...info, durationMs: 7000.0}),
+      ~condition=({state}: stateContext) => state.seenShatter,
+    ),
   ],
 })

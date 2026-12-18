@@ -22,7 +22,7 @@ let beginIteration = (frame: transaction, execution: loopExecution, originMs, or
     ~clockId=id,
     ~parentId=execution.scopeId,
     ~events=definition.loopEvents,
-    ~branches=Definition.loopBranches(definition),
+    ~branches=definition.TimelineScopes.branches,
     (),
   )
   owner.phaseSyncs = Some(definition.loopSyncs)

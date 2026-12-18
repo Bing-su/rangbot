@@ -173,6 +173,7 @@ let config = defineConfig({
         // Shared libraries stay eager so encounter preparation can finish before live input starts.
         "codeSplitting": {
           "groups": [
+            {"name": "encounter-assets", "test": ViteContent.dataPattern},
             {"name": "ui", "test": /node_modules[\\/]@floating-ui[\\/]/},
             {"name": "validation", "test": /node_modules[\\/]zod[\\/]/},
           ],

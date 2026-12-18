@@ -148,13 +148,12 @@ let rules =
   ]
   ->Array.concat(aethertithe)
   ->Array.concat([
-    bindAbility({
-      id: "aeroquell",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A025"), source: boss},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("global.healerGroups", ~options={severity: Info}),
-    }),
+    onCast(
+      "aeroquell",
+      {abilityId: One("A025"), source: boss},
+      callout("global.healerGroups", ~options={severity: Info}),
+      ~suppressMs=1000.0,
+    ),
     bindEffect({
       id: "wind-knockback-direction",
       eventKind: GainsEffect,
@@ -171,20 +170,18 @@ let rules =
       postRun: warnWindForce,
     }),
     onCast("divide-and-conquer", {abilityId: One("A017"), source: boss}, spread()),
-    bindAbility({
-      id: "earth-up",
-      eventKind: ActionEffect,
-      match: {abilityId: One("A01A")},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("up", ~options={severity: Info}),
-    }),
-    bindAbility({
-      id: "earth-first-towers",
-      eventKind: ActionEffect,
-      match: {abilityId: One("A028")},
-      delayMs: Fixed(14300.0),
-      alert: authoredAlert("downSoak", ~options={severity: Info}),
-    }),
+    onActionEffect(
+      "earth-up",
+      {abilityId: One("A01A")},
+      callout("up", ~options={severity: Info}),
+      ~suppressMs=1000.0,
+    ),
+    onActionEffect(
+      "earth-first-towers",
+      {abilityId: One("A028")},
+      callout("downSoak", ~options={severity: Info}),
+      ~delayMs=14300.0,
+    ),
     bindAbility({
       id: "earth-pillar",
       eventKind: StartsUsing,
@@ -208,19 +205,12 @@ let rules =
       delayMs: Fixed(500.0),
       postRun: towers,
     }),
-    bindMarker({
-      id: "earth-boulder",
-      eventKind: HeadMarker,
-      match: {markerId: One("022F")},
-      suppressMs: Fixed(1000.0),
-      response: spread(),
-    }),
-    bindAbility({
-      id: "weighty-blow",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A033"), source: boss},
-      alert: authoredAlert("behindRocks", ~options={severity: Info}),
-    }),
+    onHeadMarker("earth-boulder", One("022F"), spread(), ~suppressMs=1000.0),
+    onCast(
+      "weighty-blow",
+      {abilityId: One("A033"), source: boss},
+      callout("behindRocks", ~options={severity: Info}),
+    ),
     Positions.coronationScan,
     Positions.coronationTether,
     bindAbility({
@@ -245,13 +235,12 @@ let rules =
       suppressMs: Fixed(1000.0),
       postRun: announceAuthority,
     }),
-    bindMarker({
-      id: "ice-motion",
-      eventKind: HeadMarker,
-      match: {markerId: One("022A")},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("moveAround", ~options={severity: Info}),
-    }),
+    onHeadMarker(
+      "ice-motion",
+      One("022A"),
+      callout("moveAround", ~options={severity: Info}),
+      ~suppressMs=1000.0,
+    ),
     Positions.iceTether,
     bindMapEffect({
       id: "radical-shift-platforms",
@@ -265,12 +254,11 @@ let rules =
       match: {flags: Many(["08000400", "01000080"]), location: One("0C")},
       postRun: announcePlatform,
     }),
-    bindAbility({
-      id: "tyrannys-grasp",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A055"), source: boss},
-      alert: authoredAlert("backTankTowers", ~options={severity: Info}),
-    }),
+    onCast(
+      "tyrannys-grasp",
+      {abilityId: One("A055"), source: boss},
+      callout("backTankTowers", ~options={severity: Info}),
+    ),
   ])
 
 let encounter = define({

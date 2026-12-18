@@ -196,16 +196,12 @@ let thordanMarkers_postRun = context =>
   | _ => {}
   }
 
-external evaluateSwap: castOutput => response<context, state> = "%identity"
-type severityPatch = {severity: severity}
-@val @scope("Object")
-external patchSeverity: (dict<unit>, authoredAlert, severityPatch) => authoredAlert = "assign"
+let heelSwap = Responses.responses.tankBusterSwap(Some({swapWithoutTarget: true}))
 let heavenlyHeel_postRun = context => {
-  let response = tankBusterSwap(~options={swapWithoutTarget: true}, ())->evaluateSwap
   let alerts =
-    response.evaluate(context).alerts
+    heelSwap.evaluate(context).alerts
     ->Option.flatMap(alerts => alerts->Array.get(0))
-    ->Option.mapOr([], alert => [patchSeverity(Dict.make(), alert, {severity: Alert})])
+    ->Option.mapOr([], alert => [staticAlert({...alert, severity: Alert})])
   Rules.alerts(alerts)
 }
 
@@ -266,14 +262,6 @@ let rules =
       {abilityId: One("63D0"), source: thordan},
       callout("global.lookAway", ~options={durationMs: 5000.0}),
     ),
-    onCast(
-      "swing-right",
-      {abilityId: One("63C0"), source: thordan},
-      castAlert(authoredAlert("swingRight.text")),
-    ),
-    onCast(
-      "swing-left",
-      {abilityId: One("63C1"), source: thordan},
-      castAlert(authoredAlert("swingLeft.text")),
-    ),
+    onCast("swing-right", {abilityId: One("63C0"), source: thordan}, callout("swingRight.text")),
+    onCast("swing-left", {abilityId: One("63C1"), source: thordan}, callout("swingLeft.text")),
   ])

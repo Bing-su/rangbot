@@ -1,14 +1,12 @@
 open EncounterDefinition
 module Data = GolbezExtremeState
 
-type player = {matches: string => bool, isRole: string => bool, isJob: string => bool}
+type player = ActorView.t
 type actor = {id: option<string>}
 type world = {player: player, actor: option<string> => actor}
 type targeted = {event: targetEvent, world: world}
 type marker = {markerId: string, targetId: string}
 type descent = {state: Data.state, event: marker, world: world}
-
-@module("#src/content/Responses.res.js") external tankOrBlueMage: player => bool = "tankOrBlueMage"
 
 let boss = Data.boss
 let cast = castFrom(boss)
@@ -39,7 +37,7 @@ let dragonDescent = ({state, event, world}: descent): decision<Data.state> =>
   | Some(id) if !(state.descentTargets->Array.includes(id)) =>
     let targets = state.descentTargets->Array.concat([id])
     let knockback = event.markerId == "01DA"
-    let onYou = world.player.matches(id)
+    let onYou = world.player.matches(Some(id))
     let alerts = if onYou {
       let key = knockback ? "knockbackOnYou" : "flareOnYou"
       let severity = knockback ? Alarm : Alert
@@ -48,7 +46,7 @@ let dragonDescent = ({state, event, world}: descent): decision<Data.state> =>
       []
     }
     let finished = targets->Array.length == 3
-    if finished && !(targets->Array.some(world.player.matches)) {
+    if finished && !(targets->Array.some(id => world.player.matches(Some(id)))) {
       alerts->Array.push(authoredAlert("getTower", ~options=info))
     }
     {state: {...state, descentTargets: finished ? [] : targets}, alerts}
@@ -58,7 +56,8 @@ let dragonDescent = ({state, event, world}: descent): decision<Data.state> =>
 let openingRules = [
   bindTimelineCue({
     id: "flames-of-eventide",
-    on: {kind: TimelineCue, eventId: Many(flamesOfEventide), suppressMs: 5000.0},
+    eventId: Many(flamesOfEventide),
+    suppressMs: 5000.0,
     alert: tankCleaveCue(),
   }),
   bindCountedEffect({
@@ -66,7 +65,7 @@ let openingRules = [
     eventKind: GainsEffect,
     match: {effectId: One("DF5"), count: One("01")},
     condition: ({event, world}: targeted) =>
-      !world.player.matches(event.targetId) && tankOrBlueMage(world.player),
+      !world.player.matches(Some(event.targetId)) && Responses.tankOrBlueMage(world.player),
     suppressMs: Fixed(10000.0),
     alert: authoredAlert("global.tankSwap"),
   }),
@@ -74,21 +73,19 @@ let openingRules = [
 
 let rules = [
   cast("lingering-spark-bait", One("8468"), callout("baitCircles")),
-  bindAbility({
-    id: "lingering-spark-move",
-    eventKind: StartsUsing,
-    match: {abilityId: One("846A"), source: boss},
-    suppressMs: Fixed(3000.0),
-    response: moveAway(),
-  }),
+  onCast(
+    "lingering-spark-move",
+    {abilityId: One("846A"), source: boss},
+    moveAway(),
+    ~suppressMs=3000.0,
+  ),
   cast("blade", One("86DB"), callout("backThenFront", ~options={durationMs: 4000.0})),
-  bindAbility({
-    id: "blade-followup",
-    eventKind: ActionEffect,
-    match: {abilityId: One("86DB"), source: boss},
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("front", ~options=info),
-  }),
+  onActionEffect(
+    "blade-followup",
+    {abilityId: One("86DB"), source: boss},
+    callout("front", ~options=info),
+    ~suppressMs=5000.0,
+  ),
   bindAbility({
     id: "phases-of-the-shadow",
     eventKind: StartsUsing,
@@ -107,31 +104,28 @@ let rules = [
       alerts: [authoredAlert(next(state.shadow), ~options=info)],
     },
   }),
-  bindAbility({
-    id: "rising-ring",
-    eventKind: ActionEffect,
-    match: {abilityId: One("86ED"), source: boss},
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("spreadOut", ~options=info),
-  }),
+  onActionEffect(
+    "rising-ring",
+    {abilityId: One("86ED"), source: boss},
+    callout("spreadOut", ~options=info),
+    ~suppressMs=5000.0,
+  ),
   cast("binding-cold", One("84B3"), callout("global.bleedAoe", ~options=info)),
   cast("void-meteor", One("84AD"), callout("tankBusters")),
   cast("black-fang", One("8471"), bigAoe()),
-  bindAbility({
-    id: "abyssal-quasar",
-    eventKind: StartsUsing,
-    match: {abilityId: One("84AB"), source: boss},
-    suppressMs: Fixed(3000.0),
-    alert: authoredAlert("partnerStack"),
-  }),
+  onCast(
+    "abyssal-quasar",
+    {abilityId: One("84AB"), source: boss},
+    callout("partnerStack"),
+    ~suppressMs=3000.0,
+  ),
   cast("eventide-triad", One("8480"), callout("rolePositions")),
-  bindAbility({
-    id: "eventide-fall",
-    eventKind: StartsUsing,
-    match: {abilityId: One("8485"), source: boss},
-    suppressMs: Fixed(3000.0),
-    alert: authoredAlert("global.healerGroups"),
-  }),
+  onCast(
+    "eventide-fall",
+    {abilityId: One("8485"), source: boss},
+    callout("global.healerGroups"),
+    ~suppressMs=3000.0,
+  ),
   bindAbility({
     id: "azdajas-shadow",
     eventKind: StartsUsing,

@@ -243,65 +243,74 @@ check("field-hunts", "uses only song evidence from the current Raintriller", () 
   partial(current.alerts, [{"messageKey": "songUnknown", "dueMs": 700.0}])
 })
 
-check(
-  "field-hunts",
-  "retains Ihnuxokiy's two movement deadlines and consumes the stored attack",
-  () => {
-    let boss = actor("이누쇼키", ())
-    let player = actor("Player", ~id="10000001", ())
-    let {frames, current} = runHunt(
-      "dt-hunt-ihnuxokiy",
-      [
-        Replay.raw({
-          "kind": "playerSnapshot",
-          "sequence": 2.0,
-          "elapsedMs": 20.0,
-          "playerId": player.id,
-          "playerName": player.name,
-          "job": 19.0,
-        }),
-        Replay.raw(log(3.0, 100.0, Input.action("9B63", boss, None))),
-        Replay.raw(log(4.0, 200.0, Input.gain("871", boss, player, Some("00"), Some(8.0)))),
-        Replay.raw(log(5.0, 240.0, Input.gain("874", boss, player, Some("00"), Some(12.0)))),
-        Replay.raw(cast(6.0, 300.0, "9B94", boss.name, ())),
-        Replay.raw(Driver.wire(Input.tick(7.0, 400.0))),
-        Replay.raw(Driver.wire(Input.tick(8.0, 2300.0))),
-        Replay.raw(Driver.wire(Input.tick(9.0, 8240.0))),
-      ],
-    )
-    partial(
-      at(frames, 6).SessionFrame.alerts,
-      [
-        {
-          "messageKey": "marchSequence",
-          "durationMs": 7800.0,
-          "dueMs": 400.0,
-          "values": {"first": "forward", "second": "right"},
-        },
-      ],
-    )
-    partial(
-      at(frames, 7).SessionFrame.alerts,
-      [
-        {
-          "messageKey": "smogSequence",
-          "durationMs": 10500.0,
-          "dueMs": 2300.0,
-          "values": {"stock": "in"},
-        },
-      ],
-    )
-    partial(
-      current.alerts,
-      [
-        {
-          "messageKey": "marchSide",
-          "durationMs": 4000.0,
-          "dueMs": 8240.0,
-          "values": {"side": "right"},
-        },
-      ],
-    )
-    equal(current.sharedState, {"stock": Null.null, "side": Null.null})
-  },
+[
+  ("871", "874", 8.0, 12.0, "forward", "right"),
+  ("872", "873", 8.75, 12.25, "backward", "left"),
+]->Array.forEach(((firstId, sideId, firstSeconds, sideSeconds, first, side)) =>
+  check(
+    "field-hunts",
+    `retains Ihnuxokiy's ${first} and ${side} movement deadlines and consumes the stored attack`,
+    () => {
+      let boss = actor("이누쇼키", ())
+      let player = actor("Player", ~id="10000001", ())
+      let {frames, current} = runHunt(
+        "dt-hunt-ihnuxokiy",
+        [
+          Replay.raw({
+            "kind": "playerSnapshot",
+            "sequence": 2.0,
+            "elapsedMs": 20.0,
+            "playerId": player.id,
+            "playerName": player.name,
+            "job": 19.0,
+          }),
+          Replay.raw(log(3.0, 100.0, Input.action("9B63", boss, None))),
+          Replay.raw(
+            log(4.0, 200.0, Input.gain(firstId, boss, player, Some("00"), Some(firstSeconds))),
+          ),
+          Replay.raw(
+            log(5.0, 240.0, Input.gain(sideId, boss, player, Some("00"), Some(sideSeconds))),
+          ),
+          Replay.raw(cast(6.0, 300.0, "9B94", boss.name, ())),
+          Replay.raw(Driver.wire(Input.tick(7.0, 400.0))),
+          Replay.raw(Driver.wire(Input.tick(8.0, 2300.0))),
+          Replay.raw(Driver.wire(Input.tick(9.0, 8240.0))),
+        ],
+      )
+      partial(
+        at(frames, 6).SessionFrame.alerts,
+        [
+          {
+            "messageKey": "marchSequence",
+            "durationMs": 7800.0,
+            "dueMs": 400.0,
+            "values": {"first": first, "second": side},
+          },
+        ],
+      )
+      partial(
+        at(frames, 7).SessionFrame.alerts,
+        [
+          {
+            "messageKey": "smogSequence",
+            "durationMs": 10500.0,
+            "dueMs": 2300.0,
+            "values": {"stock": "in"},
+          },
+        ],
+      )
+      partial(
+        current.alerts,
+        [
+          {
+            "messageKey": "marchSide",
+            "durationMs": 4000.0,
+            "dueMs": 8240.0,
+            "values": {"side": side},
+          },
+        ],
+      )
+      equal(current.sharedState, {"stock": Null.null, "side": Null.null})
+    },
+  )
 )

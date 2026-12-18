@@ -23,15 +23,6 @@ type headContext = {
   query: option<Evidence.outcome>,
 }
 
-external bindPositionTether: positionRule<
-  tetherEvent,
-  tetherMatch,
-  headContext,
-  state,
-  decision<state>,
-  capture,
-> => trigger = "%identity"
-
 let sixHeadSlots = ["E", "NE", "NW", "W", "SE", "SW"]
 let rewindStep = Map.fromArray([("178", 2), ("179", 1), ("17A", 0)])
 let info = {severity: Info}

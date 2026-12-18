@@ -1,4 +1,4 @@
-type schema<'value>
+type schema<'value> = ZodSchema.t<'value>
 type unknown
 type parsed<'value> = {data: option<'value>}
 type callback = RuleTask.postRunContext => unknown
@@ -25,8 +25,7 @@ external callable: unit => schema<callback> = "function"
 external custom: (unknown => bool) => schema<'value> = "custom"
 @module("zod") @scope("z")
 external strictObject: responseShape => schema<response> = "strictObject"
-@module("../engine/session/SessionCodecs.res.js") @scope("sessionSchemas")
-external decisionSchema: schema<RuleTask.decision> = "postRunSchema"
+let decisionSchema = SessionCodecs.postRunSchema
 @send external selection: (schema<RuleTask.decision>, selectionFields) => schema<selection> = "pick"
 @send
 external completion: (schema<RuleTask.decision>, completionFields) => schema<RuleTask.decision> =

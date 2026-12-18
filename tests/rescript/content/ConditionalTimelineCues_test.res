@@ -7,7 +7,9 @@ let state = offerings => {offerings: offerings}
 let cue = (id, eventId, condition, ~beforeMs=?, ~suppressMs=?, message) =>
   Author.bindTimelineCue({
     id,
-    on: {kind: TimelineCue, eventId, ?beforeMs, ?suppressMs},
+    eventId,
+    ?beforeMs,
+    ?suppressMs,
     condition,
     alert: Author.authoredAlert(message),
   })
@@ -63,7 +65,12 @@ let entry = EncounterCompiler.compileEncounter(
 )
 let boss = F.boss("Boss")
 let begin = () => {
-  let run = createDriver(entry, "conditional-cues", None, None)
+  let run = Driver.create(
+    {encounter: EncounterCompiler.unknown(entry.encounter)},
+    "conditional-cues",
+    None,
+    None,
+  )
   run.next(F.zone(1.0, "51F"))->ignore
   let started = run.log(100.0, Input.action("A000", boss, None))
   (run, started)

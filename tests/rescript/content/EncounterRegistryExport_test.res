@@ -1,5 +1,5 @@
 let summerford = "./encounters/00-misc/summerford-test/SummerfordEncounter.res.js"
-let lindwurm = "./encounters/07-dt/raids/r12s/LindwurmEncounter.res.js"
+let lindwurm = "./encounters/07-dt/raids/r12s/R12sEncounter.res.js"
 
 @send external errorMatches: (Vitest.matcher, string) => unit = "toThrow"
 
@@ -10,7 +10,7 @@ Vitest.verify("rejects a discovered function that was not created by defineEncou
   )
 })
 
-let inspectLazy = (entry: EncounterCompiler.registration) =>
+let inspectLazy = (entry: EncounterRegistry.registration) =>
   Vitest.expect(() => entry.encounter)->errorMatches(
     "Encounter trigger IDs must be nonempty and unique",
   )
@@ -31,7 +31,7 @@ Vitest.verify("reads settings translations without binding the encounter trigger
   let encounter = EncounterCompiler.defineEncounter({
     id: "invalid-r12s",
     zoneId: One("52F"),
-    settings: Replay.raw(LindwurmSettings.settings),
+    settings: Replay.raw(R12sSettings.settings),
     triggers: [{id: "", eventKind: "StartsUsing"}],
   })
   let entry = EncounterRegistry.registerEncounter(lindwurm, Replay.raw(encounter))

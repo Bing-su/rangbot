@@ -36,7 +36,7 @@ let renderer = DrawOverlay.createOverlayRenderer(loadIcon)
 let draw = (target, scene, ~surface=?, ~viewport=?, ()) =>
   renderer(
     target,
-    OverlayFixture.preview(scene),
+    scene,
     surface,
     viewport->Option.map(viewport => {
       {DrawOverlay.viewport: Some(viewport), current: () => true}

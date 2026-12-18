@@ -17,22 +17,26 @@ let cleaves = [
 let bindings: array<timelineRule<unit>> = [
   {
     id: "opening-roar-warning",
-    on: {kind: TimelineCue, eventId: One(opening), beforeMs: 3000.0},
+    eventId: One(opening),
+    beforeMs: 3000.0,
     alert: authoredAlert("raidwideSoon", ~options={severity: Alert}),
   },
   {
     id: "pulse-warning",
-    on: {kind: TimelineCue, eventId: One(pulse), beforeMs: 1000.0},
+    eventId: One(pulse),
+    beforeMs: 1000.0,
     alert: authoredAlert("pulseSoon", ~options={severity: Info}),
   },
   {
     id: "hidden-checkpoint-warning",
-    on: {kind: TimelineCue, eventId: One(hidden), beforeMs: 0.0},
+    eventId: One(hidden),
+    beforeMs: 0.0,
     alert: authoredAlert("checkpointDue", ~options={severity: Info}),
   },
   {
     id: "cleave-warning",
-    on: {kind: TimelineCue, eventId: Many(cleaves), beforeMs: 1000.0},
+    eventId: Many(cleaves),
+    beforeMs: 1000.0,
     alert: authoredAlert("cleaveSoon", ~options={severity: Alert}),
   },
 ]

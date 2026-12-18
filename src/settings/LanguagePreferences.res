@@ -25,7 +25,8 @@ type browserLanguages = array<string> => display
 external logLanguageName: log => string = "%identity"
 external localeName: pluginLanguage => string = "%identity"
 
-let displayLanguage: t<display> = enumeration(([Korean, English]: array<display>))
+let displays: array<display> = [Korean, English]
+let displayLanguage = enumeration(displays)
 let interfaceLanguage: t<interfaceLanguage> = enumeration(
   ([System, Korean, English]: array<interfaceLanguage>),
 )

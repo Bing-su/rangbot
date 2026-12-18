@@ -18,9 +18,6 @@ type input = {
   zoneId?: string,
 }
 external raw: 'value => unknown = "%identity"
-external published: array<SessionFrame.alert> => array<AlertPresentation.alert> = "%identity"
-external changes: array<SessionFrame.alertChange> => array<AlertPresentation.change> = "%identity"
-@get external duration: AlertPresentation.alert => option<float> = "durationMs"
 
 let sourceId = "summerford-demo"
 let registration = () =>
@@ -55,17 +52,14 @@ let create = scene => {
       }
     }
     let next = Router.router.step(state.contents, raw(input)).state
-    let presented = AlertPresentation.presentAlerts(
-      visible.contents,
-      next.session.alertChanges->changes,
-    )
-    let emitted = next.session.alerts->published
+    let presented = AlertPresentation.presentAlerts(visible.contents, next.session.alertChanges)
+    let emitted = next.session.alerts
     state := next
     visible :=
       presented.visible
       ->Array.concat(emitted->Array.filter(AlertPresentation.canDisplay))
       ->Array.filter(alert =>
-        elapsedMs < AlertPresentation.dueMs(alert) +. duration(alert)->Option.getOr(4000.0)
+        elapsedMs < AlertPresentation.dueMs(alert) +. alert.durationMs->Option.getOr(4000.0)
       )
     emitted->Array.concat(presented.announce)
   }

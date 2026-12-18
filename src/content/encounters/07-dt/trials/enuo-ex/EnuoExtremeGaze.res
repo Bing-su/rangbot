@@ -7,7 +7,7 @@ type tether = {sourceId: string}
 type orbContext = {state: Data.state, event: tether, world: Data.world, context: Data.configured}
 
 let info = {severity: Info}
-external portalDirection: Geometry.portal => Geometry.direction = "%identity"
+let portalDirection = (value: Geometry.portal) => (value :> Geometry.direction)
 
 let orbAlert = (start, darkOrbs, strategy) => {
   if strategy == "tank" {

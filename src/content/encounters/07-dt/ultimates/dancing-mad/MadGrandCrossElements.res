@@ -147,7 +147,7 @@ let rules = [
     condition: inP4,
     updateState: grandCrossChaosElements_updateState,
   }),
-  Rules.instanceEffect({
+  Instanced.effectDecision({
     id: "grand-cross-element-preparation",
     eventKind: GainsEffect,
     match: {effectId: One("15A7")},
@@ -165,7 +165,7 @@ let rules = [
     condition: inP4,
     postRun: late(true),
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "grand-cross-long-debuffs",
     eventKind: GainsEffect,
     match: {effectId: One("15AB")},
@@ -175,7 +175,7 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: late(false),
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "grand-cross-fake-stray-spray",
     eventKind: GainsEffect,
     match: {effectId: One("15AC")},
@@ -192,7 +192,7 @@ let rules = [
     condition: grandCrossChargeOpens_condition,
     updateState: grandCrossChargeOpens_updateState,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "grand-cross-mana-charge",
     eventKind: GainsEffect,
     match: {effectId: Many(["5CC", "5CD"])},

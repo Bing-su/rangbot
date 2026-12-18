@@ -120,10 +120,5 @@ let rules = [
     match: {source: kefka, abilityId: One("C487")},
     postRun: wingsOfDestructionTrines_postRun,
   }),
-  bindAbility({
-    id: "aero-iii-assault",
-    eventKind: StartsUsing,
-    match: {source: kefka, abilityId: One("C3F7")},
-    alert: authoredAlert("global.getUnder"),
-  }),
+  onCast("aero-iii-assault", {source: kefka, abilityId: One("C3F7")}, callout("global.getUnder")),
 ]

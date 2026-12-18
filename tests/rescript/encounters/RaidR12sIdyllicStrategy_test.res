@@ -1,7 +1,7 @@
 open EncounterTimelineScenario
-open LindwurmIdyllicModel
+open R12sIdyllicModel
 
-let plans = LindwurmIdyllicStrategy.idyllicTetherPlan
+let plans = R12sIdyllicStrategy.idyllicTetherPlan
 let directions = CompassGeometry.directions8
 
 ["dn", "em", "caro", "nukemaru"]->Array.forEach(strategy =>
@@ -31,8 +31,7 @@ let directions = CompassGeometry.directions8
           equal(
             assignments
             ->Array.filter(
-              plan =>
-                plan->Option.mapOr(false, plan => plan.values.group == LindwurmIdyllicStrategy.E),
+              plan => plan->Option.mapOr(false, plan => plan.values.group == R12sIdyllicStrategy.E),
             )
             ->Array.length,
             4,
@@ -65,7 +64,7 @@ let directions = CompassGeometry.directions8
       partial(
         plans(strategy, clone, first)
         ->Option.getOrThrow
-        ->(plan => plan.LindwurmIdyllicStrategy.values),
+        ->(plan => plan.R12sIdyllicStrategy.values),
         {
           "desired": desired,
           "group": group,

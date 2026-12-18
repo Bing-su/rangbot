@@ -174,14 +174,13 @@ let encounter = HuntCasts.encounter(
       One("96F2"),
       callout("dash", ~options={severity: Info, durationMs: 15000.0}),
     ),
-    bindAbility({
-      id: "sandburst",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["994D", "994E"]), source: "Sand Sphere"},
-      delayMs: Computed(({event}: context<cast>) => event.abilityId == "994E" ? 0.0 : 2000.0),
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("avoidSpheres", ~options={severity: Info, durationMs: 5000.0}),
-    }),
+    onCast(
+      "sandburst",
+      {abilityId: Many(["994D", "994E"]), source: "Sand Sphere"},
+      callout("avoidSpheres", ~options={severity: Info, durationMs: 5000.0}),
+      ~delayMs=Computed(({event}: context<cast>) => event.abilityId == "994E" ? 0.0 : 2000.0),
+      ~suppressMs=1000.0,
+    ),
     bindCastExtra({
       id: "summoning-sands",
       eventKind: StartsUsingExtra,

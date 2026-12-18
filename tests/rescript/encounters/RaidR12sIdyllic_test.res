@@ -1,7 +1,7 @@
 open EncounterTimelineScenario
 open LindwurmIdyllicFixture
-module Idyllic = LindwurmIdyllicModel
-module Replication = LindwurmReplicationModel
+module Idyllic = R12sIdyllicModel
+module Replication = R12sReplicationModel
 @get external observedPlan: unknown => Null.t<array<unknown>> = "plan"
 let registration = registration("dt-raid-r12s")
 let boss: Input.actor = {id: "40000001", name: "Lindwurm"}

@@ -36,4 +36,4 @@ let initialState = () => {
   seenHalfCircuit: false,
 }
 
-external asSword: cast => Board.optionalPosition = "%identity"
+let asSword = (value: cast) => (value :> Board.optionalPosition)

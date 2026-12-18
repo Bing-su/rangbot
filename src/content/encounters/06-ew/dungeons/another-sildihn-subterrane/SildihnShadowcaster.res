@@ -100,13 +100,6 @@ let arcaneFont_updateState = ({state}: context) => {
 type brandMatch = {effectId: abilities, target: string, count: abilities}
 external bindBrand: logRule<effectEvent, brandMatch, context, state, 'result> => trigger =
   "%identity"
-external effectDecision: logRule<
-  effectEvent,
-  effectMatch,
-  context,
-  state,
-  option<decision<state>>,
-> => trigger = "%identity"
 let brandMatch: brandMatch = {effectId: One("95D"), target: infernBrand, count: Many(lineCounts)}
 
 let infernBrandColor_rule = bindBrand({
@@ -277,29 +270,27 @@ let rules = (idFor: CriterionActions.idFor) => [
     condition: Input.isYou,
     updateState: personalCrypticFlame_updateState,
   }),
-  effectDecision({
+  bindEffectDecision({
     id: "banishment",
     eventKind: GainsEffect,
     match: {effectId: One("B9A")},
     condition: Input.isYou,
     postRun: banishment_postRun,
   }),
-  bindEffect({
-    id: "banishment-first-ward",
-    eventKind: LosesEffect,
-    match: {effectId: One("CCC")},
-    condition: Input.isYou,
-    delayMs: Fixed(750.0),
-    alert: authoredAlert("baitFirstWard", ~options={severity: Info}),
-  }),
-  bindEffect({
-    id: "banishment-second-ward",
-    eventKind: LosesEffect,
-    match: {effectId: One("CCD")},
-    condition: Input.isYou,
-    delayMs: Fixed(2000.0),
-    alert: authoredAlert("baitSecondWard", ~options={severity: Info}),
-  }),
+  onLosesEffect(
+    "banishment-first-ward",
+    {effectId: One("CCC")},
+    callout("baitFirstWard", ~options={severity: Info}),
+    ~condition=Input.isYou,
+    ~delayMs=750.0,
+  ),
+  onLosesEffect(
+    "banishment-second-ward",
+    {effectId: One("CCD")},
+    callout("baitSecondWard", ~options={severity: Info}),
+    ~condition=Input.isYou,
+    ~delayMs=2000.0,
+  ),
   bindEffect({
     id: "fifth-brand-start",
     eventKind: GainsEffect,
@@ -309,13 +300,12 @@ let rules = (idFor: CriterionActions.idFor) => [
     delayMs: Fixed(100.0),
     postRun: fifthBrandStart_postRun,
   }),
-  bindEffect({
-    id: "fifth-brand-first-cut",
-    eventKind: GainsEffect,
-    match: {effectId: One("CC8")},
-    condition: fifthBrandFirstCut_condition,
-    alert: authoredAlert("firstCut"),
-  }),
+  onGainsEffect(
+    "fifth-brand-first-cut",
+    {effectId: One("CC8")},
+    callout("firstCut"),
+    ~condition=fifthBrandFirstCut_condition,
+  ),
   bindAbility({
     id: "fifth-brand-wave",
     eventKind: ActionEffect,
@@ -324,7 +314,7 @@ let rules = (idFor: CriterionActions.idFor) => [
     suppressMs: Fixed(1000.0),
     updateState: fifthBrandWave_updateState,
   }),
-  effectDecision({
+  bindEffectDecision({
     id: "fifth-brand-cut-after-bait",
     eventKind: GainsEffect,
     match: {effectId: One("B7D")},

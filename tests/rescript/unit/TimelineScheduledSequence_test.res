@@ -5,8 +5,7 @@ external recording: TimelineRecordingCodec.input = "default"
 @module("$project/tests/fixtures/timeline-contract/scheduled-sequence.kdl?raw")
 external source: string = "default"
 
-let firstPhase = document =>
-  document->TimelinePlan.scopeDocument->TimelineScopes.phases->Array.get(0)->Option.getOrThrow
+let firstPhase = document => document.TimelinePlan.phases->Array.get(0)->Option.getOrThrow
 
 Vitest.verify("expands scheduled sequences without an observation-dependent clock", () => {
   let document = read(source)

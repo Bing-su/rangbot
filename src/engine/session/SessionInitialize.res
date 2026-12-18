@@ -1,46 +1,25 @@
 module Frame = SessionFrame
 module Task = RuleTask
 
-type schema<'value>
-type contextInput = ReplayRecording.context
-type checkedContext = {logLanguage: string, options: dict<string>}
+type contextInput = ReplayTypes.context
 type triggerContext = {logLanguage: string, options: ContentOptions.active}
 type contexts = {context: contextInput, triggerContext: Task.triggerContext}
 type cueSelector = {eventId: string, kind: string}
 type cueFields = {beforeMs: float, id: string, on: cueSelector}
-type ruleTemplate = {
-  display?: bool,
-  countdownMs?: float,
-  durationMs?: float,
-  icon?: Task.icon,
-  severity?: Task.severity,
-  sound?: Task.sound,
-  speechKey?: string,
-}
+type ruleTemplate = Frame.ruleTemplate
 type alertFields = {dueMs: float, instruction: option<Task.instruction>, messageKey: string}
-type chatMatcher = {eventKind: string, match: dict<unknown>}
-
-@module("./SessionCodecs.res.js") @scope("sessionSchemas")
-external encounterSchema: schema<Frame.encounter> = "encounterSchema"
-@module("./SessionCodecs.res.js") @scope("sessionSchemas")
-external contextSchema: schema<checkedContext> = "contextSchema"
-@module("./RuleMatcher.res.js") @scope("encounterLogRule")
-external subscriptions: Task.matcher => array<TimelineSubscription.chatRule> = "chatSubscriptions"
+let subscriptions = RuleMatcher.chatSubscriptions
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @val @scope("Object")
 external finishAlert: (alertFields, dict<unknown>) => Frame.alert = "assign"
 @val @scope("JSON") external json: 'data => string = "stringify"
-@send external parse: (schema<'value>, 'input) => 'value = "parse"
 external triggerContext: triggerContext => Task.triggerContext = "%identity"
-external sessionContext: checkedContext => contextInput = "%identity"
-external structuredFrame: TimelineState.frame => SessionTimelineCues.frame = "%identity"
-external timelineDocument: TimelinePlan.timeline => TimelineScopes.document = "%identity"
-external matcherFields: Task.matcher => chatMatcher = "%identity"
+
 external cueInput: cueFields => unknown = "%identity"
 external property: 'value => unknown = "%identity"
 
 let contexts = (input, encounter: Frame.encounter): contexts => {
-  let context = parse(contextSchema, input)
+  let context = ZodSchema.parse(SessionCodecs.contextSchema, input)
   let options = freeze(context.options)
   let trigger = triggerContext(
     freeze({
@@ -52,7 +31,10 @@ let contexts = (input, encounter: Frame.encounter): contexts => {
       ),
     }),
   )
-  {context: freeze(sessionContext({...context, options})), triggerContext: trigger}
+  {
+    context: freeze(({logLanguage: context.logLanguage, options}: contextInput)),
+    triggerContext: trigger,
+  }
 }
 
 let cancellationFor = (rule: Task.definition) => rule.task->Option.flatMap(task => task.cancelOn)
@@ -68,7 +50,7 @@ let chat = (encounter: Frame.encounter, externalRules) =>
     ),
   )
 
-let structured = (encounter: Frame.encounter): option<SessionStructuredTimeline.state> => {
+let structured = (encounter: Frame.encounter): option<Frame.structured> => {
   let rules = encounter.encounterLogRules
   if (
     encounter.initialState->Option.isNone &&
@@ -93,8 +75,7 @@ let structured = (encounter: Frame.encounter): option<SessionStructuredTimeline.
         "Unsupported structured timeline inputs: " ++ json(profile.diagnostics),
       )
     }
-    let phases =
-      timelineDocument(document)->TimelineScopes.phases->Array.map(phase => phase.id)->Set.fromArray
+    let phases = document.TimelinePlan.phases->Array.map(phase => phase.id)->Set.fromArray
     rules->Array.forEach(rule => {
       let unknown =
         rule.phases->Option.mapOr(false, declared =>
@@ -115,7 +96,7 @@ let structured = (encounter: Frame.encounter): option<SessionStructuredTimeline.
       signalKinds: profile.signalKinds,
       abilityExecutionFilter: profile.abilityExecutionFilter,
       chatRules: chat(encounter, profile.chatRules),
-      frame: TimelineRuntime.create(document, Some(bindings), None)->structuredFrame,
+      frame: TimelineRuntime.create(document, Some(bindings), None),
       waits: [],
       cueLastAt: None,
     })
@@ -144,7 +125,7 @@ let cancellationTriggers = (encounter: Frame.encounter) => {
 }
 
 let executionAbilityIds = (encounter: Frame.encounter) => {
-  let resets = encounter.resetOn->Array.filter(rule => rule.combatTransition->Option.isNone)
+  let resets = encounter.resetOn->Array.filterMap(Frame.logReset)
   let rules = encounter.encounterLogRules->Array.flatMap(rule =>
     switch cancellationMatcher(rule) {
     | Some(cancellation) => [rule.on, cancellation]
@@ -154,7 +135,6 @@ let executionAbilityIds = (encounter: Frame.encounter) => {
   let matchers =
     resets
     ->Array.concat(rules)
-    ->Array.map(matcherFields)
     ->Array.filter(matcher => matcher.eventKind == "ActionExecution")
   let abilities = Set.make()
   let restricted = matchers->Array.every(matcher => {
@@ -173,7 +153,7 @@ let executionAbilityIds = (encounter: Frame.encounter) => {
 
 let defaultContext: contextInput = {logLanguage: "unknown"}
 let create = (input, inputContext): Frame.t => {
-  let encounter = parse(encounterSchema, input)
+  let encounter = ZodSchema.parse(SessionCodecs.sessionSchemas.encounterSchema, input)
   let structured = structured(encounter)
   let prepared = contexts(inputContext->Option.getOr(defaultContext), encounter)
   {
@@ -228,13 +208,17 @@ let checkDeadline = (dueMs, delay, failure) =>
     }
   })
 
-let createAlert = (dueMs, messageKey, template: ruleTemplate, instruction) => {
+let checkAlertDeadlines = (dueMs, template: ruleTemplate) => {
   checkDeadline(dueMs, template.durationMs, "Alert expiration is outside the safe integer range")
   checkDeadline(
     dueMs,
     template.countdownMs,
     "Alert countdown deadline is outside the safe integer range",
   )
+}
+
+let createAlert = (dueMs, messageKey, template: ruleTemplate, instruction) => {
+  checkAlertDeadlines(dueMs, template)
   let fields = Dict.make()
   let set = (name, value) => value->Option.forEach(value => fields->Dict.set(name, value))
 

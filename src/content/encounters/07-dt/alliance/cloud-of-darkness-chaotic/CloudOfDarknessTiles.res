@@ -42,7 +42,7 @@ type markerTarget = {target: string}
 external bindMarkerTarget: decisionRule<markerEvent, markerTarget, 'context, 'state> => trigger =
   "%identity"
 
-external evidenceView: evidenceWorld => Evidence.world = "%identity"
+let evidenceView = (value: evidenceWorld) => (value :> Evidence.world)
 
 let boss = Data.boss
 let info = Data.info
@@ -146,12 +146,11 @@ let rules = [
     suppressMs: Fixed(1000.0),
     alert: authoredAlert("killAdds", ~options=info),
   }),
-  bindAbility({
-    id: "particle-concentration",
-    eventKind: ActionEffect,
-    match: {abilityId: One("9E18"), source: boss},
-    alert: authoredAlert("global.getTowers", ~options={...info, durationMs: 6000.0}),
-  }),
+  onActionEffect(
+    "particle-concentration",
+    {abilityId: One("9E18"), source: boss},
+    callout("global.getTowers", ~options={...info, durationMs: 6000.0}),
+  ),
   bindAbility({
     id: "ghastly-gloom",
     eventKind: StartsUsing,
@@ -160,20 +159,18 @@ let rules = [
       alerts: [authoredAlert(event.abilityId == "9E09" ? "corners" : "global.getUnder")],
     },
   }),
-  bindAbility({
-    id: "shadow-flood",
-    eventKind: StartsUsing,
-    match: {abilityId: One("9E37"), source: shadow},
-    condition: (context: tileCast) =>
+  onCast(
+    "shadow-flood",
+    {abilityId: One("9E37"), source: shadow},
+    callout("interruptShadow"),
+    ~condition=(context: tileCast) =>
       sameOuterSide(context) && context.world.player.hasCapability("silence"),
-    alert: authoredAlert("interruptShadow"),
-  }),
-  bindAbility({
-    id: "chaos-condensed-particle-beam",
-    eventKind: StartsUsing,
-    match: {abilityId: One("9E0D"), source: boss},
-    alert: authoredAlert("global.stackMarker"),
-  }),
+  ),
+  onCast(
+    "chaos-condensed-particle-beam",
+    {abilityId: One("9E0D"), source: boss},
+    callout("global.stackMarker"),
+  ),
   onCast("diffusive-force-particle-beam", {abilityId: One("9E10"), source: boss}, spread()),
   bindAbility({
     id: "active-pivot-particle-beam",
@@ -188,18 +185,13 @@ let rules = [
   onGainsEffect(
     "curse-of-darkness-laser",
     {effectId: One("953")},
+    callout("faceLaserOut"),
     ~condition=isEffectTarget,
-    ~delayMs=Computed(effectLeadTime(3000.0, _)),
-    authoredAlert("faceLaserOut"),
+    ~delayMs=beforeExpiry(3000.0),
   ),
-  bindAbility({
-    id: "excruciate",
-    eventKind: StartsUsing,
-    match: {abilityId: One("9E36"), source: shadow},
-    condition: (context: tileCast) =>
-      context.world.player.matches(context.event.targetId) || sameOuterSide(context),
-    response: tankCleave(),
-  }),
+  onCast("excruciate", {abilityId: One("9E36"), source: shadow}, tankCleave(), ~condition=(
+    context: tileCast,
+  ) => context.world.player.matches(context.event.targetId) || sameOuterSide(context)),
   bindAbility({
     id: "phaser",
     eventKind: StartsUsing,
@@ -210,20 +202,18 @@ let rules = [
       {alerts: [authoredAlert(key, ~options=info)]}
     },
   }),
-  bindMarker({
-    id: "evil-seed",
-    eventKind: HeadMarker,
-    match: {markerId: One("0227")},
-    condition: isTarget,
-    alert: authoredAlert("placeBramble", ~options=info),
-  }),
-  bindEffect({
-    id: "thorny-vine",
-    eventKind: GainsEffect,
-    match: {effectId: One("1BD")},
-    condition: isTarget,
-    alert: authoredAlert("breakChains", ~options=info),
-  }),
+  onHeadMarker(
+    "evil-seed",
+    One("0227"),
+    callout("placeBramble", ~options=info),
+    ~condition=isTarget,
+  ),
+  onGainsEffect(
+    "thorny-vine",
+    {effectId: One("1BD")},
+    callout("breakChains", ~options=info),
+    ~condition=isTarget,
+  ),
   bindMarkerTarget({
     id: "third-art-telegraph",
     eventKind: HeadMarker,
@@ -282,20 +272,13 @@ let rules = [
     },
     alert: authoredAlert("playerSwaps", ~options=info),
   }),
-  bindAbility({
-    id: "looming-chaos-enmity",
-    eventKind: ActionEffect,
-    match: {abilityId: One("A2CB"), source: boss},
-    condition: ({world}: tileCast) => world.player.isRole("tank"),
-    delayMs: Fixed(3000.0),
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("provokeBoss"),
-  }),
-  bindMarker({
-    id: "feint-particle-beam",
-    eventKind: HeadMarker,
-    match: {markerId: One("00C5")},
-    condition: isTarget,
-    alert: authoredAlert("chasingAoeOnYou"),
-  }),
+  onActionEffect(
+    "looming-chaos-enmity",
+    {abilityId: One("A2CB"), source: boss},
+    callout("provokeBoss"),
+    ~condition=({world}: tileCast) => world.player.isRole("tank"),
+    ~delayMs=3000.0,
+    ~suppressMs=1000.0,
+  ),
+  onHeadMarker("feint-particle-beam", One("00C5"), callout("chasingAoeOnYou"), ~condition=isTarget),
 ]

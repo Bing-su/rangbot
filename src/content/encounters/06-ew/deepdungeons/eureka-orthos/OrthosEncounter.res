@@ -42,7 +42,7 @@ let encounter = define({
       "meracydian-berserk",
       {abilityId: One("7FCB"), source: clone},
       callout("interruptClone"),
-      ~options={condition: DeepDungeonRules.hasSilence},
+      ~condition=DeepDungeonRules.hasSilence,
     ),
     onCast("allagan-meteor", {abilityId: One("7FCE"), source: clone}, callout("global.getOut")),
   ],

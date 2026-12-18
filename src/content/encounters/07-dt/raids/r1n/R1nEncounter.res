@@ -13,9 +13,9 @@ let encounter = casts(
   ~id="dt-raid-r1n",
   ~zoneId="4C9",
   [
-    BlackCatMouser.rule,
-    cast("paw-left-right", One("9309"), leftThenRight({durationMs: 9500.0})),
-    cast("paw-right-left", One("930C"), rightThenLeft({durationMs: 9500.0})),
+    R1nMouser.rule,
+    cast("paw-left-right", One("9309"), leftThenRight(~options={durationMs: 9500.0}, ())),
+    cast("paw-right-left", One("930C"), rightThenLeft(~options={durationMs: 9500.0}, ())),
     bindCastExtra({
       id: "crossing",
       eventKind: StartsUsingExtra,
@@ -35,7 +35,7 @@ let encounter = casts(
       alert: authoredAlert("uncrackedTile", ~options={severity: Info}),
     }),
     cast("bloody-scratch", One("9340"), aoe(~options={severity: Info}, ())),
-    cast("biscuit-maker", One("934A"), tankBuster({})),
+    cast("biscuit-maker", One("934A"), tankBuster()),
     cast("stack", Many(["933C", "9319"]), stack()),
     leap("leaping-west-west-east", "931F", "leapingWestWestEast"),
     leap("leaping-west-east-west", "9320", "leapingWestEastWest"),

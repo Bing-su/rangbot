@@ -29,7 +29,7 @@ let rememberCenter = ({nowMs, state}: stateTime): state =>
 let rememberEdge = (_): state => {embrace: Null.make(Edge({}))}
 let initialState = (): state => {embrace: Null.null}
 
-let elimination = (context: targetContext) => {
+let elimination = context => {
   let target = classifyTarget(context)
   let alert = if target.relation == Self {
     authoredAlert("tankLaserOnYou")
@@ -68,14 +68,14 @@ let encounter = define({
       "certain-solitude",
       {abilityId: One("6EBD"), source: grebuloff},
       callout("global.doritoStack"),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     grebuloffCast("blighted-water", One("6542"), stack()),
     onCast(
       "befoulment",
       {abilityId: One("6544"), source: grebuloff},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     bindEffect({
       id: "necrosis",
@@ -85,13 +85,13 @@ let encounter = define({
       alert: authoredAlert("global.esunaPlayer", ~options=info),
       resolve: cleanseTarget,
     }),
-    grebuloffCast("pox-flail", One("6540"), tankBuster({})),
+    grebuloffCast("pox-flail", One("6540"), tankBuster()),
     peacekeeperCast("decimation", One("6550"), aoe()),
     onCast(
       "peacekeeper-spread",
       {abilityId: Many(["6EC7", "6548"]), source: peacekeeper},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     peacekeeperCast("order-to-fire", One("6EBF"), callout("betweenBits", ~options=info)),
     peacekeeperCast("eclipsing-exhaust", One("654B"), knockback()),
@@ -108,7 +108,7 @@ let encounter = define({
       updateState: _ => initialState(),
     }),
     ralaCast("warm-glow", One("655E"), aoe()),
-    ralaCast("pity", One("655D"), tankBuster({})),
+    ralaCast("pity", One("655D"), tankBuster()),
     ralaCast("benevolence", One("655A"), stack()),
     CastActionGroup.bind({
       id: "center-embrace-evidence",
@@ -141,12 +141,7 @@ let encounter = define({
       match: {abilityId: Many(["6557", "6558"]), source: rala},
       postRun: lovingEmbrace,
     }),
-    onCast(
-      "still-embrace",
-      {abilityId: One("655C"), source: rala},
-      spread(),
-      ~options={condition: isTarget},
-    ),
+    onCast("still-embrace", {abilityId: One("655C"), source: rala}, spread(), ~condition=isTarget),
     bindEffect({
       id: "doom",
       eventKind: GainsEffect,

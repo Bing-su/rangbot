@@ -5,16 +5,13 @@ type context = WrapText.context
 
 @get external font: context => string = "font"
 @set external selectFont: (context, string) => unit = "font"
-@get external density: layoutFrame => string = "timelineDensity"
-@get external choiceOptions: OverlayRows.item => Choice.options = "options"
-@get external choiceId: OverlayRows.item => string = "id"
 @val @scope("Math") external ceil: float => float = "ceil"
 @val @scope("Math") external maximum: (float, float) => float = "max"
 
 type groups = Map.t<string, Choice.choice>
 type geometry = {
   language: option<string>,
-  decimals: string,
+  decimals: TimelinePreferences.decimals,
   timeline: array<OverlayRows.item>,
   hasIcons: bool,
   metrics: Choice.metrics,
@@ -32,7 +29,7 @@ let choiceCache = createCache()
 let eventLabelStart = (entry: OverlayRows.row, hasIcons) =>
   12.0 +. (hasIcons ? 23.0 : 0.0) +. (Option.isNone(entry.group) ? 0.0 : 8.0)
 
-let eventFontSize = frame => density(frame) == "compact" ? 13 : 14
+let eventFontSize = frame => frame.OverlayFrame.timelineDensity == Compact ? 13 : 14
 
 let hasCountdown = (entry: OverlayRows.row) =>
   Option.isSome(entry.remainingMs) || entry.remaining != ""
@@ -116,12 +113,11 @@ let measureChoiceText = (context, frame, width, hasIcons, stride): measurement =
 }
 
 let measureChoices = (context, frame, width, hasIcons) => {
-  let stride = density(frame) == "compact" ? 24.0 : 28.0
-  let language = OverlayCountdown.language(frame)
-  let decimals =
-    frame->OverlayCountdown.options->Option.getOr(OverlayCountdown.timelineOptions.defaults)
+  let stride = frame.OverlayFrame.timelineDensity == Compact ? 24.0 : 28.0
+  let language = frame.OverlayFrame.language
+  let decimals = frame.OverlayFrame.timelineOptions->Option.getOr(TimelinePreferences.defaults)
   let decimals = decimals.decimals
-  let timeline = TimelineOrder.timeline(frame)
+  let timeline = frame.OverlayFrame.timeline
   let previous = choiceCache->lookup(context)
   let sameMeasurements =
     previous->Option.filter(previous =>
@@ -140,11 +136,12 @@ let measureChoices = (context, frame, width, hasIcons) => {
     }
     let groups =
       timeline
-      ->Array.filter(OverlayRows.isChoice)
-      ->Array.map(item => (
-        choiceId(item),
-        Choice.prepareTimelineChoice(choiceOptions(item), metrics),
-      ))
+      ->Array.filterMap(item =>
+        switch item {
+        | OverlayRows.Entry(_) => None
+        | Choice({id, options}) => Some((id, Choice.prepareTimelineChoice(options, metrics)))
+        }
+      )
       ->Map.fromArray
     let firstActionsHeight =
       groups

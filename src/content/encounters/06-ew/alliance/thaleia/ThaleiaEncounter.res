@@ -10,15 +10,13 @@ type state = {
 type stateContext = {state: state}
 type ability = {abilityId: string}
 type formContext = {state: state, event: ability}
-type player = {matches: string => bool, isRole: string => bool, isJob: string => bool}
+type player = ActorView.t
 type world = {player: player}
 type markerContext = {state: state, event: targetEvent, world: world}
 type namedMarker = {targetId: string, target: string}
 type namedContext = {event: namedMarker, world: world}
 type codeMarker = {markerId: string}
 type codeContext = {event: codeMarker}
-
-@module("#src/content/Responses.res.js") external tankOrBlueMage: player => bool = "tankOrBlueMage"
 
 let thaliak = "Thaliak"
 let thaliakCast = castFrom(thaliak)
@@ -54,13 +52,12 @@ let knockbackCues = [
 ]
 
 let bankCast = (id, abilityId, direction, delayMs) =>
-  bindAbility({
+  onCast(
     id,
-    eventKind: StartsUsing,
-    match: {abilityId: One(abilityId), source: thaliak},
-    delayMs: Fixed(delayMs),
-    alert: authoredAlert(direction),
-  })
+    {abilityId: One(abilityId), source: thaliak},
+    callout(direction),
+    ~delayMs=Fixed(delayMs),
+  )
 
 let rememberBuster = ({state, event}: markerContext) => {
   let targets = state.busterTargets
@@ -73,9 +70,9 @@ let guideBusters = ({state, world}: markerContext): decision<state> =>
   if state.busterTargets->Array.length == 0 {
     {}
   } else {
-    let targeted = state.busterTargets->Array.some(world.player.matches)
+    let targeted = state.busterTargets->Array.some(id => world.player.matches(Some(id)))
     let alert = if targeted {
-      let severity = tankOrBlueMage(world.player) ? Alert : Alarm
+      let severity = Responses.tankOrBlueMage(world.player) ? Alert : Alarm
       authoredAlert("global.tankCleaveOnYou", ~options={severity: severity})
     } else {
       authoredAlert("tankCleaves", ~options=info)
@@ -121,7 +118,9 @@ let encounter = define({
   triggers: [
     bindTimelineCue({
       id: "rheognosis-knockback",
-      on: {kind: TimelineCue, eventId: Many(knockbackCues), beforeMs: 5000.0, suppressMs: 5000.0},
+      eventId: Many(knockbackCues),
+      beforeMs: 5000.0,
+      suppressMs: 5000.0,
       alert: authoredAlert("global.knockback"),
     }),
     thaliakCast("katarraktes", One("88D1"), callout("global.bleedAoe", ~options=info)),
@@ -130,12 +129,7 @@ let encounter = define({
     bankCast("right-bank", "88D3", "global.goLeft", 0.0),
     bankCast("left-bank-hieroglyphika", "8C2C", "global.goRight", 12000.0),
     bankCast("right-bank-hieroglyphika", "8C2D", "global.goLeft", 12000.0),
-    onCast(
-      "hydroptosis",
-      {abilityId: One("88D5"), source: thaliak},
-      spread(),
-      ~options={condition: isTarget},
-    ),
+    onCast("hydroptosis", {abilityId: One("88D5"), source: thaliak}, spread(), ~condition=isTarget),
     bindMarker({
       id: "tank-cleave-markers",
       // Sunbeam reuses the Arrow's small marker.
@@ -158,12 +152,7 @@ let encounter = define({
     llymlaenCast("left-strait", One("8851"), goRight()),
     llymlaenCast("right-strait", One("8852"), goLeft()),
     llymlaenCast("deep-dive", Many(["8819", "8834"]), stack()),
-    onCast(
-      "stormwinds",
-      {abilityId: One("881F"), source: llymlaen},
-      spread(),
-      ~options={condition: isTarget},
-    ),
+    onCast("stormwinds", {abilityId: One("881F"), source: llymlaen}, spread(), ~condition=isTarget),
     llymlaenCast(
       "llymlaen-tridents",
       One("881A"),
@@ -185,7 +174,7 @@ let encounter = define({
       eventKind: HeadMarker,
       match: {markerId: One("013C")},
       postRun: ({event, world}: namedContext) => {
-        let alert = world.player.matches(event.targetId)
+        let alert = world.player.matches(Some(event.targetId))
           ? authoredAlert("flintedFoehnSelf")
           : authoredAlert("flintedFoehnOther", ~options={values: dict{"player": event.target}})
         {alerts: [alert]}
@@ -198,13 +187,12 @@ let encounter = define({
       updateState: ({state}: stateContext) => {...state, soaringMinuet: true},
       response: getBehind(),
     }),
-    bindAbility({
-      id: "oschon-climbing-shot",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["8990", "8991", "8992", "8993"]), source: oschon},
-      suppressMs: Fixed(10000.0),
-      alert: authoredAlert("oschonClimbingShot"),
-    }),
+    onCast(
+      "oschon-climbing-shot",
+      {abilityId: Many(["8990", "8991", "8992", "8993"]), source: oschon},
+      callout("oschonClimbingShot"),
+      ~suppressMs=10000.0,
+    ),
     oschonCast("lofty-peaks", One("89A7"), callout("loftyPeaks", ~options=info)),
     oschonCast("piton-pull-ne-sw", One("89A9"), callout("pitonPullNeSw")),
     oschonCast("piton-pull-nw-se", One("89AA"), callout("pitonPullNwSe")),

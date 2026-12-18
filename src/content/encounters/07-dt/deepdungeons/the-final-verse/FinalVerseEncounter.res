@@ -184,17 +184,16 @@ let positionTriggers = [
   }),
 ]
 
-let drain = (id, abilityId, lateId, source, lead, alert) =>
-  bindAbility({
+let drain = (id, abilityId, lateId, source, lead, output) =>
+  onCast(
     id,
-    eventKind: StartsUsing,
-    match: {abilityId: Many([abilityId, lateId]), source},
-    delayMs: Computed(
+    {abilityId: Many([abilityId, lateId]), source},
+    output,
+    ~delayMs=Computed(
       ({event}: context<cast>) =>
         event.abilityId == abilityId ? 0.0 : ReactionTiming.remaining(event.castTimeMs, lead),
     ),
-    alert,
-  })
+  )
 
 let encounter = define({
   id: "dt-deep-dungeon-the-final-verse",
@@ -210,13 +209,7 @@ let encounter = define({
       callout("global.move"),
       ~delayMs=3000.0,
     ),
-    bindMarker({
-      id: "spinelash-bait",
-      eventKind: HeadMarker,
-      match: {markerId: One("00EA")},
-      condition: isTarget,
-      alert: authoredAlert("laserOnYou"),
-    }),
+    onHeadMarker("spinelash-bait", One("00EA"), callout("laserOnYou"), ~condition=isTarget),
     onCast(
       "spinelash",
       {abilityId: One("B03E"), source: Mechanics.grief},
@@ -228,8 +221,8 @@ let encounter = define({
       match: {npcNameId: One("14039")},
       alert: authoredAlert("killExtraAdd", ~options={severity: Info}),
     }),
-    drain("light-drain-aether", "AC38", "AC39", Mechanics.grief, 5000.0, authoredAlert("getLight")),
-    drain("dark-drain-aether", "AC3A", "AC3C", Mechanics.eater, 4000.0, authoredAlert("getDark")),
+    drain("light-drain-aether", "AC38", "AC39", Mechanics.grief, 5000.0, callout("getLight")),
+    drain("dark-drain-aether", "AC3A", "AC3C", Mechanics.eater, 4000.0, callout("getDark")),
   ])
   ->Array.concat(positionTriggers),
 })

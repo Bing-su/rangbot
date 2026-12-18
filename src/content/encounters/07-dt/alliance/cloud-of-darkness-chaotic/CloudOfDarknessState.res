@@ -32,7 +32,7 @@ let initialState = () => {
 let boss = "Cloud of Darkness"
 let info: EncounterDefinition.calloutOptions = {severity: Info}
 
-external embraceKey: embrace => string = "%identity"
-external followupKey: followup => string = "%identity"
-external bladeKey: bladeDirection => string = "%identity"
-external artKey: art => string = "%identity"
+let embraceKey = (value: embrace) => (value :> string)
+let followupKey = (value: followup) => (value :> string)
+let bladeKey = (value: bladeDirection) => (value :> string)
+let artKey = (value: art) => (value :> string)

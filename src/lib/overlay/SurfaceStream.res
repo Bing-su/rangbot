@@ -1,8 +1,9 @@
 module Surface = OverlayPreview
 
-type channel = | @as("timeline") Timeline | @as("alerts") Alerts | @as("diagnostic") Diagnostic
+type channel = HostClient.surface =
+  | @as("timeline") Timeline | @as("alerts") Alerts | @as("diagnostic") Diagnostic
 
-type diagnosticStatus =
+type diagnosticStatus = HostCodecs.diagnosticStatus =
   | @as("displayed") Displayed
   | @as("unavailable") Unavailable
   | @as("failed") Failed
@@ -15,7 +16,7 @@ type checkpoint = {
 }
 type canvas
 
-type arrayBuffer
+type arrayBuffer = HostClient.sharedBuffer
 type bytes
 type clampedBytes
 type pixelContext
@@ -33,13 +34,7 @@ type surfaceState = {
   mutable dimensions: option<dimensions>,
   mutable waiting: bool,
 }
-type frameMessage = {
-  ...checkpoint,
-  surface: channel,
-  frameId: float,
-  width: float,
-  height: float,
-}
+type frameMessage = HostClient.frame
 
 @new external bytes: arrayBuffer => bytes = "Uint8Array"
 @get external length: bytes => float = "byteLength"
@@ -52,17 +47,6 @@ type frameMessage = {
 @val @scope("performance") external now: unit => float = "now"
 @val external setTimeout: (unit => unit, float) => timer = "setTimeout"
 @val external cancelTimeout: timer => unit = "clearTimeout"
-
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external connect: (
-  (channel, arrayBuffer) => unit,
-  (channel, float, bool, Nullable.t<diagnosticStatus>) => unit,
-  unit => unit,
-) => unit => unit = "connectSurfaces"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external clearSurface: channel => unit = "clearOverlays"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external post: frameMessage => option<bool> = "postSurface"
 
 external fromElement: OverlayCanvas.element => canvas = "%identity"
 
@@ -124,7 +108,11 @@ let createSurfaceStream = (fail, wake, recorder): stream => {
   let disable = surface => {
     surfaces->Map.delete(surface)->ignore
     // Stop the failed surface even when another one still consumes the same input.
-    clearSurface(surface)
+    switch surface {
+    | Timeline => HostClient.hostClient.clearOverlays(Some(TimelinePosition))->ignore
+    | Alerts => HostClient.hostClient.clearOverlays(Some(AlertsPosition))->ignore
+    | Diagnostic => ()
+    }
     fail()
   }
 
@@ -193,7 +181,7 @@ let createSurfaceStream = (fail, wake, recorder): stream => {
       | _ => ()
       }
     })
-  let disconnect = connect(receive, acknowledge, fail)
+  let disconnect = HostClient.hostClient.connectSurfaces(receive, acknowledge, fail)
 
   let send = (surface, canvas, checkpoint: checkpoint, pixelsChanged, reply) =>
     switch writable(surface) {
@@ -223,15 +211,15 @@ let createSurfaceStream = (fail, wake, recorder): stream => {
           },
         })
         state.pending = Some({id: serial.contents, at, reply, sample})
-        let posted = post({
+        let posted = HostClient.hostClient.postSurface({
           sourceId: checkpoint.sourceId,
           sequence: checkpoint.sequence,
           expiresMs: checkpoint.expiresMs,
           preview: checkpoint.preview,
           surface,
           frameId: serial.contents,
-          width: width(canvas),
-          height: height(canvas),
+          width: width(canvas)->Int.fromFloat,
+          height: height(canvas)->Int.fromFloat,
         })
         state.empty = height(canvas) <= 2.0
         if posted != Some(true) {

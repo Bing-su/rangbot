@@ -1,26 +1,6 @@
-type layout = {
-  group: string,
-  family: string,
-  opcode: int,
-  minimumPayloadBytes: int,
-  actualPayloadBytes: Nullable.t<int>,
-  lengthMismatches: float,
-  lastMismatchBytes: Nullable.t<int>,
-  received: float,
-  produced: float,
-  decodeRejected: float,
-  queueRejected: float,
-}
-type sample = {family: string, captureOnly: bool, matching: float, mismatched: float}
-type inventory = {
-  status: string,
-  build: Nullable.t<string>,
-  region: Nullable.t<string>,
-  groups: array<string>,
-  captureOnlyGroups: array<string>,
-  layouts: Nullable.t<array<layout>>,
-  samples: array<sample>,
-}
+type layout = HostCodecs.layout
+type sample = HostCodecs.sample
+type inventory = HostCodecs.inventory
 type sampleCount = {matching: float, mismatched: float}
 type summary = {healthy: int, unseen: int, issues: int}
 
@@ -63,16 +43,7 @@ type row = {
   sampleCount: sampleCount,
 }
 
-type start = {build: string, region: string, groups: array<string>}
-
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external subscribe: (inventory => unit, string => unit) => unit => unit = "listenPacketCapture"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external command: string => bool = "requestPacketCapture"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external start: start => bool = "requestPacketCapture"
-
-let layoutStatus = layout =>
+let layoutStatus = (layout: layout) =>
   if layout.lengthMismatches > 0.0 {
     Mismatch
   } else if layout.decodeRejected > 0.0 {
@@ -154,7 +125,7 @@ let startCapture = (inventory: option<inventory>, groups) =>
   | Some(inventory) if groups->Array.length > 0 =>
     switch (inventory.build->Nullable.toOption, inventory.region->Nullable.toOption) {
     | (Some(build), Some(region)) if build != "" && region != "" =>
-      Some(start({build, region, groups}))
+      Some(HostClient.hostClient.requestPacketCapture(Begin({build, region, groups})))
     | _ => None
     }
   | _ => None

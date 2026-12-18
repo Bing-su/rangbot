@@ -2,15 +2,15 @@ type state = dict<unknown>
 type event = SessionInput.logEvent
 type worldQueries = WorldState.queries
 type triggerContext
-type matcher = {combatTransition?: string}
+type matcher = RuleMatcher.matcher
 type cause = {event: event, original: event, capture: state, key: option<string>}
 type cancellation = {on?: matcher, matches: cause => bool, triggerId?: array<string>}
-type value = unknown
+@unboxed type value = Text(string) | Number(float)
 type values = dict<value>
-type icon
-type instruction
+type icon = CombatIcon.id
+type instruction = Instruction.scene
 type sound
-type severity = string
+type severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
 type decisionAlert = {
   id?: string,
   messageKey: string,
@@ -27,28 +27,20 @@ type decisionAlert = {
 }
 type cancelTasks
 type decision = {
-  localState?: state,
+  localState?: values,
   state?: state,
   retract?: array<string>,
   cancelTasks?: cancelTasks,
   mutable alerts?: array<decisionAlert>,
   diagnostic?: string,
 }
-type positionRequest = {
-  targetName?: string,
-  actorIds?: array<string>,
-  bnpcId?: float,
-  maxAgeMs: float,
-  timeoutMs: float,
-  notBeforeMs?: float,
-  required?: array<string>,
-}
-type positionResult
-type positionOutcome = {kind: string}
+type positionRequest = PositionQuery.request
+type positionResult = PositionQuery.reply
+type positionOutcome = PositionQueryFields.outcome
 type observations = {context: triggerContext, nowMs: float, world: worldQueries, event: event}
 type admissionContext = {
   ...observations,
-  localState: state,
+  localState: values,
   state: option<state>,
 }
 type continuation = {
@@ -95,8 +87,8 @@ type definition = {
   watch?: watchPolicy,
   groupCondition?: admissionContext => bool,
   condition?: admissionContext => bool,
-  initialLocalState?: unit => state,
-  preRun?: admissionContext => state,
+  initialLocalState?: unit => values,
+  preRun?: admissionContext => values,
   updateState?: admissionContext => state,
   capture?: admissionContext => state,
   guard?: continuation => bool,
@@ -123,12 +115,12 @@ type t = {
   query?: query,
 }
 type local = {
-  localState: state,
+  localState: values,
   suppressUntilMs: float,
   ownerId: string,
   roundGroup: option<string>,
 }
-type executionState = RuleTransition.state<state, option<state>>
+type executionState = RuleTransition.state<values, option<state>>
 type execution = {
   task: t,
   base: executionState,

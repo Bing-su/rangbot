@@ -1,17 +1,10 @@
-type state
 type session = SessionFrame.t
 type active = {id: string, session: session}
-type structured = {frame: TimelineState.frame}
-@get external sessions: state => array<active> = "sessions"
-@get external sourceId: state => string = "sourceId"
-@get external projected: state => session = "session"
-@get external zoneId: session => option<string> = "zoneId"
-@get external structured: session => option<structured> = "structured"
+type state = {sourceId: string, session: session, sessions: array<active>}
 
 type options = {atMs?: float, includeHistory?: bool}
 
 type displayRow
-@get external getId: TimelineDisplay.displayRow => string = "id"
 type displayIdentity = {contentId: string, id: string}
 type upcomingIdentity = {contentId: string, key: string, name: string}
 type upcomingRow = {...TimelineUpcoming.previewRow, contentId: string, key: string, name: string}
@@ -42,10 +35,6 @@ type encounterView = {
   display: array<displayRow>,
 }
 @val @scope("JSON") external jsonKey: 'value => string = "stringify"
-@module("./timeline/TimelineRuntime.res.js") @scope("timelineRuntime")
-external advanceValidated: (TimelineState.frame, TimelineExecution.input) => TimelineState.frame =
-  "step"
-@get external documentName: TimelinePlan.timeline => string = "name"
 
 let contentOwner = (id, owner) => jsonKey(("content", id, owner))
 
@@ -53,7 +42,11 @@ let advancePreview = (recorded: TimelineState.frame, options: options) =>
   switch options.atMs {
   // Replay may fall between inputs. The next real observation still starts at the original frame.
   | Some(atMs) if atMs > recorded.atMs && recorded.running =>
-    advanceValidated(recorded, Advance({atMs, sequence: None, signals: []}))
+    TimelineRuntime.step(
+      recorded,
+      TimelineExecution.Advance({atMs, sequence: None, signals: []}),
+      None,
+    )
   | _ => recorded
   }
 
@@ -63,7 +56,7 @@ let header = (frame: TimelineState.frame, id) =>
       frame.clocks
       ->Array.find(clock => clock.id == "fight")
       ->Option.mapOr(frame.atMs, clock => clock.originMs)
-    Some({id, name: documentName(frame.document), elapsedMs: frame.atMs -. originMs})
+    Some({id, name: frame.document.name, elapsedMs: frame.atMs -. originMs})
   } else {
     None
   }
@@ -84,8 +77,15 @@ let encounterProjection = (recorded, id, options): encounterView => {
     )
   })
   let display = TimelineDisplay.displayProjection(frame, projection)->Array.map(row => {
-    let rowId = getId(row)
-    let rowId = TimelineDisplay.kind(row) == "choice" ? contentOwner(id, rowId) : rowId
+    let rowId = switch row {
+    | ChoiceRow({id: choiceId}) => contentOwner(id, choiceId)
+    | EventRow({id})
+    | MergeRow({id})
+    | LoopRow({id})
+    | TruncatedRow({id})
+    | ErrorRow({id})
+    | WaitingRow({id}) => id
+    }
     routeDisplay(Dict.make(), row, {contentId: id, id: rowId})
   })
   {
@@ -96,18 +96,18 @@ let encounterProjection = (recorded, id, options): encounterView => {
   }
 }
 
-let routeTimeline = (state, options: option<options>): view => {
+let routeTimeline = (state: state, options: option<options>): view => {
   let options = options->Option.getOr({})
   let views =
-    sessions(state)->Array.filterMap(({id, session}) =>
-      structured(session)->Option.map(recorded => encounterProjection(recorded.frame, id, options))
+    state.sessions->Array.filterMap(({id, session}) =>
+      session.structured->Option.map(recorded => encounterProjection(recorded.frame, id, options))
     )
   let upcoming = views->Array.flatMap(view => view.upcoming)
   upcoming->Array.sort((left, right) => Float.compare(left.remainingMs, right.remainingMs))
   let active = views->Array.filterMap(view => view.status)
   let key = jsonKey((
-    sourceId(state),
-    state->projected->zoneId,
+    state.sourceId,
+    state.session.zoneId,
     active->Array.map(({id, generation}: status) => (id, generation)),
   ))
   {

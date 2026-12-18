@@ -3,9 +3,9 @@ open EncounterDefinition
 type state = {shadowOfDeath: bool}
 type cast = {abilityId: string}
 type castContext = {event: cast, state: state}
-type gain = {effectId: string}
+type gain = {targetId: string, effectId: string}
 type gainContext = {event: gain, world: targetWorld}
-@module("#src/content/Responses.res.js") external isPlayerEffect: gainContext => bool = "isYou"
+let isPlayerEffect = ({event, world}: gainContext) => world.player.matches(Some(event.targetId))
 
 let source = "Forgiven Profanity"
 let cast = castFrom(source)
@@ -62,13 +62,12 @@ let encounter = TraverseFloor.restarting(
       {abilityId: One("A651"), source: corruption},
       callout("global.awayFromFront"),
     ),
-    bindAbility({
-      id: "rolling-barrage",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A61B"), source: corruption},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(4000.0)),
-      response: breakLineOfSight(),
-    }),
+    onCast(
+      "rolling-barrage",
+      {abilityId: One("A61B"), source: corruption},
+      breakLineOfSight(),
+      ~delayMs=beforeCastEnds(4000.0),
+    ),
     onCast(
       "topple",
       {abilityId: One("AEDD"), source: "Traverse Amemet"},

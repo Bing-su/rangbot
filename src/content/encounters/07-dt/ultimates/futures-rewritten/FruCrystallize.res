@@ -229,7 +229,7 @@ let rules = [
     task: {cancelOn: endOracleMechanic},
     response: bigAoe(~options={durationMs: 7000.0}, ()),
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "crystallize-collect-effects",
     eventKind: GainsEffect,
     match: {effectId: Many(["CBF", "CC0", "99E", "99F", "99D", "996", "99C"])},
@@ -286,11 +286,10 @@ let rules = [
     task: {cancelOn: endOracleMechanic},
     postRun: crystallizeDropRewind_postRun,
   }),
-  bindEffect({
-    id: "crystallize-spirit-taker",
-    eventKind: GainsEffect,
-    match: {effectId: One("994")},
-    condition: localCrystallize,
-    alert: authoredAlert("ctSpreadAvoidCrystal"),
-  }),
+  onGainsEffect(
+    "crystallize-spirit-taker",
+    {effectId: One("994")},
+    callout("ctSpreadAvoidCrystal"),
+    ~condition=localCrystallize,
+  ),
 ]

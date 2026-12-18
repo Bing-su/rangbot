@@ -2,8 +2,8 @@ open TimelineState
 module Definition = TimelineScopes
 
 let window = (branch: Definition.branch): BranchWindow.window => {
-  openMs: Definition.opensAt(branch),
-  closeMs: Definition.closesAt(branch),
+  openMs: branch.TimelineScopes.openMs,
+  closeMs: branch.TimelineScopes.closeMs,
 }
 
 let update = (frame: transaction) => {
@@ -15,7 +15,7 @@ let update = (frame: transaction) => {
       // A sparse tick may cross both ends of the window.
       if branch.status == BranchWindow.Waiting {
         frame.history->Array.push({
-          branchId: Definition.branchId(branch.definition),
+          branchId: branch.definition.TimelineScopes.branchKey,
           id: branch.id,
           optionId: None,
         })
@@ -52,9 +52,7 @@ let actionsFor = (frame: transaction, observation, unresolved) => {
       } else {
         None
       }
-      branch.definition
-      ->Definition.options
-      ->Array.forEach(option => {
+      branch.definition.TimelineScopes.options->Array.forEach(option => {
         if !selected || (!option.fallback && selectedId != Some(option.id)) {
           let offsets =
             option.conditions
@@ -81,11 +79,9 @@ let actionsFor = (frame: transaction, observation, unresolved) => {
     if (
       branch.status != BranchWindow.Waiting &&
       branch.status != BranchWindow.Merged &&
-      localMs >= Definition.opensAt(branch.definition)
+      localMs >= branch.definition.TimelineScopes.openMs
     ) {
-      branch.definition
-      ->Definition.merge
-      ->Option.forEach(merge => {
+      branch.definition.TimelineScopes.merge->Option.forEach(merge => {
         if merge.conditions->Array.some(observes(observation, localMs, _)) {
           actions->Array.push({branch, option: None, resumeAtMs: None})
         }
@@ -109,7 +105,7 @@ let applyAction = (frame: transaction, {branch, option, resumeAtMs}: action) => 
     branch.childId = Some(childId)
     branch.status = Option.isNone(option) ? BranchWindow.Merged : BranchWindow.Selected
     let path =
-      Definition.branchId(branch.definition) ++
+      branch.definition.TimelineScopes.branchKey ++
       "/" ++
       option->Option.mapOr("merge", option => option.id)
     TimelineLifecycle.trace(frame, Transition, path)
@@ -120,13 +116,13 @@ let applyAction = (frame: transaction, {branch, option, resumeAtMs}: action) => 
       ->Option.forEach(item => item.optionId = Some(option.id))
     | None => ()
     }
-    let merge = Definition.merge(branch.definition)
+    let merge = branch.definition.TimelineScopes.merge
     let events = switch option {
     | Some(option) =>
       option.events->Array.filter(event => Option.isNone(resumeAtMs) || event.atMs > offset)
     | None => merge->Option.mapOr([], merge => merge.events)
     }
-    let loops = option->Option.mapOr([], Definition.optionLoops)
+    let loops = option->Option.mapOr([], (option: Definition.branchOption) => option.loops)
     let child = TimelineLifecycle.addScope(
       frame,
       ~id=childId,

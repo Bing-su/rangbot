@@ -1,5 +1,6 @@
 module View = OverlayRows
 
+type previousMarker = {label: string, opacity: float}
 type row = {
   entry: View.row,
   mutable top: float,
@@ -10,14 +11,12 @@ type row = {
   sharesCountdown?: bool,
   focused?: bool,
   optionKey?: string,
+  focusAmount?: float,
+  opacity?: float,
+  emphasis?: float,
+  previousMarker?: previousMarker,
 }
-type optionRow = {
-  id?: string,
-  label: string,
-  actions: array<View.row>,
-  omitted: int,
-  confirmationKey?: string,
-}
+type optionRow = View.optionRow
 type options = array<optionRow>
 
 type band = {options: array<optionRow>, firstHeight: float, index: int}
@@ -110,7 +109,7 @@ let prepareBands = (options, columns, metrics) => {
   while start.contents < options->Array.length {
     let band = options->Array.slice(~start=start.contents, ~end=start.contents + columns)
     let firstHeight = actionHeight(
-      band->Array.filterMap(option => option.actions->Array.get(0)),
+      band->Array.filterMap(option => option.View.actions->Array.get(0)),
       columns,
       metrics,
     )

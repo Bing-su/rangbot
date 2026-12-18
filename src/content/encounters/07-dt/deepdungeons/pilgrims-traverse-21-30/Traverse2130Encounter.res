@@ -63,12 +63,11 @@ let encounter = casts(
         {alerts: [authoredAlert(key, ~options={durationMs: 8000.0})]}
       },
     }),
-    bindMarker({
-      id: "divine-favor",
-      eventKind: HeadMarker,
-      match: {markerId: One("00C5")},
-      condition: isTarget,
-      alert: authoredAlert("chasingAoeOnYou", ~options={durationMs: 12000.0}),
-    }),
+    onHeadMarker(
+      "divine-favor",
+      One("00C5"),
+      callout("chasingAoeOnYou", ~options={durationMs: 12000.0}),
+      ~condition=isTarget,
+    ),
   ],
 )

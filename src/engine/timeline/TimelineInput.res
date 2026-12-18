@@ -1,26 +1,14 @@
-type logEvent
-type overlayMessage
-type overlayEvent
-type logField
+type logEvent = LogInput.event
+type overlayMessage = OverlayInput.message
 @unboxed
 type value = Text(string) | Number(float) | Flag(bool)
 type format = Preserve | Hex | NonemptyHex | Decimal | Binary
 type field = {name: string, source: string, format: format}
 type projection = {kind: string, fields: array<field>}
 
-@get external kind: logEvent => string = "kind"
 @get_index external fieldValue: (logEvent, string) => option<value> = ""
-@get external overlayEvent: overlayMessage => overlayEvent = "event"
-@get external overlayType: overlayEvent => string = "type"
-@get external overlayZoneId: overlayEvent => float = "zoneID"
-@get external overlayZoneName: overlayEvent => Nullable.t<string> = "zoneName"
-@get external inActCombat: overlayEvent => bool = "inACTCombat"
-@get external inGameCombat: overlayEvent => bool = "inGameCombat"
 @send external hexadecimal: (float, @as(16) _) => string = "toString"
 @val external decimal: float => string = "String"
-@module("../log/LogFields.res.js")
-external fieldOf: (string, string) => option<logField> = "fieldOf"
-
 let field = (name, format) => {name, source: name, format}
 let fields = (names, format) => names->Array.map(name => field(name, format))
 let alias = (name, source, format) => {name, source, format}
@@ -102,7 +90,7 @@ let vocabulary = Map.make()
 let readers = Map.make()
 projections->Array.forEach(((producer, projection)) => {
   let names = projection.fields->Array.map(field => {
-    if fieldOf(producer, field.source)->Option.isNone {
+    if LogFields.fieldOf(producer, field.source)->Option.isNone {
       JsError.throwWithMessage(
         "Unknown log field in timeline projection: " ++ producer ++ "." ++ field.source,
       )
@@ -133,8 +121,8 @@ let format = (producer, field, value) =>
     )
   }
 
-let observation = event => {
-  let producer = kind(event)
+let observation = (event: logEvent) => {
+  let producer = event.kind
   readers
   ->Map.get(producer)
   ->Option.map(projection => {
@@ -148,22 +136,21 @@ let observation = event => {
   })
 }
 
-let message = message =>
+let message = (message: option<overlayMessage>) =>
   message->Option.flatMap(message => {
-    let event = overlayEvent(message)
-    switch overlayType(event) {
+    let event = message.event
+    switch event.eventType {
     | "ChangeZone" =>
-      let fields = dict{"id": event->overlayZoneId->hexadecimal->String.toUpperCase}
-      event
-      ->overlayZoneName
-      ->Nullable.toOption
+      let fields = dict{"id": event.zoneID->Option.getOrThrow->hexadecimal->String.toUpperCase}
+      event.zoneName
+      ->Option.flatMap(Nullable.toOption)
       ->Option.forEach(name => fields->Dict.set("name", name))
       Some(({kind: "ChangeZone", fields}: TimelineSignal.observation))
     | "InCombat" =>
       // Only numbered line 260 supplies the producer's change flags.
       let fields = dict{
-        "inACTCombat": binary(inActCombat(event)),
-        "inGameCombat": binary(inGameCombat(event)),
+        "inACTCombat": binary(event.inACTCombat->Option.getOrThrow),
+        "inGameCombat": binary(event.inGameCombat->Option.getOrThrow),
       }
       Some(({kind: "InCombat", fields}: TimelineSignal.observation))
     | _ => None

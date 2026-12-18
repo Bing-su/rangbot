@@ -326,14 +326,13 @@ let rules = (idFor: CriterionActions.idFor) => {
       condition: slipperySoapStack_condition,
       postRun: slipperySoapStack_postRun,
     }),
-    bindAbility({
-      id: "slippery-soap-ice",
-      eventKind: StartsUsing,
-      match: {abilityId: One(idFor("775E")), source: silkie},
-      condition: slipperySoapIce_condition,
-      delayMs: Computed(slipperySoapIce_delayMs),
-      alert: authoredAlert("soapMoveAround", ~options={severity: Info}),
-    }),
+    onCast(
+      "slippery-soap-ice",
+      {abilityId: One(idFor("775E")), source: silkie},
+      callout("soapMoveAround", ~options={severity: Info}),
+      ~condition=slipperySoapIce_condition,
+      ~delayMs=Computed(slipperySoapIce_delayMs),
+    ),
     bindAbilityDecision({
       id: "slippery-soap-after",
       eventKind: ActionEffect,
@@ -373,13 +372,12 @@ let rules = (idFor: CriterionActions.idFor) => {
       delayMs: Fixed(6500.0),
       postRun: secondPuffSafe_postRun,
     }),
-    bindAbility({
-      id: "brim-over",
-      eventKind: ActionEffect,
-      match: {abilityId: One(idFor("776E")), source: ewer},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("avoidEwers"),
-    }),
+    onActionEffect(
+      "brim-over",
+      {abilityId: One(idFor("776E")), source: ewer},
+      callout("avoidEwers"),
+      ~suppressMs=1000.0,
+    ),
     bindAbility({
       id: "third-puff",
       eventKind: ActionEffect,

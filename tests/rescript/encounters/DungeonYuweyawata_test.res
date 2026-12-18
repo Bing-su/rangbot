@@ -116,6 +116,14 @@ let spawn = (actor, npcNameId, npcBaseId) =>
   })
 )
 
+["2.50", "5.00"]->Array.forEach(seconds =>
+  verify(`warns immediately when Caber Toss lasts ${seconds} seconds`, () => {
+    let run = enter(Some("en"))
+    let cast = `StartsCasting 14:40000001:Lindblum Zaghnal:9EB0:Caber Toss:E0000000::${seconds}:0:0:0:0`
+    partial(run.log(1000.0, cast).alerts, [{"messageKey": "awayFromPillar", "dueMs": 1000.0}])
+  })
+)
+
 verify("calls for Raw Electrope from npcNameId across localized names", () => {
   let run = enter(Some("ko"))
   equal(run.log(1000.0, spawn("40000001", "1", "13622")).alerts, [])

@@ -10,14 +10,7 @@ type encounter = {session: session, selectedId: option<string>}
 
 type live = {state: option<encounter>, status: ConnectionPolicy.status}
 
-type sourceAlert = {messageKey: string, severity?: string}
-
-@tag("kind")
-type translation =
-  | @as("translated") Translated({text: string, language: string})
-  | @as("missing") Missing({key: string})
-
-type translatedAlert = {alert: sourceAlert, translation: translation}
+type translatedAlert = OverlayModel.translatedAlert
 
 type presentation = {alerts: array<translatedAlert>, timeline: array<TimelineLayout.entry>}
 
@@ -36,7 +29,7 @@ let statusKey = (live, hasContent) =>
   | (_, Some(_)) => "live.ready"
   }
 
-let presentAlert = (messages, {alert, translation}): alert => {
+let presentAlert = (messages, {alert, translation}: translatedAlert): alert => {
   let (text, language) = switch translation {
   | Translated({text, language}) => (text, Some(language))
   | Missing(_) => (messages.missing(alert.messageKey), None)
@@ -44,7 +37,9 @@ let presentAlert = (messages, {alert, translation}): alert => {
   {
     text,
     language,
-    severity: alert.severity->Option.map(level => messages.text("live.severity." ++ level)),
+    severity: alert.severity->Option.map(level =>
+      messages.text("live.severity." ++ (level :> string))
+    ),
   }
 }
 

@@ -23,13 +23,12 @@ let encounter = casts(
     ),
     petulance("left-tentacle", One("AE92"), goRight()),
     petulance("right-tentacle", One("AE93"), goLeft()),
-    bindAbility({
-      id: "hand-of-judgment",
-      eventKind: StartsUsing,
-      match: {abilityId: One("9E6D"), source: soldierstone},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(3000.0)),
-      alert: authoredAlert("global.outOfMelee", ~options={severity: Info}),
-    }),
+    onCast(
+      "hand-of-judgment",
+      {abilityId: One("9E6D"), source: soldierstone},
+      callout("global.outOfMelee", ~options={severity: Info}),
+      ~delayMs=beforeCastEnds(3000.0),
+    ),
     soldierCast("moatmaker", One("9E6E"), callout("jumpThenOut")),
     soldierCast("buster-knuckles", One("9E6F"), callout("global.getOut")),
     onCast(

@@ -5,7 +5,7 @@ type cardinal = N | E | S | W
 type hailMoves = | @as(2) Two | @as(3) Three | @as(4) Four
 type motion = {angle: float, radiansPerMs: float}
 type centers<'coordinate> = array<'coordinate>
-external cardinalKey: cardinal => string = "%identity"
+let cardinalKey = (value: cardinal) => (value :> string)
 
 let cardinalDirections = [N, E, S, W]
 let hailMoveAbilities = ("B258", "B259", "B25A")

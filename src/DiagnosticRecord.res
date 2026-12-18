@@ -25,12 +25,12 @@ type entry = {
   execution?: ExecutionRecord.t,
   failures?: array<SessionFrame.contentFailure>,
 }
-type severity = | @as("info") InfoAlert | @as("alert") Alert | @as("alarm") Alarm
+type severity = RuleTask.severity
 type alert = {display: bool, key: string, severity: option<severity>, time: float}
 
 external kindText: kind => string = "%identity"
 external levelText: level => string = "%identity"
-external severityText: severity => string = "%identity"
+let severityText = (severity: severity) => (severity :> string)
 
 let limit = 100
 

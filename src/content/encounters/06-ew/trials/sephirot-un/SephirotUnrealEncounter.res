@@ -28,7 +28,6 @@ type abilityContext = {state: state, event: ability, world: world}
 type effect = {effectId: string, sourceId: string, targetId: string, effect: string}
 type effectContext = {state: state, event: effect, world: world}
 type executionContext = {state: state, event: ActionExecutions.fields, world: world}
-external asTargetWorld: world => targetWorld = "%identity"
 
 let source = "Sephirot"
 let cast = castFrom(source)
@@ -99,15 +98,16 @@ let towerWarning = ({state, event, world}: executionContext): decision<state> =>
   }
 }
 
-let personal = (targetId, world) =>
-  isTarget({event: {targetId: targetId}, world: asTargetWorld(world)})
+let personal = (targetId, world) => world.player.matches(targetId)
 let inOpening = ({state}: stateContext) => !state.pastOpening
 let leaveOpening = ({state}: stateContext) => {...state, pastOpening: true}
 
 let cue = (id, events, alert, ~beforeMs=?, ~suppressMs=?) =>
   bindTimelineCue({
     id,
-    on: {kind: TimelineCue, eventId: Many(events), ?beforeMs, ?suppressMs},
+    eventId: Many(events),
+    ?beforeMs,
+    ?suppressMs,
     alert,
   })
 
@@ -221,7 +221,7 @@ let encounter = define({
       eventKind: StartsUsing,
       match: {abilityId: One("7694"), source},
       updateState: observeBuster,
-      response: tankBuster({}),
+      response: tankBuster(),
     }),
     cast("ein", One("7696"), getBehind()),
     bindMarker({
@@ -325,11 +325,6 @@ let encounter = define({
       {abilityId: One("7680"), source: "Storm of Words"},
       callout("killStorm", ~options=alarm),
     ),
-    bindMarker({
-      id: "ascension",
-      eventKind: HeadMarker,
-      match: {markerId: One("003E")},
-      alert: authoredAlert("global.stackMarker"),
-    }),
+    onHeadMarker("ascension", One("003E"), callout("global.stackMarker")),
   ],
 })

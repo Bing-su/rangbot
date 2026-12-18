@@ -63,7 +63,7 @@ check(
 let privateAlert = (messageKey, dueMs): Frame.alert => {
   messageKey,
   dueMs,
-  values: dict{"player": Replay.raw("Private name")},
+  values: dict{"player": Text("Private name")},
 }
 let nameRequest: RuleTask.issuedPosition = {
   requestId: "query-A",
@@ -124,7 +124,7 @@ check("records query requirements without actor identifiers", () => {
     maxAgeMs: 10.0,
     timeoutMs: 100.0,
     notBeforeMs: 15.0,
-    required: ["heading", "health"],
+    required: [Heading, Health],
   }
   let frame = {...frame(), positionRequests: [request]}
   let entries = execution([], frame, 20.0)
@@ -189,9 +189,9 @@ check("retains the last 100 arrivals with metadata, without changing earlier his
     "kind": Check.constants([Diagnostics.Connecting, Diagnostics.Timeout, Diagnostics.InputError]),
     "severity": Check.constants([
       None,
-      Some(Diagnostics.InfoAlert),
-      Some(Diagnostics.Alert),
-      Some(Diagnostics.Alarm),
+      Some(RuleTask.Info),
+      Some(RuleTask.Alert),
+      Some(RuleTask.Alarm),
     ]),
     "time": Check.integer({"min": 0.0, "max": 1000.0}),
   })
@@ -226,7 +226,7 @@ check("retains the last 100 arrivals with metadata, without changing earlier his
       "numRuns": 100,
       "examples": [
         [],
-        samples(100, true, Timeout, Some(InfoAlert)),
+        samples(100, true, Timeout, Some(RuleTask.Info)),
         samples(101, false, InputError, None),
       ]->Array.map(sample => [sample]),
     },

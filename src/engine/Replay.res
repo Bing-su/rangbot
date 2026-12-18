@@ -18,12 +18,10 @@ type methods = {
   @as("return") close: unknown => iteration,
   @as("throw") abandon: unknown => iteration,
 }
-type start = {current: Routed.state, inputs: cursor}
 type reader = {
-  current: Routed.state,
   inputs: cursor,
-  observations: array<Recording.input>,
-  index: int,
+  current: unit => Routed.state,
+  next: unit => option<entry>,
 }
 type pending = {encounters: array<Router.route>, recording: Recording.recording}
 type playback = Waiting(pending) | Reading(reader) | Done
@@ -35,16 +33,9 @@ type routes = array<Router.route>
 @val @scope("Symbol") external iteratorSymbol: symbol = "iterator"
 @val @scope("Object")
 external withIterator: (methods, symbol, symbolMethod) => generator = "defineProperty"
-type rawInputs
-@module("./session/ReplayCodecs.res.js") external replayInputs: rawInputs = "replayInputs"
-@send external parseInputs: (rawInputs, unknown) => array<unknown> = "parse"
 external raw: 'a => unknown = "%identity"
-external inputList: Recording.recording => inputs = "%identity"
-external rawFrame: unknown => entry = "%identity"
-external rawState: unknown => Routed.state = "%identity"
-
 let run = (encounter, input, context): directRun => {
-  let events = parseInputs(replayInputs, input)
+  let events = ZodSchema.parse(ReplayCodecs.replayInputs, input)
   let current = ref(CombatSession.create(encounter, context))
   let frames = events->Array.map(event => {
     current := CombatSession.step(current.contents, event)
@@ -54,7 +45,7 @@ let run = (encounter, input, context): directRun => {
 }
 
 let runOrdered = (encounter, sourceId, input, context): orderedRun => {
-  let events = parseInputs(replayInputs, raw(input))
+  let events = ZodSchema.parse(ReplayCodecs.replayInputs, raw(input))
   let current = ref(InputAdapter.create(encounter, sourceId, context))
   let frames = events->Array.map(event => {
     let frame = InputAdapter.step(current.contents, event)
@@ -64,7 +55,7 @@ let runOrdered = (encounter, sourceId, input, context): orderedRun => {
   {current: current.contents, frames}
 }
 let runRouted = (encounters, sourceId, input, context): routedRun => {
-  let events = parseInputs(replayInputs, raw(input))
+  let events = ZodSchema.parse(ReplayCodecs.replayInputs, raw(input))
   let current = ref(Router.create(encounters, sourceId, context))
   let frames = events->Array.map(event => {
     let frame = Routed.step(current.contents, event)
@@ -77,9 +68,7 @@ let runRouted = (encounters, sourceId, input, context): routedRun => {
 let recordedInputs = (recording: inputs): cursor => {
   let languages = Map.make()
   recording.logLanguageChanges->Option.forEach(changes =>
-    changes->Array.forEach(change =>
-      languages->Map.set(change.Recording.inputIndex, change.logLanguage)
-    )
+    changes->Array.forEach(change => languages->Map.set(change.inputIndex, change.logLanguage))
   )
   {
     length: recording.inputs->Array.length,
@@ -103,51 +92,56 @@ let recordedInputs = (recording: inputs): cursor => {
   }
 }
 
-let start = (encounters: routes, recording: Recording.recording): start => {
+let openRecording = (encounters: routes, recording: Recording.recording): reader => {
   let available = Map.make()
-  encounters->Array.forEach(entry => available->Map.set(entry.Router.id, entry))
+  encounters->Array.forEach(entry => available->Map.set(entry.id, entry))
   if available->Map.size != encounters->Array.length {
     JsError.throwWithMessage("Available encounter IDs must be unique")
   }
   let ordered = recording.encounterIds->Array.map(id =>
     switch available->Map.get(id) {
     | None => JsError.throwWithMessage("Recording encounter is unavailable: " ++ id)
-    | Some(entry) => {Router.id, encounter: entry.encounter, zoneIds: ?entry.zoneIds}
+    | Some(entry) => entry
     }
   )
-  {
-    current: Router.create(ordered, recording.sourceId, Some(recording.context)),
-    inputs: recordedInputs(inputList(recording)),
+  let current = ref(Router.create(ordered, recording.sourceId, Some(recording.context)))
+  let inputs = recordedInputs((recording :> inputs))
+  let index = ref(0)
+  let next = () => {
+    switch recording.inputs->Array.get(index.contents) {
+    | None => None
+    | Some(input) =>
+      let frame = inputs.step(current.contents, index.contents)
+      current := frame.state
+      index := index.contents + 1
+      Some({input, frame})
+    }
   }
+  {inputs, next, current: () => current.contents}
 }
 
-let iterator = (encounters, recording: Recording.recording) => {
+// JavaScript iterators prepare lazily and yield the final state on exhaustion.
+let recordingFrames = (encounters, recording: Recording.recording) => {
   let playback = ref(Waiting({encounters, recording}))
   let self = ref(None)
   let finish = value => {
     playback := Done
     {done: true, value}
   }
-  let read = (reader: reader) => {
-    let {current, inputs, index} = reader
-    if index >= inputs.length {
-      finish(raw(current))
-    } else {
-      let input = reader.observations->Array.get(index)->Option.getOrThrow
-      let frame = inputs.step(current, index)
-      playback := Reading({...reader, index: index + 1, current: frame.state})
-      let value: entry = {input, frame}
-      {done: false, value: raw(value)}
+  let read = (reader: reader) =>
+    switch reader.next() {
+    | None => finish(raw(reader.current()))
+    | Some(value) => {done: false, value: raw(value)}
     }
-  }
   let next = () =>
     try {
       switch playback.contents {
       | Done => finish(raw(None))
       | Reading(reader) => read(reader)
       | Waiting({encounters, recording}) =>
-        let {current, inputs} = start(encounters, recording)
-        read({index: 0, current, inputs, observations: recording.inputs})
+        let reader = openRecording(encounters, recording)
+        playback := Reading(reader)
+        read(reader)
       }
     } catch {
     | JsExn(error) =>
@@ -170,22 +164,15 @@ let iterator = (encounters, recording: Recording.recording) => {
     {value: () => self.contents->Option.getOrThrow},
   )
   self := Some(generator)
-  (generator, next)
-}
-
-let recordingFrames = (encounters, recording) => {
-  let (generator, _) = iterator(encounters, recording)
   generator
 }
+
 let runRecording = (encounters, input): routedRun => {
-  let (_, next) = iterator(encounters, Recording.read(input))
-  let frames = []
-  let item = ref(next())
-  while !item.contents.done {
-    frames->Array.push(rawFrame(item.contents.value).frame)->ignore
-    item := next()
-  }
-  {current: rawState(item.contents.value), frames}
+  let reader = openRecording(encounters, Recording.read(input))
+  let frames = Array.fromInitializer(~length=reader.inputs.length, _ =>
+    (reader.next()->Option.getOrThrow).frame
+  )
+  {current: reader.current(), frames}
 }
 
 type direct = (unknown, unknown, option<ReplayRecording.context>) => directRun

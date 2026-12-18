@@ -6,7 +6,7 @@ let encounter = casts(
   ~id="ew-hunt-ophioneus",
   ~zoneId="3C1",
   [
-    cast("scratch", One("6AD4"), tankBuster({severity: Info})),
+    cast("scratch", One("6AD4"), tankBuster(~options={severity: Info}, ())),
     cast("right-maw", One("6AD6"), goLeft()),
     cast("left-maw", One("6AD7"), goRight()),
     cast("pyric-circle", One("6AD8"), callout("global.getUnder", ~options={severity: Info})),

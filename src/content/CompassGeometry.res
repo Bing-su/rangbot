@@ -74,7 +74,10 @@ type cardinal = string
 type compass8 = string
 type compass16 = string
 
-let directions8: directions<compass8> = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+type sector = N | NE | E | SE | S | SW | W | NW
+let sectors: directions<sector> = [N, NE, E, SE, S, SW, W, NW]
+let sectorAt = bearing => selectDirection(sectors, bearing)
+let directions8: directions<compass8> = sectors->Array.map(value => (value :> string))
 let cardinals: directions<cardinal> = ["N", "E", "S", "W"]
 let intercardinals: directions<compass8> = ["NE", "SE", "SW", "NW"]
 let directions16: directions<compass16> = [

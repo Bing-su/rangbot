@@ -41,7 +41,11 @@ let smokeaterCount_postRun = reset =>
       {
         state: {...state, smokeaters, smokeaterAction: Null.make(action)},
         alerts: [
-          Stacks.rawAlert({messageKey: "number", severity: Info, values: dict{"num": smokeaters}}),
+          explicitAlert({
+            messageKey: "number",
+            severity: Info,
+            values: dict{"num": Numeric(Int.toFloat(smokeaters))},
+          }),
         ],
       }
     }
@@ -202,11 +206,11 @@ let thrallSafe_postRun = ({state, world, query}: Fight.query): decision<state> =
 
 let reisho_postRun = ({state}: context): decision<state> => {
   let num = state.reisho + 1
-  let number = Stacks.timedRawAlert({
+  let number = explicitAlert({
     messageKey: "number",
     durationMs: 1500.0,
     severity: Info,
-    values: dict{"num": num},
+    values: dict{"num": Numeric(Int.toFloat(num))},
   })
   let alerts =
     state.ghostTask->Null.toOption == Some(Fight.Tower) && num == 8

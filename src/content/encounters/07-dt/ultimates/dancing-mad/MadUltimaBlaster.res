@@ -88,7 +88,7 @@ let rules = [
     condition: umbraSmashJumpAnchor_condition,
     updateState: umbraSmashJumpAnchor_updateState,
   }),
-  Rules.castExtraDecision({
+  bindCastExtraDecision({
     id: "ultima-blaster-rotation",
     eventKind: AbilityExtra,
     match: {id: One("BAE3")},
@@ -109,10 +109,9 @@ let rules = [
     match: {source: kefka, abilityId: Many(["BAE6", "BAE7"])},
     postRun: slapHappy_postRun,
   }),
-  bindAbility({
-    id: "damning-edict",
-    eventKind: StartsUsing,
-    match: {source: chaos, abilityId: One("BB01")},
-    alert: authoredAlert("damningEdictBehindChaos", ~options={severity: Info}),
-  }),
+  onCast(
+    "damning-edict",
+    {source: chaos, abilityId: One("BB01")},
+    callout("damningEdictBehindChaos", ~options={severity: Info}),
+  ),
 ]

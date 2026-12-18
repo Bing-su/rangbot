@@ -321,11 +321,11 @@ let make = (
   let (replayStatus, setReplayStatus) = React.useState(() => "Idle")
   let (commandFailed, setCommandFailed) = React.useState(() => false)
   let send = command => {
-    let ok = PacketCapture.command(command)
+    let ok = HostClient.hostClient.requestPacketCapture(command)
     setCommandFailed(_ => !ok)
   }
   React.useLayoutEffect0(() => {
-    let unsubscribe = PacketCapture.subscribe(
+    let unsubscribe = HostClient.hostClient.listenPacketCapture(
       next => {
         setSelection(previous => {
           inventory: Some(next),
@@ -337,7 +337,7 @@ let make = (
       next => setReplayStatus(_ => next),
     )
     // A newly opened inventory requests its own snapshot even if the host has not changed.
-    send("status")
+    send(HostClient.Status)
     Some(unsubscribe)
   })
 
@@ -430,7 +430,7 @@ let make = (
         <BaseButton
           className={control ++ " w-52 max-w-full min-h-9 bg-primary text-xs text-primary-foreground hover:bg-primary/90 sm:text-sm"}
           disabled={!hasSample && (selected->Array.length == 0 || !canCapture)}
-          onClick={() => hasSample ? send("save") : start()}
+          onClick={() => hasSample ? send(HostClient.Save) : start()}
         >
           {hasSample ? icons.save : icons.start}
           {React.string(text(startLabel))}
@@ -438,12 +438,14 @@ let make = (
         <BaseButton
           className={outline ++ " size-9"}
           disabled={!recording}
-          onClick={() => send("stop")}
+          onClick={() => send(HostClient.Stop)}
           render={<button type_="button" title=stopLabel ariaLabel=stopLabel />}
         >
           {icons.stop}
         </BaseButton>
-        <Discard disabled={!hasSample} text icon={icons.discard} discard={() => send("discard")} />
+        <Discard
+          disabled={!hasSample} text icon={icons.discard} discard={() => send(HostClient.Discard)}
+        />
         <span className="min-w-20 text-xs text-muted-foreground">
           {React.string(
             countText(
@@ -512,7 +514,7 @@ let make = (
         <BaseButton
           className=outline
           disabled={status->Option.isNone || replayStatus == "Running"}
-          onClick={() => send("replay")}
+          onClick={() => send(HostClient.Replay)}
         >
           {icons.replay}
           {React.string(text("packetCapture.replay"))}

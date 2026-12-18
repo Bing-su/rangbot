@@ -23,18 +23,13 @@ let rules = (idFor: CriterionActions.idFor) => [
     knockback(),
   ),
   onCast("shishio-enkyo", {abilityId: One(idFor("841A")), source: "Shishio"}, aoe()),
-  onCast(
-    "shishio-splitting-cry",
+  onCast("shishio-splitting-cry", {abilityId: One(idFor("841B")), source: "Shishio"}, tankBuster()),
+  onActionEffect(
+    "shishio-splitter",
     {abilityId: One(idFor("841B")), source: "Shishio"},
-    tankBuster({}),
+    callout("goFrontOrSides", ~options={severity: Info}),
+    ~suppressMs=5000.0,
   ),
-  bindAbility({
-    id: "shishio-splitter",
-    eventKind: ActionEffect,
-    match: {abilityId: One(idFor("841B")), source: "Shishio"},
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("goFrontOrSides", ~options={severity: Info}),
-  }),
   onCast(
     "shishio-thunder-vortex",
     {abilityId: One(idFor("8412")), source: "Shishio"},
@@ -73,7 +68,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "shishu-onmitsugashira-issen",
     {abilityId: One(idFor("8662")), source: "Shishu Onmitsugashira"},
-    tankBuster({}),
+    tankBuster(),
   ),
   onCast(
     "shishu-onmitsugashira-huton",
@@ -98,43 +93,41 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "gorai-torching-torment",
     {abilityId: One("8532"), source: "Gorai the Uncaged"},
-    tankBuster({}),
+    tankBuster(),
   ),
   onCast(
     "gorai-impure-purgation-first-hit",
     {abilityId: One("852F"), source: "Gorai the Uncaged"},
     callout("goraiImpurePurgationFirstHit"),
   ),
-  bindAbility({
-    id: "gorai-impure-purgation-second-hit",
-    eventKind: StartsUsing,
-    match: {abilityId: One(idFor("8531")), source: "Gorai the Uncaged"},
-    suppressMs: Fixed(5000.0),
-    response: moveAway(),
-  }),
+  onCast(
+    "gorai-impure-purgation-second-hit",
+    {abilityId: One(idFor("8531")), source: "Gorai the Uncaged"},
+    moveAway(),
+    ~suppressMs=5000.0,
+  ),
   onCast(
     "gorai-humble-hammer",
     {abilityId: One(idFor("8525")), source: "Gorai the Uncaged"},
     callout("goraiHumbleHammer"),
-    ~options={condition: RokkonState.isYou},
+    ~condition=RokkonState.isYou,
   ),
   onCast(
     "gorai-fighting-spirits",
     {abilityId: One("852B"), source: "Gorai the Uncaged"},
     knockback(~options={severity: Info}, ()),
   ),
-  bindAbility({
-    id: "gorai-fire-spread",
-    eventKind: ActionEffect,
-    match: {abilityId: One(idFor("8511")), source: "Gorai the Uncaged"},
-    suppressMs: Fixed(30000.0),
-    response: moveAway(),
-  }),
+  onActionEffect(
+    "gorai-fire-spread",
+    {abilityId: One(idFor("8511")), source: "Gorai the Uncaged"},
+    moveAway(),
+    ~suppressMs=30000.0,
+  ),
   onCast("moko-kenki-release", {abilityId: One(idFor("85E0")), source: "Moko the Restless"}, aoe()),
   onCast(
     "moko-lateral-slice",
     {abilityId: One(idFor("85E3")), source: "Moko the Restless"},
-    tankBuster({}),
+    tankBuster(),
   ),
   onCast(
     "moko-scarlet-auspice",
@@ -146,11 +139,10 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
     callout("mokoAzureAuspice"),
   ),
-  bindAbility({
-    id: "moko-azure-auspice-followup",
-    eventKind: ActionEffect,
-    match: {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("mokoAzureAuspiceFollowup", ~options={severity: Info}),
-  }),
+  onActionEffect(
+    "moko-azure-auspice-followup",
+    {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
+    callout("mokoAzureAuspiceFollowup", ~options={severity: Info}),
+    ~suppressMs=1000.0,
+  ),
 ]

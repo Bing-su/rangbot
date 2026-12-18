@@ -22,13 +22,12 @@ let rules =
   ->Array.concat(MadGrandCross.rules)
   ->Array.concat(MadGrandCrossElements.rules)
   ->Array.concat([
-    bindAbility({
-      id: "final-ultima-upsurge",
-      eventKind: StartsUsing,
-      match: {source: kefka, abilityId: One("C24A")},
-      condition: finalUltimaUpsurge_condition,
-      response: bigAoe(),
-    }),
+    onCast(
+      "final-ultima-upsurge",
+      {source: kefka, abilityId: One("C24A")},
+      bigAoe(),
+      ~condition=finalUltimaUpsurge_condition,
+    ),
   ])
 
 let encounter = define({

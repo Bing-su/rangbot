@@ -11,11 +11,6 @@ type markerContext = {state: Data.state, event: marker, world: world}
 type playerContext = {state: Data.state, world: world}
 type clawHit = {state: Data.state, event: targetEvent, world: world}
 type mapLocation = {location: abilities}
-type markerObserver = {
-  id: string,
-  eventKind: markerEvent,
-  postRun: markerContext => decision<Data.state>,
-}
 
 external bindMapLocation: decisionRule<
   mapEffect,
@@ -23,7 +18,6 @@ external bindMapLocation: decisionRule<
   Data.mapContext,
   Data.state,
 > => trigger = "%identity"
-external observeMarkers: markerObserver => trigger = "%identity"
 @val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let boss = Data.boss
@@ -154,50 +148,34 @@ let countClaw = ({state}: Data.context): decision<Data.state> => {
 let rules = [
   cast("inferno-raidwide", One("7D2C"), aoe()),
   cast("inferno-spread", One("7D0F"), spread()),
-  cast("shattering-heat", One("7D2D"), tankBuster({})),
-  bindAbility({
-    id: "spike-of-flame",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7D02"), source: boss},
-    condition: isTarget,
-    response: spread(),
-  }),
-  bindAbility({
-    id: "fourfold-flame",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7D03"), source: boss},
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("global.healerGroups", ~options=info),
-  }),
-  bindAbility({
-    id: "twinfold-flame",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7D04"), source: boss},
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("partnerStacks", ~options=info),
-  }),
+  cast("shattering-heat", One("7D2D"), tankBuster()),
+  onCast("spike-of-flame", {abilityId: One("7D02"), source: boss}, spread(), ~condition=isTarget),
+  onCast(
+    "fourfold-flame",
+    {abilityId: One("7D03"), source: boss},
+    callout("global.healerGroups", ~options=info),
+    ~suppressMs=5000.0,
+  ),
+  onCast(
+    "twinfold-flame",
+    {abilityId: One("7D04"), source: boss},
+    callout("partnerStacks", ~options=info),
+    ~suppressMs=5000.0,
+  ),
   cast("radial-flagration", One("7CFE"), callout("protean")),
-  bindTether({
-    id: "ghastly-wind",
-    eventKind: Tether,
-    match: {id: One("00C0")},
-    condition: isTarget,
-    alert: authoredAlert("faceOut"),
-  }),
-  bindTether({
-    id: "shattering-heat-tether",
-    eventKind: Tether,
-    match: {id: One("0054")},
-    suppressMs: Fixed(15000.0),
-    alert: authoredAlert("tankTethers", ~options=info),
-  }),
-  bindAbility({
-    id: "blazing-rapture",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7D07"), source: boss},
-    delayMs: Fixed(4000.0),
-    response: bigAoe(),
-  }),
+  onTether("ghastly-wind", One("00C0"), callout("faceOut"), ~condition=isTarget),
+  onTether(
+    "shattering-heat-tether",
+    One("0054"),
+    callout("tankTethers", ~options=info),
+    ~suppressMs=15000.0,
+  ),
+  onCast(
+    "blazing-rapture",
+    {abilityId: One("7D07"), source: boss},
+    bigAoe(),
+    ~delayMs=Fixed(4000.0),
+  ),
   bindEffect({
     id: "flamespire-brand-debuff",
     eventKind: GainsEffect,
@@ -236,7 +214,7 @@ let rules = [
   cast("scalding-ring", One("7D25"), callout("inAndProtean")),
   cast("sweeping-spread", One("7D20"), callout("spreadBehind")),
   cast("sweeping-stack", One("7D21"), callout("stackBehind", ~options=info)),
-  observeMarkers({id: "headmarker", eventKind: HeadMarker, postRun: observeMarker}),
+  bindMarkerObserver({id: "headmarker", eventKind: HeadMarker, postRun: observeMarker}),
   bindAbility({
     id: "dualfire",
     eventKind: StartsUsing,
@@ -255,16 +233,15 @@ let rules = [
     match: {abilityId: One("7D29"), source: boss},
     postRun: countClaw,
   }),
-  bindAbility({
-    id: "flamespire-claw-move",
-    eventKind: ActionEffect,
-    match: {abilityId: One("7E73"), source: boss},
-    condition: ({state, event, world}: clawHit) =>
+  onActionEffect(
+    "flamespire-claw-move",
+    {abilityId: One("7E73"), source: boss},
+    callout("getTether", ~options=info),
+    ~condition=({state, event, world}: clawHit) =>
       state.clawCount < 7 &&
       Null.make(Int.toFloat(state.clawCount)) == state.clawNumber &&
       world.player.matches(event.targetId),
-    alert: authoredAlert("getTether", ~options=info),
-  }),
+  ),
 ]
 
 let encounter = define({

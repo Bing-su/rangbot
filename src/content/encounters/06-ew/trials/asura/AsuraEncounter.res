@@ -29,22 +29,6 @@ type stateContext = {state: state}
 type stateTime = {state: state, nowMs: float}
 type position = {id: string, x: float, y: float}
 type positionContext = {event: position, world: Evidence.world, state: state}
-type actorSetPos = ActorSetPos
-type positionRule = {
-  id: string,
-  eventKind: actorSetPos,
-  condition: positionContext => bool,
-  postRun: positionContext => decision<state>,
-}
-external bindPositionMarker: EncounterDefinition.positionRule<
-  markerEvent,
-  markerMatch,
-  'context,
-  'state,
-  decision<'state>,
-  'capture,
-> => trigger = "%identity"
-external bindPosition: positionRule => trigger = "%identity"
 
 let rotate8 = CompassGeometry.rotate8
 let direction8 = CompassGeometry.direction8
@@ -209,7 +193,7 @@ let encounter = define({
         | _ => {}
         },
     }),
-    bindPosition({
+    bindSetPosition({
       id: "image-jump",
       eventKind: ActorSetPos,
       condition: ({event, world, state}: positionContext) =>

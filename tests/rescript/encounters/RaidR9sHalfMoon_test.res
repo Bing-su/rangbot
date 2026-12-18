@@ -1,5 +1,5 @@
 open VampFataleSavageFixture
-open VampFataleSavageCoffins
+open R9sCoffins
 [
   ("B377", "global.rightThenLeft"),
   ("B37B", "global.leftThenRight"),
@@ -105,7 +105,7 @@ let combinations =
       safe,
     ))
   )
-let lane = (x): VampFataleSavageState.coffinLane =>
+let lane = (x): R9sState.coffinLane =>
   if x == 90.0 {
     OuterWest
   } else if x == 97.0 {

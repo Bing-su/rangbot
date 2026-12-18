@@ -33,25 +33,22 @@ let rules = [
       ("9FEA", "prishe-knuckle-sandwich.bigCircle"),
     ]),
   ),
-  bindMarker({
-    id: "prishe-nullifying-dropkick",
-    eventKind: HeadMarker,
-    match: {markerId: One("023A")},
-    response: sharedTankBuster(~options={durationMs: 3000.0}, ()),
-  }),
-  bindAbility({
-    id: "prishe-banish-storm",
-    eventKind: ActionEffect,
-    match: {source: boss, abilityId: One("9FF2")},
-    alert: authoredAlert("prishe-banish-storm.avoidCircles", ~options=Data.alertFor(3000.0)),
-  }),
-  bindMarker({
-    id: "prishe-holy",
-    eventKind: HeadMarker,
-    match: {markerId: One("00D7")},
-    condition: isTarget,
-    response: spread(~options={durationMs: 3000.0}, ()),
-  }),
+  onHeadMarker(
+    "prishe-nullifying-dropkick",
+    One("023A"),
+    sharedTankBuster(~options={durationMs: 3000.0}, ()),
+  ),
+  onActionEffect(
+    "prishe-banish-storm",
+    {source: boss, abilityId: One("9FF2")},
+    callout("prishe-banish-storm.avoidCircles", ~options=Data.alertFor(3000.0)),
+  ),
+  onHeadMarker(
+    "prishe-holy",
+    One("00D7"),
+    spread(~options={durationMs: 3000.0}, ()),
+    ~condition=isTarget,
+  ),
   chargedAttack(
     "prishe-auroral-uppercut",
     "9FF6",
@@ -62,13 +59,12 @@ let rules = [
     ]),
   ),
   cast("prishe-banishga-iv", One("9FFA"), aoe(~options={durationMs: 3000.0}, ())),
-  bindAbility({
-    id: "prishe-banishga-iv-orbs",
-    eventKind: ActionEffect,
-    match: {source: boss, abilityId: One("9FFA")},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("prishe-banishga-iv-orbs.avoidOrbs", ~options=Data.alertFor(6000.0)),
-  }),
+  onActionEffect(
+    "prishe-banishga-iv-orbs",
+    {source: boss, abilityId: One("9FFA")},
+    callout("prishe-banishga-iv-orbs.avoidOrbs", ~options=Data.alertFor(6000.0)),
+    ~suppressMs=1000.0,
+  ),
   cast(
     "prishe-asuran-fists",
     One("9FFC"),

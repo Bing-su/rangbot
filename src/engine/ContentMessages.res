@@ -2,8 +2,6 @@ module Catalog = ContentCatalog
 module Rules = CatalogRules
 module I18n = I18nextRuntime
 
-type referenceOptions = {lng?: string}
-type codec<'value>
 type definition = {locale: Catalog.locale, value: Catalog.translation}
 type analysis = {
   catalogs: Catalog.catalogs,
@@ -21,11 +19,7 @@ type parameterDifference = {
 }
 type localizedDictionaries = {en: dict<string>, ko: dict<string>}
 
-@module("./ContentCatalogSchema.res.js")
-external referenceOptions: codec<referenceOptions> = "referenceOptions"
-@module("zod") @scope("z") external stringCodec: unit => codec<string> = "string"
 @module("es-toolkit") external escapeRegExp: string => string = "escapeRegExp"
-@send external parse: (codec<'value>, unknown) => 'value = "parse"
 @send external split: (string, RegExp.t) => array<string> = "split"
 @new external regex: string => RegExp.t = "RegExp"
 @val @scope("Object")
@@ -42,7 +36,7 @@ let parser = I18n.configure(
   init,
   I18n.requireInitialization("Could not initialize the message reference parser"),
 )
-let keyCodec = stringCodec()
+let keyCodec = ZodSchema.text()
 let localeName = locale => locale == Catalog.English ? "en" : "ko"
 let cacheKey = (locale, key) => localeName(locale) ++ "/" ++ key
 let createAnalysis = catalogs => {
@@ -116,8 +110,8 @@ let rec templateParameters = (analysis, locale, message, visiting) => {
       I18n.services(parser).interpolator,
       expanded,
       (nestedKey, rawOptions) => {
-        let key = parse(keyCodec, nestedKey)
-        let options = parse(referenceOptions, rawOptions)
+        let key = ZodSchema.parse(keyCodec, nestedKey)
+        let options = ZodSchema.parse(ContentCatalogSchema.referenceOptions, rawOptions)
         let requested = options.lng->Option.mapOr(locale, Catalog.displayLocale)
         // A dynamic nested key can choose any matching child, including a fallback.
         referenceKeys(analysis, requested, key)->Array.forEach(referenceKey => {

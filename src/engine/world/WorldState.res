@@ -218,7 +218,7 @@ let clearPlayer = (previous: t, identity) => {
 let observePlayer = (previous: t, id, receipt: playerReceipt) =>
   switch (id, receipt.sequence) {
   | (Some(id), Some(sequence)) =>
-    switch ActorJobs.normalizeId(id) {
+    switch ActorIdentity.normalizeActorId(id) {
     | None => previous
     | Some(id) =>
       let actorJobs = ActorJobs.establishPlayer(jobs(previous), id, sequence)
@@ -278,7 +278,12 @@ let queries = (current: t, elapsedMs, sequenceFloor): queries => {
   freeze({
     player: ActorView.actorView(jobs, playerId(current), elapsedMs, current.unboundJob),
     actor: id =>
-      ActorView.actorView(jobs, id->Option.flatMap(ActorJobs.normalizeId), elapsedMs, None),
+      ActorView.actorView(
+        jobs,
+        id->Option.flatMap(ActorIdentity.normalizeActorId),
+        elapsedMs,
+        None,
+      ),
     jobDiagnostics: () => jobs.issues,
     actorPosition: (id, query) => {
       let minimumSequence = query.scope == Some(Territory) ? 0.0 : sequenceFloor

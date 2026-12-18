@@ -1,7 +1,23 @@
 open ZodSchema
 
-type source
-type session
+type session = {
+  kind: string,
+  elapsedMs: float,
+  sequence: float,
+  line?: string,
+  payload?: string,
+  zoneId?: string,
+  playerId?: string,
+  playerName?: string,
+  job?: int,
+  requestId?: string,
+  result?: PositionQuery.reply,
+}
+type source = {
+  ...session,
+  sourceId: string,
+  imported?: bool,
+}
 type base
 type discriminator = {value: string}
 type discriminatedFields = {kind: discriminator}

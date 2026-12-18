@@ -6,7 +6,8 @@ type alertOutputMode =
   | @as("text") Text
   | @as("none") None
 
-let schema = enumeration([TextAndSound, Sound, Text, None])
+let modes: array<alertOutputMode> = [TextAndSound, Sound, Text, None]
+let schema = enumeration(modes)
 let defaultMode = TextAndSound
 let includesSound = mode => mode == TextAndSound || mode == Sound
 let includesText = mode => mode == TextAndSound || mode == Text

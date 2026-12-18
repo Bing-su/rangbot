@@ -268,11 +268,13 @@ Vitest.verify(
     let entered = step(beforeZone, zone, 2)
     let observed = step(entered, move, 3)
     let removedFrame = step(observed, removed, 4)
-    let resumed = step(removedFrame, move, 5)
+    let repeated = step(removedFrame, removed, 5)
+    let resumed = step(repeated, move, 6)
     let original = () =>
-      observed.session.world.actorPositions->Option.flatMap(positions =>
-        positions->Map.get("40000001")
-      )
+      switch position(observed.session, "40000001", 0.0) {
+      | Available({observation}) => observation
+      | _ => JsError.throwWithMessage("Expected the original movement sample")
+      }
     let first = original()
     equal(beforeZone.session.world.actorPositions, None)
     matches(first, {"elapsedMs": 3, "event": {"kind": "ActorMove", "y": 0}, "sequence": 3})
@@ -285,10 +287,21 @@ Vitest.verify(
         "sequence": 4,
       },
     )
+    equal(
+      position(repeated.session, "40000001", 0.0),
+      position(removedFrame.session, "40000001", 0.0),
+    )
+    let afterReset = (session: SessionFrame.t) =>
+      World.queries(session.world, session.elapsedMs, Some(5.0)).actorPosition(
+        "40000001",
+        {maxAgeMs: 10.0},
+      )
+    equal(afterReset(observed.session), ActorPositions.Invalidated({reason: BeforeEncounter}))
+    equal(afterReset(repeated.session), ActorPositions.Invalidated({reason: BeforeEncounter}))
     equal(position(removedFrame.session, "40000002", 0.0), ActorPositions.Unobserved({}))
     matches(
       position(resumed.session, "40000001", 0.0),
-      {"kind": "available", "observation": {"sequence": 5}},
+      {"kind": "available", "observation": {"sequence": 6}},
     )
     original()->Vitest.expect->identical(first)
   },

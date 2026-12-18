@@ -20,7 +20,7 @@ type rowIdentity = (option<string>, string)
 @val @scope("JSON") external rowKey: rowIdentity => string = "stringify"
 
 let projectRows = document => {
-  let phases = document->TimelinePlan.scopeDocument->TimelineScopes.phases
+  let phases = document.TimelinePlan.phases
   TimelinePlan.eventDefinitions(document)->Array.map(({event, phase}) => {
     let owner = phase->Option.map(phase => phase.id)
     let syncs = event.syncs->Array.map(sync => {

@@ -2,14 +2,7 @@ open EncounterDefinition
 
 type state = {blazing: bool, marked: array<string>, withForce: bool}
 type stateContext = {state: state}
-type player = {
-  id: option<string>,
-  matches: string => bool,
-  isRole: string => bool,
-  isJob: string => bool,
-  role: unit => option<string>,
-  hasCapability: string => bool,
-}
+type player = ActorView.t
 type world = {player: player}
 type worldContext = {world: world}
 type markerContext = {state: state, event: targetEvent, world: world}
@@ -24,10 +17,8 @@ type cueMessage = {messageKey: string, values: dict<string>}
 type cueResolve = {resolve: cueInfo => cueMessage}
 type byName = {name: abilities}
 
-@module("#src/content/Responses.res.js") external tankOrBlueMage: player => bool = "tankOrBlueMage"
 @val @scope("Object")
 external withResolve: (dict<unit>, authoredAlert, cueResolve) => authoredAlert = "assign"
-external asTargetWorld: world => targetWorld = "%identity"
 external bindSummon: decisionRule<combatantEvent, byName, 'context, 'state> => trigger = "%identity"
 
 let source = "Seiryu"
@@ -36,8 +27,8 @@ let info = {severity: Info}
 let alarm = {severity: Alarm}
 let cardinals = ["N", "E", "S", "W"]
 
-let support = player => {
-  let role = player.role()
+let support = (player: player) => {
+  let role = player.role(None)
   role == Some("tank") || role == Some("healer")
 }
 
@@ -51,17 +42,19 @@ let risingMarker = bindMarker({
     let marked = state.marked->Array.concat([event.targetId])
     let next = {...state, marked}
     let player = world.player
-    if player.matches(event.targetId) {
+    if player.matches(Some(event.targetId)) {
       let assigned = support(player) ? "spreadDpsTowers" : "spreadSupportTowers"
-      let message = player.role()->Option.isNone ? "global.spread" : assigned
+      let message = player.role(None)->Option.isNone ? "global.spread" : assigned
       {state: next, alerts: [authoredAlert(message, ~options=info)]}
     } else if (
-      marked->Array.length != 4 || player.id->Option.isNone || marked->Array.some(player.matches)
+      marked->Array.length != 4 ||
+      player.id->Option.isNone ||
+      marked->Array.some(id => player.matches(Some(id)))
     ) {
       {state: next}
     } else {
       let assigned = support(player) ? "getSupportTower" : "getDpsTower"
-      let message = player.role()->Option.isNone ? "global.getTowers" : assigned
+      let message = player.role(None)->Option.isNone ? "global.getTowers" : assigned
       {state: next, alerts: [authoredAlert(message, ~options=alarm)]}
     }
   },
@@ -93,7 +86,7 @@ let kanabo = withResolve(
   {
     resolve: ({player}) => {
       messageKey: "kanaboTether",
-      values: dict{"duty": tankOrBlueMage(player) ? "take" : "avoid"},
+      values: dict{"duty": Responses.tankOrBlueMage(player) ? "take" : "avoid"},
     },
   },
 )
@@ -107,30 +100,21 @@ let encounter = define({
   triggers: [
     bindTimelineCue({
       id: "forbidden-arts-groups",
-      on: {
-        kind: TimelineCue,
-        eventId: Many(["fight/main/forbidden-arts-1-5898", "fight/main/forbidden-arts-1-7686"]),
-        beforeMs: 4000.0,
-      },
+      eventId: Many(["fight/main/forbidden-arts-1-5898", "fight/main/forbidden-arts-1-7686"]),
+      beforeMs: 4000.0,
       alert: authoredAlert("global.healerGroups", ~options=info),
     }),
     bindTimelineCue({
       id: "forbidden-arts-line-stack",
-      on: {
-        kind: TimelineCue,
-        eventId: Many(["fight/main/forbidden-arts-4943", "fight/main/forbidden-arts-4963"]),
-        beforeMs: 1000.0,
-        suppressMs: 10000.0,
-      },
+      eventId: Many(["fight/main/forbidden-arts-4943", "fight/main/forbidden-arts-4963"]),
+      beforeMs: 1000.0,
+      suppressMs: 10000.0,
       alert: authoredAlert("global.stackMarker", ~options=info),
     }),
     bindTimelineCue({
       id: "kanabo-tether",
-      on: {
-        kind: TimelineCue,
-        eventId: Many(["fight/opening/kanabo-895", "fight/main/kanabo-6675"]),
-        beforeMs: 7000.0,
-      },
+      eventId: Many(["fight/opening/kanabo-895", "fight/main/kanabo-6675"]),
+      beforeMs: 7000.0,
       alert: kanabo,
     }),
     CastActionGroup.bind({
@@ -148,24 +132,23 @@ let encounter = define({
       eventKind: StartsUsing,
       match: {abilityId: One("ABC9"), source},
       postRun: ({event, world}: actorContext) => {
-        let personal = isTarget({event: {targetId: event.targetId}, world: asTargetWorld(world)})
+        let personal = world.player.matches(Some(event.targetId))
         if personal {
           {alerts: [authoredAlert("tankSwap")]}
-        } else if world.player.isRole("tank") {
+        } else if world.player.isRole("tank", None) {
           {alerts: [authoredAlert("swapThenBuster")]}
         } else {
           {}
         }
       },
     }),
-    bindAbility({
-      id: "infirm-soul",
-      eventKind: StartsUsing,
-      match: {abilityId: One("ABC9"), source},
-      condition: ({world}: worldContext) => !world.player.isRole("tank"),
-      delayMs: Fixed(3000.0),
-      alert: authoredAlert("awayFromTanks"),
-    }),
+    onCast(
+      "infirm-soul",
+      {abilityId: One("ABC9"), source},
+      callout("awayFromTanks"),
+      ~condition=({world}: worldContext) => !world.player.isRole("tank", None),
+      ~delayMs=Fixed(3000.0),
+    ),
     bindAbility({
       id: "serpent-ascending",
       eventKind: StartsUsing,
@@ -190,7 +173,7 @@ let encounter = define({
       id: "interrupt",
       eventKind: StartsUsing,
       match: {abilityId: One("ABEB"), source: "Numa-no-shiki"},
-      condition: ({world}: actorContext) => world.player.hasCapability("silence"),
+      condition: ({world}: actorContext) => world.player.hasCapability("silence", None),
       resolve: ({event}: actorContext) => dict{"name": event.source},
       alert: authoredAlert("interruptTarget"),
     }),
@@ -223,12 +206,6 @@ let encounter = define({
         {alerts: [authoredAlert(message, ~options=info)]}
       },
     }),
-    bindAbility({
-      id: "swim-sprint",
-      eventKind: StartsUsing,
-      match: {abilityId: One("ABC2")},
-      delayMs: Fixed(28000.0),
-      alert: authoredAlert("sprint"),
-    }),
+    onCast("swim-sprint", {abilityId: One("ABC2")}, callout("sprint"), ~delayMs=Fixed(28000.0)),
   ],
 })

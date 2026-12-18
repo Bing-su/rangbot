@@ -1,10 +1,10 @@
 open EncounterDefinition
 
-type gain = {durationMs: float}
+type gain = {targetId: string, durationMs: float}
 type gainContext = {event: gain, world: targetWorld}
 type ability = {abilityId: string}
 type castContext = {event: ability}
-@module("#src/content/Responses.res.js") external isPlayerEffect: gainContext => bool = "isYou"
+let isPlayerEffect = ({event, world}: gainContext) => world.player.matches(Some(event.targetId))
 
 let gnoll = "Traverse Gnoll"
 let rider = castFrom("Traverse Rider")
@@ -86,13 +86,12 @@ let encounter = casts(
       {abilityId: One("AEEE"), source: "Invoked Caym"},
       lookAwayFromSource(),
     ),
-    bindAbility({
-      id: "incinerating-lahar",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A87D"), source: baal},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(4000.0)),
-      response: breakLineOfSight(),
-    }),
+    onCast(
+      "incinerating-lahar",
+      {abilityId: One("A87D"), source: baal},
+      breakLineOfSight(),
+      ~delayMs=beforeCastEnds(4000.0),
+    ),
     onCast("abyssal-ray", {abilityId: One("A87E"), source: baal}, getBehind()),
     onCast(
       "claw-and-tail",

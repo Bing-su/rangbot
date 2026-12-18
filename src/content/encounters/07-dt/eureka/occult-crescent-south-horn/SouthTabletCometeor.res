@@ -38,16 +38,8 @@ type launch = {
   movement: Null.t<Fight.cometeor>,
 }
 type launchContext = Fight.captured<launch>
-external captureMarker: positionRule<
-  markerEvent,
-  markerMatch,
-  launchContext,
-  state,
-  Rules.result,
-  launch,
-> => trigger = "%identity"
 
-let cometLaunch = captureMarker({
+let cometLaunch = bindPositionMarkerDecision({
   id: "tablet-portentous-comet",
   eventKind: HeadMarker,
   match: {markerId: Many(["023E", "023F"])},

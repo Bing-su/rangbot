@@ -16,11 +16,9 @@ type tether = {sourceId: string, targetId: string}
 type cast = {source: string, sourceId: string}
 type context<'event> = OrthosFloor.context<state, 'event>
 
-@module("#src/content/Responses.res.js")
-external isChargeTarget: context<OrthosFloor.effectReference> => bool = "isYou"
-@module("#src/content/Responses.res.js") external isTetherTarget: context<tether> => bool = "isYou"
-@module("#src/content/Responses.res.js") @scope("responses")
-external lineOfSightResponse: unit => response<context<cast>, state> = "breakLineOfSight"
+let isChargeTarget = ({event, world}: context<OrthosFloor.effectReference>) =>
+  world.player.matches(Some(event.targetId))
+let isTetherTarget = ({event, world}: context<tether>) => world.player.matches(Some(event.targetId))
 
 let kaliya = "Proto-Kaliya"
 let cast = castFrom(kaliya)
@@ -97,10 +95,9 @@ let tetherDrone = ({event, state, world}: context<tether>) => {
   }
 }
 
-let lineOfSight = lineOfSightResponse()
 let winds = asResponse({
-  evaluate: ({event, world} as context: context<cast>) =>
-    world.player.hasCapability("stun")
+  evaluate: ({event, world}: context<cast>) =>
+    world.player.hasCapability("stun", None)
       ? {
           alerts: [
             authoredAlert(
@@ -109,7 +106,7 @@ let winds = asResponse({
             ),
           ],
         }
-      : lineOfSight.evaluate(context),
+      : {alerts: [staticAlert(Responses.lineOfSightAlert(event.source))]},
 })
 
 let encounter = OrthosFloor.restarting(
@@ -162,14 +159,10 @@ let encounter = OrthosFloor.restarting(
     onCast(
       "revelation",
       {abilityId: One("7F9A"), source: "Bird of Orthos"},
-      awayFrom(authoredAlert("global.avoidAoe")),
+      awayFrom("global.avoidAoe"),
     ),
     onCast("winds-of-winter", {abilityId: One("81AA"), source: "Orthos Kargas"}, winds),
-    onCast(
-      "ripe-banana",
-      {abilityId: One("81AB"), source: "Orthos Sasquatch"},
-      asResponse(lineOfSight),
-    ),
+    onCast("ripe-banana", {abilityId: One("81AB"), source: "Orthos Sasquatch"}, breakLineOfSight()),
     cast("resonance", One("7ABE"), tankCleave()),
     cast("centralized-nerve-gas", One("7ABF"), getBehind()),
     cast("leftward-nerve-gas", One("7AC0"), goRight()),

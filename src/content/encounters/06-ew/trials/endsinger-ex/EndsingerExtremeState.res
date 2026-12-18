@@ -42,5 +42,5 @@ let quadrant = ({x, y}: CompassGeometry.point): corner => {
   }
 }
 
-external cornerKey: corner => string = "%identity"
-external samplePoint: Evidence.sample => CompassGeometry.point = "%identity"
+let cornerKey = (value: corner) => (value :> string)
+let samplePoint = (value: Evidence.sample) => (value :> CompassGeometry.point)

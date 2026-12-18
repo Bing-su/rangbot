@@ -87,7 +87,7 @@ let mokoAndGorai = [
   goraiCast("unenlightenment", One("8500"), aoe()),
   goraiCast("fighting-spirits", One("84F8"), aoe()),
   goraiCast("biwa-breaker", One("84FD"), aoe()),
-  goraiCast("torching-torment", One("84FE"), tankBuster({})),
+  goraiCast("torching-torment", One("84FE"), tankBuster()),
   bindAbility({
     id: "gorai-summon",
     eventKind: StartsUsing,
@@ -108,13 +108,12 @@ let mokoAndGorai = [
 ]
 
 let enenraRules = [
-  bindAbility({
-    id: "flagrant-combustion",
-    eventKind: StartsUsing,
-    match: {abilityId: One("8042"), source: enenra},
-    suppressMs: Fixed(5000.0),
-    response: aoe(),
-  }),
+  onCast(
+    "flagrant-combustion",
+    {abilityId: One("8042"), source: enenra},
+    aoe(),
+    ~suppressMs=5000.0,
+  ),
   enenraCast("smoke-rings", One("8053"), callout("global.getOut")),
   enenraCast("clearing-smoke", One("8052"), knockback()),
   bindTether({
@@ -138,7 +137,7 @@ let enenraRules = [
     "uplift",
     {abilityId: One("8056"), source: enenra},
     moveAway(),
-    ~options={condition: isTarget},
+    ~condition=isTarget,
   ),
 ]
 

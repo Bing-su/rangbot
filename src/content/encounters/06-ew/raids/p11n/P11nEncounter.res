@@ -87,19 +87,8 @@ let encounter = define({
         ],
       },
     }),
-    bindMarker({
-      id: "styx",
-      eventKind: HeadMarker,
-      match: {markerId: One("0131")},
-      response: stack(),
-    }),
-    bindMarker({
-      id: "blinding-light",
-      eventKind: HeadMarker,
-      match: {markerId: One("01D2")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker("styx", One("0131"), stack()),
+    onHeadMarker("blinding-light", One("01D2"), spread(), ~condition=isTarget),
     onCast(
       "divisive-double",
       {abilityId: One("81D7"), source: "Illusory Themis"},

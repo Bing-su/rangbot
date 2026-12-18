@@ -16,27 +16,24 @@ let encounter = casts(
       callout("spreadAwayFromRocks", ~options={severity: Info}),
     ),
     catoblepasCast("bedeviling-light", One("A942"), callout("hideBehindRock")),
-    catoblepasCast("catoblepas-buster", One("A941"), tankBuster({})),
+    catoblepasCast("catoblepas-buster", One("A941"), tankBuster()),
     onCast(
       "ray-on-you",
       {abilityId: One("AF19"), source: catoblepas},
       callout("pointLaserAwayFromRocks"),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
-    onCast(
-      "ray-stack",
-      {abilityId: One("AF19"), source: catoblepas},
-      stack(),
-      ~options={condition: context => !isTarget(context)},
+    onCast("ray-stack", {abilityId: One("AF19"), source: catoblepas}, stack(), ~condition=context =>
+      !isTarget(context)
     ),
     catoblepasCast("petribreath", One("A947"), callout("awayFromFront")),
     amdusiasCast("concerto-behind", One("B118"), getBehind()),
     amdusiasCast("concerto-front", One("B11D"), callout("goFront")),
     amdusiasCast("amdusias-raidwide", Many(["B126", "B120"]), aoe()),
-    amdusiasCast("shockbolt", One("B12C"), tankBuster({})),
+    amdusiasCast("shockbolt", One("B12C"), tankBuster()),
     amdusiasCast("amdusias-thunder-iii", One("B129"), stack()),
     griffinCast("thunderspark", One("B0EB"), aoe()),
     griffinCast("high-volts", One("B0EC"), spread()),
-    griffinCast("golden-talons", One("B0F9"), tankBuster({})),
+    griffinCast("golden-talons", One("B0F9"), tankBuster()),
   ],
 )

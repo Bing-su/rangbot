@@ -52,15 +52,14 @@ let encounter = OrthosFloor.restarting(
       "kneeling-snath",
       {abilityId: One("7EC1"), source: "Orthoempuse"},
       knockback(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
-    bindAbility({
-      id: "twister",
-      eventKind: StartsUsing,
-      match: {abilityId: One("7AEC"), source: boss},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(1000.0)),
-      alert: authoredAlert("twisters"),
-    }),
+    onCast(
+      "twister",
+      {abilityId: One("7AEC"), source: boss},
+      callout("twisters"),
+      ~delayMs=beforeCastEnds(1000.0),
+    ),
     cast("twisting-dive", One("7AEF"), callout("divebomb")),
     onActionEffect(
       "twisting-dive-twisters",

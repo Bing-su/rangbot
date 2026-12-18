@@ -48,12 +48,9 @@ let marbleRainCrossQuery_request = ({state, nowMs}: captured<rainCapture>) =>
       }),
     )
   }
-// Keep the full samples in state as recorded by the position result.
-external queriedPoints: array<PositionQueryFields.sample> => array<Compass.point> = "%identity"
 let marbleRainCrossQuery_postRun = ({state, query}: captured<rainCapture>): Rules.result =>
   switch PositionQueryFields.positions(query) {
-  | Some(samples) =>
-    Some({state: {...state, marble: {...state.marble, queriedCrosses: queriedPoints(samples)}}})
+  | Some(samples) => Some({state: {...state, marble: {...state.marble, queriedCrosses: samples}}})
   | None => None
   }
 
@@ -201,7 +198,9 @@ let marbleRainCrossPattern_postRun = ({state, nowMs}: context): Rules.result =>
   | Some(rain) =>
     let observed = crossData(state.marble, nowMs -. puddleDeadlineMs)
     let points =
-      observed->Array.length == expectedCrosses(Some(rain)) ? observed : state.marble.queriedCrosses
+      observed->Array.length == expectedCrosses(Some(rain))
+        ? observed
+        : state.marble.queriedCrosses->Array.map(sample => (sample :> Compass.point))
     let {side, crossAxis} = Pattern.crossPattern(points, rain)
     let next = {...state, marble: {...state.marble, side, crossAxis}}
     switch (side->Null.toOption, state.marble.clock->Null.toOption, crossAxis->Null.toOption) {
@@ -254,7 +253,7 @@ let rules = [
     condition: marbleRainCrossSpawn_condition,
     postRun: marbleRainCrossSpawn_postRun,
   }),
-  Rules.castDecision({
+  bindPositionCastDecision({
     id: "marble-rain-cross-query",
     eventKind: ActionEffect,
     match: {abilityId: One("7797"), source: marbleDragon},
@@ -290,7 +289,7 @@ let rules = [
     suppressMs: Fixed(1000.0),
     updateState: marbleRainBlizzardCount_updateState,
   }),
-  Rules.castDecision({
+  bindPositionCastDecision({
     id: "marble-rain-two-dodge",
     eventKind: StartsUsing,
     match: {source: marbleDragon, abilityId: Many(["7614", "7602"])},

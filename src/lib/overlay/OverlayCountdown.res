@@ -1,25 +1,10 @@
 open OverlayRows
 
-type options = {
-  decimals: string,
-  progressSeconds: float,
-  motion: string,
-  history: int,
-  structure: bool,
-}
-
-type configuration = {defaults: options}
-@module("#src/settings/TimelinePreferences.res.js")
-external timelineOptions: configuration = "timelineOptions"
-
-@get external timeOffset: OverlayPreview.frame => option<float> = "timeOffsetMs"
-@get external language: OverlayPreview.frame => option<string> = "language"
-@get external options: OverlayPreview.frame => option<options> = "timelineOptions"
-@get external alertRemaining: OverlayVisibility.alert => option<float> = "countdownRemainingMs"
+type options = TimelinePreferences.options
 
 let step = (remaining, options, relative) => {
-  let selected = options->Option.getOr(timelineOptions.defaults)
-  OverlayClock.countdownStep(remaining, selected.decimals == "imminent", relative)
+  let selected = options->Option.getOr(TimelinePreferences.defaults)
+  OverlayClock.countdownStep(remaining, selected.decimals == Imminent, relative)
 }
 
 let countdownStep = (remaining, options) => step(remaining, options, false)
@@ -53,9 +38,7 @@ let formatNumber = (language, value, decimals) => {
 }
 
 let alertCountdown = (alert, ageMs, language) =>
-  alert
-  ->alertRemaining
-  ->Option.map(remainingMs => {
+  alert.OverlayFrame.countdownRemainingMs->Option.map(remainingMs => {
     let seconds = max(0.0, remainingMs -. ageMs) /. 1000.0
     formatNumber(language->Option.getOr("en"), seconds, 1)
   })
@@ -67,11 +50,11 @@ let remainingTime = (entry, offset) =>
   }
 
 let countdown = (frame, entry) =>
-  switch remainingTime(entry, frame->timeOffset->Option.getOr(0.0)) {
+  switch remainingTime(entry, frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0)) {
   | None => entry.remaining
   | Some(remaining) =>
     let relative = entry.relative == Some(true)
-    let {decimals, value} = step(remaining, frame->options, relative)
+    let {decimals, value} = step(remaining, frame.OverlayFrame.timelineOptions, relative)
     let prefix = if relative {
       "+"
     } else if entry.originBasis == Some("scheduled") {
@@ -79,7 +62,8 @@ let countdown = (frame, entry) =>
     } else {
       ""
     }
-    let text = prefix ++ formatNumber(frame->language->Option.getOr("en"), value, decimals)
+    let text =
+      prefix ++ formatNumber(frame.OverlayFrame.language->Option.getOr("en"), value, decimals)
     switch entry.countdownLabel {
     | Some(label) => label ++ " " ++ text
     | None => text
@@ -93,6 +77,6 @@ let progressRange = (entry, options) =>
   | Some(remaining) if entry.active == Some(true) =>
     Some(max(1.0, entry.durationMs->Option.getOr(remaining)))
   | Some(_) =>
-    let selected = options->Option.getOr(timelineOptions.defaults)
-    Some(selected.progressSeconds *. 1000.0)
+    let selected = options->Option.getOr(TimelinePreferences.defaults)
+    Some(Int.toFloat(selected.progressSeconds) *. 1000.0)
   }

@@ -1,5 +1,5 @@
 open EncounterDefinition
-type state = AthenaWings.state
+type state = P12nWings.state
 type combatStart = {elapsedMs: float}
 type world = {combatStart: unit => option<combatStart>}
 type castEvent = {castTimeMs: float}
@@ -15,7 +15,7 @@ let initialState = (): state => {
   openingOriginMs: Null.null,
   finalSuperchainCount: Null.null,
   pendingSuperchainImpactMs: Null.null,
-  wings: AthenaWings.empty(),
+  wings: P12nWings.empty(),
 }
 
 // The opening raidwide sync precedes the next cast of the same ability at 84.3s.
@@ -106,7 +106,7 @@ let encounter = define({
       match: {abilityId: One("82D9"), source, phase: "fight/opening"},
       updateState: syncOpening,
     }),
-    ...AthenaWings.rules(source),
+    ...P12nWings.rules(source),
     cast("glaukopis", One("82D5"), tankCleave(~options={severity: Alert}, ())),
     bindAbility({
       id: "superchain-theory",
@@ -132,13 +132,7 @@ let encounter = define({
     }),
     cast("parthenos", One("82D8"), callout("global.sides")),
     cast("unnatural-enchainment", One("82BF"), callout("avoidChainedPlatforms")),
-    bindMarker({
-      id: "dialogos-spread",
-      eventKind: HeadMarker,
-      match: {markerId: One("008B")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker("dialogos-spread", One("008B"), spread(), ~condition=isTarget),
     cast("dialogos-stack", One("82D6"), stack()),
   ],
 })

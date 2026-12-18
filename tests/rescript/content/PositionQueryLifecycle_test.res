@@ -16,7 +16,6 @@ type worldContext = {world: Evidence.world}
 type actorContext = {capture: actorCapture, world: Evidence.world, query: option<Fields.outcome>}
 
 external trigger: unknown => Compiler.trigger = "%identity"
-@get external distance: Fields.outcome => float = "distance"
 @val @scope("Object") external merge: (dict<unit>, 'base, 'patch) => unknown = "assign"
 @val @scope("Number") external maximum: float = "MAX_SAFE_INTEGER"
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
@@ -602,7 +601,10 @@ test("only satisfies a named watch with a fresh distance strictly below the thre
       "timeoutMs": 10_000,
       "until": ({query}: queryContext) =>
         query->Option.mapOr(false, reply =>
-          Fields.kind(reply) == "distance" && distance(reply) < 5.0
+          switch reply {
+          | Fields.Distance({distance}) => distance < 5.0
+          | _ => false
+          }
         ),
     },
   })

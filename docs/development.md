@@ -214,6 +214,8 @@ The [recording schema and recorder](../src/engine/ReplayRecording.res) own the v
 
 The [live connection tests](../tests/rescript/unit/LiveConnection_test.res) cover synthetic capture and replay through JSON round trips. Windows WebView2 download behavior requires a host check.
 
+For a cross-runtime timing check, use `bun run replay:timeline-projection` and `btimeline compare --json` with the same KDL and normalized recording. Compare Rangbot's `events` by `eventId` and `atMs` with btimeline rows whose `action` is `event` by `event.id` and `at_ms`. The [shared fixtures](../tests/fixtures/timeline-contract) cover transitions, cancellation and recovery. The [Rangbot parity tests](../tests/rescript/unit/TimelineReplayParity_test.res) also exercise forecast behavior.
+
 ## Documentation maintenance
 
 Update documentation in the same change as the behavior it describes. Keep each rule in its owning guide and link to it from other guides.

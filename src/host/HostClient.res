@@ -1,12 +1,14 @@
-type surface = | @as("timeline") Timeline | @as("alerts") Alerts | @as("diagnostic") Diagnostic
-type positionable = | @as("timeline") TimelinePosition | @as("alerts") AlertsPosition
-type acknowledge = (surface, float, bool, Nullable.t<string>) => unit
-type positionUpdate = {surface: positionable}
-type input
-type chatRequest
+type surface = HostCodecs.surface =
+  | @as("timeline") Timeline | @as("alerts") Alerts | @as("diagnostic") Diagnostic
+type positionable = HostCodecs.positionable =
+  | @as("timeline") TimelinePosition | @as("alerts") AlertsPosition
+type acknowledge = (surface, float, bool, Nullable.t<HostCodecs.diagnosticStatus>) => unit
+type positionUpdate = HostCodecs.positionUpdate
+type input = HostCodecs.input
+type chatRequest = array<ChatRuleCodecs.hostRule>
 type evidence = HostProbeFields.evidence
-type packetCapture
-type packetReplay
+type packetCapture = HostCodecs.inventory
+type packetReplay = string
 @unboxed
 type captureCommand =
   | @as("save") Save
@@ -16,9 +18,6 @@ type captureCommand =
   | @as("replay") Replay
   | Begin({build: string, region: string, groups: array<string>})
 
-type result = {ok: bool}
-type surfaceResult = {surface: positionable, ok: bool}
-type presentation = {surface: surface, frameId: float, ok: bool, diagnostic: Nullable.t<string>}
 type frame = {
   sourceId: string,
   sequence: float,
@@ -29,7 +28,7 @@ type frame = {
   width: int,
   height: int,
 }
-type position = {left: float, top: float}
+type position = HostCodecs.position
 type size = {width: int, height: int}
 type positionAction = | @as("on") On | @as("off") Off | @as("cancel") Cancel
 type restorePosition = (position, option<positionable>, option<size>) => bool
@@ -48,73 +47,23 @@ type probe
 external failedProbe: failedProbe => probe = "%identity"
 external receivedProbe: receivedProbe => probe = "%identity"
 
-type bridge
+type bridge = HostCodecs.bridge
 type event
 type timer
 type buffer = Js.TypedArray2.ArrayBuffer.t
 type sharedBuffer = buffer
 type receiveShared = (surface, sharedBuffer) => unit
 type nativePost
-type chrome = {webview: bridge}
-type environment = {chrome: chrome}
 type release
-type diagnosticEnvelope = {requestId: string}
-type positionReply = {
-  kind: string,
-  sourceId: string,
-  sequence: float,
-  elapsedMs: float,
-  payload: string,
-}
 type positionReplyHeader = {kind: string, sourceId: string, sequence: float, elapsedMs: float}
-type positionReplyPayload
-type packetMessage = {kind: string}
-type pluginEntry = {id: int, time: float, level: string, source: string, code: string}
-type language = string
-type languageUpdate = {sourceId: string, locale: Null.t<language>}
-type captureCounts = {networkCast: int, networkZone: int, parsedCast: int, parsedZone: int}
-type counts = {
-  live: int,
-  imported: int,
-  captureCounts: option<captureCounts>,
-  packetProfile?: string,
-  gameLogLanguage?: languageUpdate,
-}
-type pluginLog = {entries: array<pluginEntry>}
-type inputEnvelope = {kind: string}
-type metadata = {surface: surface, capacity: int}
-type sharedEvent = {additionalData: metadata, getBuffer: unit => sharedBuffer}
-type parsed<'value> = {data: option<'value>}
-type schema<'value>
-type codecs = {
-  bridgeEnvironment: schema<environment>,
-  diagnosticEnvelope: schema<diagnosticEnvelope>,
-  diagnosticResponse: schema<evidence>,
-  counts: schema<counts>,
-  pluginLog: schema<pluginLog>,
-  packetCapture: schema<packetMessage>,
-  overlayStatus: schema<result>,
-  positionStatus: schema<positionUpdate>,
-  positionRestore: schema<surfaceResult>,
-  scaleStatus: schema<result>,
-  scale: schema<float>,
-  hostPosition: schema<position>,
-  surfaceSize: schema<size>,
-  chatRules: schema<unknown>,
-  positionReplyEnvelope: schema<positionReply>,
-  positionReplyPayload: schema<positionReplyPayload>,
-  inputEnvelope: schema<inputEnvelope>,
-  inputConfigError: schema<input>,
-  start: schema<input>,
-  orderedInput: schema<input>,
-  overlayBuffer: schema<sharedEvent>,
-  surfacePresented: schema<presentation>,
-  surfacePreviewStatus: schema<surfaceResult>,
-}
-@module("./HostCodecs.res.js") external codecs: codecs = "hostCodecs"
-@module("./HostCodecs.res.js") external inputStartKind: string = "inputStartKind"
-@send external parse: (schema<'value>, unknown) => 'value = "parse"
-@send external safeParse: (schema<'value>, unknown) => parsed<'value> = "safeParse"
+type positionReplyPayload = HostCodecs.positionReplyPayload
+type pluginEntry = HostCodecs.pluginEntry
+type language = LanguagePreferences.pluginLanguage
+type languageUpdate = HostCodecs.languageUpdate
+type captureCounts = HostCodecs.packetCounts
+type counts = HostCodecs.counts
+let codecs = HostCodecs.hostCodecs
+let safeParse = ZodSchema.safeParse
 @get external data: event => unknown = "data"
 @val external environment: unknown = "globalThis"
 @val @scope("JSON") external stringify: 'value => string = "stringify"
@@ -126,7 +75,6 @@ type codecs = {
 @get external postMethod: bridge => option<nativePost> = "postMessage"
 @get external releaseMethod: bridge => option<release> = "releaseBuffer"
 @get external capacity: sharedBuffer => int = "byteLength"
-@get external replayStatus: packetMessage => packetReplay = "status"
 @send external post: (bridge, string) => unit = "postMessage"
 @send external release: (bridge, sharedBuffer) => unit = "releaseBuffer"
 @send external on: (bridge, string, event => unit) => unit = "addEventListener"
@@ -137,7 +85,6 @@ type codecs = {
 external mergeReply: (dict<unit>, positionReplyHeader, positionReplyPayload) => unknown = "assign"
 
 external raw: 'value => unknown = "%identity"
-external asCapture: packetMessage => packetCapture = "%identity"
 external invalidInput: string => input = "%identity"
 external surfaceText: positionable => string = "%identity"
 external positionActionText: positionAction => string = "%identity"
@@ -210,10 +157,9 @@ let listenPluginLog = receive =>
   listenMessage(codecs.pluginLog, message => receive(message.entries))
 let listenPacketCapture = (receive, replay) =>
   listenMessage(codecs.packetCapture, message =>
-    if message.kind == "packetReplayStatus" {
-      replay(replayStatus(message))
-    } else {
-      receive(asCapture(message))
+    switch message {
+    | Capture(inventory) => receive(inventory)
+    | ReplayStatus(status) => replay(status)
     }
   )
 let requestPacketCapture = command =>
@@ -236,7 +182,7 @@ let listenSurfacePreview = receive =>
   listenMessage(codecs.surfacePreviewStatus, message => receive(message.surface, message.ok))
 let setScale = scale =>
   safeParse(codecs.scale, raw(scale)).data->Option.mapOr(false, scale =>
-    sendCommand("rangbot:scale:" ++ numberText(scale))
+    sendCommand("rangbot:scale:" ++ Int.toString(scale))
   )
 
 let positionPrefix = surface =>
@@ -255,7 +201,7 @@ let restorePosition: restorePosition = (position, surface, size) =>
     | None => sendCommand(prefix)
     | Some(size) =>
       safeParse(codecs.surfaceSize, raw(size)).data->Option.mapOr(false, size =>
-        sendCommand(prefix ++ "," ++ Int.toString(size.width) ++ "," ++ Int.toString(size.height))
+        sendCommand(prefix ++ "," ++ numberText(size.width) ++ "," ++ numberText(size.height))
       )
     }
   }
@@ -278,7 +224,7 @@ type positionRequest = {
   actorIds?: array<string>,
   bnpcId?: float,
   targetName?: string,
-  required?: array<string>,
+  required?: array<PositionQueryFields.required>,
   issuedSequence: float,
   requestId: string,
   maxAgeMs: float,
@@ -293,7 +239,10 @@ let requestPositions = (sourceId, zoneId, request: positionRequest) =>
     | (None, Some(bnpc)) => "npc:" ++ toHex(bnpc)->String.toUpperCase
     | _ => "name:" ++ zoneId ++ ":" ++ targetName(request)
     }
-    let required = request.required->Option.mapOr("", fields => fields->Array.join(","))
+    let required =
+      request.required->Option.mapOr("", fields =>
+        fields->Array.map(field => (field :> string))->Array.join(",")
+      )
     "rangbot:query-positions:" ++
     [
       sourceId,
@@ -314,7 +263,7 @@ let readPositionReply = rawMessage =>
   | None => None
   | Some(message) =>
     try {
-      let reply = parse(codecs.positionReplyPayload, parseJson(message.payload))
+      let reply = ZodSchema.parse(codecs.positionReplyPayload, parseJson(message.payload))
       let header: positionReplyHeader = {
         kind: message.kind,
         sourceId: message.sourceId,
@@ -336,7 +285,7 @@ let listenInput = (receive, onConnecting, startRequest) =>
       switch safeParse(codecs.inputEnvelope, raw).data {
       | None => ()
       | Some(envelope) =>
-        let input = if envelope.kind == inputStartKind {
+        let input = if envelope.kind == HostCodecs.inputStartKind {
           safeParse(codecs.start, raw).data
         } else if envelope.kind == "inputConfigError" {
           safeParse(codecs.inputConfigError, raw).data
@@ -371,10 +320,19 @@ let connectSurfaces = (receive: receiveShared, acknowledge: acknowledge, fail) =
   switch postingBridge() {
   | None => () => ()
   | Some(bridge) =>
-    let buffers = []
-    let received = Set.make()
+    let buffers = Map.make()
+    let disconnected = ref(false)
+    let releaseBuffer = buffer => {
+      if releaseMethod(bridge)->Option.isSome {
+        try {
+          release(bridge, buffer)
+        } catch {
+        | _ => fail()
+        }
+      }
+    }
     let timeout = setTimeout(() => {
-      if !(received->Set.has(Timeline)) || !(received->Set.has(Alerts)) {
+      if !(buffers->Map.has(Timeline)) || !(buffers->Map.has(Alerts)) {
         fail()
       }
     }, 3000)
@@ -386,11 +344,21 @@ let connectSurfaces = (receive: receiveShared, acknowledge: acknowledge, fail) =
           let buffer = getSharedBuffer(shared.getBuffer, event)
           let {surface, capacity: expected} = shared.additionalData
           if capacity(buffer) != expected {
+            releaseBuffer(buffer)
             fail()
           } else {
-            buffers->Array.push(buffer)->ignore
-            received->Set.add(surface)->ignore
-            receive(surface, buffer)
+            let previous = buffers->Map.get(surface)
+            buffers->Map.set(surface, buffer)
+            try {
+              receive(surface, buffer)
+            } catch {
+            | _ => fail()
+            }
+            previous->Option.forEach(old => {
+              if old !== buffer {
+                releaseBuffer(old)
+              }
+            })
           }
         } catch {
         | _ => fail()
@@ -408,11 +376,13 @@ let connectSurfaces = (receive: receiveShared, acknowledge: acknowledge, fail) =
     | _ => fail()
     }
     () => {
-      clearTimeout(timeout)
-      off(bridge, "sharedbufferreceived", shared)
-      off(bridge, "message", presented)
-      if releaseMethod(bridge)->Option.isSome {
-        buffers->Array.forEach(release(bridge, _))
+      if !disconnected.contents {
+        disconnected := true
+        clearTimeout(timeout)
+        off(bridge, "sharedbufferreceived", shared)
+        off(bridge, "message", presented)
+        buffers->Map.forEach(releaseBuffer)
+        buffers->Map.clear
       }
     }
   }

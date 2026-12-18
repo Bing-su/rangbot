@@ -1,4 +1,4 @@
-type schema<'value>
+type schema<'value> = ZodSchema.t<'value>
 type values = TriggerMatch.value
 type fields = TriggerMatch.t
 type mode = TriggerMatch.textMode
@@ -8,8 +8,8 @@ type result = {eventKind: string, match: fields, textMode: option<mode>}
 type compiled = {on: result, phases: option<array<values>>}
 type resolver = {translated: fields => fields, bind: (string, string, fields, fields) => compiled}
 
-@module("../engine/chat/ChatRuleCodecs.res.js") external chatText: schema<string> = "chatText"
-@module("../engine/chat/ChatRuleCodecs.res.js") external chatTextMode: schema<mode> = "chatTextMode"
+let chatText = ChatRuleCodecs.chatText
+let chatTextMode = ChatRuleCodecs.chatTextMode
 @module("zod") @scope("z") external string: unit => schema<string> = "string"
 @module("zod") @scope("z") external array: schema<'item> => schema<array<'item>> = "array"
 @module("zod") @scope("z") external strict: 'fields => schema<'value> = "strictObject"

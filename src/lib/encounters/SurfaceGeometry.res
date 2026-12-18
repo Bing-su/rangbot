@@ -2,11 +2,11 @@ type dimension = | @as("width") Width | @as("height") Height
 
 type layer = | @as("background") Background | @as("content") Content
 
-type bounds = {min: option<float>, max: option<float>}
+type bounds = {min: float, max: float}
 
 type dimensionBounds = {width: bounds, height: bounds}
 
-type opacity = {background: float, content: float}
+type opacity = SurfacePosition.opacity
 
 type legendIcons = {
   timer: BaseTabs.element,
@@ -129,8 +129,8 @@ let make = (
           <NumericSetting
             id
             value
-            minimum={limit.min}
-            maximum={limit.max}
+            minimum={Some(limit.min)}
+            maximum={Some(limit.max)}
             disabled
             commit={value => resize(dimension, value)}
           />

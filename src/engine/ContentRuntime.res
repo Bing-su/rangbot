@@ -2,8 +2,8 @@ module Catalog = ContentCatalog
 module I18n = I18nextRuntime
 module Rules = CatalogRules
 
-@unboxed type value = Text(string) | Number(float)
-type values = dict<value>
+@unboxed type value = RuleTask.value = Text(string) | Number(float)
+type values = RuleTask.values
 type messageOptions = {language?: string, values?: values}
 type cache<'key, 'value>
 type resource = {translation: Catalog.dictionary}

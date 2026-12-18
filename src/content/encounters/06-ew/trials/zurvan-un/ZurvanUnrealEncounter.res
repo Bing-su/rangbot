@@ -5,21 +5,18 @@ type seal = {buddy: Null.t<string>, element: Null.t<element>}
 type waveTarget = {id: string, name: string}
 type state = {waveTarget: Null.t<waveTarget>, coolFlameOnYou: bool, sealAssignment: seal}
 type stateContext = {state: state}
-type actor = {id: option<string>}
-type player = {matches: string => bool}
-type world = {actor: string => actor, player: player}
-type waveContext = {state: state, world: world, event: targetEvent}
+type world = targetWorld
+type waveContext = {state: state, world: world, event: Responses.target}
 type tetherEvent = {sourceId: string, targetId: string, source: string, target: string}
 type tetherContext = {state: state, world: world, event: tetherEvent}
 type effect = {effectId: string, targetId: string}
 type effectContext = {state: state, world: targetWorld, event: effect}
 type markerContext = {state: state, world: targetWorld, event: targetEvent}
-external asTargetWorld: world => targetWorld = "%identity"
-external evaluate: castOutput => response<markerContext, state> = "%identity"
+type diveContext = {state: state, world: targetWorld, event: Responses.target}
 
 let boss = "Zurvan"
 let cast = castFrom(boss)
-let diveStack = evaluate(stack())
+let diveStack = Responses.responses.stack(None)
 let info = {severity: Info}
 let emptySeal: seal = {buddy: Null.null, element: Null.null}
 let openingCutters = [64, 105, 219, 280]
@@ -72,7 +69,9 @@ let metalCutter = (id, cutters, suppressMs) => {
   let keys = cutters->Array.map(time => "fight/main/metal-cutter-" ++ Int.toString(time))
   bindTimelineCue({
     id,
-    on: {kind: TimelineCue, eventId: Many(keys), beforeMs: 4000.0, suppressMs},
+    eventId: Many(keys),
+    beforeMs: 4000.0,
+    suppressMs,
     alert: tankCleaveCue(),
   })
 }
@@ -88,20 +87,20 @@ let waveWarning = context => {
 }
 
 let demonClaw = ({event, state, world}: waveContext): decision<state> => {
-  let id = world.actor(event.targetId).id
-  let context: targetContext = {event, world: asTargetWorld(world)}
+  let id = world.actor(Some(event.targetId)).id
+  let context: Responses.context<Responses.target> = {event, world}
   let name = classifyTarget(context).name->Option.getOr("")
   let waveTarget = id->Option.map(id => {id, name})->Null.fromOption
   {
     state: {...state, waveTarget},
-    alerts: isTarget(context) ? [authoredAlert("demonClawYou")] : [],
+    alerts: Responses.isYou(context) ? [authoredAlert("demonClawYou")] : [],
   }
 }
 
 let guideCannon = ({state, world}: waveContext): decision<state> => {
   let next = {...state, waveTarget: Null.null}
   switch state.waveTarget->Null.toOption {
-  | Some(target) if world.player.matches(target.id) => {state: next}
+  | Some(target) if world.player.matches(Some(target.id)) => {state: next}
   | Some(target) if target.name != "" => {
       state: next,
       alerts: [
@@ -114,10 +113,10 @@ let guideCannon = ({state, world}: waveContext): decision<state> => {
 
 let clearFlame = ({state}: stateContext) => {...state, coolFlameOnYou: false}
 
-let guideDive = (context: markerContext): decision<state> =>
+let guideDive = (context: diveContext): decision<state> =>
   context.state.coolFlameOnYou
     ? {state: {...context.state, coolFlameOnYou: false}}
-    : diveStack.evaluate(context)
+    : diveStack.evaluate({world: context.world, event: context.event})->responseDecision
 
 let guideSeal = ({state}: stateContext): decision<state> => {
   let next = {...state, sealAssignment: emptySeal}
@@ -162,14 +161,7 @@ let encounter = define({
       match: {abilityId: One("857B"), source: boss},
       updateState: ({state}: stateContext) => {...state, waveTarget: Null.null},
     }),
-    bindMarker({
-      id: "flaming-halberd",
-      eventKind: HeadMarker,
-      match: {markerId: One("002C")},
-      condition: isTarget,
-      suppressMs: Fixed(1000.0),
-      response: spread(),
-    }),
+    onHeadMarker("flaming-halberd", One("002C"), spread(), ~condition=isTarget, ~suppressMs=1000.0),
     bindMarker({
       id: "demonic-dive",
       eventKind: HeadMarker,
@@ -207,28 +199,26 @@ let encounter = define({
       lookAwayFromSource(),
     ),
     cast("tyrfing", One("8576"), tankCleave()),
-    bindAbility({
-      id: "southern-cross-bait",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8565"), source: boss},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("baitSouthernCross", ~options={severity: Alarm}),
-    }),
-    bindAbility({
-      id: "southern-cross-move",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8566"), source: boss},
-      suppressMs: Fixed(5000.0),
-      response: moveAway(),
-    }),
+    onCast(
+      "southern-cross-bait",
+      {abilityId: One("8565"), source: boss},
+      callout("baitSouthernCross", ~options={severity: Alarm}),
+      ~suppressMs=1000.0,
+    ),
+    onCast(
+      "southern-cross-move",
+      {abilityId: One("8566"), source: boss},
+      moveAway(),
+      ~suppressMs=5000.0,
+    ),
     bindTether({
       id: "infinite-tether",
       eventKind: Tether,
       match: {id: Many(["0005", "0008"])},
       condition: ({event, world}: tetherContext) =>
-        world.player.matches(event.sourceId) || world.player.matches(event.targetId),
+        world.player.matches(Some(event.sourceId)) || world.player.matches(Some(event.targetId)),
       postRun: ({event, state, world}: tetherContext) => {
-        let name = world.player.matches(event.sourceId) ? event.target : event.source
+        let name = world.player.matches(Some(event.sourceId)) ? event.target : event.source
         let buddy = name == "" ? Null.null : Null.make(name)
         let alert =
           name == ""

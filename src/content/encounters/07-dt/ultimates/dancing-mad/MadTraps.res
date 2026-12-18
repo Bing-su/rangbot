@@ -81,7 +81,7 @@ let rules = [
     match: {effectId: One("13D6")},
     updateState: doubleTroubleTargetRemoved_updateState,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "double-trouble-knockback",
     eventKind: GainsEffect,
     match: {effectId: One("13D6")},
@@ -91,7 +91,7 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: doubleTroubleKnockback_postRun,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "double-trouble-preview",
     eventKind: GainsEffect,
     match: {effectId: One("13D6")},

@@ -186,9 +186,9 @@ let checkTriggerReplay = () => {
     ],
     None,
   )
-  equal(sessionAt(replay.frames, 1)->timeline->SessionStructuredTimeline.running, true)
-  equal(sessionAt(replay.frames, 2)->timeline->SessionStructuredTimeline.running, false)
-  deepEqual(replay.current.session->timeline->SessionTimelineCues.cues, [])
+  equal(timeline(sessionAt(replay.frames, 1)).running, true)
+  equal(timeline(sessionAt(replay.frames, 2)).running, false)
+  deepEqual(timeline(replay.current.session).cues, [])
 
   // Keep the decoder's original lines and timestamps when feeding ordered session ingress.
   let source = "packet-fixture"
@@ -269,7 +269,7 @@ let checkHostReceipts = (fixtures: fixtures) => {
     None,
   ).current.session
   equal(result.record->Option.map(record => record.kind), Some("MapEffect"))
-  deepEqual(result->timeline->SessionTimelineCues.cues->Array.map(cue => cue.eventId), ["platform"])
+  deepEqual(timeline(result).cues->Array.map(cue => cue.eventId), ["platform"])
 
   let state = InputAdapter.create(raw({"zoneId": "123"}), "memory", None)
   let targetable = InputAdapter.step(state, parse(fixtures.targetable)).state.session

@@ -54,5 +54,5 @@ let initialState = () => {
   hailArmed: true,
 }
 
-external storedKey: stored => string = "%identity"
-external turretKey: turret => string = "%identity"
+let storedKey = (value: stored) => (value :> string)
+let turretKey = (value: turret) => (value :> string)

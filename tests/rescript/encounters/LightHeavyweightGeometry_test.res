@@ -1,6 +1,6 @@
 module F = LightHeavyweightFixture
 open F
-module Brute = BruteBomberSavageGeometry
+module Brute = R3sGeometry
 module Compass = CompassGeometry
 module Wicked = R4nMechanics
 

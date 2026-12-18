@@ -1,7 +1,3 @@
-type file = ReplayFileInspection.file
-type files
-type translated = {kind: string, text: string}
-type translationOptions = {values: option<ReplayReport.values>}
 type guidanceLine = {time: string, display: string, speech: string}
 type summary = {processed: int, failures: int, gaps: int, count: int}
 type count = {count: int}
@@ -11,12 +7,6 @@ type revision = {recorded: string, current: string}
 type observation = {sequence: sequence}
 
 @module("virtual:rangbot-build") external revision: string = "buildRevision"
-@module("../../engine/ContentRuntime.res.js") @scope("content")
-external translateContent: (ReplayCatalogs.catalog, string, translationOptions) => translated =
-  "translate"
-@get external files: {..} => Nullable.t<files> = "files"
-@send external item: (files, int) => Nullable.t<file> = "item"
-@set external resetFile: ({..}, string) => unit = "value"
 @send external click: Dom.element => unit = "click"
 @send external fixed: (float, int) => string = "toFixed"
 @val @scope("globalThis") external reportError: exn => unit = "reportError"
@@ -60,10 +50,10 @@ let translateRow = (row, catalogs, text) => {
     let render = key =>
       switch catalog {
       | Some(catalog) =>
-        let translated = translateContent(catalog, key, {values: alert.values})
-        translated.kind == "translated"
-          ? translated.text
-          : text("replay.inspection.missingTranslation")
+        switch ContentRuntime.translate(catalog, key, Some({values: ?alert.values})) {
+        | Translated({text}) => text
+        | Missing(_) => text("replay.inspection.missingTranslation")
+        }
       | None => text("replay.inspection.missingTranslation")
       }
     {
@@ -193,13 +183,9 @@ let make = (
   )
   let input = React.useRef(Nullable.null)
   let load = event => {
-    let target = ReactEvent.Form.currentTarget(event)
-    target
-    ->files
-    ->Nullable.toOption
-    ->Option.flatMap(files => files->item(0)->Nullable.toOption)
+    ReactEvent.Form.currentTarget(event)
+    ->RecordingFile.take
     ->Option.forEach(file => {
-      resetFile(target, "")
       inspection.load(file)
       ->Promise.catch(error => {
         reportError(error)

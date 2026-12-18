@@ -1,12 +1,5 @@
 open EncounterDefinition
 
-type event = {effectId: string, durationMs: float}
-type context = {event: event, world: HuntForcedMarch.world}
-
-@module("#src/content/Responses.res.js") external isYou: context => bool = "isYou"
-let beforeEffectExpires = leadMs =>
-  ({event}: context) => ReactionTiming.remaining(event.durationMs, leadMs)
-
 let source = "Keheniheyamewi"
 let cast = castFrom(source)
 let march = DawntrailMarch.directions
@@ -16,9 +9,9 @@ let marchRule = (id, key, ~delayMs=?) =>
     id,
     eventKind: GainsEffect,
     match: {effectId: Many(march.keys), source},
-    condition: isYou,
+    condition: isEffectTarget,
     ?delayMs,
-    postRun: ({event}: context) =>
+    postRun: ({event}: targetedEffectContext) =>
       switch march.get(event.effectId) {
       | None => {}
       | Some(direction) => {
@@ -37,7 +30,7 @@ let encounter = casts(
     cast("body-press", Many(["9C7F", "96FB"]), callout("global.outOfMelee")),
     cast("slippery-scatterscourge", One("96F8"), callout("followDash", ~options={severity: Info})),
     marchRule("march-later", "marchLater"),
-    marchRule("march-soon", "march", ~delayMs=Computed(beforeEffectExpires(4000.0))),
+    marchRule("march-soon", "march", ~delayMs=beforeExpiry(4000.0)),
     cast("malignant-mucus", One("96FD"), interrupt()),
   ],
 )

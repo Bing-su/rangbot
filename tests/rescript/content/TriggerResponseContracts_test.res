@@ -123,7 +123,7 @@ test("validates required parameters when a shared factory overrides its speech k
                 {
                   id: "move",
                   speechKey: "spoken",
-                  values: dict{"player": Replay.raw("Player")},
+                  values: dict{"player": Text("Player")},
                 },
               ),
             ],

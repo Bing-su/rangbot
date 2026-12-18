@@ -442,7 +442,7 @@ let optionSelectionEndMs = (option, nominalAtMs) => {
     optionAtMs := Some(atMs)
     let afterMs = Kdl.parse(optionalTime, Kdl.property(whenNode, "after"))
     let {beforeMs, afterMs} = TimelineTime.windowOffsets("when", None, afterMs)
-    let bounds = TimelineTime.windowBounds({atMs, beforeMs, ?afterMs})
+    let bounds = TimelineTime.windowBounds({atMs: Some(atMs), beforeMs, ?afterMs})
     max(closeMs, bounds.endMs)
   })
 }

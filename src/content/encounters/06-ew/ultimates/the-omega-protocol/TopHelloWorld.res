@@ -3,7 +3,7 @@ open! TopState
 module Rules = TopRules
 
 let update = (state: state, helloWorld) => {...state, helloWorld}
-external colorKey: rotColor => string = "%identity"
+let colorKey = (value: rotColor) => (value :> string)
 let rotColor = (effectId): rotColor => effectId == "D65" ? Blue : Red
 let insufficient: Rules.decision = {diagnostic: InsufficientEvidence}
 
@@ -220,13 +220,12 @@ let rules = [
     match: {effectId: Many(["D61", "D62"])},
     updateState: sniperFodderCollect_updateState,
   }),
-  bindEffect({
-    id: "spread-sniper-fodder",
-    eventKind: GainsEffect,
-    match: {effectId: One("D61")},
-    condition: isYou,
-    alert: authoredAlert("global.spread", ~options={severity: Info, durationMs: 15000.0}),
-  }),
+  onGainsEffect(
+    "spread-sniper-fodder",
+    {effectId: One("D61")},
+    callout("global.spread", ~options={severity: Info, durationMs: 15000.0}),
+    ~condition=isYou,
+  ),
   bindEffect({
     id: "stack-sniper-fodder",
     eventKind: GainsEffect,

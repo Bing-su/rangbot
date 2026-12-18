@@ -257,7 +257,7 @@ let rules = [
     condition: darklitDarkWater_condition,
     updateState: darklitDarkWater_updateState,
   }),
-  Rules.tetherDecision({
+  bindTetherDecision({
     id: "darklit-stack-swaps",
     eventKind: Tether,
     match: {id: One("006E")},
@@ -266,7 +266,7 @@ let rules = [
     task: {cancelOn: endOracleMechanic},
     postRun: darklitStackSwaps_postRun,
   }),
-  Rules.tetherDecision({
+  bindTetherDecision({
     id: "darklit-chains",
     eventKind: Tether,
     match: {id: One("006E")},

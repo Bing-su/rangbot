@@ -8,26 +8,12 @@ type resultKind =
   | @as("discontinuity") Discontinuity
 type result = {outcome: resultKind, state: state, input: Input.t}
 
-type input = {
-  elapsedMs: float,
-  sequence: float,
-  kind: string,
-  sourceId: string,
-  imported?: bool,
-}
-type codec<'value>
-@module("./OrderedInputCodec.res.js") external protocol: codec<input> = "inputProtocol"
-@module("./OrderedInputCodec.res.js") external source: codec<string> = "sourceIdentifier"
-@send external parse: (codec<'value>, unknown) => 'value = "parse"
+type input = OrderedInputCodec.source
 @module("es-toolkit") external omit: (input, array<string>) => Input.raw = "omit"
-external rawValue: 'value => unknown = "%identity"
-external cursor: SessionFrame.t => InputOrder.cursor = "%identity"
-external clock: input => InputOrder.observation = "%identity"
-
 type constructor = (unknown, string, option<ReplayRecording.context>) => state
 let create: constructor = (encounter, sourceId, context) => {
   let session = Session.create(encounter, context)
-  {session, sourceId: parse(source, rawValue(sourceId))}
+  {session, sourceId: ZodSchema.parse(OrderedInputCodec.sourceIdentifier, sourceId)}
 }
 let advance = (state, outcome, input) => {
   let prepared = Input.prepare(input)
@@ -37,7 +23,7 @@ let advance = (state, outcome, input) => {
     state: {session: Session.stepPrepared(state.session, prepared), sourceId: state.sourceId},
   }
 }
-let process = (state, event) =>
+let process = (state, event: input) =>
   if event.kind == "log" || event.kind == "overlayEvent" {
     if event.imported == Some(true) {
       advance(
@@ -57,11 +43,14 @@ let process = (state, event) =>
   }
 
 let step = (state: state, raw) => {
-  let event = parse(protocol, raw)
+  let event = ZodSchema.parse(OrderedInputCodec.inputProtocol, raw)
   if event.sourceId != state.sourceId {
     JsError.throwWithMessage("Unexpected input source")
   }
-  switch InputOrder.classify(cursor(state.session), clock(event)) {
+  switch InputOrder.classify(
+    {sequence: state.session.sequence, elapsedMs: state.session.elapsedMs},
+    {sequence: event.sequence, elapsedMs: event.elapsedMs},
+  ) {
   | SequenceRegression => JsError.RangeError.throwWithMessage("Input sequence is out of order")
   | Gap =>
     advance(

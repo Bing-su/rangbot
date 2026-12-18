@@ -333,7 +333,7 @@ let rules = [
     condition: inP4,
     updateState: recordPersonal,
   }),
-  Rules.instanceEffect({
+  Instanced.effectDecision({
     id: "grand-cross-early-personal",
     eventKind: GainsEffect,
     match: {effectId: Many(["15A7", "15A8", "15A9", "15AA"])},
@@ -344,7 +344,7 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: grandCrossEarlyPersonal_postRun,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "grand-cross-wound",
     eventKind: GainsEffect,
     match: {effectId: Many(["1317", "15A5", "1318", "15A6", "566", "1558", "1C6"])},
@@ -369,7 +369,7 @@ let rules = [
     suppressMs: Fixed(100000.0),
     postRun: grandCrossShort_postRun,
   }),
-  Rules.instanceEffect({
+  Instanced.effectDecision({
     id: "grand-cross-bomb-reminder",
     eventKind: GainsEffect,
     match: {effectId: One("15AA")},
@@ -380,7 +380,7 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: grandCrossBombReminder_postRun,
   }),
-  Rules.instanceEffect({
+  Instanced.effectDecision({
     id: "grand-cross-shriek-preview",
     eventKind: GainsEffect,
     match: {effectId: One("15A7")},
@@ -391,7 +391,7 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: shriekReminder(true),
   }),
-  Rules.instanceEffect({
+  Instanced.effectDecision({
     id: "grand-cross-shriek-reminder",
     eventKind: GainsEffect,
     match: {effectId: One("15A7")},

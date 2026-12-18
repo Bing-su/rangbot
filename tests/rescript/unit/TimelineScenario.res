@@ -57,7 +57,7 @@ let events = frame =>
   TimelineDisplay.timelineDisplay(frame)->Array.filter(row => TimelineDisplay.kind(row) == "event")
 let choices = frame =>
   TimelineDisplay.timelineDisplay(frame)->Array.filter(row => TimelineDisplay.kind(row) == "choice")
-let phases = document => document->TimelinePlan.scopeDocument->TimelineScopes.phases
+let phases = document => document.TimelinePlan.phases
 let phase = (document, id) =>
   phases(document)->Array.find(phase => phase.id == id)->Option.getOrThrow
 let matchValues = (signal: TimelineScopes.signal, field) =>

@@ -13,7 +13,7 @@ let findRegistration = id => {
 
   registration
 }
-type encounterRun = {driver: Driver.driver, registration: EncounterCompiler.registration}
+type encounterRun = {driver: Driver.driver, registration: EncounterRegistry.registration}
 type speech = {en: string, ko: string}
 let start = id => {
   let registration = findRegistration(id)

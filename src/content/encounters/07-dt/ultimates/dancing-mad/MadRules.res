@@ -10,20 +10,6 @@ let beforeExpiration = leadMs =>
 let beforeCastEnds = leadMs =>
   ({event}: MadState.context) => ReactionTiming.remaining(event.castTimeMs, leadMs)
 let numeric = value => Numeric(Int.toFloat(value))
-external effectDecision: logRule<
-  effectEvent,
-  effectMatch,
-  'context,
-  MadState.state,
-  option<decision>,
-> => trigger = "%identity"
-external tetherDecision: logRule<
-  tetherEvent,
-  tetherMatch,
-  'context,
-  MadState.state,
-  option<decision>,
-> => trigger = "%identity"
 
 type effectObserver<'result> = {
   id: string,
@@ -32,13 +18,6 @@ type effectObserver<'result> = {
   postRun: MadState.context => 'result,
 }
 external observeEffect: effectObserver<'result> => trigger = "%identity"
-external castExtraDecision: logRule<
-  castExtraEvent,
-  castExtraMatch,
-  'context,
-  MadState.state,
-  option<decision>,
-> => trigger = "%identity"
 type memoryResult<'result> = {
   id: string,
   eventKind: memoryRuleEvent,
@@ -49,16 +28,3 @@ type memoryResult<'result> = {
   postRun: MadState.context => 'result,
 }
 external observeMemory: memoryResult<'result> => trigger = "%identity"
-external captureTether: positionRule<
-  tetherEvent,
-  tetherMatch,
-  'context,
-  MadState.state,
-  option<decision>,
-  'capture,
-> => trigger = "%identity"
-type instancedEffect<'result> = {
-  ...logRule<effectEvent, effectMatch, MadState.context, MadState.state, 'result>,
-  instance: MadState.event => string,
-}
-external instanceEffect: instancedEffect<'result> => trigger = "%identity"

@@ -18,9 +18,3 @@ external positionToggle: positionRule<
   decision,
   'capture,
 > => trigger = "%identity"
-external executionSources: decisionRule<
-  executionEvent,
-  abilitySourceMatch,
-  'context,
-  DsrState.state,
-> => trigger = "%identity"

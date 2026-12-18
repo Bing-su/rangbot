@@ -5,13 +5,12 @@ module Rules = FruRules
 let fatebreaker = "Fatebreaker"
 let image = "Fatebreaker's Image"
 let casters = Many([fatebreaker, image])
-external asTankResponse: castOutput => response<context, state> = "%identity"
-let tankBuster = EncounterDefinition.tankBuster({})->asTankResponse
-let powderMarkTrail_postRun = ({world} as context: context) =>
-  if world.player.isRole("tank") && !isYou(context) {
+let powderBuster = Responses.responses.tankBuster(None)
+let powderMarkTrail_postRun = ({world} as context: Responses.context<Responses.target>) =>
+  if world.player.isRole("tank", None) && !Responses.isYou(context) {
     Rules.alerts([authoredAlert("tankSwap", ~options={severity: Alarm})])
   } else {
-    tankBuster.evaluate(context)
+    powderBuster.evaluate(context)->responseDecision
   }
 let utopianSky_updateState = ({state, event}: context) => {
   ...state,
@@ -126,7 +125,7 @@ let rules = [
     match: {abilityId: Many(["9CDA", "9CDB"])},
     updateState: utopianSky_updateState,
   }),
-  Rules.bindSetPosition({
+  observeActor({
     id: "conceal-clone-placement",
     eventKind: ActorSetPos,
     condition: concealClonePlacement_condition,
@@ -140,31 +139,27 @@ let rules = [
     alert: authoredAlert("bleedAoe", ~options={severity: Info}),
     updateState: burnishedGlory_updateState,
   }),
-  bindAbility({
-    id: "burnt-strike-fire",
-    eventKind: StartsUsing,
-    match: {source: fatebreaker, abilityId: One("9CC1")},
-    alert: authoredAlert("lineThenKnockback", ~options={durationMs: 8000.0}),
-  }),
-  bindAbility({
-    id: "burnt-strike-lightning",
-    eventKind: StartsUsing,
-    match: {source: fatebreaker, abilityId: One("9CC5")},
-    alert: authoredAlert("lineThenOut", ~options={durationMs: 8000.0}),
-  }),
-  bindAbility({
-    id: "turn-of-the-heavens-fire",
-    eventKind: StartsUsing,
-    match: {source: image, abilityId: One("9CD6")},
-    alert: authoredAlert("lightningSafe", ~options={severity: Info, durationMs: 10000.0}),
-  }),
-  bindAbility({
-    id: "turn-of-the-heavens-lightning",
-    eventKind: StartsUsing,
-    match: {source: image, abilityId: One("9CD7")},
-    alert: authoredAlert("fireSafe", ~options={severity: Info, durationMs: 10000.0}),
-  }),
-  Rules.tetherSources({
+  onCast(
+    "burnt-strike-fire",
+    {source: fatebreaker, abilityId: One("9CC1")},
+    callout("lineThenKnockback", ~options={durationMs: 8000.0}),
+  ),
+  onCast(
+    "burnt-strike-lightning",
+    {source: fatebreaker, abilityId: One("9CC5")},
+    callout("lineThenOut", ~options={durationMs: 8000.0}),
+  ),
+  onCast(
+    "turn-of-the-heavens-fire",
+    {source: image, abilityId: One("9CD6")},
+    callout("lightningSafe", ~options={severity: Info, durationMs: 10000.0}),
+  ),
+  onCast(
+    "turn-of-the-heavens-lightning",
+    {source: image, abilityId: One("9CD7")},
+    callout("fireSafe", ~options={severity: Info, durationMs: 10000.0}),
+  ),
+  bindTetherSourcesDecision({
     id: "fall-of-faith",
     eventKind: Tether,
     match: {sources: casters, id: Many(["00F9", "011F"])},

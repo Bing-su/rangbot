@@ -13,8 +13,6 @@ let dartboardColors = ["avoidBlue", "avoidRed", "avoidYellow"]
 let missiles: tetherMatch = {source: "Surprising Missile", id: One("0011")}
 let claws: tetherMatch = {source: "Surprising Claw", id: One("0011")}
 let dartboardTether: markerMatch = {markerId: One("0061")}
-type colorAlert = {messageKey: string, durationMs: float, severity: severity}
-external rawColorAlert: colorAlert => authoredAlert = "%identity"
 
 let hasMember = (members: array<Fight.member>, world: Input.world) =>
   members->Array.some(member => world.player.matches(member.id))
@@ -124,7 +122,7 @@ let dartboardColor_postRun = ({state, event, world}: context): decision<state> =
   let alerts = switch color {
   | None => alerts
   | Some(messageKey) =>
-    alerts->Array.concat([rawColorAlert({messageKey, durationMs: 6000.0, severity: Info})])
+    alerts->Array.concat([explicitAlert({messageKey, durationMs: 6000.0, severity: Info})])
   }
   {alerts: alerts}
 }
@@ -185,13 +183,12 @@ let rules = (idFor: CriterionActions.idFor) => [
     delayMs: Computed(clawTether_delayMs),
     postRun: clawTether_postRun,
   }),
-  bindEffect({
-    id: "burning-chains",
-    eventKind: GainsEffect,
-    match: {effectId: One("301")},
-    condition: Input.isYou,
-    alert: authoredAlert("breakChains", ~options={severity: Info}),
-  }),
+  onGainsEffect(
+    "burning-chains",
+    {effectId: One("301")},
+    callout("breakChains", ~options={severity: Info}),
+    ~condition=Input.isYou,
+  ),
   bindAbility({
     id: "pinwheeling-dartboard",
     eventKind: StartsUsing,

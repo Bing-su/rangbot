@@ -9,33 +9,20 @@ let encounter = define({
   resetOn: PairedTargetCleave.resetOn,
   triggers: [
     onCast("mousse-mural", {abilityId: One("A66F"), source: boss}, aoe()),
-    bindMarker({
-      id: "pudding-party",
-      eventKind: HeadMarker,
-      match: {markerId: One("0131")},
-      response: stack(),
-    }),
+    onHeadMarker("pudding-party", One("0131"), stack()),
     PairedTargetCleave.marker("color-riot", "0156"),
-    bindAbility({
-      id: "mousse-touch-up",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A675"), source: boss},
-      suppressMs: Fixed(5000.0),
-      response: spread(),
-    }),
-    bindAbility({
-      id: "taste-of-fire",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["A65B", "A65C"]), source: boss},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("waterStacks", ~options={severity: Info}),
-    }),
-    bindAbility({
-      id: "taste-of-thunder",
-      eventKind: StartsUsing,
-      match: {abilityId: One("A65E"), source: boss},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("landSpread", ~options={severity: Info}),
-    }),
+    onCast("mousse-touch-up", {abilityId: One("A675"), source: boss}, spread(), ~suppressMs=5000.0),
+    onCast(
+      "taste-of-fire",
+      {abilityId: Many(["A65B", "A65C"]), source: boss},
+      callout("waterStacks", ~options={severity: Info}),
+      ~suppressMs=5000.0,
+    ),
+    onCast(
+      "taste-of-thunder",
+      {abilityId: One("A65E"), source: boss},
+      callout("landSpread", ~options={severity: Info}),
+      ~suppressMs=5000.0,
+    ),
   ],
 })

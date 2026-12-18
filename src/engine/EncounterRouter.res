@@ -1,22 +1,19 @@
 module Routed = RoutedSession
 module Frame = SessionFrame
 
-type route = {id: string, zoneIds?: array<string>, encounter: unknown}
-type schema
+type route = SessionCodecs.routes
 type emptyEncounter = {zoneId: string}
 type errorOptions = {cause: unknown}
-@module("./session/SessionCodecs.res.js") external routeSchema: schema = "routeSchema"
-@send external validateRoute: (schema, route) => route = "parse"
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @val external stringify: unknown => string = "String"
 @new external routeError: (string, errorOptions) => JsError.t = "Error"
 external raw: 'value => unknown = "%identity"
 
-let prepare = entries => {
+let prepare = (entries: array<route>) => {
   let invocationOffset = ref(0.0)
   let prepared = entries->Array.map(route => {
     try {
-      let entry = validateRoute(routeSchema, route)
+      let entry = ZodSchema.parse(SessionCodecs.routeSchema, route)
       let initialSession = CombatSession.create(entry.encounter, None)
       let encounter = initialSession.Frame.encounter
       let prepared: Routed.preparedRoute = {
@@ -81,7 +78,11 @@ type api = {
   timeline: timeline,
   setContext: (Routed.state, ReplayRecording.context) => Routed.state,
 }
-external timelineProjection: Routed.state => RoutedTimeline.state = "%identity"
+let timelineProjection = (state: Routed.state): RoutedTimeline.state => {
+  sourceId: state.sourceId,
+  session: state.session,
+  sessions: state.sessions,
+}
 
 let router: api = {
   prepare,

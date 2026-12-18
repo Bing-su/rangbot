@@ -168,9 +168,9 @@ let sortedTargets = (targets: array<target>) =>
 let addUnique = (entries, entry) =>
   entries->Array.includes(entry) ? entries : entries->Array.concat([entry])
 
-external asMemory: event => MemoryFields.event = "%identity"
-external executionFields: event => ActionExecutions.fields = "%identity"
-let executionKey = event => ActionExecutions.actionExecutionKey(executionFields(event))
+let asMemory = (event: event) => (event :> MemoryFields.event)
+let executionKey = (event: event) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 let cloneKind = npc =>
   switch npc {
   | Some("3D69") => Some(Male)

@@ -1,14 +1,5 @@
-type timelineFrame = {running: bool, awaitingSync: bool}
-type structured = {frame: timelineFrame}
-type session = {structured: option<structured>}
-type active = {session: session}
-
-type state = {sessions: array<active>}
-
-type recording
-
-type step = {state: state}
-type inputs = {length: int, step: (state, int) => step}
+type state = RoutedSession.state
+type inputs = Replay.cursor
 type checkpoint = {index: int, state: state}
 
 type cursor = {seek: float => state, nextInputMs: unit => option<float>}
@@ -16,9 +7,6 @@ type cursor = {seek: float => state, nextInputMs: unit => option<float>}
 type timeline = {startMs: float, endMs: float, firstTimelineMs: float, createCursor: unit => cursor}
 
 type collector = {append: (state, float) => unit, finish: unit => option<timeline>}
-
-@module("../../engine/Replay.res.js") @scope("replay")
-external recordedInputs: recording => inputs = "recordedInputs"
 
 @val @scope("Math") external ceil: float => float = "ceil"
 
@@ -35,7 +23,7 @@ let lastInputAt = (times, target) => {
   first.contents - 1
 }
 
-let createCursor = (inputs, times, checkpoints, initial, stride): cursor => {
+let createCursor = (inputs: inputs, times, checkpoints, initial, stride): cursor => {
   let current = ref(initial)
   let seek = time => {
     let target = max(0, lastInputAt(times, time))
@@ -53,7 +41,7 @@ let createCursor = (inputs, times, checkpoints, initial, stride): cursor => {
   {seek, nextInputMs: () => times->Array.get(current.contents.index + 1)}
 }
 
-let firstTimeline = state =>
+let firstTimeline = (state: state) =>
   state.sessions->Array.some(active =>
     switch active.session.structured {
     | Some({frame}) => frame.running || frame.awaitingSync
@@ -61,8 +49,7 @@ let firstTimeline = state =>
     }
   )
 
-let collectReplayTimeline = (recording: recording): collector => {
-  let inputs = recordedInputs(recording)
+let collectReplayTimeline = (inputs: inputs): collector => {
   let times = []
   let checkpoints = []
   // Keep long recordings seekable without retaining routed state for every observation.

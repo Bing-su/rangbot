@@ -6,7 +6,7 @@ let encounter = define({
   triggers: [
     onCast("brutal-burn", {abilityId: One("9429"), source: "Brute Bomber"}, stack()),
     onCast("brutal-impact", {abilityId: One("93D6"), source: "Brute Bomber"}, aoe()),
-    onCast("knuckle-sandwich", {abilityId: One("93D5"), source: "Brute Bomber"}, tankBuster({})),
+    onCast("knuckle-sandwich", {abilityId: One("93D5"), source: "Brute Bomber"}, tankBuster()),
     onCast("lariat-east", {abilityId: One("9AD4"), source: "Brute Bomber"}, callout("east")),
     onCast("lariat-west", {abilityId: One("9AD5"), source: "Brute Bomber"}, callout("west")),
     onCast("murderous-mist", {abilityId: One("93B5"), source: "Brute Bomber"}, getBehind()),

@@ -1,5 +1,5 @@
 open EncounterTimelineScenario
-open LindwurmReplicationOneModel
+open R12sReplicationOneModel
 let registration = registration("dt-raid-r12s")
 let boss: Input.actor = {id: "40000001", name: "Lindwurm"}
 let clone: Input.actor = {id: "40000010", name: "Lindschrat"}
@@ -135,8 +135,7 @@ check(
     ->Array.slice(~start=0, ~end=6)
     ->Array.forEachWithIndex((id, ordinal) => {
       let index = Int.toFloat(ordinal)
-      state :=
-        collectDebuff(state.contents, id, index < 2.0 ? LindwurmReplicationOneModel.Fire : Dark)
+      state := collectDebuff(state.contents, id, index < 2.0 ? R12sReplicationOneModel.Fire : Dark)
     })
     equal(replicationAssignment(state.contents, Some("10000008"), None), "unknown")
     equal(replicationAssignment(state.contents, Some("10000008"), Some(party)), "unmarked")

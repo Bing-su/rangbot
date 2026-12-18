@@ -2,19 +2,19 @@ open EncounterDefinition
 
 type state = {stock: Null.t<string>, side: Null.t<string>}
 type abilityEvent = {abilityId: string}
-type effectEvent = {effectId: string, durationMs: float}
 type abilityContext = {state: state, event: abilityEvent}
-type marchContext = {state: state, event: effectEvent, world: HuntForcedMarch.world}
+type marchContext = {...targetedEffectContext, state: state}
 
-@module("#src/content/Responses.res.js") external isYou: marchContext => bool = "isYou"
 @val @scope("Math") external floor: float => float = "floor"
-@val @scope("Math") external maximum: (float, float) => float = "max"
+
+let isMarchTarget = (context: marchContext) => isEffectTarget((context :> targetedEffectContext))
+let firstStep = DawntrailMarch.longitudinal
+let sideStep = DawntrailMarch.lateral
 
 let source = "Ihnuxokiy"
 let initialState = () => {stock: Null.null, side: Null.null}
-let remaining = (durationMs, leadMs) =>
-  maximum(0.0, floor(durationMs /. 1000.0) *. 1000.0 -. leadMs)
-let marchSide = effectId => effectId == "873" ? "left" : "right"
+let remainingWholeSecondsMs = (durationMs, leadMs) =>
+  ReactionTiming.remaining(floor(durationMs /. 1000.0) *. 1000.0, leadMs)
 
 let encounter = HuntCasts.encounter(
   ~id="dt-hunt-ihnuxokiy",
@@ -39,11 +39,11 @@ let encounter = HuntCasts.encounter(
     bindEffect({
       id: "forward-or-back-march",
       eventKind: GainsEffect,
-      match: {effectId: Many(["871", "872"])},
-      condition: isYou,
+      match: {effectId: Many(firstStep.keys)},
+      condition: isMarchTarget,
       delayMs: Fixed(200.0),
       postRun: ({state, event}: marchContext) => {
-        let first = event.effectId == "871" ? "forward" : "backward"
+        let first = firstStep.get(event.effectId)->Option.getOrThrow
         let second = state.side->Null.toOption->Option.getOr("unknown")
         {
           alerts: [
@@ -51,7 +51,7 @@ let encounter = HuntCasts.encounter(
               "marchSequence",
               ~options={
                 severity: Info,
-                durationMs: remaining(event.durationMs, 200.0),
+                durationMs: remainingWholeSecondsMs(event.durationMs, 200.0),
                 values: dict{"first": first, "second": second},
               },
             ),
@@ -62,15 +62,17 @@ let encounter = HuntCasts.encounter(
     bindEffect({
       id: "side-march",
       eventKind: GainsEffect,
-      match: {effectId: Many(["873", "874"])},
-      condition: isYou,
+      match: {effectId: Many(sideStep.keys)},
+      condition: isMarchTarget,
       updateState: ({state, event}: marchContext) => {
         ...state,
-        side: Null.make(marchSide(event.effectId)),
+        side: Null.make(sideStep.get(event.effectId)->Option.getOrThrow),
       },
-      delayMs: Computed(({event}: marchContext) => remaining(event.durationMs, 4000.0)),
+      delayMs: Computed(
+        ({event}: marchContext) => remainingWholeSecondsMs(event.durationMs, 4000.0),
+      ),
       postRun: ({state, event}: marchContext) => {
-        let side = marchSide(event.effectId)
+        let side = sideStep.get(event.effectId)->Option.getOrThrow
         {
           state: state.side->Null.toOption == Some(side) ? {...state, side: Null.null} : state,
           alerts: [

@@ -279,13 +279,12 @@ let rules =
       condition: beforeHalfCircuit,
       postRun: vollokHalfFull,
     }),
-    bindMarker({
-      id: "swords-spread",
-      eventKind: HeadMarker,
-      match: {markerId: One("00B9")},
-      condition: personalSword,
-      response: spread(~options={severity: Alert}, ()),
-    }),
+    onHeadMarker(
+      "swords-spread",
+      One("00B9"),
+      spread(~options={severity: Alert}, ()),
+      ~condition=personalSword,
+    ),
     bindMapEffect({
       id: "forged-track-layout",
       eventKind: MapEffect,
@@ -357,12 +356,11 @@ let rules =
       condition: loseTornado,
       updateState: clearTornado,
     }),
-    bindAbility({
-      id: "dutys-edge",
-      eventKind: StartsUsing,
-      match: {abilityId: One("9374"), source: boss},
-      alert: authoredAlert("global.stackMarker", ~options={durationMs: 10000.0}),
-    }),
+    onCast(
+      "dutys-edge",
+      {abilityId: One("9374"), source: boss},
+      callout("global.stackMarker", ~options={durationMs: 10000.0}),
+    ),
     bindEffect({
       id: "burning-chains",
       eventKind: GainsEffect,

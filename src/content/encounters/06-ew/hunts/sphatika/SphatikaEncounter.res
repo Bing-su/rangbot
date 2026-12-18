@@ -7,9 +7,7 @@ type state = {bearing: Null.t<bearing>, remaining: array<direction>}
 type event = {abilityId: string, sourceId: string}
 type context = {event: event, state: state, world: ObservedCombat.world}
 
-external directionLabel: direction => string = "%identity"
-@module("#src/engine/ActorIdentity.res.js")
-external sameActor: (option<string>, string) => bool = "sameActor"
+let directionLabel = (value: direction) => (value :> string)
 
 let initialState = () => {bearing: Null.null, remaining: []}
 let source = "Sphatika"
@@ -34,7 +32,8 @@ let opposite = direction =>
   }
 
 let directionAlert = direction => authoredAlert("direction." ++ directionLabel(direction))
-let inCombat = (context: context) => ObservedCombat.observedInCombat(context.world.combatState())
+let inCombat = (context: context) =>
+  ObservedCombat.observedInCombat(context.world.combatState(None))
 
 let startStance = (context: context): decision<state> => {
   switch context.state.bearing->Null.toOption {
@@ -85,7 +84,7 @@ let encounter = HuntCasts.encounter(
   ~zones=Zone("3BD"),
   ~initialState,
   [
-    cast("gnaw", One("6BE1"), tankBuster({})),
+    cast("gnaw", One("6BE1"), tankBuster()),
     cast("caterwaul", One("6BE3"), aoe()),
     bindAbility({
       id: "brace",
@@ -116,7 +115,7 @@ let encounter = HuntCasts.encounter(
       // A surviving impact proves a pending Brace was spent. Casts own the step progression.
       condition: (context: context) => {
         let caster = context.state.bearing->Null.toOption->Option.map(bearing => bearing.caster)
-        sameActor(caster, context.event.sourceId)
+        ActorIdentity.sameActor(caster, Some(context.event.sourceId))
       },
       updateState: (context: context) => {...context.state, bearing: Null.null},
     }),

@@ -1,24 +1,14 @@
 type locale = | @as("en") English | @as("ko") Korean
 @unboxed
-type translation = Text(string) | Alternatives(array<string>)
-type translations = dict<translation>
-type dictionary = dict<string>
-type catalog = {
-  logText: translations,
-  messages: translations,
-  settings: dictionary,
-  names: translations,
-  terms: dictionary,
-  timeline: translations,
-}
+type translation = ContentCatalogSchema.translation = Text(string) | Alternatives(array<string>)
+type translations = ContentCatalogSchema.translations
+type dictionary = ContentCatalogSchema.dictionary
+type catalog = ContentCatalogSchema.catalog
 type catalogs = {en: catalog, ko: catalog}
 type sources = {en: string, ko: string}
 type terms = {lookup: string => string, resolve: string => string}
 
-type schema
-@module("./ContentCatalogSchema.res.js") external catalogSchema: schema = "catalogSchema"
 @module("smol-toml") external parseToml: string => unknown = "parse"
-@send external parse: (schema, unknown) => catalog = "parse"
 @val @scope("Object") external own: (dict<'value>, string) => bool = "hasOwn"
 @send external replace: (string, RegExp.t, (string, string) => string) => string = "replace"
 @send external replaceText: (string, RegExp.t, string) => string = "replace"
@@ -40,7 +30,7 @@ let displayLocale = language =>
   language == "ko" || language->String.startsWith("ko-") ? Korean : English
 let pick = (catalogs: catalogs, locale) => locale == English ? catalogs.en : catalogs.ko
 
-let read = source => parse(catalogSchema, parseToml(source))
+let read = source => ZodSchema.parse(ContentCatalogSchema.catalogSchema, parseToml(source))
 let readCatalogs = (sources: sources): catalogs => {en: read(sources.en), ko: read(sources.ko)}
 
 let expand = (source, lookup) => {

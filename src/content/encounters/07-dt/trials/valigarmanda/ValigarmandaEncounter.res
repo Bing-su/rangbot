@@ -20,8 +20,8 @@ type skyruinEvents = {
   @as("StartsUsing") start: skyruinHandler,
   @as("ActionEffect") effect: skyruinHandler,
 }
-type skyruin = {id: string, eventGroup: string, match: sourceCastMatch, events: skyruinEvents}
-external bindSkyruin: skyruin => trigger = "%identity"
+let bindSkyruin = (rule: matchedEventGroup<sourceCastMatch, skyruinEvents>) =>
+  bindMatchedEventGroup(rule)
 
 let boss = "Valigarmanda"
 let cast = castFrom(boss)
@@ -42,15 +42,15 @@ let safeSphere = ({state}: stateContext): decision<state> =>
     {state: {...state, occupiedLanes: []}, alerts: [authoredAlert(key)]}
   }
 
-let tulidisaster = [5000.0, 13500.0, 21500.0]->Array.mapWithIndex((delayMs, index) =>
-  bindAbility({
-    id: "tulidisaster-" ++ Int.toString(index + 1),
-    eventKind: StartsUsing,
-    match: {abilityId: One("8D65"), source: boss},
-    delayMs: Fixed(delayMs),
-    response: bigAoe(),
-  })
-)
+let tulidisaster =
+  [5000.0, 13500.0, 21500.0]->Array.mapWithIndex((delayMs, index) =>
+    onCast(
+      "tulidisaster-" ++ Int.toString(index + 1),
+      {abilityId: One("8D65"), source: boss},
+      bigAoe(),
+      ~delayMs=Fixed(delayMs),
+    )
+  )
 
 let encounter = define({
   id: "dt-trial-valigarmanda",
@@ -88,13 +88,12 @@ let encounter = define({
         {state: {...state, iceTalonOnYou: false}, alerts: [alert]}
       },
     }),
-    bindAbility({
-      id: "skyruin-warning",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["8D41", "95C2"]), source: boss},
-      delayMs: Fixed(5000.0),
-      response: aoe(),
-    }),
+    onCast(
+      "skyruin-warning",
+      {abilityId: Many(["8D41", "95C2"]), source: boss},
+      aoe(),
+      ~delayMs=Fixed(5000.0),
+    ),
     cast("disaster-zone", Many(["8D44", "8D46"]), aoe()),
     bindAbility({
       id: "ruinfall-tower",
@@ -105,13 +104,12 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={severity: Info})]}
       },
     }),
-    bindAbility({
-      id: "ruinfall-knockback",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8D5D"), source: boss},
-      delayMs: Fixed(3000.0),
-      response: knockback(),
-    }),
+    onCast(
+      "ruinfall-knockback",
+      {abilityId: One("8D5D"), source: boss},
+      knockback(),
+      ~delayMs=Fixed(3000.0),
+    ),
     cast("thunderous-breath", One("8D4F"), callout("elevatedTile", ~options={severity: Info})),
     cast(
       "blighted-bolt",
@@ -146,13 +144,12 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={durationMs: 8000.0})]}
       },
     }),
-    bindMarker({
-      id: "freezing-dust",
-      eventKind: HeadMarker,
-      match: {markerId: One("00E1")},
-      condition: isTarget,
-      alert: authoredAlert("moveAround", ~options={durationMs: 8000.0}),
-    }),
+    onHeadMarker(
+      "freezing-dust",
+      One("00E1"),
+      callout("moveAround", ~options={durationMs: 8000.0}),
+      ~condition=isTarget,
+    ),
     bindCombatantName({
       id: "chilling-cataclysm",
       eventKind: AddedCombatant,

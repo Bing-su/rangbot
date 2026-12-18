@@ -5,11 +5,11 @@ type crystal = {id: string, x: float, y: float, horizontal: bool}
 type direction = | @as("cw") Cw | @as("ccw") Ccw
 type turns = {direction: Null.t<direction>, count: Null.t<int>}
 type grouping = | @as("spread") Spread | @as("stack") Stack
-external groupingKey: grouping => string = "%identity"
+let groupingKey = (value: grouping) => (value :> string)
 type range = | @as("in") In | @as("out") Out
-external rangeKey: range => string = "%identity"
+let rangeKey = (value: range) => (value :> string)
 type buff = | @as("fetters") Fetters | @as("bubble") Bubble
-external buffKey: buff => string = "%identity"
+let buffKey = (value: buff) => (value :> string)
 type hydroCast = {abilityId: string, expiresAtMs: float}
 type ketuduke = {
   crystalRound: int,

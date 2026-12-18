@@ -41,22 +41,19 @@ external withSnapshot: (methods, @as("state") _, snapshot) => controller = "defi
 @val @scope("JSON") external encodeKey: array<string> => string = "stringify"
 @val @scope("Date") external dateNow: unit => float = "now"
 @val @scope("performance") external now: unit => float = "now"
-@get external contentId: Presentation.alert => option<string> = "contentId"
-@get external scope: Presentation.alert => option<string> = "scope"
-@get external duration: Presentation.alert => option<float> = "durationMs"
-@get external severity: Presentation.alert => option<DiagnosticRecord.severity> = "severity"
-@get external values: Presentation.alert => option<ContentRuntime.values> = "values"
 let alertDurationMs = 4000.0
 let activeAt = elapsedMs =>
-  alert => elapsedMs -. Presentation.dueMs(alert) < duration(alert)->Option.getOr(alertDurationMs)
-let display = alert => Presentation.display(alert) != Some(false)
+  alert =>
+    elapsedMs -. Presentation.dueMs(alert) <
+      alert.SessionFrame.durationMs->Option.getOr(alertDurationMs)
+let display = Presentation.canDisplay
 let ownerKey = (contentId, scope) => encodeKey(["content", contentId, scope])
 let audioOwner = alert =>
-  switch Presentation.outputId(alert) {
+  switch alert.SessionFrame.outputId {
   | Some(id) => Some(id)
   | None =>
-    contentId(alert)->Option.map(contentId =>
-      ownerKey(contentId, scope(alert)->Option.getOr("encounter"))
+    alert.SessionFrame.contentId->Option.map(contentId =>
+      ownerKey(contentId, alert.SessionFrame.scope->Option.getOr("encounter"))
     )
   }
 let cancelOwner = id => {
@@ -83,11 +80,11 @@ let create = (options: options) => {
     let closed = ids->Set.fromArray
     let alerts = store.getSnapshot().alerts
     let isClosed = alert =>
-      scope(alert) != Some("territory") &&
-        contentId(alert)->Option.mapOr(false, id => closed->Set.has(id))
+      alert.SessionFrame.scope != Some("territory") &&
+        alert.SessionFrame.contentId->Option.mapOr(false, id => closed->Set.has(id))
     alerts->Array.forEach(alert => {
       if isClosed(alert) {
-        Presentation.outputId(alert)->Option.forEach(cancelOwner)
+        alert.SessionFrame.outputId->Option.forEach(cancelOwner)
       }
     })
     store.patch({alerts: alerts->Array.filter(alert => !isClosed(alert))})
@@ -101,14 +98,18 @@ let create = (options: options) => {
       Presentation.speechKey(alert)->Option.forEach(key => {
         let request: ContentRuntime.messageOptions = {
           language: options.contentLanguage(),
-          values: ?values(alert),
+          values: ?alert.SessionFrame.values,
         }
-        switch ContentRuntime.translate(options.contentFor(contentId(alert)), key, Some(request)) {
+        switch ContentRuntime.translate(
+          options.contentFor(alert.SessionFrame.contentId),
+          key,
+          Some(request),
+        ) {
         | ContentRuntime.Missing(_) => failSpeech()
         | ContentRuntime.Translated({text, language}) =>
           store.patch({speechFailed: false})
           let remaining =
-            duration(alert)->Option.getOr(alertDurationMs) -.
+            alert.SessionFrame.durationMs->Option.getOr(alertDurationMs) -.
               (elapsedMs -.
               Presentation.dueMs(alert))
           Speech.speak(
@@ -156,7 +157,7 @@ let create = (options: options) => {
           {
             display: display(alert),
             key: Presentation.messageKey(alert),
-            severity: severity(alert),
+            severity: alert.severity,
             time: dateNow(),
           },
         )

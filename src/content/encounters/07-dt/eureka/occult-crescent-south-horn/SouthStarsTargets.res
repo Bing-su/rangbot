@@ -71,7 +71,7 @@ let deadStarsFirestrike_postRun = ({event, state, world}: context): decision<sta
 }
 
 type volleyCapture = {complete: bool}
-let combinedFire = Rules.capturedSources({
+let combinedFire = bindPositionCastSourcesDecision({
   id: "dead-stars-firestrike-with-cleaves",
   eventKind: ActionEffect,
   match: {sources: Many(trioAndFrozen), abilityId: One("A607")},

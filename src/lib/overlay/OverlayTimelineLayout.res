@@ -3,25 +3,6 @@ module Rows = OverlayRows
 
 type geometry = OverlayTimelineMeasure.geometry
 type frame = OverlayPreview.frame
-type timelineStatus = {gapLabel: string}
-type settings = {history: int}
-type size = {width: float, height: float}
-type dimensions = {timeline: size}
-
-@get external title: frame => option<string> = "title"
-@get external status: frame => option<timelineStatus> = "timelineStatus"
-@get external language: frame => option<string> = "language"
-@get external positioning: frame => option<bool> = "positioning"
-@get external options: frame => option<settings> = "timelineOptions"
-@get external timeOffset: frame => option<float> = "timeOffsetMs"
-@get external scalePercent: frame => float = "scale"
-@get external maximumHeight: frame => option<float> = "maximumHeight"
-@get external sizes: frame => dimensions = "surfaceSizes"
-@get external id: Rows.item => string = "id"
-@get external lanes: Rows.item => Choice.options = "options"
-
-@module("#src/settings/TimelinePreferences.res.js") @scope("timelineOptions")
-external defaultSettings: settings = "defaults"
 
 @val @scope("Math") external minimum: (float, float) => float = "min"
 @val @scope("Math") external maximum: (float, float) => float = "max"
@@ -184,7 +165,7 @@ let timeGap = (previous: Choice.row, next: Choice.row) => {
 
 let addTimeGap = (rows: array<Choice.row>, frame, limit) => {
   let height = 18.0
-  switch (status(frame), rows->Array.get(rows->Array.length - 1)) {
+  switch (frame.OverlayFrame.timelineStatus, rows->Array.get(rows->Array.length - 1)) {
   | (Some(status), Some(last)) if last.top +. last.height +. height <= limit =>
     let rec insert = index =>
       switch (rows->Array.get(index - 1), rows->Array.get(index)) {
@@ -192,7 +173,7 @@ let addTimeGap = (rows: array<Choice.row>, frame, limit) => {
         switch timeGap(previous, next) {
         | None => insert(index + 1)
         | Some(gap) =>
-          let language = frame->language->Option.getOr("en")
+          let language = frame.OverlayFrame.language->Option.getOr("en")
           let time = OverlayCountdown.formatNumber(language, gap /. 1000.0, 0)
           let label = status.gapLabel->String.replace("{time}", time)
           let inserted: Choice.row = {
@@ -225,12 +206,12 @@ let placeRows = (
       ? Some(Choice.allocateChoices(groups->Map.values, free))
       : None
   order.entries->Array.forEach(entry =>
-    switch Rows.entry(entry) {
-    | Some(entry) =>
+    switch entry {
+    | Rows.Entry(entry) =>
       appendEntry(layout, entry, geometry.metrics.stride, reservations->Map.get(entry))
-    | None =>
+    | Choice({id}) =>
       groups
-      ->Map.get(id(entry))
+      ->Map.get(id)
       ->Option.forEach(group => {
         let allocation =
           allocations->Option.map(allocations => allocations->Map.get(group)->Option.getOr(0.0))
@@ -250,13 +231,15 @@ let reserveHeader = (
   let {metrics, firstActionsHeight} = geometry
   let {stride} = metrics
   let limit = maximumHeight -. bottomPadding
-  let hasTitle = title(frame)->Option.isSome
+  let hasTitle = frame.OverlayFrame.title->Option.isSome
   let first = order.priority->Array.get(0)
   let firstHeight = first->Option.mapOr(0.0, entry => priorityRowHeight(entry, 0, stride))
   let headerBottom = hasTitle ? maximum(38.0, minimum(44.0, limit -. firstHeight)) : 6.0
   let (reservations, height) = reservePriorityRows(order.priority, stride, limit -. headerBottom)
   let history =
-    frame->options->Option.mapOr(defaultSettings.history, options => options.history)->Int.toFloat
+    frame.OverlayFrame.timelineOptions
+    ->Option.mapOr(TimelinePreferences.defaults.history, options => options.history)
+    ->Int.toFloat
   let base: header = {
     headerBottom,
     reservations,
@@ -267,7 +250,9 @@ let reserveHeader = (
     pastSlots: 0,
   }
   if (
-    status(frame)->Option.isNone || positioning(frame) == Some(true) || maximumHeight < nowThreshold
+    frame.OverlayFrame.timelineStatus->Option.isNone ||
+    frame.OverlayFrame.positioning == Some(true) ||
+    maximumHeight < nowThreshold
   ) {
     base
   } else {
@@ -315,7 +300,7 @@ let visibleRows = (frame, maximumHeight, geometry): visible => {
   let reserved = reserveHeader(frame, maximumHeight, geometry, order)
   let layout = placeRows(
     beginLayout(
-      title(frame)->Option.isSome,
+      frame.OverlayFrame.title->Option.isSome,
       reserved.top,
       reserved.limit,
       reserved.height,
@@ -351,14 +336,14 @@ type cache
 let layoutCache = makeCache()
 
 let layoutFor = (frame, maximumHeight, geometry) => {
-  let offset = frame->timeOffset->Option.getOr(0.0)
+  let offset = frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0)
   let key = keyFor((
     maximumHeight,
-    title(frame)->Option.isSome,
-    positioning(frame),
-    language(frame),
-    status(frame)->Option.map(status => status.gapLabel),
-    options(frame)->Option.map(options => options.history),
+    frame.OverlayFrame.title->Option.isSome,
+    frame.OverlayFrame.positioning,
+    frame.OverlayFrame.language,
+    frame.OverlayFrame.timelineStatus->Option.map(status => status.gapLabel),
+    frame.OverlayFrame.timelineOptions->Option.map(options => options.history),
   ))
   switch layoutCache->get(geometry) {
   | Some(cached) if cached.key == key && offset >= cached.from && offset < cached.until =>
@@ -380,25 +365,23 @@ type timelineViewport = {
 }
 
 let containsIcon = entry =>
-  switch Rows.entry(entry) {
-  | Some(entry) => !TimelineOrder.isMarker(entry) && Option.isSome(entry.icon)
-  | None =>
-    lanes(entry)->Array.some(option =>
-      option.Choice.actions->Array.some(row => Option.isSome(row.icon))
-    )
+  switch entry {
+  | Rows.Entry(entry) => !TimelineOrder.isMarker(entry) && Option.isSome(entry.icon)
+  | Choice({options}) =>
+    options->Array.some(option => option.actions->Array.some(row => Option.isSome(row.icon)))
   }
 
 let timelineViewport = (canvas, frame): timelineViewport => {
-  let scale = scalePercent(frame) /. 100.0
-  let size = sizes(frame).timeline
+  let scale = frame.OverlayFrame.scale /. 100.0
+  let size = frame.OverlayFrame.surfaceSizes.timeline
   let width = size.width /. scale
   let maximumHeight = minimum(
-    frame->maximumHeight->Option.getOr(1600.0 /. scale),
+    frame.OverlayFrame.maximumHeight->Option.getOr(1600.0 /. scale),
     size.height /. scale,
   )
   let height = OverlayVisibility.timelineEmpty(frame) ? 1.0 : maximumHeight
   let measure = OverlayCanvas.measureContext(canvas)
-  let hasIcons = TimelineOrder.timeline(frame)->Array.some(containsIcon)
+  let hasIcons = frame.OverlayFrame.timeline->Array.some(containsIcon)
   let geometry =
     height == 1.0
       ? None

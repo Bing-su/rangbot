@@ -1,7 +1,7 @@
 open TyrantSavageFixture
-open TyrantSavageWeapons
-let weapons: array<TyrantSavageState.weapon> = [
-  {id: "40000010", kind: TyrantSavageState.HealerGroups, x: 100.0, y: 80.0, heading: 0.0},
+open R11sWeapons
+let weapons: array<R11sState.weapon> = [
+  {id: "40000010", kind: R11sState.HealerGroups, x: 100.0, y: 80.0, heading: 0.0},
   {id: "40000011", kind: Stack, x: 120.0, y: 100.0, heading: CompassGeometry.pi /. 4.0},
   {id: "40000012", kind: Protean, x: 80.0, y: 100.0, heading: 0.0},
 ]
@@ -74,7 +74,7 @@ check("r11s-weapons", "orders weapon axes independently of packet order", () => 
     equal(
       weaponOrder(candidates)->Option.map(
         ((first, second, third)) =>
-          [first, second, third]->Array.map(weapon => Driver.text(weapon.TyrantSavageState.kind)),
+          [first, second, third]->Array.map(weapon => Driver.text(weapon.R11sState.kind)),
       ),
       ["healerGroups", "stack", "protean"],
     )

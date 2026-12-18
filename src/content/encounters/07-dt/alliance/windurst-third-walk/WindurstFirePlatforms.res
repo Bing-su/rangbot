@@ -5,7 +5,7 @@ module Positions = PositionQueryFields
 module Geometry = CompassGeometry
 
 type state = Data.state
-type positionPlayer = {id: option<string>, matches: string => bool}
+type positionPlayer = ActorView.t
 type world = {player: positionPlayer, actorPosition: Observations.read}
 type platformContext = {
   event: targetEvent,
@@ -18,28 +18,12 @@ type coordinates = {abilityId: string, x?: Geometry.logCoordinate, y?: Geometry.
 type platformCast = {state: state, event: coordinates}
 type tether = {sourceId: string, targetId: string}
 type routeContext = {state: state, event: tether, world: world}
-external bindQueriedCast: positionRule<
-  abilityEvent,
-  castMatch,
-  platformContext,
-  state,
-  option<decision<state>>,
-  unit,
-> => trigger = "%identity"
-external bindQueriedEffect: positionRule<
-  effectEvent,
-  effectMatch,
-  platformContext,
-  state,
-  option<decision<state>>,
-  unit,
-> => trigger = "%identity"
 
 let info = Data.info
 let shantotto = Data.shantotto
 let fireMatch: castMatch = {abilityId: Many(["C419", "C41A"]), source: shantotto}
-@module("#src/content/Responses.res.js")
-external isPersonalTarget: platformContext => bool = "isYou"
+let isPersonalTarget = ({event, world}: platformContext) =>
+  world.player.matches(Some(event.targetId))
 
 let platformAt = (x, y) => {
   if y > -818.0 {
@@ -73,7 +57,9 @@ let storePlatform = ({state, world, query}: platformContext): option<decision<st
   let player =
     query
     ->Positions.positions
-    ->Option.flatMap(samples => samples->Array.find(sample => world.player.matches(sample.actorId)))
+    ->Option.flatMap(samples =>
+      samples->Array.find(sample => world.player.matches(Some(sample.actorId)))
+    )
   switch player {
   | None => None
   | Some(player) =>
@@ -219,14 +205,14 @@ let rules = [
       alerts: [authoredAlert("global.getOut")],
     },
   }),
-  bindQueriedCast({
+  bindPositionCastDecision({
     id: "first-platform",
     eventKind: ActionEffect,
     match: {abilityId: One("C4A7"), source: Data.promathia},
     request: platformRequest,
     postRun: storePlatform,
   }),
-  bindQueriedEffect({
+  bindEffectPositionDecision({
     id: "later-platform",
     eventKind: GainsEffect,
     match: {effectId: One("A12")},
@@ -251,20 +237,18 @@ let rules = [
       {alerts: [authoredAlert(key, ~options=info)]}
     },
   }),
-  bindAbility({
-    id: "weeper-platform",
-    eventKind: StartsUsing,
-    match: {abilityId: One("C4B3"), source: "Empty Weeper"},
-    condition: onPlatform,
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("safeCorner", ~options=info),
-  }),
-  bindAbility({
-    id: "wanderer-platform",
-    eventKind: StartsUsing,
-    match: {abilityId: One("C4AF"), source: "Empty Wanderer"},
-    condition: onPlatform,
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("dodgeTwoOne", ~options=info),
-  }),
+  onCast(
+    "weeper-platform",
+    {abilityId: One("C4B3"), source: "Empty Weeper"},
+    callout("safeCorner", ~options=info),
+    ~condition=onPlatform,
+    ~suppressMs=5000.0,
+  ),
+  onCast(
+    "wanderer-platform",
+    {abilityId: One("C4AF"), source: "Empty Wanderer"},
+    callout("dodgeTwoOne", ~options=info),
+    ~condition=onPlatform,
+    ~suppressMs=5000.0,
+  ),
 ]

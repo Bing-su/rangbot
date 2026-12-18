@@ -191,15 +191,7 @@ let blackHoleNothingness_postRun = ({state, world, context}: context): option<Ru
 }
 
 type teleportCapture = {kefka: actorReference}
-external captureTeleport: positionRule<
-  extraControl,
-  extraControlMatch,
-  captured<teleportCapture>,
-  state,
-  Rules.decision,
-  teleportCapture,
-> => trigger = "%identity"
-let kefkaTeleport = captureTeleport({
+let kefkaTeleport = bindExtraPosition({
   id: "black-hole-kefka-teleport",
   eventKind: ActorControlExtra,
   match: {category: One("0197"), param1: One("1E44")},
@@ -306,7 +298,7 @@ let rules = [
     updateState: blackHoleMemoryPositions_updateState,
   }),
   blackHoleSpawnTether,
-  Rules.tetherDecision({
+  bindTetherDecision({
     id: "black-hole-network-tether",
     eventKind: Tether,
     match: {id: One("0054")},
@@ -332,10 +324,9 @@ let rules = [
     condition: inP3,
     postRun: whiteHoleCastFallback_postRun,
   }),
-  bindAbility({
-    id: "look-upon-me-and-despair",
-    eventKind: StartsUsing,
-    match: {source: kefka, abilityId: Many(["BAEC", "BAED"])},
-    alert: authoredAlert("lookUponOutOfMiddle"),
-  }),
+  onCast(
+    "look-upon-me-and-despair",
+    {source: kefka, abilityId: Many(["BAEC", "BAED"])},
+    callout("lookUponOutOfMiddle"),
+  ),
 ]

@@ -42,4 +42,4 @@ let initialState = () => {
   bloom6Rose: Null.null,
 }
 
-external baitKey: bait => string = "%identity"
+let baitKey = (value: bait) => (value :> string)

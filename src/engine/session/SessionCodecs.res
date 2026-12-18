@@ -22,6 +22,11 @@ type ruleCheck = {
 type encounterContext = {logLanguage: string, options: dict<string>}
 type encounter = SessionFrame.encounter
 type decision = RuleTask.decision
+type resolvedAlert = {
+  messageKey: string,
+  values?: RuleTask.values,
+  instruction?: RuleTask.instruction,
+}
 type routes = {id: string, encounter: raw, zoneIds?: array<string>}
 type roundContracts = {
   encounterLogRules: array<RuleTask.definition>,
@@ -37,8 +42,8 @@ type codecs = {
   encounterSchema: t<encounter>,
   inputSchema: t<OrderedInputCodec.session>,
   postRunSchema: t<decision>,
-  resolvedAlertSchema: t<raw>,
-  severitySchema: t<string>,
+  resolvedAlertSchema: t<resolvedAlert>,
+  severitySchema: t<RuleTask.severity>,
   soundSchema: t<string>,
   valuesSchema: t<RuleTask.values>,
   sharedStateSchema: t<RuleTask.state>,
@@ -52,10 +57,8 @@ type codecs = {
 @module("zod") @scope("z") external absent: unit => t<option<raw>> = "undefined"
 let icon: t<raw> = variant(CombatIcon.iconSchema)
 let instruction: t<raw> = variant(Instruction.instructionSchema)
-@module("../../settings/ContentOptionSchema.res.js")
-external contentSettings: t<raw> = "contentSettingsSchema"
-@module("./RuleMatcher.res.js") @scope("encounterLogRule")
-external matcher: t<raw> = "matcherSchema"
+let contentSettings: t<raw> = variant(ContentOptionSchema.contentSettingsSchema)
+let matcher: t<raw> = variant(RuleMatcher.matcherSchema)
 @send external trim: t<string> => t<string> = "trim"
 @send external refineAt: (t<'value>, 'value => bool, refinement) => t<'value> = "refine"
 @send external check: (t<'value>, ('value, issues) => unit) => t<'value> = "superRefine"
@@ -73,7 +76,7 @@ let milliseconds = finiteNumber()->integral->nonnegativeFloat
 let positiveMs = milliseconds->positive
 let identifier = text()->matchText(/^[0-9a-f]+$/i)->transform(String.toUpperCase)
 let zoneIdentifier = identifier->transform(HexFields.hexKey)
-let severity = enumeration(["info", "alert", "alarm"])
+let severity = enumeration([RuleTask.Info, RuleTask.Alert, RuleTask.Alarm])
 let sound = enumeration(["powerUp"])
 let values: t<RuleTask.values> = record(
   nonempty,
@@ -133,7 +136,7 @@ let postRunSchema: t<decision> = strict({
   "alerts": decisionAlert->array->readonly->optional,
   "diagnostic": nonempty->optional,
 })
-let resolvedAlert: t<raw> = strict({
+let resolvedAlert: t<resolvedAlert> = strict({
   "instruction": instruction->optional,
   "messageKey": nonempty,
   "values": values->optional,

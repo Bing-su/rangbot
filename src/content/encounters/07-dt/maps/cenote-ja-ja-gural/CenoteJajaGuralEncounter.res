@@ -38,17 +38,12 @@ let encounter = casts(
       alert: authoredAlert("troupesSpawn", ~options=info),
     }),
     bullCast("pyreburst", One("9576"), aoe()),
-    bullCast("blade", One("9575"), tankBuster({})),
+    bullCast("blade", One("9575"), tankBuster()),
     molterCast("golden-gall", One("957B"), getBehind()),
-    onCast(
-      "blinding-light",
-      {abilityId: One("96B4"), source: molter},
-      spread(),
-      ~options={
-        condition: ({event, world}: aimedContext) => world.player.matches(event.targetId),
-      },
-    ),
+    onCast("blinding-light", {abilityId: One("96B4"), source: molter}, spread(), ~condition=(
+      {event, world}: aimedContext,
+    ) => world.player.matches(event.targetId)),
     molterCast("lightburst", One("9583"), aoe()),
-    molterCast("lap", One("9582"), tankBuster({})),
+    molterCast("lap", One("9582"), tankBuster()),
   ],
 )

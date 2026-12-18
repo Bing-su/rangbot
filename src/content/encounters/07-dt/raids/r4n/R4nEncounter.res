@@ -38,25 +38,9 @@ let encounter = define({
   triggers: [
     ...R4nBlasts.rules,
     ...R4nCleaves.rules,
-    bindMarker({
-      id: "stack",
-      eventKind: HeadMarker,
-      match: {markerId: Many(["00A1", "013C"])},
-      response: stack(),
-    }),
-    bindMarker({
-      id: "spread",
-      eventKind: HeadMarker,
-      match: {markerId: One("0159")},
-      suppressMs: Fixed(5000.0),
-      response: spread(),
-    }),
-    bindMarker({
-      id: "tankbuster",
-      eventKind: HeadMarker,
-      match: {markerId: One("01D7")},
-      response: tankBuster({}),
-    }),
+    onHeadMarker("stack", Many(["00A1", "013C"]), stack()),
+    onHeadMarker("spread", One("0159"), spread(), ~suppressMs=5000.0),
+    onHeadMarker("tankbuster", One("01D7"), tankBuster()),
     onCast("wrath-of-zeus", {abilityId: One("92C7"), source: boss}, aoe()),
     onActionEffect("left-roll", {abilityId: One("92AC"), source: boss}, callout("west")),
     onActionEffect("right-roll", {abilityId: One("92AB"), source: boss}, callout("east")),

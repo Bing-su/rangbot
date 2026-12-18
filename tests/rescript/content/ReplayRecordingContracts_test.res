@@ -358,7 +358,7 @@ Vitest.verify(
       let changes =
         indices->Array.map(inputIndex => {"inputIndex": inputIndex, "logLanguage": "ja"})
       let invalid = merge(saved, {"logLanguageChanges": changes})
-      equal(Recording.safeParse(Recording.recordingCodec, invalid).data, None)
+      equal(ZodSchema.safeParse(ReplayCodecs.replayRecordingSchema, invalid).data, None)
     })
   },
 )

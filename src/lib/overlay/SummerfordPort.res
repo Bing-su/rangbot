@@ -4,20 +4,10 @@ type catalogs = ContentCatalog.catalogs
 type catalog = OverlayModel.catalog
 type numberFormat = OverlayModel.numberFormat
 type alert = OverlayModel.alert
-external displayAlerts: array<AlertPresentation.alert> => array<alert> = "%identity"
 
 @scope("Intl") @new external createNumberFormat: string => numberFormat = "NumberFormat"
 
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external canPost: unit => bool = "canPost"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external previewSurface: OverlayPreview.surface => bool = "previewSurface"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external clearOverlays: OverlayPreview.surface => option<bool> = "clearOverlays"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external listenSurfacePreview: ((OverlayPreview.surface, bool) => unit) => unit => unit =
-  "listenSurfacePreview"
-
+let host = HostClient.hostClient
 @val @scope("performance") external now: unit => float = "now"
 let openPainter = PreviewPainter.openPainter
 
@@ -70,8 +60,8 @@ let guidance = frame => {
   frame
   ->OverlayVisibility.visibleAlerts
   ->Array.forEach(alert => {
-    let text = OverlayVisibility.text(alert)
-    if OverlayVisibility.instruction(alert)->Option.isSome && !(phrases->Array.includes(text)) {
+    let text = alert.OverlayFrame.text
+    if alert.OverlayFrame.instruction->Option.isSome && !(phrases->Array.includes(text)) {
       phrases->Array.push(text)
     }
   })
@@ -106,7 +96,7 @@ let create = (current: unit => presentation): SummerfordTraining.port => {
         let result = demo.contents.advance(sample.elapsedMs)
         let projected = OverlayModel.create(
           Some(EncounterRouter.timelineProjection(result.state)),
-          displayAlerts(result.alerts),
+          result.alerts,
           {
             uiLanguage: settings.uiLanguage,
             contentLanguage: settings.contentLanguage,
@@ -118,7 +108,7 @@ let create = (current: unit => presentation): SummerfordTraining.port => {
         )
         if shouldAnnounce {
           announce(
-            displayAlerts(result.announcements),
+            result.announcements,
             catalog,
             settings.contentLanguage,
             sample.elapsedMs,
@@ -139,16 +129,16 @@ let create = (current: unit => presentation): SummerfordTraining.port => {
       }
     },
     onFrame: frame => current().onFrame(frame),
-    listenPreview: receive => listenSurfacePreview((_, ok) => receive(ok)),
-    canPost,
+    listenPreview: receive => host.listenSurfacePreview((_, ok) => receive(ok)),
+    canPost: () => host.canPost(),
     acquirePreview: () => {
-      let timeline = previewSurface(OverlayPreview.Timeline)
-      let alerts = previewSurface(OverlayPreview.Alerts)
+      let timeline = host.previewSurface(TimelinePosition)
+      let alerts = host.previewSurface(AlertsPosition)
       timeline && alerts
     },
     releasePreview: () => {
-      let timeline = clearOverlays(OverlayPreview.Timeline)
-      let alerts = clearOverlays(OverlayPreview.Alerts)
+      let timeline = host.clearOverlays(Some(TimelinePosition))
+      let alerts = host.clearOverlays(Some(AlertsPosition))
       timeline == Some(true) && alerts == Some(true)
     },
     onReleaseFailed: () => current().onReleaseFailed(),

@@ -78,7 +78,7 @@ let receivedPoints = outcome =>
     positions->Array.map((point): Compass.point => {x: point.x, y: point.y})
   )
 
-let findMeteor = Rules.castDecision({
+let findMeteor = bindPositionCastDecision({
   id: "tablet-meteor-position",
   eventKind: StartsUsing,
   match: {source: tablet, abilityId: Many(["A2E4", "A2E5"])},
@@ -97,7 +97,7 @@ let findMeteor = Rules.castDecision({
     }),
 })
 
-let findStatues = Rules.castDecision({
+let findStatues = bindPositionCastDecision({
   id: "tablet-statue-position",
   eventKind: StartsUsing,
   match: {source: tablet, abilityId: One("A2E9")},

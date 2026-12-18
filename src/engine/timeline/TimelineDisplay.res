@@ -157,31 +157,31 @@ let rec owningLoop = (frame: frame, scopeId) =>
 let branchChoice = (frame, branch: branchExecution) => {
   switch branch.status {
   | BranchWindow.Waiting | BranchWindow.Open =>
-    let options =
-      branch.definition
-      ->TimelineScopes.options
-      ->Array.filterMapWithIndex((option, index) => {
-        if requirements(frame, option) != BranchWindow.Satisfied {
+    let options = branch.definition.TimelineScopes.options->Array.filterMapWithIndex((
+      option,
+      index,
+    ) => {
+      if requirements(frame, option) != BranchWindow.Satisfied {
+        None
+      } else {
+        let actions =
+          option.events
+          ->Array.filter(event => event.visible)
+          ->Array.map(event => branchEvent(event, branch.id ++ ":" ++ option.id))
+        if actions->Array.length == 0 {
           None
         } else {
-          let actions =
-            option.events
-            ->Array.filter(event => event.visible)
-            ->Array.map(event => branchEvent(event, branch.id ++ ":" ++ option.id))
-          if actions->Array.length == 0 {
-            None
-          } else {
-            Some({
-              id: option.id,
-              name: option.name,
-              number: index + 1,
-              unresolved: true,
-              actions,
-              omitted: 0,
-            })
-          }
+          Some({
+            id: option.id,
+            name: option.name,
+            number: index + 1,
+            unresolved: true,
+            actions,
+            omitted: 0,
+          })
         }
-      })
+      }
+    })
     options->Array.length == 0
       ? None
       : Some({
@@ -211,7 +211,7 @@ let branchGroups = (frame: frame) =>
       | Some(choice) => [showChoice(choice)]
       | None => []
       }
-      switch TimelineScopes.merge(branch.definition) {
+      switch branch.definition.TimelineScopes.merge {
       | Some(merge) if mergeAvailable(frame, branch.scopeId, merge) =>
         let events = merge.events->Array.filter(event => event.visible)
         if events->Array.length > 0 {
@@ -227,9 +227,9 @@ let branchGroups = (frame: frame) =>
         None
       } else {
         let anchor = if branch.status == BranchWindow.Selected {
-          TimelineScopes.closesAt(branch.definition)
+          branch.definition.TimelineScopes.closeMs
         } else {
-          TimelineScopes.opensAt(branch.definition)
+          branch.definition.TimelineScopes.openMs
         }
         Some({
           atMs: origin(frame, branch.scopeId) +. anchor,
@@ -249,7 +249,7 @@ let findEvent = (definitions, id, message) =>
 
 let forecastOption = (alternative: TimelineUpcoming.alternative, definition, definitions) => {
   let options: array<TimelinePlan.displayOption> =
-    definition->Option.mapOr([], definition => definition.TimelinePlan.options)
+    definition->Option.mapOr([], definition => definition.TimelineExpansion.options)
   let index = options->Array.findIndex(option => option.id == alternative.optionId)
   switch options->Array.get(index) {
   | None => JsError.throwWithMessage("Missing choice option")
@@ -415,7 +415,12 @@ let display = (frame: frame, projection) => {
         switch loop {
         | Some(loop) if !(seen->Set.has(loop.id)) =>
           seen->Set.add(loop.id)
-          let afterMerges = rows->Array.findIndex(row => kind(row) != "merge")
+          let afterMerges = rows->Array.findIndex(row =>
+            switch row {
+            | MergeRow(_) => false
+            | _ => true
+            }
+          )
           let index = afterMerges == -1 ? rows->Array.length : afterMerges
           let totalIterations = loop.total
           rows->Array.splice(

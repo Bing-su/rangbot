@@ -6,7 +6,7 @@ type avoidance =
   | @as("S") South
   | @as("W") West
   | @as("middle") Middle
-external avoidanceKey: avoidance => string = "%identity"
+let avoidanceKey = (value: avoidance) => (value :> string)
 
 let directions = [N, E, S, W]
 

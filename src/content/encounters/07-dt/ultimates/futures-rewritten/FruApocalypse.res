@@ -2,7 +2,8 @@ open EncounterDefinition
 open! FruState
 module Rules = FruRules
 let endOracleMechanic = FruOraclePhase.endOracleMechanic
-let isApocalypse = ({state}: context) => FruOraclePhase.current(state) == Some(Apocalypse)
+let inApocalypse = state => FruOraclePhase.current(state) == Some(Apocalypse)
+let isApocalypse = ({state}: context) => inApocalypse(state)
 let positionAgeMs = 750.0
 
 let side = x =>
@@ -98,27 +99,14 @@ let apocalypseGeometry = (state: apocalypse, point: Compass.point, heading) => {
   }
 }
 
-type playerTracking = {
-  reference: Null.t<PositionEvidence.reference>,
-  matchesReference: Null.t<PositionEvidence.reference> => bool,
-}
-external tracking: Input.player => playerTracking = "%identity"
 type sideCapture = {player: Null.t<PositionEvidence.reference>}
-external sideRule: positionRule<
-  effectEvent,
-  effectMatch,
-  captured<sideCapture>,
-  state,
-  option<Rules.decision>,
-  sideCapture,
-> => trigger = "%identity"
 let apocalypseOriginalSide_condition = ({state}: captured<sideCapture>) =>
   FruOraclePhase.current(state) == Some(Apocalypse)
 let apocalypseOriginalSide_capture = ({world}: captured<sideCapture>): sideCapture => {
-  player: tracking(world.player).reference,
+  player: world.player.reference,
 }
 let apocalypseOriginalSide_guard = ({capture, world}: captured<sideCapture>) =>
-  tracking(world.player).matchesReference(capture.player)
+  world.player.matchesReference(capture.player)
 let apocalypseOriginalSide_request = ({capture, world}: captured<sideCapture>) =>
   switch capture.player->Null.toOption {
   | Some(player) if observedX(world, player.id)->Option.isNone =>
@@ -147,9 +135,9 @@ let apocalypseOriginalSide_postRun = (
   | _ => None
   }
 
-external memory: Input.event => MemoryFields.event = "%identity"
-let isApocalypseActor = ({event} as context: context) =>
-  isApocalypse(context) && MemoryFields.memoryNpcId(memory(event)) == Some("1EB0FF")
+type spawnContext = {event: MemoryFields.event, state: state, world: world, context: configuration}
+let isApocalypseActor = ({event, state}: spawnContext) =>
+  inApocalypse(state) && MemoryFields.memoryNpcId(event) == Some("1EB0FF")
 let apocalypseDarkWater_postRun = ({event, state, world, nowMs}: context): option<
   Rules.decision,
 > => {
@@ -198,8 +186,7 @@ let apocalypseFirstStackSide_updateState = ({event, state, nowMs}: context) =>
     }
   | _ => state
   }
-let apocalypseCollectSpawns_updateState = ({event, state}: context) => {
-  let event = memory(event)
+let apocalypseCollectSpawns_updateState = ({event, state}: spawnContext) => {
   switch (MemoryFields.memoryPosition(event), MemoryFields.memoryNumber(event, "Heading")) {
   | (Some({x, y}), Some(heading)) => {
       ...state,
@@ -209,13 +196,13 @@ let apocalypseCollectSpawns_updateState = ({event, state}: context) => {
   }
 }
 let pairValues = ((first, second)) => dict{"first": first, "second": second}
-let apocalypseSafePreview_postRun = ({state}: context) =>
+let apocalypseSafePreview_postRun = ({state}: spawnContext) =>
   safePair(state.apocalypse, 1.0)->Option.map(pair =>
     Rules.alerts([
       silentAlert("apocPreview", {...Rules.info, durationMs: 8200.0, values: pairValues(pair)}),
     ])
   )
-let apocalypseSafe_postRun = ({state, world, context}: context) =>
+let apocalypseSafe_postRun = ({state, world, context}: spawnContext) =>
   switch (safePair(state.apocalypse, 1.0), state.apocalypse.rotation->Null.toOption) {
   | (Some((first, second)), Some(rotation)) =>
     let towardFirst = rotate8(first, -.Int.toFloat(rotation))
@@ -261,7 +248,7 @@ let darkestDance_postRun = ({state}: context) => {
 }
 
 let rules = [
-  sideRule({
+  bindEffectPositionDecision({
     id: "apocalypse-original-side",
     eventKind: GainsEffect,
     match: {effectId: One("99D")},
@@ -273,7 +260,7 @@ let rules = [
     request: apocalypseOriginalSide_request,
     postRun: apocalypseOriginalSide_postRun,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "apocalypse-dark-water",
     eventKind: GainsEffect,
     match: {effectId: One("99D")},

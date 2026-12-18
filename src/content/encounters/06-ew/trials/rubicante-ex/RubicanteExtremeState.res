@@ -39,4 +39,4 @@ let initialState = () => {
   clawCount: 0,
 }
 
-external safeKey: safe => string = "%identity"
+let safeKey = (value: safe) => (value :> string)

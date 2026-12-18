@@ -22,9 +22,11 @@ Place an encounter under `src/content/encounters/<expansion>/<category>/<encount
 | `*_test.res`         | Encounter replay cases under `tests/rescript/encounters/`                   |
 | `assets/`            | Resources used by this encounter, when needed                               |
 
+ReScript requires unique module names across this package, even in separate directories. Use a short encounter prefix for the entry point and its helpers, such as `EuphrosyneEncounter.res` and `EuphrosyneState.res`. Reserve the `Encounter.res` suffix for entry points so the registry skips helper modules. Catalogs and timelines are resolved by directory and keep their shared filenames.
+
 The [registry](../src/content/EncounterRegistry.res) discovers compiled `*Encounter.res` modules and supplies the sibling catalogs and timeline. The [content compiler](../src/compiler/ContentCompiler.res) merges the catalogs with global text, derives message parameters and compiles the optional KDL. This runs in Vite for production builds and during encounter registration on the development server. Trigger binding and i18n use the resulting catalogs directly. Use one entry module per encounter directory. [LunatenderQueenEncounter](../src/content/encounters/06-ew/hunts/lunatender-queen/LunatenderQueenEncounter.res) shows a complete ReScript definition with cast rules and local catalogs. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list. Several definitions may operate in the same territory.
 
-In a ReScript encounter, use `onCast` for a fixed response, `bindAbility` for state updates or decisions, and `bindEffect` when the evidence comes from a gained status. `matchAbility` supplies both the validated ability IDs and their lookup values. Keep optional state fields JSON-safe with `Null.t` when the snapshot requires an explicit empty value. See [Sphatika's state updates](../src/content/encounters/06-ew/hunts/sphatika/SphatikaEncounter.res) and [Daivadipa's status decisions](../src/content/encounters/06-ew/hunts/daivadipa/DaivadipaEncounter.res).
+In a ReScript encounter, use `onCast` for a fixed response, `bindAbility` for state updates or decisions, and `onGainsEffect` or `onLosesEffect` for status warnings. `matchAbility` supplies both the validated ability IDs and their lookup values. Keep optional state fields JSON-safe with `Null.t` when the snapshot requires an explicit empty value. See [Sphatika's state updates](../src/content/encounters/06-ew/hunts/sphatika/SphatikaEncounter.res) and [Daivadipa's status decisions](../src/content/encounters/06-ew/hunts/daivadipa/DaivadipaEncounter.res).
 
 ```rescript
 open EncounterDefinition
@@ -68,11 +70,79 @@ Use [`CriterionActions.actionTable`](../src/content/CriterionActions.res) with e
 
 For match-only rules, use explicit normal and Savage IDs or a verified common ID.
 
-For a simple cast warning, use `onCast("actualize", {abilityId: One("9398"), source: boss}, aoe())`. Pass `~options={condition}` to gate the warning at receipt. Use `bindAbility` for timing, state updates and other callbacks.
+Choose the helper by the observation that should trigger the warning.
+
+| Observation                                   | Helper            |
+| --------------------------------------------- | ----------------- |
+| A cast starts                                 | `onCast`          |
+| An action hits (Ability or NetworkAOEAbility) | `onActionEffect`  |
+| A status is applied                           | `onGainsEffect`   |
+| A status is removed                           | `onLosesEffect`   |
+| A head marker appears                         | `onHeadMarker`    |
+| A tether connects two actors                  | `onTether`        |
+| A timeline row approaches                     | `bindTimelineCue` |
+
+```rescript
+onCast("actualize", {abilityId: One("9398"), source: boss}, aoe())
+onActionEffect(
+  "thunder-you",
+  thunder,
+  callout("thunder.text"),
+  ~condition=isYou,
+  ~delayMs=2500.0,
+  ~suppressMs=1000.0,
+)
+```
+
+The cast and action helpers check `~condition` at receipt. In the second example, `isYou` selects hits on the player, `~delayMs` postpones the warning by 2.5 seconds and `~suppressMs` filters repeated hits for one second. Use `bindAbility` when a rule updates state, cancels tasks or makes a decision at delivery.
+
+For a cast warning, choose the time relative to the start or the expected end. These examples assume an eight-second cast.
+
+| Timing on `onCast`                | Warning time                |
+| --------------------------------- | --------------------------- |
+| Omit `~delayMs`                   | At receipt                  |
+| `~delayMs=Fixed(3000.0)`          | Three seconds after receipt |
+| `~delayMs=beforeCastEnds(3000.0)` | Five seconds after receipt  |
+
+```rescript
+onCast(
+  "caber-toss",
+  {abilityId: One("9EB0"), source: zaghnal},
+  callout("awayFromPillar"),
+  ~delayMs=beforeCastEnds(5000.0),
+)
+```
+
+If the cast lasts five seconds or less, this warning fires immediately. Use `Computed(callback)` for custom timing. When a condition and delay both read encounter state, give their callbacks the same context type.
+
+For a status warning, choose the observation first. Losing a status early and reaching its expected expiry are different events.
+
+```rescript
+onGainsEffect(
+  "laser-soon",
+  {effectId: One("953")},
+  callout("faceLaserOut"),
+  ~condition=isEffectTarget,
+  ~delayMs=beforeExpiry(3000.0),
+)
+onLosesEffect("veil-down", {effectId: One("307"), target: "Ice Veil"}, callout("targetVeil"))
+```
+
+`isEffectTarget` checks whether the player received the status. On gain, use `~delayMs=Fixed(3000.0)` for three seconds after receipt or `~delayMs=beforeExpiry(3000.0)` for three seconds before the reported duration ends. A shorter duration warns immediately. Early removal does not cancel a scheduled warning automatically. Use `bindEffect` for explicit cancellation or state updates. On loss, a delay such as `~delayMs=750.0` starts at removal.
+
+For head markers and tethers, pass the ID or group of IDs directly. Decide who needs the warning separately from which actors match the log line.
+
+```rescript
+onHeadMarker("spread-markers", Many(["00C5", "0178"]), spread(), ~condition=isTarget)
+onTether("ferocity", One("0039"), callout("awayFromBoss"), ~source=boss, ~condition=isTarget)
+onTether("shattering-heat-tether", One("0054"), callout("tankTethers"), ~suppressMs=15000.0)
+```
+
+The first two warnings require the local player to be the target. The last warning applies to any target and shares a 15-second cooldown across targets. Use `~target` to match the target's name and `~source` to match a tether's source name. If the player is the source of the tether, check the source ID in a custom condition. Both helpers accept a fixed `~delayMs` in milliseconds. Use `bindMarker` or `bindTether` for state updates and decisions.
 
 For a delayed `StartsUsing` warning, [RaidTrigger.onCast](../src/content/RaidTrigger.res) accepts a literal source and ability ID. Use `After(100.0)` for a 100 ms delay or `CastEnd` for the observed cast duration. The decision receives the original cast and the world at execution time. Return `Show(alert)` or `MissingEvidence` to record a diagnostic without issuing guidance.
 
-For state-only triggers, [RaidCollector](../src/content/RaidCollector.res) takes a field with `read` and `write` functions that isolate one part of the encounter state. Return a new value when evidence changes and leave earlier snapshots untouched. Use `onMemoryAdd` to read a single combatant addition. For `onGain`, pair each effect ID with its handler and pass `matchEffects` from the content API. The same table supplies the event filter and the handler lookup. See [R12S meteors](../src/content/encounters/07-dt/raids/r12s/R12sMeteor.res).
+For state-only triggers, [RaidCollector](../src/content/RaidCollector.res) takes a field with `read` and `write` functions that isolate one part of the encounter state. Return a new value when evidence changes and leave earlier snapshots untouched. Use `onMemoryAdd` to read a single combatant addition. For `onGain`, pair each effect ID with its handler. The collector builds the event filter and handler lookup from those pairs. Both helpers return triggers you can register directly. See [R12S meteors](../src/content/encounters/07-dt/raids/r12s/R12sMeteorRules.res).
 
 See [R12S Sadistic Sobat](../src/content/encounters/07-dt/raids/r12s/R12sSobat.res) for a ReScript declaration and its registration.
 
@@ -195,23 +265,22 @@ The engine handles receipt, waiting and completion separately: receipt hooks col
 `EncounterDefinition` provides common responses such as `aoe()`, `spread()` and `knockback()`. The declaration still owns matching and timing.
 
 ```rescript
-bindAbility({
-  id: "raidwide",
-  eventKind: StartsUsing,
-  match: {abilityId: One("A002")},
-  response: aoe(),
-})
+onCast("raidwide", {abilityId: One("A002")}, aoe())
+onCast("buster", {abilityId: One("A003")}, tankBuster())
+onCast("minor-buster", {abilityId: One("A004")}, tankBuster(~options={severity: Info}, ()))
 ```
 
 Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
 
-For local decisions, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. Its default is `alert` for 3000 ms; its options accept the decision alert fields, including values and explicit speech suppression.
+For local decisions, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
+
+When multiple occurrences of a mechanic overlap, use `Instanced.ability` or `Instanced.effect` and provide an `instance` function that identifies the occurrence. Use the corresponding `abilityDecision` or `effectDecision` when `postRun` can return `None`. See [R12S Slaughtershed](../src/content/encounters/07-dt/raids/r12s/R12sSlaughtershed.res).
 
 Reuse keys from the [English](../src/content/global/en.toml) and [Korean](../src/content/global/ko.toml) global catalogs when their meaning and wording match. Local message families can reference them with `$t(global.getOut)`. Keep mechanic-specific wording and timing in the encounter.
 
 Use `world.player.role()` or `world.actor(id).role()` when branching on a combat role; an unavailable or unknown job returns `undefined`. The optional maximum age has the same meaning as `job(maxAgeMs)`. Use `isRole` for a positive role check; negating it does not establish another role.
 
-For receipt-relative warnings, `delayMs: beforeEffectExpires(5000)` warns five seconds before the received effect duration ends, and `delayMs: beforeCastEnds(2000)` warns two seconds before the received cast time ends. Both clamp shorter durations to zero. They do not query remaining time, change cancellation, or move the trigger's receipt clock.
+For receipt-relative warnings, `delayMs: beforeExpiry(5000.0)` warns five seconds before the received effect duration ends, and `delayMs: beforeCastEnds(2000.0)` warns two seconds before the received cast time ends. Both clamp shorter durations to zero. They do not query remaining time, change cancellation, or move the trigger's receipt clock.
 
 Geometry exports `cardinals` (N/E/S/W), `intercardinals` (NE/SE/SW/NW), and `isCardinal`. Both lists start at their northernmost clockwise entry; keep mechanic-specific orderings local.
 
@@ -259,12 +328,13 @@ Use `displayGroup="name"` on adjacent events in one scope to share a countdown w
 
 Use `audience="tank"`, `audience="healer"`, or `audience="dps"` to add a role label and emphasize the row when the local player matches that role. Use `audience="personal"` for a mechanic each player handles individually. Audience labels preserve the order and visibility of the mechanics.
 
-KDL defines timing and control flow. Trigger declarations bind warnings to stable event IDs. `on.beforeMs` schedules lead time, while `alert.delayMs` defers delivery after the cue. KDL uses seconds and reaction declarations use milliseconds.
+KDL defines timing and control flow. Trigger declarations bind warnings to stable event IDs. `beforeMs` schedules lead time, while `alert.delayMs` defers delivery after the cue. KDL uses seconds and reaction declarations use milliseconds.
 
 ```rescript
 bindTimelineCue({
   id: "opening-warning",
-  on: {kind: TimelineCue, eventId: One("opening-roar"), beforeMs: 3000.0},
+  eventId: One("opening/main/opening-roar"),
+  beforeMs: 3000.0,
   alert: authoredAlert("raidwideSoon"),
 })
 ```
@@ -275,7 +345,7 @@ Cue `alert.resolve(world, state)` resolves its declared message and values at th
 
 An optional cue `condition: ({ state }) => boolean` reads committed encounter state at the cue deadline. Use it for variant-specific advice, such as a warning that depends on the observed Quantum offering total. A false condition skips the alert and leaves the row, sync and cooldown available. Cues crossed by a sparse input see rule work from earlier deadlines and observations available before that input. At the input's own timestamp, a cue sees initial state and receipt-time log rule updates. Scheduled tasks at the exact cue deadline run after the cue.
 
-Use `on.suppressMs` to share a cooldown across the event IDs of one cue rule. A value of zero disables the cooldown. It compares logical cue times and starts only after a cue passes ownership and output validation. Timeline reset clears the cooldown.
+Use `suppressMs` to share a cooldown across the event IDs of one cue rule. A value of zero disables the cooldown. It compares logical cue times and starts only after a cue passes ownership and output validation. Timeline reset clears the cooldown.
 
 ## Diagrams
 
@@ -301,7 +371,7 @@ Declare optional `settings` alongside an encounter's triggers. The shared **Enco
 
 Pass an `EncounterSettings.definition` with `Select` and `Toggle` options to `EncounterDefinition.define`. Define labels and choice labels in both catalogs. A callback uses its options through `context.options`; give that record the fields declared by the encounter. Boolean options are booleans at runtime.
 
-See the [R12S settings](../src/content/encounters/07-dt/raids/r12s/LindwurmSettings.res) and [Curtain Call triggers](../src/content/encounters/07-dt/raids/r12s/LindwurmDoorboss.res) for an example.
+See the [R12S settings](../src/content/encounters/07-dt/raids/r12s/R12sSettings.res) and [Curtain Call triggers](../src/content/encounters/07-dt/raids/r12s/R12sDoorboss.res) for an example.
 
 Compilation validates metadata and translations; sessions add declared defaults for missing values and reject malformed supplied values. Routed encounters resolve their defaults independently. Unrelated stored keys remain intact. UI changes save the candidate first, then commit and propagate it; a failed write preserves the previous selection. Choose strategies before combat; there is no combat-specific pending state or lock.
 

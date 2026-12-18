@@ -1,6 +1,6 @@
 type markPoint = {x: float, y: float, atMs: float}
 type cleave = {...PositionEvidence.reference, side: R4nMechanics.side}
-external reference: cleave => PositionEvidence.reference = "%identity"
+let reference = (value: cleave) => (value :> PositionEvidence.reference)
 
 type state = {
   expectedBlasts: int,

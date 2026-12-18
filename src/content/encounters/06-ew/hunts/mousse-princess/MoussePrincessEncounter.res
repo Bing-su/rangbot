@@ -18,12 +18,12 @@ let encounter = casts(
     onGainsEffect(
       direction,
       {effectId: One(effectId), source},
+      callout(direction, ~options={severity: Info, durationMs: 6000.0}),
       ~condition=ObservedCombat.inCombat,
-      authoredAlert(direction, ~options={severity: Info, durationMs: 6000.0}),
     )
   )
   ->Array.concat([
-    cast("banish", One("6ABB"), tankBuster({severity: Info})),
+    cast("banish", One("6ABB"), tankBuster(~options={severity: Info}, ())),
     cast("amorphic-flail", One("6AB9"), callout("global.outOfMelee", ~options={severity: Info})),
   ]),
 )

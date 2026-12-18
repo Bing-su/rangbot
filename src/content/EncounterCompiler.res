@@ -1,13 +1,13 @@
 module Match = EncounterMatchers
 
-type schema<'value>
+type schema<'value> = ZodSchema.t<'value>
 type factorySet
 
 @unboxed type strings = One(string) | Many(array<string>)
 type alert = {messageKey: string, speechKey?: string}
 type cue = {eventId: strings, beforeMs?: float, suppressMs?: float}
 type round = {startOn: strings, endOn?: strings}
-type cancellation
+type cancellation = RuleTask.cancellation
 type task = {cancelOn?: unknown}
 type binding = {
   match?: TriggerMatch.t,
@@ -94,12 +94,9 @@ type factoryMeta = {metadata: metadata}
 @send external required: schema<'value> => schema<'value> = "nonempty"
 @send external refine: (schema<'value>, 'value => bool) => schema<'value> = "refine"
 @send external parse: (schema<'value>, 'raw) => 'value = "parse"
-@module("../engine/session/SessionCodecs.res.js") @scope("sessionSchemas")
-external taskCancellation: schema<option<cancellation>> = "taskCancellationSchema"
-@module("../engine/session/SessionCodecs.res.js") @scope("sessionSchemas")
-external cueId: schema<string> = "timelineEntryId"
-@module("../settings/ContentOptionSchema.res.js")
-external contentSettings: schema<ContentOptions.settings> = "contentSettingsSchema"
+let taskCancellation = SessionCodecs.sessionSchemas.taskCancellationSchema
+let cueId = SessionCodecs.sessionSchemas.timelineEntryId
+let contentSettings = ContentOptionSchema.contentSettingsSchema
 
 @get external cancelledOn: cancellation => Match.result = "on"
 @get external metadata: factory => metadata = "metadata"

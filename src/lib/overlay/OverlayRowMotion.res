@@ -30,15 +30,7 @@ type signal = {
   persistent?: bool,
 }
 
-type previousMarker = {label: string, opacity: float}
-type shownRow = {
-  ...TimelineChoiceLayout.row,
-  focusAmount?: float,
-  opacity?: float,
-  emphasis?: float,
-  previousMarker?: previousMarker,
-}
-external asShownRow: row => shownRow = "%identity"
+type shownRow = TimelineChoiceLayout.row
 
 type transition = {
   now: float,
@@ -56,13 +48,12 @@ let markerMs = 300.0
 let focusMs = 180.0
 let smoothMs = 240.0
 
-let durationFor = motion =>
+let durationFor = (motion: TimelinePreferences.motion) =>
   switch motion {
-  | "none" => 0.0
-  | "brief" => 180.0
-  | "smooth" => smoothMs
-  | "reduced" => 250.0
-  | _ => 0.0
+  | Off => 0.0
+  | Brief => 180.0
+  | Smooth => smoothMs
+  | Reduced => 250.0
   }
 
 let focusAmount = (moving: movingRow, now) => {
@@ -119,13 +110,13 @@ let shownRow = (moving, now, fullWidth): shownRow => {
   | Some(at) if moving.duration != 0.0 => maximum(0.0, 1.0 -. (now -. at) /. selectionMs)
   | _ => 0.0
   }
-  let previousMarker = switch moving.markerChange {
+  let previousMarker: option<TimelineChoiceLayout.previousMarker> = switch moving.markerChange {
   | Some({label, at}) if moving.duration > 0.0 && now -. at < markerMs =>
     Some({label, opacity: 1.0 -. (now -. at) /. markerMs})
   | _ => None
   }
   let row: shownRow = {
-    ...asShownRow(moving.row),
+    ...moving.row,
     top,
     height,
     opacity,
@@ -195,7 +186,7 @@ let overlaps = (a: shownRow, b: shownRow, width) => {
   other < left +. a.width->Option.getOr(width) -. 0.01
 }
 
-let conflicts = (rows, width, minimumTop) =>
+let conflicts = (rows: array<shownRow>, width, minimumTop) =>
   rows->Array.someWithIndex((row, index) =>
     row.top < minimumTop ||
       rows->Array.someWithIndex((other, i) => i < index && overlaps(row, other, width))

@@ -2,7 +2,7 @@
 // the generated declarations against the full encounter authoring contract.
 type role = | @as("tank") Tank | @as("healer") Healer | @as("dps") Dps
 
-type severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
+type severity = RuleTask.severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
 
 type calloutOptions = {severity: severity}
 

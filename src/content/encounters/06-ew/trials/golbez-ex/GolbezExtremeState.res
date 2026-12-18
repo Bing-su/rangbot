@@ -37,4 +37,4 @@ let initialState = () => {
   descentTargets: [],
 }
 
-external stackKey: stack => string = "%identity"
+let stackKey = (value: stack) => (value :> string)

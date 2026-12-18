@@ -6,6 +6,7 @@ type bridge = {
   addEventListener: (string, listener) => unit,
   removeEventListener: (string, listener) => unit,
   postMessage?: string => unit,
+  releaseBuffer?: Host.sharedBuffer => unit,
 }
 type transport = {target: eventTarget, sent: array<string>, fail: ref<bool>, removed: ref<int>}
 type configError = {expected: unknown}
@@ -30,7 +31,7 @@ let partial = EncounterScenario.partial
 let merge = (value, patch) => assign(dict{}, value, patch)
 let emit = (target, data) => target->dispatch(message("message", {"data": data}))->ignore
 let at = EncounterScenario.at
-let install = (~canPost=true, ~respond=?, ()): transport => {
+let install = (~canPost=true, ~respond=?, ~releaseBuffer=?, ()): transport => {
   let target = target()
   let sent = []
   let fail = ref(false)
@@ -48,6 +49,7 @@ let install = (~canPost=true, ~respond=?, ()): transport => {
       removed := removed.contents + 1
       target->remove(name, listener)
     },
+    ?releaseBuffer,
     postMessage: ?(canPost ? Some(send) : None),
   }
   stub("chrome", {"webview": bridge})
@@ -298,7 +300,7 @@ let positionRequest: Host.positionRequest = {
       ...positionRequest,
       actorIds: ["10FF0001"],
       notBeforeMs: 300.0,
-      required: ["heading", "health"],
+      required: [Heading, Health],
     },
     "300|heading,health|10FF0001",
   ),
@@ -309,3 +311,65 @@ let positionRequest: Host.positionRequest = {
     equal(transport.sent, ["rangbot:query-positions:source|7|2:0|100|1200|" ++ selectionWire])
   })
 )
+
+@new external makeBuffer: int => Host.sharedBuffer = "ArrayBuffer"
+@val @scope("Object") external attachBuffer: (event, 'fields) => event = "assign"
+let deliverBuffer = (~surface="timeline", target, buffer) => {
+  let event = attachBuffer(
+    message("sharedbufferreceived", {"data": None}),
+    {
+      "additionalData": {"kind": "overlayBuffer", "surface": surface, "capacity": 5760000},
+      "getBuffer": () => buffer,
+    },
+  )
+  target->dispatch(event)->ignore
+}
+
+check("releases rejected and replaced surface buffers exactly once", () => {
+  let released = []
+  let transport = install(~releaseBuffer=buffer => released->Array.push(buffer), ())
+  let failures = ref(0)
+  let received = []
+  let stop = Host.connectSurfaces(
+    (_, buffer) => received->Array.push(buffer),
+    (_, _, _, _) => (),
+    () => failures := failures.contents + 1,
+  )
+  let invalid = makeBuffer(1)
+  let first = makeBuffer(5760000)
+  let replacement = makeBuffer(5760000)
+  deliverBuffer(transport.target, invalid)
+  deliverBuffer(transport.target, first)
+  deliverBuffer(transport.target, replacement)
+  equal(failures.contents, 1)
+  equal(received->Array.length, 2)
+  equal(released->Array.length, 2)
+  equal(at(released, 0) === invalid, true)
+  equal(at(released, 1) === first, true)
+  stop()
+  stop()
+  equal(released->Array.length, 3)
+  equal(at(released, 2) === replacement, true)
+})
+
+check("continues releasing the other surfaces when a native release fails", () => {
+  let releases = ref(0)
+  let transport = install(~releaseBuffer=_ => {
+    releases := releases.contents + 1
+    if releases.contents == 1 {
+      JsError.throwWithMessage("Native buffer unavailable")
+    }
+  }, ())
+  let failures = ref(0)
+  let stop = Host.connectSurfaces(
+    (_, _) => (),
+    (_, _, _, _) => (),
+    () => failures := failures.contents + 1,
+  )
+  deliverBuffer(transport.target, makeBuffer(5760000))
+  deliverBuffer(~surface="alerts", transport.target, makeBuffer(5760000))
+  stop()
+  equal(releases.contents, 2)
+  equal(failures.contents, 1)
+  equal(transport.removed.contents, 2)
+})

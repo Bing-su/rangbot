@@ -26,7 +26,7 @@ let windowOffsets = (role, beforeMs, afterMs) =>
     }
   }
 
-type timing = {atMs?: float, beforeMs: float, afterMs?: float}
+type timing = {atMs: option<float>, beforeMs: float, afterMs?: float}
 
 type bounds = {startMs: float, endMs: float}
 

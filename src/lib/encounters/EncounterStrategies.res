@@ -1,26 +1,6 @@
-type choice = {
-  value: string,
-  labelKey: string,
-  descriptionKey?: string,
-  unavailableReasonKey?: string,
-}
-
-type optionKind = | @as("boolean") Toggle | @as("select") Select
-
-type setting = {
-  id: string,
-  kind: optionKind,
-  labelKey: string,
-  groupId?: string,
-  descriptionKey?: string,
-  unavailableReasonKey?: string,
-  choices?: array<choice>,
-}
-
-type settingGroup = {id?: string, labelKey?: string, descriptionKey?: string}
-type configuration = {titleKey: string, groups: array<settingGroup>, options: array<setting>}
-
-type registration = {id: string, settings?: configuration, navigationPath?: array<string>}
+type setting = EncounterSettings.optionDefinition
+type configuration = ContentOptions.settings
+type registration = EncounterRegistry.registration
 
 type entry = {
   id: string,
@@ -40,13 +20,6 @@ external contentText: (LocalizedText.t, Nullable.t<unit>, string, contentTextOpt
 @send
 external defaultText: (LocalizedText.t, Nullable.t<unit>, string, fallbackTextOptions) => string =
   "call"
-
-@module("../../content/EncounterRegistry.res.js")
-external registry: array<registration> = "registry"
-@module("../../settings/ContentOptions.res.js")
-external optionStorageKey: (string, string) => string = "optionStorageKey"
-@module("../../settings/ContentOptions.res.js")
-external optionValue: (setting, option<string>) => string = "optionValue"
 
 @send external normalizeUnicode: (string, string) => string = "normalize"
 @send external focus: Dom.element => unit = "focus"
@@ -76,11 +49,11 @@ let groupName = (translate, key) =>
     },
   )
 
-let entries = (registrations, translate) =>
+let entries = (registrations: array<registration>, translate) =>
   registrations->Array.filterMap(entry =>
     entry.settings->Option.map(configuration => {
       let name = title(translate, entry.id, configuration.titleKey, None)
-      let route = entry.navigationPath->Option.getOr([])
+      let route = entry.navigationPath
       let path = route->Array.length == 0 ? ["other"] : route->Array.slice(~start=0, ~end=2)
       let terms =
         [
@@ -138,32 +111,36 @@ let outline = button ++ " border justify-center"
 module OptionControl = {
   @react.component
   let make = (~encounterId, ~setting: setting, ~state: state, ~change, ~translate, ~text) => {
-    let key = optionStorageKey(encounterId, setting.id)
+    let fields = ContentOptions.fields(setting)
+    let key = ContentOptions.optionStorageKey(encounterId, fields.id)
     let id = "option-" ++ key
     let descriptionId = id ++ "-description"
     let raw = state.triggerOptions->Dict.get(key)
-    let (value, valid) = try (optionValue(setting, raw), true) catch {
+    let (value, valid) = try (ContentOptions.optionValue(setting, raw), true) catch {
     | _ => (raw->Option.getOr(""), false)
     }
     let local = key => title(translate, encounterId, key, None)
-    let choices = setting.choices->Option.getOr([])
+    let choices = switch setting {
+    | Select({choices}) => choices
+    | Toggle(_) => []
+    }
     let current = choices->Array.find(choice => choice.value == value)
     let selectedDescription = current->Option.flatMap(choice => choice.descriptionKey)
-    let reason = switch setting.unavailableReasonKey {
+    let reason = switch fields.unavailableReasonKey {
     | Some(_) as reason => reason
     | None => current->Option.flatMap(choice => choice.unavailableReasonKey)
     }
     let change = value => change(encounterId, setting, value)
-    let disabled = setting.unavailableReasonKey->Option.isSome
+    let disabled = fields.unavailableReasonKey->Option.isSome
     let describe = key =>
       key->Option.map(key => <p> {React.string(local(key))} </p>)->Option.getOr(React.null)
     <div className="border-b py-4 last:border-b-0">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <label htmlFor=id className="text-sm font-medium">
-          {React.string(local(setting.labelKey))}
+          {React.string(local(fields.labelKey))}
         </label>
-        {switch setting.kind {
-        | Toggle =>
+        {switch setting {
+        | Toggle(_) =>
           <SwitchControl
             id
             checked={value == "true"}
@@ -173,7 +150,7 @@ module OptionControl = {
             description={Some(descriptionId)}
             invalid={Some(!valid)}
           />
-        | Select =>
+        | Select(_) =>
           <SettingSelect
             id
             value
@@ -192,7 +169,7 @@ module OptionControl = {
         }}
       </div>
       <div id=descriptionId className="mt-2 max-w-prose space-y-1 text-sm text-muted-foreground">
-        {describe(setting.descriptionKey)}
+        {describe(fields.descriptionKey)}
         {describe(selectedDescription)}
         {describe(reason)}
         {!valid
@@ -206,7 +183,7 @@ module OptionControl = {
 @react.component
 let make = (
   ~state: state,
-  ~registrations=registry,
+  ~registrations=EncounterRegistry.registry,
   ~change: (string, setting, string) => unit,
   ~text: string => string,
   ~translate: LocalizedText.t,
@@ -305,18 +282,23 @@ let make = (
       })
       ->React.array}
     </ul>
-  let optionGroup = (entry: entry, group: settingGroup) => {
-    let options = entry.configuration.options->Array.filter(option => option.groupId == group.id)
+  let optionGroup = (entry: entry, group: option<EncounterSettings.group>) => {
+    let options =
+      entry.configuration.options->Array.filter(option =>
+        ContentOptions.fields(option).groupId == group->Option.map(group => group.id)
+      )
     let local = key => title(translate, entry.id, key, None)
     options->Array.length == 0
       ? React.null
-      : <fieldset key={group.id->Option.getOr("")} className="mt-5 min-w-0">
-          {group.labelKey
+      : <fieldset key={group->Option.mapOr("", group => group.id)} className="mt-5 min-w-0">
+          {group
+          ->Option.map(group => group.labelKey)
           ->Option.map(key =>
             <legend className="text-sm font-semibold"> {React.string(local(key))} </legend>
           )
           ->Option.getOr(React.null)}
-          {group.descriptionKey
+          {group
+          ->Option.flatMap(group => group.descriptionKey)
           ->Option.map(key =>
             <p className="mt-1 text-sm text-muted-foreground"> {React.string(local(key))} </p>
           )
@@ -324,7 +306,13 @@ let make = (
           {options
           ->Array.map(setting =>
             <OptionControl
-              key={setting.id} encounterId={entry.id} setting state change translate text
+              key={ContentOptions.fields(setting).id}
+              encounterId={entry.id}
+              setting
+              state
+              change
+              translate
+              text
             />
           )
           ->React.array}
@@ -431,8 +419,10 @@ let make = (
           >
             {React.string(entry.name)}
           </h2>
-          {optionGroup(entry, {})}
-          {entry.configuration.groups->Array.map(group => optionGroup(entry, group))->React.array}
+          {optionGroup(entry, None)}
+          {entry.configuration.groups
+          ->Array.map(group => optionGroup(entry, Some(group)))
+          ->React.array}
         </section>
       }}
     </div>

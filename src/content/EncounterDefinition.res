@@ -1,7 +1,7 @@
 // The engine binds these definitions to the same validated catalogs and timeline plans.
 type factory = EncounterCompiler.factory
 type trigger
-type castOutput
+type warningOutput
 type authoredAlert
 
 @unboxed
@@ -51,7 +51,25 @@ type definition<'state> = {
   settings?: EncounterSettings.definition,
   triggers?: array<trigger>,
 }
-type severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
+type severity = RuleTask.severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
+@unboxed
+type messageValue = Text(string) | Numeric(float)
+// Unlike authoredAlert, these declarations leave unspecified speech and timing to the consumer.
+type presentation = {
+  messageKey: string,
+  severity?: severity,
+  speechKey?: string,
+  display?: bool,
+  durationMs?: float,
+  sound?: string,
+  icon?: string,
+  instruction?: Instruction.scene,
+  values?: dict<messageValue>,
+}
+external explicitAlert: presentation => authoredAlert = "%identity"
+type dynamicPresentation = {messageKey: string, resolve: WorldState.queries => presentation}
+external dynamicAlert: dynamicPresentation => authoredAlert = "%identity"
+
 type calloutOptions = {
   id?: string,
   severity?: severity,
@@ -61,18 +79,35 @@ type calloutOptions = {
   countdownMs?: float,
   values?: dict<string>,
 }
-type castOptions<'context> = {condition: 'context => bool}
 
 external compilerInput: definition<'state> => EncounterCompiler.definition = "%identity"
 let define = definition => EncounterCompiler.create(compilerInput(definition))
-@module("./CastAuthoring.res.js")
-external onCast: (string, castMatch, castOutput, ~options: castOptions<'context>=?) => trigger =
-  "onCast"
-let castFrom = source => (id, abilityId, output) => onCast(id, {source, abilityId}, output)
-@module("./Callouts.res.js")
-external authoredAlert: (string, ~options: calloutOptions=?) => authoredAlert = "callout"
-@module("./Responses.res.js") external tankCleaveCue: unit => authoredAlert = "tankCleaveCue"
-external castAlert: authoredAlert => castOutput = "%identity"
+// Static alerts and runtime cues share the engine's authored alert slot.
+external staticAlert: Callouts.alert => authoredAlert = "%identity"
+external resolvedCue: Responses.cueAlert => authoredAlert = "%identity"
+external castResponse: Responses.response<'event> => warningOutput = "%identity"
+
+// Object.assign applies every own property, including undefined. Only forward authored fields.
+let calloutFields = (options: calloutOptions): Callouts.options => {
+  let fields: Callouts.options = {}
+  let fields = options.id->Option.mapOr(fields, id => {...fields, id})
+  let fields = options.speechKey->Option.mapOr(fields, speechKey => {...fields, speechKey})
+  let fields = options.durationMs->Option.mapOr(fields, durationMs => {...fields, durationMs})
+  let fields = options.expiresAtMs->Option.mapOr(fields, expiresAtMs => {...fields, expiresAtMs})
+  let fields = options.countdownMs->Option.mapOr(fields, countdownMs => {...fields, countdownMs})
+  let fields = options.severity->Option.mapOr(fields, severity => {...fields, severity})
+  switch options.values {
+  | None => fields
+  | Some(text) =>
+    let values =
+      text->Dict.toArray->Array.map(((key, value)) => (key, RuleTask.Text(value)))->Dict.fromArray
+    {...fields, values}
+  }
+}
+let authoredAlert = (key, ~options=?) =>
+  staticAlert(Callouts.callout(key, options->Option.map(calloutFields)))
+let tankCleaveCue = () => resolvedCue(Responses.tankCleaveCue())
+external castAlert: authoredAlert => warningOutput = "%identity"
 
 let callout = (key, ~options=?) => castAlert(authoredAlert(key, ~options?))
 
@@ -81,29 +116,26 @@ type silent = {speechKey: option<string>}
 
 let silentAlert = (key, options) => withSpeech(authoredAlert(key, ~options), {speechKey: None})
 
-@unboxed
-type messageValue = Text(string) | Numeric(float)
 type messageValues = {values: dict<messageValue>}
 @val @scope("Object")
 external assignValues: (dict<unit>, authoredAlert, messageValues) => authoredAlert = "assign"
 let withValues = (alert, values) => assignValues(Dict.make(), alert, {values: values})
 
-@module("./Responses.res.js") @scope("responses")
-external aoe: (~options: calloutOptions=?, unit) => castOutput = "aoe"
-@module("./Responses.res.js") @scope("responses")
-external spread: (~options: calloutOptions=?, unit) => castOutput = "spread"
-@module("./Responses.res.js") @scope("responses")
-external tankBuster: calloutOptions => castOutput = "tankBuster"
+let aoe = (~options=?, ()) =>
+  castResponse(Responses.responses.aoe(options->Option.map(calloutFields)))
+let spread = (~options=?, ()) =>
+  castResponse(Responses.responses.spread(options->Option.map(calloutFields)))
+let tankBuster = (~options=?, ()) =>
+  castResponse(Responses.responses.tankBuster(options->Option.map(calloutFields)))
 
-type swapOptions = {swapWithoutTarget?: bool}
-@module("./Responses.res.js") @scope("responses")
-external tankBusterSwap: (~options: swapOptions=?, unit) => castOutput = "tankBusterSwap"
-@module("./Responses.res.js") @scope("responses")
-external stack: (~options: calloutOptions=?, unit) => castOutput = "stack"
-@module("./Responses.res.js") @scope("responses")
-external tankCleave: (~options: calloutOptions=?, unit) => castOutput = "tankCleave"
-@module("./Responses.res.js") @scope("responses")
-external getBehind: (~options: calloutOptions=?, unit) => castOutput = "getBehind"
+type swapOptions = Responses.swapOptions
+let tankBusterSwap = (~options=?, ()) => castResponse(Responses.responses.tankBusterSwap(options))
+let stack = (~options=?, ()) =>
+  castResponse(Responses.responses.stack(options->Option.map(calloutFields)))
+let tankCleave = (~options=?, ()) =>
+  castResponse(Responses.responses.tankCleave(options->Option.map(calloutFields)))
+let getBehind = (~options=?, ()) =>
+  castResponse(Responses.responses.getBehind(options->Option.map(calloutFields)))
 
 let timeline = (~id, ~zoneId) => define({id, zoneId: Zone(zoneId)})
 
@@ -111,22 +143,9 @@ let casts = (~id, ~zoneId, triggers) => define({id, zoneId: Zone(zoneId), trigge
 
 type abilityEvent = | @as("StartsUsing") StartsUsing | @as("ActionEffect") ActionEffect
 type executionEvent = ActionExecution
-type actionFields = {eventKind: abilityEvent, mutable suppressMs?: float, mutable delayMs?: float}
-
-@val @scope("Object")
-external withActionFields: (dict<unit>, trigger, actionFields) => trigger = "assign"
-
-let onActionEffect = (id, match, output, ~options=?, ~suppressMs=?, ~delayMs=?) => {
-  // Both event kinds match abilities and choose between alerts and responses the same way.
-  let trigger = onCast(id, match, output, ~options?)
-  let fields: actionFields = {eventKind: ActionEffect}
-  suppressMs->Option.forEach(value => fields.suppressMs = Some(value))
-  delayMs->Option.forEach(value => fields.delayMs = Some(value))
-  withActionFields(Dict.make(), trigger, fields)
-}
-
 type effectEvent = | @as("GainsEffect") GainsEffect | @as("LosesEffect") LosesEffect
 type effectMatch = {effectId: abilities, source?: string, target?: string}
+@unboxed
 type diagnostic =
   | @as("insufficientEvidence") InsufficientEvidence
   | @as("position.invalidActor") InvalidPositionActor
@@ -136,6 +155,7 @@ type diagnostic =
   | @as("position.stale") PositionStale
   | @as("position.beforeWindow") PositionBeforeWindow
   | @as("position.heading") PositionHeadingMissing
+  | EncounterDiagnostic(string)
 
 let missingPosition = (reason: PositionEvidence.missingReason) =>
   switch reason {
@@ -153,8 +173,14 @@ type decision<'state> = {
   diagnostic?: diagnostic,
   retract?: array<string>,
 }
+let responseDecision = (result: Responses.output): decision<'state> =>
+  switch result.alerts {
+  | Some(alerts) => {alerts: alerts->Array.map(staticAlert)}
+  | None => {}
+  }
+
 type response<'context, 'state> = {evaluate: 'context => decision<'state>}
-external asResponse: response<'context, 'state> => castOutput = "%identity"
+external asResponse: response<'context, 'state> => warningOutput = "%identity"
 @unboxed
 type interval<'context> = Fixed(float) | Computed('context => float)
 type taskPolicy = | @as("replacePending") ReplacePending | @as("keepPending") KeepPending
@@ -179,7 +205,7 @@ type logRule<'kind, 'match, 'context, 'state, 'result> = {
   delayMs?: interval<'context>,
   suppressMs?: interval<'context>,
   alert?: authoredAlert,
-  response?: castOutput,
+  response?: warningOutput,
   resolve?: 'context => dict<string>,
   task?: pendingTask<'context>,
   updateState?: 'context => 'state,
@@ -192,7 +218,20 @@ type decisionRule<'kind, 'match, 'context, 'state> = logRule<
   'state,
   decision<'state>,
 >
+type optionalDecisionRule<'kind, 'match, 'context, 'state> = logRule<
+  'kind,
+  'match,
+  'context,
+  'state,
+  option<decision<'state>>,
+>
 type effectRule<'context, 'state> = decisionRule<effectEvent, effectMatch, 'context, 'state>
+external bindEffectDecision: optionalDecisionRule<
+  effectEvent,
+  effectMatch,
+  'context,
+  'state,
+> => trigger = "%identity"
 external bindEffect: effectRule<'context, 'state> => trigger = "%identity"
 type effectTargetMatch = {effectId: abilities, @as("target") targets: abilities}
 external bindEffectTargets: decisionRule<
@@ -209,23 +248,58 @@ external bindCountedEffect: decisionRule<
   'state,
 > => trigger = "%identity"
 
-let onGainsEffect = (id, match, ~condition, ~delayMs=?, alert) =>
-  bindEffect({id, eventKind: GainsEffect, match, condition, ?delayMs, alert})
-
 type abilityRule<'context, 'state> = decisionRule<abilityEvent, castMatch, 'context, 'state>
 external bindAbility: abilityRule<'context, 'state> => trigger = "%identity"
-type instancedAbility<'event, 'context, 'state> = {
-  ...logRule<abilityEvent, castMatch, 'context, 'state, decision<'state>>,
-  instance: 'event => string,
+@val @scope("Reflect") external hasEvaluator: (warningOutput, string) => bool = "has"
+external outputAlert: warningOutput => authoredAlert = "%identity"
+
+let warningRule = (eventKind, id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) => {
+  let rule: decisionRule<'kind, 'match, 'context, 'state> = {
+    id,
+    eventKind,
+    match,
+    ?condition,
+    ?delayMs,
+    suppressMs: ?(suppressMs->Option.map(value => Fixed(value))),
+  }
+  if hasEvaluator(output, "evaluate") {
+    {...rule, response: output}
+  } else {
+    {...rule, alert: outputAlert(output)}
+  }
 }
-external bindInstancedAbility: instancedAbility<'event, 'context, 'state> => trigger = "%identity"
-external bindAbilityDecision: logRule<
+
+let onGainsEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
+  bindEffect(warningRule(GainsEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+
+let fixedWarningRule = (kind, id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) => {
+  let delayMs = delayMs->Option.map(value => Fixed(value))
+  warningRule(kind, id, match, output, ~condition?, ~delayMs?, ~suppressMs?)
+}
+
+let onLosesEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
+  bindEffect(fixedWarningRule(LosesEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+
+let beforeCastEnds = leadMs => Computed(ReactionTiming.beforeCastEnds(leadMs))
+let onCast = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
+  bindAbility(warningRule(StartsUsing, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+let castFrom = source => (id, abilityId, output) => onCast(id, {source, abilityId}, output)
+let onActionEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
+  bindAbility(
+    fixedWarningRule(ActionEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?),
+  )
+
+external bindAbilityDecision: optionalDecisionRule<
   abilityEvent,
   castMatch,
   'context,
   'state,
-  option<decision<'state>>,
 > => trigger = "%identity"
+type eventGroup<'events> = {id: string, eventGroup: string, events: 'events}
+type matchedEventGroup<'match, 'events> = {...eventGroup<'events>, match: 'match}
+external bindEventGroup: eventGroup<'events> => trigger = "%identity"
+external bindMatchedEventGroup: matchedEventGroup<'match, 'events> => trigger = "%identity"
+
 module CastActionGroup = {
   type sharedMatch = {abilityId?: abilities, source?: string, phase?: string}
   type handler<'context, 'state> = {
@@ -263,28 +337,32 @@ external bindExtraControl: decisionRule<
   'context,
   'state,
 > => trigger = "%identity"
-external bindExtraControlDecision: logRule<
+external bindExtraControlDecision: optionalDecisionRule<
   extraControl,
   extraControlMatch,
   'context,
   'state,
-  option<decision<'state>>,
 > => trigger = "%identity"
 external bindExecution: decisionRule<executionEvent, castMatch, 'context, 'state> => trigger =
   "%identity"
 type abilitySourceMatch = {abilityId: abilities, @as("source") sources: abilities}
+external bindExecutionSources: decisionRule<
+  executionEvent,
+  abilitySourceMatch,
+  'context,
+  'state,
+> => trigger = "%identity"
 external bindAbilitySources: decisionRule<
   abilityEvent,
   abilitySourceMatch,
   'context,
   'state,
 > => trigger = "%identity"
-external bindAbilitySourcesDecision: logRule<
+external bindAbilitySourcesDecision: optionalDecisionRule<
   abilityEvent,
   abilitySourceMatch,
   'context,
   'state,
-  option<decision<'state>>,
 > => trigger = "%identity"
 
 type captured<'value> = {capture: 'value}
@@ -312,6 +390,14 @@ type positionRule<'kind, 'match, 'context, 'state, 'result, 'capture> = {
   request?: 'context => option<PositionQueryFields.request>,
   watch?: positionWatch<'context, 'state>,
 }
+type optionalPositionRule<'kind, 'match, 'context, 'state, 'capture> = positionRule<
+  'kind,
+  'match,
+  'context,
+  'state,
+  option<decision<'state>>,
+  'capture,
+>
 type positionCast<'context, 'state, 'capture> = positionRule<
   abilityEvent,
   castMatch,
@@ -320,6 +406,20 @@ type positionCast<'context, 'state, 'capture> = positionRule<
   decision<'state>,
   'capture,
 >
+external bindPositionCastDecision: optionalPositionRule<
+  abilityEvent,
+  castMatch,
+  'context,
+  'state,
+  'capture,
+> => trigger = "%identity"
+external bindPositionCastSourcesDecision: optionalPositionRule<
+  abilityEvent,
+  abilitySourceMatch,
+  'context,
+  'state,
+  'capture,
+> => trigger = "%identity"
 external bindPositionCast: positionCast<'context, 'state, 'capture> => trigger = "%identity"
 external bindPositionExecution: positionRule<
   executionEvent,
@@ -327,6 +427,13 @@ external bindPositionExecution: positionRule<
   'context,
   'state,
   decision<'state>,
+  'capture,
+> => trigger = "%identity"
+external bindEffectPositionDecision: optionalPositionRule<
+  effectEvent,
+  effectMatch,
+  'context,
+  'state,
   'capture,
 > => trigger = "%identity"
 external bindEffectPosition: positionRule<
@@ -375,15 +482,11 @@ external bindInstancedExtraControl: instancedExtraControl<
   'result,
 > => trigger = "%identity"
 
-type targetWorld
+type targetWorld = WorldState.queries
 type targetEvent = {targetId: string}
 type targetContext = {event: targetEvent, world: targetWorld}
-@module("./Responses.res.js") external isTarget: targetContext => bool = "isYou"
-
-type targetRelation = | @as("self") Self | @as("other") Other | @as("unknown") Unknown
-type classifiedTarget = {relation: targetRelation, name: option<string>}
-@module("./Responses.res.js")
-external classifyTarget: targetContext => classifiedTarget = "classifyTarget"
+let isTarget = ({event, world}: targetContext) => world.player.matches(Some(event.targetId))
+let classifyTarget = Responses.classifyTarget
 
 type cleansePlayer = {hasCapability: string => bool}
 type cleanseWorld = {player: cleansePlayer}
@@ -392,11 +495,13 @@ type cleanseContext = {event: cleanseEvent, world: cleanseWorld}
 let canCleanse = ({world}: cleanseContext) => world.player.hasCapability("cleanse")
 let cleanseTarget = ({event}: cleanseContext) => dict{"player": event.target}
 
-type targetedEffect = {targetId: string, durationMs: float}
+type targetedEffect = {targetId: string, effectId: string, durationMs: float}
 type targetedEffectContext = {event: targetedEffect, world: targetWorld}
-@module("./Responses.res.js") external isEffectTarget: targetedEffectContext => bool = "isYou"
-let effectLeadTime = (leadMs, {event}: targetedEffectContext) =>
-  ReactionTiming.remaining(event.durationMs, leadMs)
+let isEffectTarget = ({event, world}: targetedEffectContext) =>
+  world.player.matches(Some(event.targetId))
+let beforeExpiry = leadMs => Computed(
+  ({event}: targetedEffectContext) => ReactionTiming.remaining(event.durationMs, leadMs),
+)
 
 type observedActorEvent = ActorSetPos | AddedCombatant | RemovedCombatant | CombatantMemory
 type actorObservation<'context, 'state> = {
@@ -406,6 +511,15 @@ type actorObservation<'context, 'state> = {
   updateState: 'context => 'state,
 }
 external observeActor: actorObservation<'context, 'state> => trigger = "%identity"
+
+type positionEvent = ActorSetPos
+type positionHandler<'context, 'state> = {
+  id: string,
+  eventKind: positionEvent,
+  condition: 'context => bool,
+  postRun: 'context => decision<'state>,
+}
+external bindSetPosition: positionHandler<'context, 'state> => trigger = "%identity"
 
 type yellEvent = NpcYell
 type yellMatch = {npcNameId: string, npcYellId?: abilities}
@@ -433,16 +547,21 @@ type memoryObserver<'context, 'state> = {
   updateState: 'context => 'state,
 }
 external bindMemoryObserver: memoryObserver<'context, 'state> => trigger = "%identity"
-external bindMemory: logRule<
+external bindMemory: optionalDecisionRule<
   memoryRuleEvent,
   memoryMatch,
   'context,
   'state,
-  option<decision<'state>>,
 > => trigger = "%identity"
 
 type castExtraEvent = StartsUsingExtra | AbilityExtra
 type castExtraMatch = {id: abilities}
+external bindCastExtraDecision: optionalDecisionRule<
+  castExtraEvent,
+  castExtraMatch,
+  'context,
+  'state,
+> => trigger = "%identity"
 external bindCastExtra: decisionRule<castExtraEvent, castExtraMatch, 'context, 'state> => trigger =
   "%identity"
 external bindPositionCastExtra: positionRule<
@@ -456,6 +575,13 @@ external bindPositionCastExtra: positionRule<
 
 type tetherEvent = Tether
 type tetherMatch = {id: abilities, source?: string, target?: string}
+external bindPositionTetherDecision: optionalPositionRule<
+  tetherEvent,
+  tetherMatch,
+  'context,
+  'state,
+  'capture,
+> => trigger = "%identity"
 external bindPositionTether: positionRule<
   tetherEvent,
   tetherMatch,
@@ -464,9 +590,39 @@ external bindPositionTether: positionRule<
   decision<'state>,
   'capture,
 > => trigger = "%identity"
+external bindTetherDecision: optionalDecisionRule<
+  tetherEvent,
+  tetherMatch,
+  'context,
+  'state,
+> => trigger = "%identity"
 external bindTether: decisionRule<tetherEvent, tetherMatch, 'context, 'state> => trigger =
   "%identity"
+
+let onTether = (
+  id,
+  tetherId,
+  output,
+  ~source=?,
+  ~target=?,
+  ~condition=?,
+  ~delayMs=?,
+  ~suppressMs=?,
+) => {
+  // Matchers validate every present key, including keys set to undefined.
+  let match: tetherMatch = {id: tetherId}
+  let match = source->Option.mapOr(match, source => {...match, source})
+  let match = target->Option.mapOr(match, target => {...match, target})
+  bindTether(fixedWarningRule(Tether, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+}
+
 type tetherSourceMatch = {id: abilities, @as("source") sources: abilities}
+external bindTetherSourcesDecision: optionalDecisionRule<
+  tetherEvent,
+  tetherSourceMatch,
+  'context,
+  'state,
+> => trigger = "%identity"
 external bindTetherSources: decisionRule<
   tetherEvent,
   tetherSourceMatch,
@@ -493,7 +649,7 @@ type markerObserver<'context, 'state> = {
   delayMs?: interval<'context>,
   suppressMs?: interval<'context>,
   alert?: authoredAlert,
-  response?: castOutput,
+  response?: warningOutput,
   task?: pendingTask<'context>,
   updateState?: 'context => 'state,
   postRun?: 'context => decision<'state>,
@@ -501,6 +657,20 @@ type markerObserver<'context, 'state> = {
 external bindMarkerObserver: markerObserver<'context, 'state> => trigger = "%identity"
 external bindMarker: decisionRule<markerEvent, markerMatch, 'context, 'state> => trigger =
   "%identity"
+
+let onHeadMarker = (id, markerId, output, ~target=?, ~condition=?, ~delayMs=?, ~suppressMs=?) => {
+  let match: markerMatch = {markerId: markerId}
+  let match = target->Option.mapOr(match, target => {...match, target})
+  bindMarker(fixedWarningRule(HeadMarker, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+}
+
+external bindPositionMarkerDecision: optionalPositionRule<
+  markerEvent,
+  markerMatch,
+  'context,
+  'state,
+  'capture,
+> => trigger = "%identity"
 external bindPositionMarker: positionRule<
   markerEvent,
   markerMatch,
@@ -509,13 +679,40 @@ external bindPositionMarker: positionRule<
   decision<'state>,
   'capture,
 > => trigger = "%identity"
-external bindMarkerDecision: logRule<
+external bindMarkerDecision: optionalDecisionRule<
   markerEvent,
   markerMatch,
   'context,
   'state,
-  option<decision<'state>>,
 > => trigger = "%identity"
+
+// An instance key distinguishes independent occurrences of the same mechanic.
+module Instanced = {
+  type ability<'event, 'context, 'state, 'result> = {
+    ...logRule<abilityEvent, castMatch, 'context, 'state, 'result>,
+    instance: 'event => string,
+  }
+  external ability: ability<'event, 'context, 'state, decision<'state>> => trigger = "%identity"
+  external abilityDecision: ability<'event, 'context, 'state, option<decision<'state>>> => trigger =
+    "%identity"
+  type effect<'event, 'context, 'state, 'result> = {
+    ...logRule<effectEvent, effectMatch, 'context, 'state, 'result>,
+    instance: 'event => string,
+  }
+  external effect: effect<'event, 'context, 'state, decision<'state>> => trigger = "%identity"
+  external effectDecision: effect<'event, 'context, 'state, option<decision<'state>>> => trigger =
+    "%identity"
+  type marker<'event, 'context, 'state> = {
+    ...logRule<markerEvent, markerMatch, 'context, 'state, option<decision<'state>>>,
+    instance: 'event => string,
+  }
+  external markerDecision: marker<'event, 'context, 'state> => trigger = "%identity"
+  type tether<'event, 'context, 'state> = {
+    ...logRule<tetherEvent, tetherMatch, 'context, 'state, option<decision<'state>>>,
+    instance: 'event => string,
+  }
+  external tetherDecision: tether<'event, 'context, 'state> => trigger = "%identity"
+}
 
 type combatantEvent = AddedCombatant
 type combatantMatch = {npcNameId?: abilities, npcBaseId?: abilities}
@@ -528,12 +725,11 @@ type combatantObserver<'context, 'state> = {
 external bindCombatantObserver: combatantObserver<'context, 'state> => trigger = "%identity"
 external bindCombatant: decisionRule<combatantEvent, combatantMatch, 'context, 'state> => trigger =
   "%identity"
-external bindCombatantDecision: logRule<
+external bindCombatantDecision: optionalDecisionRule<
   combatantEvent,
   combatantMatch,
   'context,
   'state,
-  option<decision<'state>>,
 > => trigger = "%identity"
 type combatantNameMatch = {name: string, level?: abilities}
 external bindCombatantName: decisionRule<
@@ -545,6 +741,9 @@ external bindCombatantName: decisionRule<
 
 type systemEvent = SystemLogMessage
 type systemMatch = {id: abilities, param1?: abilities}
+type systemReset = {eventKind: systemEvent, match: systemMatch}
+external logSystemReset: systemReset => resetRule = "%identity"
+let systemLogReset = match => logSystemReset({eventKind: SystemLogMessage, match})
 external bindSystemLog: decisionRule<systemEvent, systemMatch, 'context, 'state> => trigger =
   "%identity"
 
@@ -553,21 +752,27 @@ type talkMatch = {instanceContentTextId: abilities}
 external bindBattleTalk: decisionRule<battleTalk, talkMatch, 'context, 'state> => trigger =
   "%identity"
 
-type timelineEvent = | @as("timelineCue") TimelineCue
-type timelineSelector = {
-  kind: timelineEvent,
+type timelineContext<'state> = {state: option<'state>}
+type cueFields = {
   eventId: abilities,
   beforeMs?: float,
   suppressMs?: float,
 }
-type timelineContext<'state> = {state: option<'state>}
-type timelineRule<'state> = {
+type cueOutput<'state> = {
   id: string,
-  on: timelineSelector,
   condition?: timelineContext<'state> => bool,
   alert: authoredAlert,
 }
-external bindTimelineCue: timelineRule<'state> => trigger = "%identity"
+type timelineRule<'state> = {...cueFields, ...cueOutput<'state>}
+
+type timelineEvent = | @as("timelineCue") TimelineCue
+type timelineSelector = {...cueFields, kind: timelineEvent}
+type timelineBinding<'state> = {...cueOutput<'state>, on: timelineSelector}
+external timelineTrigger: timelineBinding<'state> => trigger = "%identity"
+let bindTimelineCue = (
+  {id, eventId, ?beforeMs, ?suppressMs, ?condition, alert}: timelineRule<'state>,
+) =>
+  timelineTrigger({id, on: {kind: TimelineCue, eventId, ?beforeMs, ?suppressMs}, ?condition, alert})
 
 let onCastResult = (id, match, ~condition, postRun) =>
   bindAbility({id, eventKind: StartsUsing, match, condition, postRun})
@@ -580,38 +785,30 @@ let matchFlags = entries => MatchTable.build(Flags, entries)
 let matchMarkers = entries => MatchTable.build(MarkerId, entries)
 let matchEffects = MatchTable.buildEffects
 
-@module("./Responses.res.js") @scope("responses")
-external goLeft: (~options: calloutOptions=?, unit) => castOutput = "goLeft"
-@module("./Responses.res.js") @scope("responses")
-external goRight: (~options: calloutOptions=?, unit) => castOutput = "goRight"
-@module("./Responses.res.js") @scope("responses")
-external interrupt: unit => castOutput = "interrupt"
-@module("./Responses.res.js") @scope("responses")
-external rightThenLeft: calloutOptions => castOutput = "rightThenLeft"
-@module("./Responses.res.js") @scope("responses")
-external leftThenRight: calloutOptions => castOutput = "leftThenRight"
-@module("./Responses.res.js") @scope("responses")
-external stopMoving: (~options: calloutOptions=?, unit) => castOutput = "stopMoving"
-@module("./Responses.res.js") @scope("responses")
-external stopEverything: unit => castOutput = "stopEverything"
-@module("./Responses.res.js") @scope("responses")
-external sharedTankBuster: (~options: calloutOptions=?, unit) => castOutput = "sharedTankBuster"
-@module("./Responses.res.js") @scope("responses")
-external knockback: (~options: calloutOptions=?, unit) => castOutput = "knockback"
-@module("./Responses.res.js") @scope("responses")
-external knockbackOn: unit => castOutput = "knockbackOn"
-@module("./Responses.res.js") @scope("responses")
-external moveAway: (~options: calloutOptions=?, unit) => castOutput = "moveAway"
-@module("./Responses.res.js") @scope("responses")
-external lookAwayFromSource: unit => castOutput = "lookAwayFromSource"
-@module("./Responses.res.js") @scope("responses")
-external interruptOrOut: unit => castOutput = "interruptOrOut"
-@module("./Responses.res.js") @scope("responses")
-external breakLineOfSight: unit => castOutput = "breakLineOfSight"
-@module("./Responses.res.js") @scope("responses") external stun: unit => castOutput = "stun"
-@module("./Responses.res.js") @scope("responses")
-external stunOrInterrupt: unit => castOutput = "stunOrInterrupt"
-@module("./Responses.res.js") @scope("responses")
-external bigAoe: (~options: calloutOptions=?, unit) => castOutput = "bigAoe"
-@module("./Responses.res.js") @scope("responses")
-external awayFrom: authoredAlert => castOutput = "awayFrom"
+let goLeft = (~options=?, ()) =>
+  castResponse(Responses.responses.goLeft(options->Option.map(calloutFields)))
+let goRight = (~options=?, ()) =>
+  castResponse(Responses.responses.goRight(options->Option.map(calloutFields)))
+let interrupt = () => castResponse(Responses.responses.interrupt())
+let rightThenLeft = (~options=?, ()) =>
+  castResponse(Responses.responses.rightThenLeft(options->Option.map(calloutFields)))
+let leftThenRight = (~options=?, ()) =>
+  castResponse(Responses.responses.leftThenRight(options->Option.map(calloutFields)))
+let stopMoving = (~options=?, ()) =>
+  castResponse(Responses.responses.stopMoving(options->Option.map(calloutFields)))
+let stopEverything = () => castResponse(Responses.responses.stopEverything(None))
+let sharedTankBuster = (~options=?, ()) =>
+  castResponse(Responses.responses.sharedTankBuster(options->Option.map(calloutFields)))
+let knockback = (~options=?, ()) =>
+  castResponse(Responses.responses.knockback(options->Option.map(calloutFields)))
+let knockbackOn = () => castResponse(Responses.responses.knockbackOn())
+let moveAway = (~options=?, ()) =>
+  castResponse(Responses.responses.moveAway(options->Option.map(calloutFields)))
+let lookAwayFromSource = () => castResponse(Responses.responses.lookAwayFromSource())
+let interruptOrOut = () => castResponse(Responses.responses.interruptOrOut())
+let breakLineOfSight = () => castResponse(Responses.responses.breakLineOfSight())
+let stun = () => castResponse(Responses.responses.stun())
+let stunOrInterrupt = () => castResponse(Responses.responses.stunOrInterrupt())
+let bigAoe = (~options=?, ()) =>
+  castResponse(Responses.responses.bigAoe(options->Option.map(calloutFields)))
+let awayFrom = key => castResponse(Responses.responses.awayFrom(Callouts.callout(key, None)))

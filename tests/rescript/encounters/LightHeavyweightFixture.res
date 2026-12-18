@@ -6,7 +6,7 @@ let checkAsync = (raid, title, run) => Vitest.verifyAsync(raid ++ " " ++ title, 
 let equal = (actual, expected) => actual->Vitest.expect->Vitest.equal(expected)
 let partial = (actual, expected) => actual->Vitest.expect->Vitest.matches(expected)
 let entry = DawntrailTimelineFixture.registryEntry
-let definition = (registration: EncounterCompiler.registration) =>
+let definition = (registration: EncounterRegistry.registration) =>
   EncounterCompiler.unknown(registration.encounter)
 let withInputs = (raid, inputs, ~sourceId=?, ~context=?, ()) =>
   Driver.runEncounter(definition(entry(raid)), inputs, sourceId, context)

@@ -19,7 +19,6 @@ type settings = {
 type publishCheckpoint = SurfaceStream.checkpoint
 type stream = SurfaceStream.stream
 
-type clockFields = {positioning: bool, timeOffsetMs: float, renderAtMs: float}
 type picked = {display: Surface.frame, checkpoint: publishCheckpoint, paused: bool, age: float}
 type work = {
   display: Surface.frame,
@@ -37,13 +36,6 @@ type cached = {
   nextFrameAt: float,
 }
 
-type options = {fps?: float}
-@get external options: Surface.frame => option<options> = "timelineOptions"
-type defaults = {fps: float}
-@module("#src/settings/TimelinePreferences.res.js") @scope("timelineOptions")
-external defaultOptions: defaults = "defaults"
-@val @scope("Object")
-external withClock: (dict<unit>, Surface.frame, clockFields) => Surface.frame = "assign"
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 
 let sourceLifetimeMs = 3000.0
@@ -72,7 +64,7 @@ let selectFrame = (surface, configuration: settings, now): option<picked> => {
     } else {
       Math.max(0.0, now -. configuration.snapshotAt)
     }
-    let display = withClock(Dict.make(), value, {positioning, timeOffsetMs: age, renderAtMs: now})
+    let display = {...value, positioning, timeOffsetMs: age, renderAtMs: now}
     let checkpoint: publishCheckpoint = {
       sourceId: configuration.current->Option.mapOr("preview", source => source.sourceId),
       sequence: configuration.current->Option.mapOr(0.0, source => source.sequence),
@@ -85,7 +77,7 @@ let selectFrame = (surface, configuration: settings, now): option<picked> => {
       preview,
     }
     let paused =
-      preview && !(value->Clock.playback->Option.mapOr(false, playback => playback.playing))
+      preview && !(value.OverlayFrame.playback->Option.mapOr(false, playback => playback.playing))
     Some({display, paused, checkpoint, age})
   }
 }
@@ -144,11 +136,7 @@ let createSurfaceRenderer = (surface, stream: stream, failed): renderer => {
         failed()
       }
       stream.send(surface, SurfaceStream.fromElement(canvas), work.checkpoint, pixelsChanged)
-      let fps =
-        work.display
-        ->options
-        ->Option.flatMap(options => options.fps)
-        ->Option.getOr(defaultOptions.fps)
+      let fps = OverlayFrame.fps(work.display)
       cached :=
         Some({
           key: work.plan.key,

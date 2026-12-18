@@ -13,7 +13,6 @@ type coordinate = CompassGeometry.logCoordinate
 type snapshot = {x: coordinate, y: coordinate}
 type snapshotEvent = {sourceSnapshot: snapshot}
 type snapshotContext = {event: snapshotEvent}
-external asTargetWorld: world => targetWorld = "%identity"
 
 let source = "Shinryu"
 let cast = castFrom(source)
@@ -32,8 +31,7 @@ let observePhase = ({state, event}: abilityContext) =>
   | _ => state
   }
 
-let personal = (event, world) =>
-  isTarget({event: {targetId: event.targetId}, world: asTargetWorld(world)})
+let personal = (event, world) => world.player.matches(event.targetId)
 
 let akhMorn = ({event, world}: targetingContext): decision<state> => {
   let alert = if personal(event, world) {
@@ -126,40 +124,37 @@ let encounter = define({
         {alerts: [authoredAlert(message, ~options={durationMs: 7000.0})]}
       },
     }),
-    bindAbility({
-      id: "levinbolt-move-away",
-      eventKind: StartsUsing,
-      match: levinbolt,
-      condition: tail("C482", _),
-      delayMs: Fixed(9500.0),
-      alert: authoredAlert("moveAway", ~options=alarm),
-    }),
+    onCast(
+      "levinbolt-move-away",
+      levinbolt,
+      callout("moveAway", ~options=alarm),
+      ~condition=tail("C482", _),
+      ~delayMs=Fixed(9500.0),
+    ),
     bindAbility({
       id: "icicle-direction",
       eventKind: ActionEffect,
       match: {abilityId: One("C44B"), source: "Icicle"},
       postRun: icicle,
     }),
-    bindAbility({
-      id: "tidal-wave",
-      eventKind: StartsUsing,
-      match: {abilityId: One("C436"), source},
-      delayMs: Fixed(3000.0),
-      response: knockback(~options={durationMs: 5000.0}, ()),
-    }),
+    onCast(
+      "tidal-wave",
+      {abilityId: One("C436"), source},
+      knockback(~options={durationMs: 5000.0}, ()),
+      ~delayMs=Fixed(3000.0),
+    ),
     onCast(
       "final-tidal-wave",
       {abilityId: One("C47B"), source},
       callout("noMoreHeals", ~options=info),
-      ~options={condition: ({world}: targetingContext) => world.player.isRole("healer")},
+      ~condition=({world}: targetingContext) => world.player.isRole("healer"),
     ),
-    bindAbility({
-      id: "tail-slap",
-      eventKind: StartsUsing,
-      match: {abilityId: One("C43E"), source: "Tail"},
-      delayMs: Fixed(2000.0),
-      alert: authoredAlert("targetTail", ~options=info),
-    }),
+    onCast(
+      "tail-slap",
+      {abilityId: One("C43E"), source: "Tail"},
+      callout("targetTail", ~options=info),
+      ~delayMs=Fixed(2000.0),
+    ),
     bindCombatantName({
       id: "heart",
       eventKind: AddedCombatant,
@@ -194,32 +189,25 @@ let encounter = define({
       id: "burning-chains",
       eventKind: HeadMarker,
       match: {markerId: One("0061")},
-      condition: ({event, world}: markerContext) => isTarget({event, world: asTargetWorld(world)}),
+      condition: ({event, world}: markerContext) => world.player.matches(event.targetId),
       delayMs: Fixed(3800.0),
       postRun: ({state}: markerContext) => {
         let message = state.phase == 3 ? "breakTethersThenStack" : "breakTethers"
         {alerts: [authoredAlert(message, ~options=info)]}
       },
     }),
-    bindMarker({
-      id: "tail-marker",
-      eventKind: HeadMarker,
-      match: {markerId: One("007E")},
-      condition: isTarget,
-      alert: authoredAlert("tailMarkerOnYou", ~options=alarm),
-    }),
+    onHeadMarker(
+      "tail-marker",
+      One("007E"),
+      callout("tailMarkerOnYou", ~options=alarm),
+      ~condition=isTarget,
+    ),
     bindMarker({
       id: "earthshakers",
       eventKind: HeadMarker,
       match: {markerId: One("0028")},
       postRun: shakers,
     }),
-    bindMarker({
-      id: "cocoon-marker",
-      eventKind: HeadMarker,
-      match: {markerId: One("0039")},
-      condition: isTarget,
-      response: spread(),
-    }),
+    onHeadMarker("cocoon-marker", One("0039"), spread(), ~condition=isTarget),
   ],
 })

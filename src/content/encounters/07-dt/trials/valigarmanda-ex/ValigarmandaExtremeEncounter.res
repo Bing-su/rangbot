@@ -27,7 +27,7 @@ type player = {isRole: string => bool}
 type world = {player: player}
 type playerContext = {world: world}
 
-external avalancheKey: avalanche => string = "%identity"
+let avalancheKey = (value: avalanche) => (value :> string)
 
 let boss = "Valigarmanda"
 let cast = castFrom(boss)
@@ -127,35 +127,31 @@ let iceSpheres = ({state, event}: sphereContext): decision<state> => {
 
 let isTank = ({world}: playerContext) => world.player.isRole("tank")
 
-let fireStacks = ["EEA", "EE9"]->Array.map(effectId =>
-  bindEffect({
-    id: "calamitys-fire-stacks-" ++ String.toLowerCase(effectId),
-    eventKind: GainsEffect,
-    match: {effectId: One(effectId)},
-    delayMs: Computed(effectLeadTime(6000.0, _)),
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("global.healerGroups", ~options={durationMs: 6000.0}),
-  })
-)
+let fireStacks =
+  ["EEA", "EE9"]->Array.map(effectId =>
+    onGainsEffect(
+      "calamitys-fire-stacks-" ++ String.toLowerCase(effectId),
+      {effectId: One(effectId)},
+      callout("global.healerGroups", ~options={durationMs: 6000.0}),
+      ~delayMs=beforeExpiry(6000.0),
+      ~suppressMs=1000.0,
+    )
+  )
 
-let fireWedges = wedges->Array.map(((abilityId, safe)) =>
-  bindAbility({
-    id: "mountain-fire-" ++ safe,
-    eventKind: ActionEffect,
-    match: {abilityId, source: boss},
-    alert: authoredAlert(safe),
-  })
-)
+let fireWedges =
+  wedges->Array.map(((abilityId, safe)) =>
+    onActionEffect("mountain-fire-" ++ safe, {abilityId, source: boss}, callout(safe))
+  )
 
-let tulidisaster = [5000.0, 13500.0, 21500.0]->Array.mapWithIndex((delayMs, index) =>
-  bindAbility({
-    id: "tulidisaster-" ++ Int.toString(index + 1),
-    eventKind: StartsUsing,
-    match: {abilityId: One("9008")},
-    delayMs: Fixed(delayMs),
-    response: aoe(),
-  })
-)
+let tulidisaster =
+  [5000.0, 13500.0, 21500.0]->Array.mapWithIndex((delayMs, index) =>
+    onCast(
+      "tulidisaster-" ++ Int.toString(index + 1),
+      {abilityId: One("9008")},
+      aoe(),
+      ~delayMs=Fixed(delayMs),
+    )
+  )
 
 let rules =
   [
@@ -177,13 +173,12 @@ let rules =
         alerts: [authoredAlert(event.location == "04" ? "west" : "east")],
       },
     }),
-    bindAbility({
-      id: "skyruin-bleed",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["95C4", "95C3", "8FD1"]), source: boss},
-      delayMs: Fixed(6000.0),
-      alert: authoredAlert("bleedAoe", ~options=info),
-    }),
+    onCast(
+      "skyruin-bleed",
+      {abilityId: Many(["95C4", "95C3", "8FD1"]), source: boss},
+      callout("bleedAoe", ~options=info),
+      ~delayMs=Fixed(6000.0),
+    ),
     cast("triscourge", One("8FE7"), aoe()),
     bindMapEffect({
       id: "volcano",
@@ -197,35 +192,32 @@ let rules =
     onGainsEffect(
       "calamitys-chill",
       {effectId: One("EEE")},
+      callout("moveAround", ~options={durationMs: 6000.0}),
       ~condition=isEffectTarget,
-      ~delayMs=Computed(effectLeadTime(4000.0, _)),
-      authoredAlert("moveAround", ~options={durationMs: 6000.0}),
+      ~delayMs=beforeExpiry(4000.0),
     ),
-    bindEffect({
-      id: "calamitys-bolt",
-      eventKind: GainsEffect,
-      match: {effectId: One("EEF")},
-      condition: isEffectTarget,
-      delayMs: Computed(effectLeadTime(6000.0, _)),
-      response: spread(~options={durationMs: 6000.0}, ()),
-    }),
+    onGainsEffect(
+      "calamitys-bolt",
+      {effectId: One("EEF")},
+      spread(~options={durationMs: 6000.0}, ()),
+      ~condition=isEffectTarget,
+      ~delayMs=beforeExpiry(6000.0),
+    ),
   ]
   ->Array.concat(fireStacks)
   ->Array.concat([
-    bindAbility({
-      id: "mountain-fire-tank",
-      eventKind: ActionEffect,
-      match: {abilityId: One("900C"), source: boss},
-      condition: isTank,
-      alert: authoredAlert("towerSwap", ~options={...info, durationMs: 30500.0}),
-    }),
-    bindAbility({
-      id: "mountain-fire-first-wedge",
-      eventKind: ActionEffect,
-      match: {abilityId: One("900C"), source: boss},
-      delayMs: Fixed(1000.0),
-      alert: authoredAlert("middleWedge"),
-    }),
+    onActionEffect(
+      "mountain-fire-tank",
+      {abilityId: One("900C"), source: boss},
+      callout("towerSwap", ~options={...info, durationMs: 30500.0}),
+      ~condition=isTank,
+    ),
+    onActionEffect(
+      "mountain-fire-first-wedge",
+      {abilityId: One("900C"), source: boss},
+      callout("middleWedge"),
+      ~delayMs=1000.0,
+    ),
   ])
   ->Array.concat(fireWedges)
   ->Array.concat([
@@ -260,14 +252,13 @@ let rules =
         alerts: [authoredAlert(event.x < 100.0 ? "east" : "west")],
       },
     }),
-    bindAbility({
-      id: "feather-of-ruin",
-      eventKind: ActionEffect,
-      match: {abilityId: One("8FDE"), source: "Feather of Ruin"},
-      delayMs: Fixed(5000.0),
-      suppressMs: Fixed(99999000.0),
-      alert: authoredAlert("killFeather", ~options={...info, durationMs: 8000.0}),
-    }),
+    onActionEffect(
+      "feather-of-ruin",
+      {abilityId: One("8FDE"), source: "Feather of Ruin"},
+      callout("killFeather", ~options={...info, durationMs: 8000.0}),
+      ~delayMs=5000.0,
+      ~suppressMs=99999000.0,
+    ),
     bindAbility({
       id: "post-feather-spread",
       eventKind: ActionEffect,
@@ -275,13 +266,12 @@ let rules =
       postRun: ({state}: context) => spreadTile(state.firstStormDebuff->Null.toOption, 10000.0),
     }),
     shapeThen("shape-then-puddles", puddlePositions, "Puddles"),
-    bindAbility({
-      id: "crackling-cataclysm",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8FC1"), source: boss},
-      suppressMs: Fixed(2000.0),
-      alert: authoredAlert("moveAway", ~options={severity: Alarm}),
-    }),
+    onCast(
+      "crackling-cataclysm",
+      {abilityId: One("8FC1"), source: boss},
+      callout("moveAway", ~options={severity: Alarm}),
+      ~suppressMs=2000.0,
+    ),
     bindCombatantName({
       id: "storm-sphere-collect",
       eventKind: AddedCombatant,
@@ -322,13 +312,12 @@ let rules =
         alerts: [authoredAlert(isTank(context) ? "soakTower" : "avoidTower", ~options=info)],
       },
     }),
-    bindAbility({
-      id: "ruinfall-knockback",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8FFF"), source: boss},
-      delayMs: Fixed(3000.0),
-      response: knockback(),
-    }),
+    onCast(
+      "ruinfall-knockback",
+      {abilityId: One("8FFF"), source: boss},
+      knockback(),
+      ~delayMs=Fixed(3000.0),
+    ),
     bindEffect({
       id: "scourge-of-ice-and-fire",
       eventKind: GainsEffect,

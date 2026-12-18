@@ -19,7 +19,7 @@ let equal = (actual, expected) => actual->Vitest.expect->Vitest.equal(expected)
 let requireSource = fixture => equal(fixture.diagnostics, [])
 let section = (id, origin, end) => {id, origin, end}
 
-let phases = fixture => fixture.document->TimelinePlan.scopeDocument->TimelineScopes.phases
+let phases = fixture => fixture.document.TimelinePlan.phases
 let phase = (fixture, id) =>
   switch phases(fixture)->Array.find(phase => phase.id == id) {
   | Some(phase) => phase

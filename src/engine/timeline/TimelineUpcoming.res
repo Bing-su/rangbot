@@ -178,7 +178,7 @@ let choiceRows = (result, stepId, originMs, deadline, activeClock: option<clock>
     let joinScopeId = choiceSuccessor(frame, stepId, choice.id, deadline)
     let correctedThrough = activeClock->Option.flatMap(clock => clock.elapsedBeforeCorrectionMs)
     let closedThroughMs = max(frame.atMs, originMs +. correctedThrough->Option.getOr(0.0))
-    let phases = document->TimelinePlan.scopeDocument->TimelineScopes.phases
+    let phases = document.TimelinePlan.phases
     forCandidates(result, choice.options, option => {
       let optionId = option.id
       let phase = phases->Array.find(phase => phase.id == optionId)
@@ -316,9 +316,7 @@ let rec scheduledRows = (result, scheduled: option<scheduledPhase>, origin) =>
     phase.events->Array.forEach(event =>
       append(result, result.rows, origin, endMs, scopeId, ~includeBoundary=true, event)
     )
-    phase
-    ->TimelineScopes.loops
-    ->Array.forEach(loop =>
+    phase.TimelineScopes.loops->Array.forEach(loop =>
       loopRows(
         result,
         loop,

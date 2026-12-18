@@ -4,7 +4,7 @@ external raw: 'value => unknown = "%identity"
 type result = {
   current: SessionFrame.t,
   frames: array<SessionFrame.t>,
-  registration: EncounterCompiler.registration,
+  registration: EncounterRegistry.registration,
 }
 
 let log = Input.log

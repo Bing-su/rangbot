@@ -1,8 +1,8 @@
 type appearance = {
   overlayScale: int,
-  timelineDensity: string,
+  timelineDensity: SurfaceOptions.density,
   timelineOptions: TimelineSettings.options,
-  overlayStyle: string,
+  overlayStyle: OverlayTheme.style,
   surfaceSizes: SurfacePosition.surfaces<SurfacePosition.size>,
   opacitySettings: SurfacePosition.surfaces<SurfaceGeometry.opacity>,
   sizeFailed: bool,
@@ -25,20 +25,13 @@ type controls = {
 
 type icons = {position: OverlayPositionControls.icons, legend: SurfaceGeometry.legendIcons}
 
-@module("#src/settings/SurfaceOptions.res.js") @scope("overlayScale")
-external scales: array<int> = "values"
-@module("#src/settings/SurfaceOptions.res.js") @scope(("presentation", "timelineDensity"))
-external densities: array<string> = "options"
-@module("#src/settings/SurfaceOptions.res.js") @scope(("presentation", "style"))
-external styles: array<string> = "options"
-@module("#src/settings/SurfaceOptions.res.js") @scope("surfaceSize")
-external limits: SurfaceGeometry.dimensionBounds = "limits"
-@module("#src/settings/SurfaceOptions.res.js") @scope("surfaceOpacity")
-external opacityMinimum: float = "minimum"
-@module("#src/settings/SurfaceOptions.res.js") @scope("surfaceOpacity")
-external opacityMaximum: float = "maximum"
+let densities = SurfaceOptions.densities->Array.map(value => (value :> string))
+let styles = OverlayTheme.styles->Array.map(value => (value :> string))
+let limits = SurfaceOptions.surfaceSize.limits
+let opacityMinimum = SurfaceOptions.surfaceOpacity.minimum
+let opacityMaximum = SurfaceOptions.surfaceOpacity.maximum
 
-let scaleChoices = scales->Array.map(scale => {
+let scaleChoices = SurfaceOptions.overlayScale.values->Array.map(scale => {
   let value = Int.toString(scale)
   ({value, label: value ++ "%"}: SettingSelect.choice)
 })
@@ -99,7 +92,7 @@ let make = (
         <SettingSelect.Row
           id="timeline-density"
           label={text("overlay.timeline.density")}
-          value={appearance.timelineDensity}
+          value={(appearance.timelineDensity :> string)}
           choices={translatedChoices(densities, text, "overlay.timeline.")}
           change={controls.density}
         />
@@ -109,7 +102,7 @@ let make = (
         <SettingSelect.Row
           id="overlay-style"
           label={text("overlay.appearance.style")}
-          value={appearance.overlayStyle}
+          value={(appearance.overlayStyle :> string)}
           choices={translatedChoices(styles, text, "overlay.appearance.theme.")}
           change={controls.style}
         />

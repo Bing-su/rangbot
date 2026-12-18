@@ -4,10 +4,8 @@ module Layout = OverlayTimelineLayout
 module Countdown = OverlayCountdown
 
 type frame = OverlayPreview.frame
-type surfaceSize
-type surfaceOpacity
-type sizes = {timeline: surfaceSize, alerts: surfaceSize}
-type opacities = {timeline: surfaceOpacity, alerts: surfaceOpacity}
+type surfaceSize = SurfacePosition.size
+type surfaceOpacity = SurfacePosition.opacity
 
 type plan = {
   empty: bool,
@@ -26,13 +24,9 @@ type timerlessAlert = {
   countdownRemainingMs: option<float>,
   countdown: option<string>,
 }
-type timerlessRow = {remainingMs: option<float>}
-type staticItems = {options: Choice.options}
-type staticActions = {actions: array<Rows.row>}
-type staticRow = {entry: Rows.row}
 type timelineContent = {
   title: option<string>,
-  density: string,
+  density: OverlayFrame.density,
   options: Countdown.options,
   timelineKey: option<string>,
   paused: bool,
@@ -60,18 +54,10 @@ type keyData<'content> = {
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("JSON") external encode: 'a => string = "stringify"
 @val @scope("Object") external copy: (dict<unit>, 'source, 'patch) => 'source = "assign"
-@get external scale: frame => float = "scale"
-@get external density: frame => string = "timelineDensity"
-@get external maximumHeight: frame => option<float> = "maximumHeight"
-@get external sizes: frame => sizes = "surfaceSizes"
-@get external opacities: frame => opacities = "surfaceOpacity"
-
-external rowItems: array<Rows.row> => array<Rows.item> = "%identity"
-external entryItem: Rows.row => Rows.item = "%identity"
 
 let finish = (surface, frame, paused, empty, animated, changes, content, rowKey): plan => {
-  let sizes = sizes(frame)
-  let opacities = opacities(frame)
+  let sizes = frame.OverlayFrame.surfaceSizes
+  let opacities = frame.OverlayFrame.surfaceOpacity
   let (size, opacity) = switch surface {
   | OverlayPreview.Timeline => (sizes.timeline, opacities.timeline)
   | OverlayPreview.Alerts => (sizes.alerts, opacities.alerts)
@@ -81,17 +67,17 @@ let finish = (surface, frame, paused, empty, animated, changes, content, rowKey)
     animated,
     nextChangeMs: changes->Array.some(Float.isFinite) ? Some(Math.minMany(changes)) : None,
     // A paused training window renews its lease. One-shot samples stay idle.
-    refreshMs: empty || (paused && frame->OverlayClock.playback->Option.isNone) ? infinity : 1000.0,
+    refreshMs: empty || (paused && frame.OverlayFrame.playback->Option.isNone) ? infinity : 1000.0,
     rowKey,
     key: encode({
       empty,
-      positioning: OverlayTimelineMotion.positioning(frame),
+      positioning: frame.OverlayFrame.positioning,
       size,
       opacity,
-      scale: scale(frame),
-      style: OverlayTheme.style(frame),
-      maximumHeight: maximumHeight(frame),
-      language: Countdown.language(frame),
+      scale: frame.OverlayFrame.scale,
+      style: frame.OverlayFrame.style,
+      maximumHeight: frame.OverlayFrame.maximumHeight,
+      language: frame.OverlayFrame.language,
       content,
     }),
   }
@@ -99,28 +85,26 @@ let finish = (surface, frame, paused, empty, animated, changes, content, rowKey)
 
 let alertPlan = (frame, age, paused) => {
   let alerts =
-    frame
-    ->OverlayVisibility.alerts
-    ->Array.filter(alert =>
-      alert->OverlayVisibility.remaining->Option.mapOr(true, remaining => remaining > age)
+    frame.OverlayFrame.alerts->Array.filter(alert =>
+      alert.OverlayFrame.remainingMs->Option.mapOr(true, remaining => remaining > age)
     )
   let changes = if paused {
     []
   } else {
     let expirations =
       alerts->Array.filterMap(alert =>
-        alert->OverlayVisibility.remaining->Option.map(remaining => remaining -. age)
+        alert.OverlayFrame.remainingMs->Option.map(remaining => remaining -. age)
       )
     let countdownActive =
       alerts->Array.some(alert =>
-        alert->Countdown.alertRemaining->Option.mapOr(false, remaining => remaining > age)
+        alert.OverlayFrame.countdownRemainingMs->Option.mapOr(false, remaining => remaining > age)
       )
     if countdownActive {
       expirations->Array.push(100.0)
     }
     expirations
   }
-  let language = Countdown.language(frame)
+  let language = frame.OverlayFrame.language
   let content = alerts->Array.map(alert => {
     let patch: timerlessAlert = {
       remainingMs: None,
@@ -141,65 +125,64 @@ let alertPlan = (frame, age, paused) => {
   )
 }
 
-let staticEntry = (row: Rows.row) =>
-  row.relative == Some(true) ? row : copy(Dict.make(), row, ({remainingMs: None}: timerlessRow))
+let staticEntry = (row: Rows.row) => row.relative == Some(true) ? row : {...row, remainingMs: ?None}
 
 let staticItem = item =>
-  switch Rows.entry(item) {
-  | Some(row) => staticEntry(row)->entryItem
-  | None =>
-    let options =
-      Layout.lanes(item)->Array.map((option: Choice.optionRow) =>
-        copy(
-          Dict.make(),
-          option,
-          ({actions: option.actions->Array.map(staticEntry)}: staticActions),
-        )
-      )
-    copy(Dict.make(), item, ({options: options}: staticItems))
+  switch item {
+  | Rows.Entry(row) => Rows.Entry(staticEntry(row))
+  | Choice(choice) =>
+    let options = choice.options->Array.map(option => {
+      ...option,
+      actions: option.actions->Array.map(staticEntry),
+    })
+    Choice({...choice, options})
   }
 
-let indexTimeline = (items, visible): snapshot => {
-  let actions = items->Array.flatMap(item =>
-    switch Rows.entry(item) {
-    | Some(row) => [row]
-    | None => Layout.lanes(item)->Array.flatMap((option: Choice.optionRow) => option.actions)
-    }
-  )
+let indexTimeline = (actions, key): snapshot => {
   let timers = actions->Array.filterMap((row: Rows.row) =>
     switch row.remainingMs {
     | Some(due) if row.relative != Some(true) => Some({row, due})
     | _ => None
     }
   )
-  // Ticking values are compared at display precision; relative offsets are fixed labels.
-  let key = switch visible {
-  | Some(visible: Layout.visible) =>
-    let rows =
-      visible.rows->Array.map((row: Choice.row) =>
-        copy(Dict.make(), row, ({entry: staticEntry(row.entry)}: staticRow))
-      )
-    encode((visible.hasIcons, rows))
-  | None => encode((None, items->Array.map(staticItem)))
-  }
   {timers, key}
 }
 
-let snapshots = WeakMap.make()
-
-let timelineSnapshot = (frame, visible) => {
-  let entries = switch visible {
-  | Some(visible: Layout.visible) => visible.entries->rowItems
-  | None => TimelineOrder.timeline(frame)
-  }
-  switch snapshots->WeakMap.get(entries) {
-  | Some(snapshot) => snapshot
-  | None =>
-    let snapshot = indexTimeline(entries, visible)
-    snapshots->WeakMap.set(entries, snapshot)->WeakMap.ignore
-    snapshot
-  }
+let indexVisible = (visible: Layout.visible) => {
+  let rows = visible.rows->Array.map((row: Choice.row) => {...row, entry: staticEntry(row.entry)})
+  indexTimeline(visible.entries, encode((visible.hasIcons, rows)))
 }
+
+let indexAll = items => {
+  let actions = items->Array.flatMap(item =>
+    switch item {
+    | Rows.Entry(row) => [row]
+    | Choice({options}) => options->Array.flatMap(option => option.actions)
+    }
+  )
+  indexTimeline(actions, encode((None, items->Array.map(staticItem))))
+}
+
+let cachedIndex = index => {
+  let snapshots = WeakMap.make()
+  entries =>
+    switch snapshots->WeakMap.get(entries) {
+    | Some(snapshot) => snapshot
+    | None =>
+      let snapshot = index(entries)
+      snapshots->WeakMap.set(entries, snapshot)->WeakMap.ignore
+      snapshot
+    }
+}
+
+// Ticking values are compared at display precision; relative offsets are fixed labels.
+let visibleSnapshot = cachedIndex(indexVisible)
+let fullSnapshot = cachedIndex(indexAll)
+let timelineSnapshot = (frame: frame, visible) =>
+  switch visible {
+  | Some(layout) => visibleSnapshot(layout)
+  | None => fullSnapshot(frame.timeline)
+  }
 
 let countdownChanges = (snapshot, options, titled, age, elapsed, layoutDeadline): changes => {
   let labels = []
@@ -226,8 +209,8 @@ let completionLabels = (status: option<OverlayTimelineStatus.status>) =>
 
 let timelinePlan = (frame, age, paused, motion, visible) => {
   let empty = OverlayVisibility.timelineEmpty(frame)
-  let options = frame->Countdown.options->Option.getOr(Countdown.timelineOptions.defaults)
-  let elapsed = frame->TimelinePaint.elapsedMs->Option.getOr(0.0) +. age
+  let options = frame.OverlayFrame.timelineOptions->Option.getOr(TimelinePreferences.defaults)
+  let elapsed = frame.OverlayFrame.elapsedMs->Option.getOr(0.0) +. age
   let snapshot = timelineSnapshot(frame, visible)
   let animated =
     !paused &&
@@ -236,7 +219,7 @@ let timelinePlan = (frame, age, paused, motion, visible) => {
     snapshot.timers->Array.some(({due, row}) =>
       due > age && due -. age <= Countdown.progressRange(row, Some(options))->Option.getOr(0.0)
     ))
-  let title = TimelinePaint.title(frame)
+  let title = frame.OverlayFrame.title
   // An active animation already advances the display every frame.
   let {labels, changes} = if paused || empty || animated {
     {labels: paused ? snapshot.timers->Array.map(timer => timer.due -. age) : [], changes: []}
@@ -244,12 +227,12 @@ let timelinePlan = (frame, age, paused, motion, visible) => {
     let layoutDeadline = visible->Option.mapOr(infinity, visible => visible.until)
     countdownChanges(snapshot, Some(options), Option.isSome(title), age, elapsed, layoutDeadline)
   }
-  let status = TimelinePaint.status(frame)
+  let status = frame.OverlayFrame.timelineStatus
   let content: timelineContent = {
     title,
-    density: density(frame),
+    density: frame.OverlayFrame.timelineDensity,
     options,
-    timelineKey: OverlayPreview.timelineKey(frame),
+    timelineKey: frame.OverlayFrame.timelineKey,
     paused,
     missingPaths: visible->Option.flatMap(visible => visible.missingPaths),
     minimumTop: visible->Option.map(visible => visible.minimumTop),

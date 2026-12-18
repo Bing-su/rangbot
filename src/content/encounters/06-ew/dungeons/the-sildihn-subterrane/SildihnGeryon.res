@@ -118,7 +118,7 @@ let triggers = [
       route: event.abilityId == "74D9" ? Intake : Boulder,
     },
   }),
-  cast("colossal-strike", One("74CF"), tankBuster({})),
+  cast("colossal-strike", One("74CF"), tankBuster()),
   cast("subterranean-shudder", One("74D2"), aoe()),
   cast("exploding-catapult", One("74C7"), aoe()),
   bindPositionCast({
@@ -159,13 +159,12 @@ let triggers = [
     },
   }),
   cast("shockwave", One("74CE"), knockback()),
-  bindAbility({
-    id: "runaway-runoff",
-    eventKind: StartsUsing,
-    match: {abilityId: One("74D7"), source: geryon},
-    delayMs: Fixed(3000.0),
-    alert: authoredAlert("knockbackOntoBlue"),
-  }),
+  onCast(
+    "runaway-runoff",
+    {abilityId: One("74D7"), source: geryon},
+    callout("knockbackOntoBlue"),
+    ~delayMs=Fixed(3000.0),
+  ),
   bindAbility({
     id: "colossal-swing",
     eventKind: StartsUsing,

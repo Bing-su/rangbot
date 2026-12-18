@@ -15,12 +15,10 @@ let replica: PositionEvidence.reference = {
   id: "40000010",
   generation: view.actor(Some("40000010")).generation->Null.fromOption,
 }
-let query = (sampledAtMs, ~heading=?, ()) => Some(
-  PositionQuery.outcome(
-    PositionQuery.Positions({
-      positions: [{actorId: replica.id, sampledAtMs, x: 120.0, y: 165.0, ?heading}],
-    }),
-  ),
+let query = (sampledAtMs, ~heading=?, ()): option<PositionQueryFields.outcome> => Some(
+  Positions({
+    positions: [{actorId: replica.id, sampledAtMs, x: 120.0, y: 165.0, ?heading}],
+  }),
 )
 let request = (replicas, view, required) =>
   ReplicaPosition.replicaRequest(replicas->Array.map(Null.make), view, required)

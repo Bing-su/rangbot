@@ -22,7 +22,7 @@ external native: SessionTimelineCues.frame => TimelineState.frame = "%identity"
 let check = (title, run) => F.check("r12s", title, run)
 let registration = registryEntry("r12s")
 let plan = sessionDocument("r12s")
-let phases = plan->TimelinePlan.scopeDocument->TimelineScopes.phases
+let phases = plan.TimelinePlan.phases
 let director = dict{"command": "80000027", "data0": "15", "data1": "02", "data2": "330A"}
 let idle = () => TimelineRuntime.create(plan, None, None)
 let started = () => idle()->combat(0.0)

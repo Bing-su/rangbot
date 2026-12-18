@@ -17,7 +17,7 @@ type context = {
 }
 type assignment = {sourceId: string, name: string, laser: string, side: string}
 
-external evidenceView: world => Evidence.world = "%identity"
+let evidenceView = (value: world) => (value :> Evidence.world)
 
 let center: Compass.point = {x: 100.0, y: 100.0}
 let sides = ["north", "east", "south", "west"]

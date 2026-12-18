@@ -123,21 +123,19 @@ let rules = [
     match: {source: magitaur, abilityId: Many(["A25A", "A25B"])},
     postRun: magitaurCanisterColor_postRun,
   }),
-  bindAbility({
-    id: "magitaur-canister-raidwide",
-    eventKind: StartsUsing,
-    match: {source: magitaur, abilityId: Many(["A25A", "A25B"])},
-    delayMs: Computed(magitaurCanisterRaidwide_delayMs),
-    response: aoe(),
-  }),
-  bindAbility({
-    id: "magitaur-staff-line-stack",
-    eventKind: ActionEffect,
-    match: {source: magitaur, abilityId: One("A25E")},
-    delayMs: Fixed(8500.0),
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("magitaurStaffLineStack"),
-  }),
+  onCast(
+    "magitaur-canister-raidwide",
+    {source: magitaur, abilityId: Many(["A25A", "A25B"])},
+    aoe(),
+    ~delayMs=Computed(magitaurCanisterRaidwide_delayMs),
+  ),
+  onActionEffect(
+    "magitaur-staff-line-stack",
+    {source: magitaur, abilityId: One("A25E")},
+    callout("magitaurStaffLineStack"),
+    ~delayMs=8500.0,
+    ~suppressMs=1000.0,
+  ),
   bindSystemLog({
     id: "magitaur-room-seal",
     eventKind: SystemLogMessage,
@@ -159,7 +157,7 @@ let rules = [
     suppressMs: Fixed(34000.0),
     postRun: magitaurLancepointPrey_postRun,
   }),
-  Rules.executionSources({
+  bindExecutionSources({
     id: "magitaur-holy-iv",
     eventKind: ActionExecution,
     match: {sources: Many([magitaur, luminousLance]), abilityId: One("A257")},

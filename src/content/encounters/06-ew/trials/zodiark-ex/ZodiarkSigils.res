@@ -22,15 +22,7 @@ type sigilCast = {
 }
 type castContext = {state: state, event: sigilCast, world: Evidence.world}
 type sigilResult = Laser(Data.firstLaser) | Warning(string)
-external laserKey: Data.firstLaser => string = "%identity"
-external bindPortal: positionRule<
-  tetherEvent,
-  tetherMatch,
-  portalContext,
-  state,
-  decision<state>,
-  portalCapture,
-> => trigger = "%identity"
+let laserKey = (value: Data.firstLaser) => (value :> string)
 
 let greenBeam = "67E4"
 let redBox = "67E5"
@@ -79,7 +71,7 @@ let guidePortal = ({state, capture, event, world, query}: portalContext): decisi
   }
 }
 
-let recordPortal = bindPortal({
+let recordPortal = bindPositionTether({
   id: "portal-tether",
   eventKind: Tether,
   match: {id: Many(["00A4", "00AB"]), source: Data.zodiark},

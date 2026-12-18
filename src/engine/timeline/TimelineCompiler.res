@@ -238,10 +238,8 @@ let enterSignals = node => {
   }
 }
 
-@module("../../resources/ffxiv/CombatRoles.res.js")
-external combatRole: Kdl.schema<Definition.recipient> = "combatRoleSchema"
-@module("../CombatIcon.res.js") external icon: Kdl.schema<Definition.icon> = "iconSchema"
-external recipientLiteral: string => Definition.recipient = "%identity"
+let combatRole: Kdl.schema<Definition.recipient> = ZodSchema.variant(CombatRoles.combatRoleSchema)
+let icon = CombatIcon.iconSchema
 
 type eventSchemaFields = {
   duration: Kdl.schema<float>,
@@ -267,7 +265,7 @@ let eventSchema: Kdl.schema<eventProperties> = Kdl.strictObject(
   (
     {
       duration: Kdl.authoredTime->Kdl.default(0.0),
-      audience: combatRole->Kdl.or(Kdl.literal(recipientLiteral("personal")))->Kdl.optional,
+      audience: combatRole->Kdl.or(Kdl.literal(Definition.Personal))->Kdl.optional,
       displayGroup: optionalText,
       importance: Kdl.enumeration([Definition.Low, Definition.High])->Kdl.optional,
       timing: Kdl.enumeration([Definition.Cast, Definition.Impact])->Kdl.optional,
@@ -510,16 +508,7 @@ let phase = (node): Definition.phase => {
   }
 }
 
-type plan = {
-  choices: array<TimelineExpansion.choiceTopology>,
-  events: array<Definition.event>,
-  syncs: array<Definition.timedSignal>,
-  lifecycle: dict<array<Definition.signal>>,
-  name: string,
-  phases: array<Definition.phase>,
-  version: int,
-  scheduledPhases: dict<TimelineState.timedEntry>,
-}
+type plan = TimelinePlan.timeline
 
 let lifecycleRoles = ["start", "wipe", "boss-complete", "finish", "zone-exit"]
 let rootArgs = Kdl.tuplePair((Kdl.literal(2), Kdl.text))

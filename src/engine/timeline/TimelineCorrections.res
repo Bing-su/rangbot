@@ -5,8 +5,7 @@ let startSequences = (frame: transaction, observation) => {
   let started = Set.make()
   switch (TimelineLifecycle.activePhase(frame), TimelineLifecycle.phaseOwner(frame)) {
   | (Some(phase), Some(parent)) =>
-    phase
-    ->Definition.sequences
+    phase.TimelineScopes.sequences
     ->Array.filter(sequence =>
       sequence.on->Array.some(signal => TimelineSignal.matches(signal, observation))
     )

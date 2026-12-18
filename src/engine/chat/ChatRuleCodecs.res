@@ -18,7 +18,18 @@ let chatRuleSchema: t<rule> = strict({
   "mode": chatTextMode,
   "text": chatText,
 })
-external hostMode: mode => hostMode = "%identity"
+let hostMode = (mode: mode): hostMode =>
+  switch mode {
+  | Exact => Exact
+  | Prefix => Prefix
+  | Suffix => Suffix
+  }
+
+let forHost = (rule: rule): hostRule => {
+  code: rule.code,
+  mode: hostMode(rule.mode),
+  text: rule.text,
+}
 let hostChatRuleSchema: t<hostRule> = chatRuleSchema->extend({
   "mode": enumeration(modes->Array.map(hostMode)->Array.concat([Regex])),
 })

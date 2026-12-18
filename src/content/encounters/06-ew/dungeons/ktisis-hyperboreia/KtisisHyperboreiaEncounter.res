@@ -56,10 +56,10 @@ let encounter = define({
   zoneId: Zone("3CE"),
   initialState: () => {breath: emptyBreath(), isHermes: false},
   triggers: [
-    lyssaCast("skull-dasher", One("625E"), tankBuster({})),
+    lyssaCast("skull-dasher", One("625E"), tankBuster()),
     lyssaCast("frigid-stomp", One("625D"), aoe()),
     lyssaCast("heavy-smash", One("625C"), stack()),
-    ladonCast("scratch", One("648F"), tankBuster({})),
+    ladonCast("scratch", One("648F"), tankBuster()),
     ladonCast("intimidation", One("648D"), aoe()),
     ladonCast("pyric-blast", One("648E"), stack()),
     bindEffect({
@@ -102,13 +102,12 @@ let encounter = define({
       updateState: enterHermes,
       response: aoe(),
     }),
-    bindMarker({
-      id: "true-tornado",
-      eventKind: HeadMarker,
-      match: {markerId: One("00DA")},
-      condition: ({state}: stateContext) => state.isHermes,
-      response: tankCleave(~options={severity: Alert}, ()),
-    }),
+    onHeadMarker(
+      "true-tornado",
+      One("00DA"),
+      tankCleave(~options={severity: Alert}, ()),
+      ~condition=({state}: stateContext) => state.isHermes,
+    ),
     hermesCast("true-aero", One("652B"), spread()),
     hermesCast("true-bravery", One("6533"), interrupt()),
     onActionEffect(

@@ -92,27 +92,21 @@ let encounter = define({
   triggers: [
     bindTimelineCue({
       id: "knuckle-drum",
-      on: {
-        kind: TimelineCue,
-        beforeMs: 5000.0,
-        suppressMs: 15000.0,
-        eventId: Many([
-          "fight/main/knuckle-drum-2252",
-          "fight/main/knuckle-drum-2933",
-          "fight/main/knuckle-drum-4794",
-          "fight/main/knuckle-drum-5792",
-        ]),
-      },
+      beforeMs: 5000.0,
+      suppressMs: 15000.0,
+      eventId: Many([
+        "fight/main/knuckle-drum-2252",
+        "fight/main/knuckle-drum-2933",
+        "fight/main/knuckle-drum-4794",
+        "fight/main/knuckle-drum-5792",
+      ]),
       alert: authoredAlert("global.bigAoe", ~options=info),
     }),
     bindTimelineCue({
       id: "blow-away-bait",
-      on: {
-        kind: TimelineCue,
-        beforeMs: 10000.0,
-        suppressMs: 15000.0,
-        eventId: Many(["fight/main/blow-away-2348", "fight/main/blow-away-4890"]),
-      },
+      beforeMs: 10000.0,
+      suppressMs: 15000.0,
+      eventId: Many(["fight/main/blow-away-2348", "fight/main/blow-away-4890"]),
       alert: authoredAlert("baitTogether", ~options={...info, durationMs: 5000.0}),
     }),
     bindAbility({
@@ -135,14 +129,13 @@ let encounter = define({
       match: {abilityId: Many(["757E", "757C"]), source},
       postRun: hairRaid,
     }),
-    bindAbility({
-      id: "hair-raid-move",
-      eventKind: ActionEffect,
-      match: {abilityId: Many(["757F", "757D"]), source},
-      condition: ({state}: context) => state.hairAssignment == Null.make(Spread),
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("spreadOut"),
-    }),
+    onActionEffect(
+      "hair-raid-move",
+      {abilityId: Many(["757F", "757D"]), source},
+      callout("spreadOut"),
+      ~condition=({state}: context) => state.hairAssignment == Null.make(Spread),
+      ~suppressMs=5000.0,
+    ),
     bindAbility({
       id: "hair-spray",
       eventKind: StartsUsing,
@@ -158,13 +151,12 @@ let encounter = define({
       postRun: updateAssignment(Stack, Spread, "global.healerGroups", _),
     }),
     cast("void-aero-iii", One("7571"), tankBusterSwap(~options={swapWithoutTarget: true}, ())),
-    bindAbility({
-      id: "first-breeze",
-      eventKind: ActionEffect,
-      match: {abilityId: One("7413"), source},
-      suppressMs: Fixed(1000.0),
-      alert: authoredAlert("proteanSpread"),
-    }),
+    onActionEffect(
+      "first-breeze",
+      {abilityId: One("7413"), source},
+      callout("proteanSpread"),
+      ~suppressMs=1000.0,
+    ),
     bindAbility({
       id: "later-breeze",
       eventKind: StartsUsing,
@@ -175,35 +167,28 @@ let encounter = define({
       },
     }),
     cast("boulder-break", One("7383"), sharedTankBuster()),
-    bindAbility({
-      id: "brittle-boulder",
-      eventKind: ActionEffect,
-      match: {abilityId: One("7383"), source},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("baitThenSpread", ~options={durationMs: 8000.0}),
-    }),
-    bindMarker({
-      id: "boulder",
-      eventKind: HeadMarker,
-      match: {markerId: One("0173")},
-      suppressMs: Fixed(2000.0),
-      alert: authoredAlert("global.outSpread", ~options=info),
-    }),
-    bindTether({
-      id: "brutal-rush-tether",
-      eventKind: Tether,
-      match: {id: One("0011")},
-      condition: ({event, world}: tetherContext) => world.player.matches(event.sourceId),
-      alert: authoredAlert("rushTether"),
-    }),
-    bindAbility({
-      id: "brutal-rush-move",
-      eventKind: ActionEffect,
-      match: {abilityId: Many(["7583", "7584"]), source},
-      condition: (context: personalCast) =>
+    onActionEffect(
+      "brittle-boulder",
+      {abilityId: One("7383"), source},
+      callout("baitThenSpread", ~options={durationMs: 8000.0}),
+      ~suppressMs=5000.0,
+    ),
+    onHeadMarker(
+      "boulder",
+      One("0173"),
+      callout("global.outSpread", ~options=info),
+      ~suppressMs=2000.0,
+    ),
+    onTether("brutal-rush-tether", One("0011"), callout("rushTether"), ~condition=(
+      {event, world}: tetherContext,
+    ) => world.player.matches(event.sourceId)),
+    onActionEffect(
+      "brutal-rush-move",
+      {abilityId: Many(["7583", "7584"]), source},
+      moveAway(),
+      ~condition=(context: personalCast) =>
         (context.state.puddleCount == 0 || context.state.puddleCount == 4) && personal(context),
-      response: moveAway(),
-    }),
+    ),
     bindAbility({
       id: "hair-flay-upbraid",
       eventKind: StartsUsing,
@@ -261,13 +246,12 @@ let encounter = define({
       suppressMs: Fixed(1000.0),
       postRun: puddleNumber,
     }),
-    bindAbility({
-      id: "impact",
-      eventKind: StartsUsing,
-      match: {abilityId: One("75A0"), source},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(5000.0)),
-      response: knockback(),
-    }),
+    onCast(
+      "impact",
+      {abilityId: One("75A0"), source},
+      knockback(),
+      ~delayMs=beforeCastEnds(5000.0),
+    ),
     bindMarker({
       id: "hair-chains",
       eventKind: HeadMarker,

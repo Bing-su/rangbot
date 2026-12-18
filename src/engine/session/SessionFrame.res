@@ -1,5 +1,35 @@
-type matcher = RuleTask.matcher
-type cueTrigger = {entryId: string, beforeMs: float, outputId?: string}
+type reset = {combatTransition?: string}
+// SessionCodecs accepts either a combat transition or a validated log matcher.
+external resetMatcher: reset => RuleMatcher.matcher = "%identity"
+let logReset = (reset: reset) =>
+  reset.combatTransition->Option.isNone ? Some(resetMatcher(reset)) : None
+
+type ruleTemplate = {
+  display?: bool,
+  countdownMs?: float,
+  durationMs?: float,
+  icon?: RuleTask.icon,
+  severity?: RuleTask.severity,
+  sound?: RuleTask.sound,
+  speechKey?: string,
+}
+type suppression = {group: string, durationMs: float}
+type conditionContext = {state: option<RuleTask.state>}
+type cueTrigger = {
+  ...ruleTemplate,
+  entryId: string,
+  beforeMs: float,
+  outputId?: string,
+  delayMs?: float,
+  order?: float,
+  messageKey: string,
+  suppression?: suppression,
+  elapsedValueKey?: string,
+  waitMs?: float,
+  condition?: conditionContext => unknown,
+  resolve?: (WorldState.queries, option<RuleTask.state>) => unknown,
+  resolveParameters?: array<string>,
+}
 type encounter = {
   id: string,
   contentSettings?: ContentOptions.settings,
@@ -7,18 +37,19 @@ type encounter = {
   mechanicRounds: array<MechanicRounds.definition>,
   zoneId: string,
   rootActor?: SessionInput.logEvent => option<string>,
-  resetOn: array<matcher>,
+  resetOn: array<reset>,
   encounterLogRules: array<RuleTask.definition>,
   initialState?: unit => RuleTask.state,
   timelineTriggers: array<cueTrigger>,
   messageContract: dict<array<string>>,
 }
 type world = WorldState.t
-type context = ReplayRecording.context
+type context = ReplayTypes.context
 type authorOrder = {sequence: float, order: float}
-type sound = RuleTask.sound
 type timelineOwner = {scopeId: string, occurrenceId: string}
 type alert = {
+  ...ruleTemplate,
+  instruction?: RuleTask.instruction,
   contentId?: string,
   messageKey: string,
   dueMs: float,
@@ -26,9 +57,22 @@ type alert = {
   timelineOwner?: timelineOwner,
   outputId?: string,
   scope?: string,
-  speechKey?: string,
-  sound?: sound,
   values?: RuleTask.values,
+}
+type wait = {
+  alert: alert,
+  elapsedValueKey: string,
+  startedMs?: float,
+  waitMs: float,
+}
+type history = Map.t<string, float>
+type structured = {
+  signalKinds: TimelineSubscription.kindSet,
+  abilityExecutionFilter: option<TimelineSubscription.abilityExecutionFilter>,
+  chatRules: array<TimelineSubscription.chatRule>,
+  frame: TimelineState.frame,
+  waits: array<wait>,
+  cueLastAt: option<history>,
 }
 type actionObservation = {execution?: ActionExecutions.execution, skipTimelineAbility?: bool}
 type outputOwner = {ownerId: string, active: bool}
@@ -97,5 +141,5 @@ type t = {
   cleared: bool,
   actionExecutions: ActionExecutions.history,
   executionAbilityIds: option<Set.t<string>>,
-  structured: option<SessionStructuredTimeline.state>,
+  mutable structured: option<structured>,
 }

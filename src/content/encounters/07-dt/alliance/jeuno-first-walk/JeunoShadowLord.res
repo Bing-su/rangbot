@@ -145,12 +145,11 @@ let rules = [
     match: {source: boss, abilityId: One("9F50")},
     postRun: darkNebula,
   }),
-  bindMarker({
-    id: "shadow-lord-echoes-of-agony",
-    eventKind: HeadMarker,
-    match: {markerId: One("0221")},
-    response: stack(~options={durationMs: 3000.0}, ()),
-  }),
+  onHeadMarker(
+    "shadow-lord-echoes-of-agony",
+    One("0221"),
+    stack(~options={durationMs: 3000.0}, ()),
+  ),
   bindSystemLog({
     id: "shadow-lord-tera-slash",
     eventKind: SystemLogMessage,
@@ -183,13 +182,12 @@ let rules = [
       ],
     },
   }),
-  bindMarker({
-    id: "shadow-lord-dark-nova",
-    eventKind: HeadMarker,
-    match: {markerId: One("0137")},
-    condition: isTarget,
-    response: spread(~options={durationMs: 3000.0}, ()),
-  }),
+  onHeadMarker(
+    "shadow-lord-dark-nova",
+    One("0137"),
+    spread(~options={durationMs: 3000.0}, ()),
+    ~condition=isTarget,
+  ),
   onCast(
     "shadow-lord-binding-sigil",
     {abilityId: One("9F55")},
@@ -211,13 +209,12 @@ let rules = [
     ]),
     10000.0,
   ),
-  bindAbility({
-    id: "lordly-shadow-umbra-smash",
-    eventKind: StartsUsing,
-    match: {abilityId: One("9F53")},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("lordly-shadow-umbra-smash.smashDodge", ~options=Data.infoFor(3000.0)),
-  }),
+  onCast(
+    "lordly-shadow-umbra-smash",
+    {abilityId: One("9F53")},
+    callout("lordly-shadow-umbra-smash.smashDodge", ~options=Data.infoFor(3000.0)),
+    ~suppressMs=1000.0,
+  ),
   cast(
     "shadow-lord-doom-arc",
     One("9F66"),

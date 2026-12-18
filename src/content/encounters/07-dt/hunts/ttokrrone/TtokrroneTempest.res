@@ -16,7 +16,7 @@ type coordinates = {
 let directions8 = CompassGeometry.directions8
 @val @scope("Math") external absolute: float => float = "abs"
 @val @scope("Math") external round: float => float = "round"
-external rangeName: range => string = "%identity"
+let rangeName = (value: range) => (value :> string)
 
 let quarterTurn = CompassGeometry.pi /. 2.0
 

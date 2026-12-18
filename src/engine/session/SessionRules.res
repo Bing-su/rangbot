@@ -7,32 +7,12 @@ module Callbacks = RuleCallbacks
 module Effects = RuleEffects
 module Validate = RuleValidation
 
-type scope = {id: string, parentId: option<string>}
-
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @module("immer") external deepFreeze: ('value, @as(json`true`) _) => 'value = "freeze"
 @val @scope("JSON") external encode: array<unknown> => string = "stringify"
 external jsonString: string => unknown = "%identity"
 external jsonMaybeString: option<string> => unknown = "%identity"
 external jsonSequence: option<float> => unknown = "%identity"
-@module("./RuleMatcher.res.js") @scope("encounterLogRule")
-external matches: (Task.event, Task.matcher) => bool = "matches"
-@module("./RuleMatcher.res.js") @scope("encounterLogRule")
-external matchingEvent: (Task.event, option<'execution>, Task.matcher) => option<Task.event> =
-  "matchingEvent"
-@module("../input/PositionQuery.res.js")
-external validatePosition: (
-  Task.positionRequest,
-  Task.positionResult,
-  float,
-) => Task.positionOutcome = "validatePositionResult"
-@get external requestId: SessionInput.t => string = "requestId"
-@get external positionResult: SessionInput.t => Task.positionResult = "result"
-@get external scopes: SessionTimelineCues.frame => array<scope> = "scopes"
-@get external phaseId: SessionTimelineCues.frame => option<string> = "phaseId"
-@get external timelineCleared: SessionTimelineCues.frame => bool = "cleared"
-external executionEvent: ActionExecutions.execution => Task.event = "%identity"
-external cueSession: t => SessionTimelineCues.session = "%identity"
 
 let inZone = (target: t) => target.zoneId == Some(target.encounter.zoneId)
 let territoryOwner = target =>
@@ -40,7 +20,7 @@ let territoryOwner = target =>
     ? Some("territory")
     : None
 let scopeList = (target: t) =>
-  target.structured->Option.mapOr([], timeline => scopes(timeline.frame))
+  target.structured->Option.mapOr([], timeline => timeline.frame.scopes)
 let owns = (target, ownerId) =>
   target.mechanicOwner == Some(ownerId) ||
   territoryOwner(target) == Some(ownerId) ||
@@ -54,9 +34,10 @@ let settle = (target: t, task: Task.t, outcome) =>
   | Some(prior) if prior.ownerId == task.ownerId =>
     let active = owns(target, task.ownerId)
     try {
-      let query = task.query->Option.map(_ => outcome->Option.getOr({Task.kind: "timeout"}))
+      let query =
+        task.query->Option.map(_ => outcome->Option.getOr(PositionQueryFields.Timeout({})))
       query->Option.forEach(outcome =>
-        Effects.trace(target, task, "query", outcome.kind, task.dueMs)
+        Effects.trace(target, task, "query", PositionQueryFields.kind(outcome), task.dueMs)
       )
       let next = executeTask(
         target,
@@ -89,7 +70,7 @@ let cancel = (target: t, event, task: Task.t) =>
   switch cancellation(task) {
   | Some(cancellation) =>
     switch cancellation.on {
-    | Some(matcher) if matches(event, matcher) =>
+    | Some(matcher) if RuleMatcher.matches(event, matcher) =>
       try {
         let context: Task.cause = {
           event,
@@ -250,17 +231,18 @@ let mechanicOwner = (current: t, previous: t, rootId) =>
     sourceChange: current.sourceChange,
     encounterReset: current.encounterReset,
     hasRootScope: rootId->Option.isSome,
-    timelineCleared: current.structured->Option.map(timeline => timelineCleared(timeline.frame)),
+    timelineCleared: current.structured->Option.map(timeline => timeline.frame.cleared),
     previousOwner: previous.mechanicOwner,
   }) {
   | Release => None
   | Keep => previous.mechanicOwner
   | Start => Some(encode([jsonString("encounter"), jsonSequence(current.sequence)]))
   | CheckLog =>
-    let execution = execution(current)
+    let execution = execution(current)->Option.map(RuleMatcher.executionEvent)
     current.logEvent->Option.flatMap(event =>
       current.encounter.encounterLogRules->Array.some(rule =>
-        rule.scope == "encounter" && matchingEvent(event, execution, rule.on)->Option.isSome
+        rule.scope == "encounter" &&
+          RuleMatcher.matchingEvent(Some(event), execution, rule.on)->Option.isSome
       )
         ? Some(encode([jsonString("encounter"), jsonSequence(current.sequence)]))
         : None
@@ -274,7 +256,7 @@ let receive = (target: t, rootId, phase) =>
     let row = logEvent->LogFields.contentEvent->deepFreeze
     let execution =
       execution(target)->Option.map(event =>
-        event->LogFields.contentEvent->executionEvent->deepFreeze
+        event->LogFields.contentEvent->RuleMatcher.executionEvent->deepFreeze
       )
     let world = WorldState.queries(
       target.world,
@@ -294,9 +276,9 @@ let receive = (target: t, rootId, phase) =>
       | _ => None
       }
       let admission = Rounds.admit(target.rounds, rule.groupId)
-      let event = matchingEvent(row, execution, rule.on)
+      let event = RuleMatcher.matchingEvent(Some(row), execution, rule.on)
       let allowed = rule.phases->Option.mapOr(true, phases => {
-        let currentPhase = target.structured->Option.flatMap(timeline => phaseId(timeline.frame))
+        let currentPhase = target.structured->Option.flatMap(timeline => timeline.frame.phaseId)
         phases->Array.some(phase => Some(phase) == currentPhase)
       })
       switch (owner, event) {
@@ -317,7 +299,7 @@ let receive = (target: t, rootId, phase) =>
   }
 
 let receiveQuery = (target: t, event: SessionInput.t) => {
-  let id = requestId(event)
+  let id = event.requestId->Option.getOrThrow
   let result =
     target.logRuleTasks->Array.find(task =>
       task.query->Option.mapOr(false, query => query.id == id)
@@ -327,10 +309,15 @@ let receiveQuery = (target: t, event: SessionInput.t) => {
   | Some(task) =>
     switch task.query {
     | Some(query) if event.sequence > query.issuedSequence =>
-      let outcome = validatePosition(query.request, positionResult(event), target.elapsedMs)
-      if outcome.kind == "stale" && query.request.targetName->Option.isNone {
+      let outcome = PositionQuery.validatePositionResult(
+        query.request,
+        event.result->Option.getOrThrow,
+        target.elapsedMs,
+      )
+      switch outcome {
+      | Stale(_) if query.request.targetName->Option.isNone =>
         Effects.trace(target, task, "query", "stale", target.elapsedMs)
-      } else {
+      | _ =>
         target.logRuleTasks = target.logRuleTasks->Array.filter(other => other !== task)
         // Replies use their receipt time as the continuation clock.
         settle(target, {...task, dueMs: target.elapsedMs}, Some(deepFreeze(outcome)))
@@ -368,14 +355,10 @@ let finishInput = (target: t, event: SessionInput.t) => {
 
 let through = (timeline, target, time, ~previous=?) =>
   timeline->Option.forEach(cues =>
-    cues.SessionTimelineCues.through(
-      cueSession(target),
-      time,
-      ~snapshot=?previous->Option.map(cueSession),
-    )
+    cues.SessionTimelineCues.through(target, time, ~snapshot=?previous)
   )
 let finishCues = (timeline, target) =>
-  timeline->Option.forEach(cues => cues.SessionTimelineCues.finish(cueSession(target)))
+  timeline->Option.forEach(cues => cues.SessionTimelineCues.finish(target))
 
 let advanceEarlier = (previous: t, current: t, sameEncounter, timeline) => {
   // Territory work can outlive an encounter. Explicit reset and source loss clear its ledger.

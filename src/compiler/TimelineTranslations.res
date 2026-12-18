@@ -166,7 +166,7 @@ let resolveLogText: resolveLogText = logTexts =>
 
 type resolve = (string, array<ContentCatalog.catalog>) => compiled
 let resolveTimelineTranslations: resolve = (source, catalogs) => {
-  let resolveText = resolveLogText(catalogs->Array.map(catalog => catalog.ContentCatalog.logText))
+  let resolveText = resolveLogText(catalogs->Array.map(catalog => catalog.logText))
   let literals = Map.make()
   let patterns = Map.make()
   let resolveName = (name, literal) => {

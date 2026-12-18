@@ -1,8 +1,23 @@
 open TimelineScopes
 
-type timeline
+type timedEntry = {
+  joinedChoiceId: option<string>,
+  phaseIndex: int,
+  afterMs: float,
+  entrySyncs: array<signal>,
+}
+type timeline = {
+  choices: array<TimelineExpansion.choiceTopology>,
+  events: array<event>,
+  syncs: array<timedSignal>,
+  lifecycle: dict<array<signal>>,
+  name: string,
+  phases: array<phase>,
+  version: int,
+  scheduledPhases: dict<timedEntry>,
+}
 
-external scopeDocument: timeline => document = "%identity"
+let scopeDocument = (timeline: timeline) => (timeline :> document)
 
 type eventDefinition = {event: event, phase: option<phase>}
 
@@ -42,16 +57,9 @@ let definitions = document => document->scopeDocument->timelineScopes->Array.fla
 
 type label = {id: string, name: string}
 
-type displayOption = {id: string, name: option<string>}
-type displayChoice = {
-  id: string,
-  stepId: string,
-  atMs: float,
-  closeMs: float,
-  options: array<displayOption>,
-}
-
-@get external choices: timeline => array<displayChoice> = "choices"
+type displayOption = TimelineExpansion.optionName
+type displayChoice = TimelineExpansion.choiceTopology
+let choices = (timeline: timeline) => timeline.choices
 
 let addLabel = (labels: array<label>, id, name) =>
   name->Option.forEach(name => labels->Array.push({id, name}))
@@ -100,8 +108,8 @@ let byId = (document): eventIndex =>
     events
   }
 
-@get external lifecycle: timeline => dict<array<signal>> = "lifecycle"
-@get external fightSyncs: timeline => array<timedSignal> = "syncs"
+let lifecycle = (timeline: timeline) => timeline.lifecycle
+let fightSyncs = (timeline: timeline) => timeline.syncs
 
 let appendScopeSignals = (result, triggers, syncs) => {
   triggers->Array.forEach(trigger => result->Array.push(trigger))

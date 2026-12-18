@@ -1,22 +1,6 @@
-type numberFormat
+type numberFormat = OverlayModel.numberFormat
 type engineEncounter = {timeline: option<TimelineInspection.source>}
 @get external engineEncounter: LiveConnection.session => engineEncounter = "encounter"
-external overlayPreviewAppearance: SettingsController.appearance => DiagnosticsPage.appearance =
-  "%identity"
-
-type frameLocale = {
-  contentFor: option<string> => Runtime.i18n,
-  translate: LocalizedText.t,
-  numbers: numberFormat,
-  uiLanguage: string,
-  contentLanguage: string,
-}
-type alertDuration = {alertDurationMs: float}
-type projection = {
-  frame: OverlayPreview.frame,
-  alerts: array<LiveStatusView.translatedAlert>,
-  timeline: array<TimelineLayout.entry>,
-}
 type focusOptions = {preventScroll: bool}
 type scrollOptions = {block: string}
 type roleMessage = {role: string}
@@ -26,19 +10,6 @@ type missingMessage = {key: string}
 @send external getFixedT: (Runtime.i18n, string) => LocalizedText.t = "getFixedT"
 
 let alertDurationMs = LiveOutput.alertDurationMs
-@module("../overlay/OverlayModel.res.js")
-external createProjection: (
-  option<LiveConnection.state>,
-  array<AlertPresentation.alert>,
-  frameLocale,
-  SummerfordPort.options,
-) => projection = "create"
-@val @scope("Object")
-external frameOptions: (
-  alertDuration,
-  SettingsController.appearance,
-  SettingsController.visibility,
-) => SummerfordPort.options = "assign"
 @new @scope("Intl") external numberFormat: string => numberFormat = "NumberFormat"
 
 @val @scope("document") external documentRoot: Dom.element = "documentElement"
@@ -56,7 +27,7 @@ type settingsInput = {
   runtime: Runtime.t,
   translate: LocalizedText.t,
   uiLanguage: string,
-  detected: option<string>,
+  detected: option<LiveConnection.language>,
 }
 module DeferredSettings = {
   let load: unit => promise<DeferredPanel.loaded<settingsInput>> = %raw(
@@ -137,17 +108,20 @@ let useLiveScene = (
     (runtime, settings, uiLanguage),
   )
   let numbers = React.useMemo1(() => numberFormat(uiLanguage), [uiLanguage])
-  let locale = React.useMemo5(
-    () => {contentFor: runtime.contentFor, translate, numbers, uiLanguage, contentLanguage},
-    (runtime, translate, numbers, uiLanguage, contentLanguage),
-  )
+  let locale = React.useMemo5(() => {
+    OverlayModel.contentFor: runtime.contentFor,
+    translate,
+    numbers,
+    uiLanguage,
+    contentLanguage,
+  }, (runtime, translate, numbers, uiLanguage, contentLanguage))
   let presentation = React.useMemo5(
     () =>
-      createProjection(
-        live.state,
+      OverlayModel.create(
+        live.state->Option.map(EncounterRouter.timelineProjection),
         alerts,
         locale,
-        frameOptions({alertDurationMs: alertDurationMs}, appearance, visibility),
+        OverlayModel.options(appearance, visibility, ~alertDurationMs),
       ),
     (live.state, alerts, locale, appearance, visibility),
   )
@@ -310,7 +284,7 @@ let make = (~options: Runtime.options) => {
             timelineSource: live.state->Option.flatMap(state =>
               engineEncounter(state.session).timeline
             ),
-            appearance: overlayPreviewAppearance(appearance),
+            appearance,
           }}
         />
       </div>,

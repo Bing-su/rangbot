@@ -2,18 +2,7 @@ open EncounterDefinition
 module Query = PositionQueryFields
 
 type shared = {pokeCount: int}
-type health = {current: float, maximum: float}
-type healthSample = {health: option<health>}
-type jobDefinition = {combatRole: option<string>}
-type jobObservation = {job: option<int>}
-type jobEvidence = {
-  kind: string,
-  definition: option<jobDefinition>,
-  observation: option<jobObservation>,
-}
-type capabilities = {hasCapability: string => bool, job: unit => jobEvidence}
-type primary = {id: string}
-type world = {primaryPlayer: unit => option<primary>, player: capabilities}
+type world = WorldState.queries
 type event = {text: string}
 type context = {state: shared, event: event, world: world, query: option<Query.outcome>}
 type count = {count: int}
@@ -53,66 +42,24 @@ let watchNames =
   })
   ->Map.fromArray
 
-@get external distance: Query.outcome => float = "distance"
-external healthSample: Query.sample => healthSample = "%identity"
-type namedRequest = {targetName: string, maxAgeMs: float, timeoutMs: float}
-external byName: namedRequest => Query.request = "%identity"
-
 open Instruction
-
-type message = {messageKey: string}
-type spoken = {...message, speechKey: string, durationMs: float}
-type styled = {...message, severity: severity}
-type icon = {...styled, icon: string, durationMs?: float, speechKey?: string}
-type notated = {...styled, instruction: Instruction.scene}
-type scene = {...notated, icon: string, durationMs: float}
-type hiddenSound = {...message, display: bool, sound: string, speechKey: string}
-type sound = {...spoken, severity: severity, sound: string}
-type hiddenSpeech = {...styled, display: bool, speechKey: string}
-type speech = {...styled, speechKey: string}
-type spokenIcon = {...message, speechKey: string, icon: string}
-type jobValues = {job: messageValue, role: string}
-type jobMessage = {...message, values: jobValues}
-type healthMessage = {...message, values: health}
-type dynamicRole = {...message, resolve: world => jobMessage}
-
-external message: message => authoredAlert = "%identity"
-external spoken: spoken => authoredAlert = "%identity"
-external styled: styled => authoredAlert = "%identity"
-external icon: icon => authoredAlert = "%identity"
-external notated: notated => authoredAlert = "%identity"
-external scene: scene => authoredAlert = "%identity"
-external hiddenSound: hiddenSound => authoredAlert = "%identity"
-external sound: sound => authoredAlert = "%identity"
-external hiddenSpeech: hiddenSpeech => authoredAlert = "%identity"
-external speech: speech => authoredAlert = "%identity"
-external spokenIcon: spokenIcon => authoredAlert = "%identity"
-external healthMessage: healthMessage => authoredAlert = "%identity"
-external dynamicRole: dynamicRole => authoredAlert = "%identity"
-@module("#src/engine/ContentRuntime.res.js") @scope("content")
-external hasJobLabel: int => bool = "hasJobLabel"
 
 let command = key => {code: "0038", text: {logText: key}}
 let gesture = key => {code: "001D", text: {logText: key, mode: Suffix}}
-let cue = (id, eventId, alert) =>
-  bindTimelineCue({id, on: {kind: TimelineCue, eventId: One(eventId)}, alert})
+let cue = (id, eventId, alert) => bindTimelineCue({id, eventId: One(eventId), alert})
 let beforeCue = (id, eventId, beforeMs, alert) =>
-  bindTimelineCue({id, on: {kind: TimelineCue, eventId: One(eventId), beforeMs}, alert})
+  bindTimelineCue({id, eventId: One(eventId), beforeMs, alert})
 
-let roleMessage = (world: world): jobMessage => {
-  let sample = world.player.job()
-  let (job, role) = if sample.kind == "available" {
-    let job =
-      sample.observation->Option.flatMap(observation => observation.job)->Option.filter(hasJobLabel)
-    let role = sample.definition->Option.flatMap(definition => definition.combatRole)
-    (
-      job->Option.mapOr(Text("unknown"), id => Numeric(Int.toFloat(id))),
-      role->Option.getOr("unknown"),
-    )
-  } else {
-    (Text("unknown"), "unknown")
+let roleMessage = (world: world): presentation => {
+  let (job, role) = switch world.player.job(None) {
+  | Available({observation, definition}) =>
+    let id = Int.toFloat(observation.job)
+    let job = CatalogRules.hasJobLabel(id) ? Numeric(id) : Text("unknown")
+    let role = definition->Option.flatMap(ActorView.roleName)->Option.getOr("unknown")
+    (job, role)
+  | Unobserved(_) | Stale(_) => (Text("unknown"), "unknown")
   }
-  {messageKey: "playerRole", values: {job, role}}
+  {messageKey: "playerRole", values: dict{"job": job, "role": Text(role)}}
 }
 
 let encounter = define({
@@ -127,8 +74,12 @@ let encounter = define({
       // Two independent announcements exercise cancellation through the shared session.
       postRun: _ => {
         alerts: [
-          spoken({messageKey: "stackSpeech", speechKey: "stackSpeech", durationMs: 8000.0}),
-          spoken({messageKey: "spreadSpeech", speechKey: "spreadSpeech", durationMs: 8000.0}),
+          explicitAlert({messageKey: "stackSpeech", speechKey: "stackSpeech", durationMs: 8000.0}),
+          explicitAlert({
+            messageKey: "spreadSpeech",
+            speechKey: "spreadSpeech",
+            durationMs: 8000.0,
+          }),
         ],
       },
     }),
@@ -138,19 +89,19 @@ let encounter = define({
       match: command("showOverlay"),
       postRun: _ => {
         alerts: [
-          icon({
+          explicitAlert({
             messageKey: "trainingReady",
             severity: Info,
             icon: "status.info",
             durationMs: 8000.0,
           }),
-          icon({
+          explicitAlert({
             messageKey: "dangerInstruction",
             severity: Alarm,
             icon: "status.warning",
             durationMs: 6000.0,
           }),
-          scene({
+          explicitAlert({
             messageKey: "gatherAtCenter",
             severity: Alert,
             icon: "mechanic.stack",
@@ -164,7 +115,7 @@ let encounter = define({
       id: "grid-diagram",
       eventKind: GameLog,
       match: command("showGridDiagram"),
-      alert: notated({
+      alert: explicitAlert({
         messageKey: "gridDiagram",
         severity: Alert,
         instruction: Diagrams.grid3x3({column: 2, row: 2, north: Right}),
@@ -174,7 +125,7 @@ let encounter = define({
       id: "sector-diagram",
       eventKind: GameLog,
       match: command("showSectorDiagram"),
-      alert: notated({
+      alert: explicitAlert({
         messageKey: "sectorDiagram",
         severity: Alert,
         instruction: Diagrams.arena(
@@ -196,7 +147,7 @@ let encounter = define({
       id: "path-diagram",
       eventKind: GameLog,
       match: command("showPathDiagram"),
-      alert: notated({
+      alert: explicitAlert({
         messageKey: "pathDiagram",
         severity: Alert,
         instruction: Diagrams.screen([
@@ -215,15 +166,12 @@ let encounter = define({
       eventKind: GameLog,
       match: command("showSilence"),
       postRun: ({world}) => {
-        let job = world.player.job()
-        let key = if job.kind != "available" || Option.isNone(job.definition) {
-          "silenceUnknown"
-        } else if world.player.hasCapability("silence") {
-          "silenceAvailable"
-        } else {
-          "silenceUnavailable"
+        let key = switch world.player.job(None) {
+        | Available({definition: Some(_)}) =>
+          world.player.hasCapability("silence", None) ? "silenceAvailable" : "silenceUnavailable"
+        | _ => "silenceUnknown"
         }
-        {alerts: [message({messageKey: key})]}
+        {alerts: [explicitAlert({messageKey: key})]}
       },
     }),
     counter({
@@ -232,14 +180,14 @@ let encounter = define({
       match: gesture("pokeDummy"),
       updateState: ({state}) => {pokeCount: state.pokeCount + 1},
       resolve: ({state}) => {count: state.pokeCount},
-      alert: styled({messageKey: "pokeDummy", severity: Info}),
+      alert: explicitAlert({messageKey: "pokeDummy", severity: Info}),
     }),
     log({
       id: "laugh-warning",
       eventKind: GameLog,
       match: gesture("laughDummy"),
       suppressMs: Fixed(5000.0),
-      alert: speech({messageKey: "laughDummy", severity: Alarm, speechKey: "laughDummy"}),
+      alert: explicitAlert({messageKey: "laughDummy", severity: Alarm, speechKey: "laughDummy"}),
     }),
     log({
       id: "watch-dummy",
@@ -250,17 +198,20 @@ let encounter = define({
       request: ({event}) =>
         watchNames
         ->Map.get(event.text)
-        ->Option.map(targetName => byName({targetName, maxAgeMs: 1000.0, timeoutMs: 1000.0})),
+        ->Option.map(targetName => Query.named({targetName, maxAgeMs: 1000.0, timeoutMs: 1000.0})),
       watch: {
         intervalMs: 1000.0,
         timeoutMs: 9000.0,
         until: ({query}) =>
           query->Option.mapOr(false, result =>
-            Query.kind(result) == "distance" && distance(result) < 5.0
+            switch result {
+            | Query.Distance({distance}) => distance < 5.0
+            | _ => false
+            }
           ),
-        onExpire: _ => {alerts: [styled({messageKey: "dummyWatchExpired", severity: Info})]},
+        onExpire: _ => {alerts: [explicitAlert({messageKey: "dummyWatchExpired", severity: Info})]},
       },
-      alert: styled({messageKey: "dummyNearby", severity: Info}),
+      alert: explicitAlert({messageKey: "dummyNearby", severity: Info}),
     }),
     log({
       id: "sample-player-hp",
@@ -281,10 +232,14 @@ let encounter = define({
           query
           ->Query.positions
           ->Option.flatMap(positions => positions->Array.get(0))
-          ->Option.flatMap(sample => healthSample(sample).health)
+          ->Option.flatMap(sample => sample.health)
         let alert = switch health {
-        | Some(values) => healthMessage({messageKey: "playerHp", values})
-        | None => message({messageKey: "playerHpUnavailable"})
+        | Some(values) =>
+          explicitAlert({
+            messageKey: "playerHp",
+            values: dict{"current": Numeric(values.current), "maximum": Numeric(values.maximum)},
+          })
+        | None => explicitAlert({messageKey: "playerHpUnavailable"})
         }
         {alerts: [alert]}
       },
@@ -292,7 +247,7 @@ let encounter = define({
     cue(
       "player-role",
       "opening/main/reaction/roleProbe/playerRole",
-      dynamicRole({
+      dynamicAlert({
         messageKey: "playerRole",
         resolve: roleMessage,
       }),
@@ -300,7 +255,7 @@ let encounter = define({
     cue(
       "audio-probe",
       "opening/main/reaction/audio/audioReady",
-      hiddenSound({
+      explicitAlert({
         display: false,
         messageKey: "audioReady",
         sound: "powerUp",
@@ -310,7 +265,7 @@ let encounter = define({
     cue(
       "spread-probe",
       "opening/main/reaction/spread/spreadInstruction",
-      speech({
+      explicitAlert({
         messageKey: "spreadInstruction",
         speechKey: "spreadSpeech",
         severity: Alert,
@@ -320,7 +275,7 @@ let encounter = define({
       "stack-warning",
       "centerGather",
       2000.0,
-      icon({
+      explicitAlert({
         messageKey: "gatherAtCenter",
         speechKey: "stackSpeech",
         severity: Info,
@@ -331,7 +286,7 @@ let encounter = define({
       "castbar-speech",
       "trainingCast",
       1000.0,
-      hiddenSpeech({
+      explicitAlert({
         display: false,
         messageKey: "castWarning",
         speechKey: "castWarning",
@@ -342,7 +297,7 @@ let encounter = define({
       "raidwide-warning",
       "trainingRaidwide",
       4000.0,
-      icon({
+      explicitAlert({
         messageKey: "raidwideWarning",
         severity: Alert,
         icon: "status.warning",
@@ -352,7 +307,7 @@ let encounter = define({
       "hidden-alarm",
       "audioCheckpoint",
       3000.0,
-      hiddenSpeech({
+      explicitAlert({
         display: false,
         messageKey: "audioCheckpoint",
         speechKey: "audioCheckpoint",
@@ -362,7 +317,7 @@ let encounter = define({
     cue(
       "spread-practice",
       "spreadPractice",
-      spokenIcon({
+      explicitAlert({
         messageKey: "spreadInstruction",
         speechKey: "spreadSpeech",
         icon: "mechanic.spread",
@@ -372,7 +327,7 @@ let encounter = define({
     cue(
       "training-complete",
       "trainingComplete",
-      sound({
+      explicitAlert({
         messageKey: "trainingComplete",
         speechKey: "trainingComplete",
         sound: "powerUp",

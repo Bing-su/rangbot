@@ -18,8 +18,8 @@ let eyes = matchLocations([
   ("07", "W"),
   ("08", "NW"),
 ])
-external glitchKey: glitch => string = "%identity"
-external symbolKey: symbol => string = "%identity"
+let glitchKey = (value: glitch) => (value :> string)
+let symbolKey = (value: symbol) => (value :> string)
 let update = (state: state, partySynergy) => {...state, partySynergy}
 let glitchName = glitch => glitch->Null.toOption->Option.mapOr("unknown", glitchKey)
 let synergyCloneKind = npc =>

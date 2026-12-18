@@ -4,7 +4,7 @@ module Geometry = DoomtrainGeometry
 
 type memory = {...MemoryFields.event, id: string}
 type memoryContext = {state: Data.state, event: memory}
-external memoryFields: memory => MemoryFields.event = "%identity"
+let memoryFields = (event: memory) => (event :> MemoryFields.event)
 
 let rotate8 = CompassGeometry.rotate8
 

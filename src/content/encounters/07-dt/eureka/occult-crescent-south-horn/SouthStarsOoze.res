@@ -44,16 +44,16 @@ let previewOozeRoute = (ooze: ooze, color) => {
     switch pattern(ooze.patterns, color) {
     | [first, second, third, fourth] =>
       Some(
-        Rules.rawAlert({
+        explicitAlert({
           messageKey: "oozeColorRoute",
           severity: Info,
           durationMs: 3000.0,
           values: dict{
-            "color": colorKey(color),
-            "first": first,
-            "second": second,
-            "third": third,
-            "fourth": fourth,
+            "color": Text(colorKey(color)),
+            "first": Text(first),
+            "second": Text(second),
+            "third": Text(third),
+            "fourth": Text(fourth),
           },
         }),
       )
@@ -75,11 +75,16 @@ let previewOozeRoute = (ooze: ooze, color) => {
     switch route {
     | [Some(first), Some(second), Some(third), Some(fourth)] =>
       Some(
-        Rules.rawAlert({
+        explicitAlert({
           messageKey: "oozeRoute",
           severity: Info,
           durationMs: 3000.0,
-          values: dict{"first": first, "second": second, "third": third, "fourth": fourth},
+          values: dict{
+            "first": Text(first),
+            "second": Text(second),
+            "third": Text(third),
+            "fourth": Text(fourth),
+          },
         }),
       )
     | _ => None
@@ -167,10 +172,10 @@ let deadStarsOozeGain_postRun = ({event, nowMs, state}: context): Rules.result =
       state.ooze.initial && state.ooze.status->Null.toOption->Option.isNone && count <= 3.0
     let alerts = if announce {
       let values = dict{
-        "color": JSON.Encode.string(colorKey(color)),
-        "count": JSON.Encode.float(count),
+        "color": Text(colorKey(color)),
+        "count": Numeric(count),
       }
-      [authoredAlert("oozeInitialStacks", ~options={...Rules.info, values: Rules.values(values)})]
+      [withValues(authoredAlert("oozeInitialStacks", ~options=Rules.info), values)]
     } else {
       []
     }
@@ -220,7 +225,7 @@ let rules = [
     match: {source: "Phobos", abilityId: One("A5DD")},
     updateState: deadStarsFrozenFalloutStart_updateState,
   }),
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "dead-stars-ooze-gain",
     eventKind: GainsEffect,
     match: {effectId: Many(["1159", "115A"])},

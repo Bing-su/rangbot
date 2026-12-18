@@ -1,5 +1,5 @@
 open VampFataleSavageFixture
-open VampFataleSavageBats
+open R9sBats
 [
   (100.0, 94.0, CompassGeometry.pi /. 2.0, "inner", "E"),
   (100.0, 92.0, CompassGeometry.pi /. 2.0, "middle", "E"),

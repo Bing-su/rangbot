@@ -4,7 +4,7 @@ module Example = TimelineAuthoringExample
 @get external messageKey: EncounterDefinition.authoredAlert => string = "messageKey"
 let document = read(Example.source)
 let scoped = TimelinePlan.scopeDocument(document)
-let phases = TimelineScopes.phases(scoped)
+let phases = scoped.phases
 let definitions = TimelinePlan.definitions(document)
 let catalogs = ContentCatalog.readCatalogs(Example.sources)
 let phase = id => phases->Array.find(item => item.id == id)->Option.getOrThrow
@@ -52,7 +52,7 @@ Vitest.verify(
   "links the real cue declarations to existing event IDs, including a hidden anchor",
   () => {
     Example.bindings->Array.forEach(binding => {
-      values(binding.on.eventId)->Array.forEach(
+      values(binding.eventId)->Array.forEach(
         id => equal(definitions->Array.filter(event => event.id == id)->Array.length, 1),
       )
       warning(messageKey(binding.alert))
@@ -66,23 +66,19 @@ Vitest.verify(
     partial(
       Example.bindings->Array.get(1),
       {
-        "on": {
-          "beforeMs": 1000,
-          "eventId": "cycle/main/loop/pulse-cycle/loop-pulse",
-          "kind": "timelineCue",
-        },
+        "beforeMs": 1000,
+        "eventId": "cycle/main/loop/pulse-cycle/loop-pulse",
       },
     )
     let cleave = Example.bindings->Array.get(3)->Option.getOrThrow
-    equal(
-      cleave.on,
+    partial(
+      cleave,
       {
         "eventId": [
           "opening/main/cleave-order/left-first/left-cleave",
           "opening/main/cleave-order/right-first/right-cleave",
         ],
         "beforeMs": 1000,
-        "kind": "timelineCue",
       },
     )
   },
@@ -119,10 +115,7 @@ Vitest.verify("retains distinct cast/execution anchors and parent-relative contr
     roar.syncs->Array.map(sync => (sync.kind, sync.atMs)),
     [("StartsUsing", Some(3000.0)), ("Ability", Some(8000.0))],
   )
-  partial(
-    first(TimelineScopes.fightEvents(scoped).events),
-    {"atMs": 48_000, "id": "fight-checkpoint"},
-  )
+  partial(first(scoped.events), {"atMs": 48_000, "id": "fight-checkpoint"})
   partial(
     [mergeSignal(first(opening.branches)), mergeSignal(first(loop.branches))],
     [dict{"atMs": 26_000}, dict{"atMs": 9000}],

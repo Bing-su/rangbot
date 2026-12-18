@@ -11,8 +11,6 @@ type options = {
   current: unit => bool,
 }
 
-@get external positioning: OverlayPreview.frame => option<bool> = "positioning"
-
 let paintPositioning = canvas => {
   switch Canvas.surfaceContext(canvas)->Null.toOption {
   | None => JsError.throwWithMessage("Canvas is unavailable")
@@ -38,7 +36,7 @@ let render = async (canvas, frame, loadIcon: Canvas.iconLoader, surface, options
     await DrawTimeline.drawTimeline(canvas, frame, loadIcon, viewport, current)
   | OverlayPreview.Alerts => await DrawAlerts.drawAlerts(canvas, frame, loadIcon)
   }
-  if positioning(frame) == Some(true) {
+  if frame.OverlayFrame.positioning == Some(true) {
     paintPositioning(canvas)
   }
   failed

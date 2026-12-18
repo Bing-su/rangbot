@@ -1,16 +1,6 @@
-type options = {condition: ObservedCombat.context => bool}
-
-@module("#src/content/CastAuthoring.res.js")
-external castFrom: (
-  string,
-  options,
-) => (
-  string,
-  EncounterDefinition.abilities,
-  EncounterDefinition.castOutput,
-) => EncounterDefinition.trigger = "castsFrom"
-
-let from = source => castFrom(source, {condition: ObservedCombat.inCombat})
+let from = source =>
+  (id, abilityId, output) =>
+    EncounterDefinition.onCast(id, {source, abilityId}, output, ~condition=ObservedCombat.inCombat)
 
 let identifyCaster = (event: EncounterDefinition.rootEvent) =>
   if event.kind == "StartsUsing" {
@@ -42,6 +32,6 @@ let actionFrom = (source, id, abilityId, output, ~suppressMs=?) =>
     id,
     {source, abilityId: One(abilityId)},
     output,
-    ~options={condition: ObservedCombat.inCombat},
+    ~condition=ObservedCombat.inCombat,
     ~suppressMs?,
   )

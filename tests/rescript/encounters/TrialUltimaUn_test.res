@@ -121,7 +121,7 @@ checkAsync(
       let {structured} = run.log(61100.0, Input.cast("6F00", boss, None, None))
       let previous =
         structured
-        ->Option.map(value => value.SessionStructuredTimeline.frame->nativeTimeline)
+        ->Option.map(value => value.SessionFrame.frame->nativeTimeline)
         ->Option.map(frame => frame.TimelineState.serial)
       run.log(sample["atMs"], Input.action("6EF9", boss, None))->ignore
       contains(forecast(run), ("Homing Lasers", 3400.0))

@@ -1,21 +1,9 @@
 module Lifecycle = SessionLifecycle
 module Frame = SessionFrame
 
-type validation = {data: option<string>}
-type schema
 @get external actor: SessionInput.logEvent => option<string> = "id"
 @get external target: SessionInput.logEvent => option<string> = "targetId"
 @get external memoryChange: SessionInput.logEvent => option<string> = "change"
-@module("../ActorIdentity.res.js")
-external sameActor: (option<string>, option<string>) => bool = "sameActor"
-@module("../ActorIdentity.res.js") external actorIdSchema: schema = "actorIdSchema"
-@module("./RuleMatcher.res.js") @scope("encounterLogRule")
-external matchingEvent: (
-  SessionInput.logEvent,
-  option<ActionExecutions.execution>,
-  Frame.matcher,
-) => option<SessionInput.logEvent> = "matchingEvent"
-@send external safeParse: (schema, string) => validation = "safeParse"
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 external lifecycleState: Frame.t => Lifecycle.state = "%identity"
 
@@ -36,7 +24,7 @@ let bindRoot = (current, event, binding) =>
     switch binding(event->LogFields.contentEvent->freeze) {
     | None => current
     | Some(actor) =>
-      switch safeParse(actorIdSchema, actor).data {
+      switch ZodSchema.safeParse(ActorIdentity.actorIdSchema, actor).data->Option.getOr(None) {
       | None => rootFailure(current, "invalidResult")
       | Some(id) => withLifecycle(current, Lifecycle.bindRoot(lifecycleState(current), id))
       }
@@ -47,11 +35,15 @@ let bindRoot = (current, event, binding) =>
 
 let actorChange = (current: Frame.t, event: SessionInput.logEvent) =>
   switch event.kind {
-  | "AddedCombatant" if sameActor(actor(event), current.defeatedActorId) => Lifecycle.Respawned
-  | "WasDefeated" if sameActor(target(event), current.rootActorId) => Lifecycle.Defeated
-  | "RemovedCombatant" if sameActor(actor(event), current.rootActorId) => Lifecycle.Removed
+  | "AddedCombatant" if ActorIdentity.sameActor(actor(event), current.defeatedActorId) =>
+    Lifecycle.Respawned
+  | "WasDefeated" if ActorIdentity.sameActor(target(event), current.rootActorId) =>
+    Lifecycle.Defeated
+  | "RemovedCombatant" if ActorIdentity.sameActor(actor(event), current.rootActorId) =>
+    Lifecycle.Removed
   | "CombatantMemory"
-    if memoryChange(event) == Some("Remove") && sameActor(actor(event), current.rootActorId) =>
+    if memoryChange(event) == Some("Remove") &&
+      ActorIdentity.sameActor(actor(event), current.rootActorId) =>
     Lifecycle.Removed
   | _ => Lifecycle.Unchanged
   }
@@ -66,14 +58,17 @@ let update = (observed: Frame.t) => {
     observed
   } else {
     let matchers = observed.encounter.resetOn
-    let execution = observed.actionObservation->Option.flatMap(observation => observation.execution)
-    let logReset =
-      event->Option.mapOr(false, event =>
-        matchers->Array.some(matcher =>
-          matcher.combatTransition->Option.isNone &&
-            matchingEvent(event, execution, matcher)->Option.isSome
-        )
+    let execution =
+      observed.actionObservation
+      ->Option.flatMap(observation => observation.execution)
+      ->Option.map(RuleMatcher.executionEvent)
+    let logReset = event->Option.mapOr(false, event =>
+      matchers->Array.some(matcher =>
+        Frame.logReset(matcher)
+        ->Option.flatMap(rule => RuleMatcher.matchingEvent(Some(event), execution, rule))
+        ->Option.isSome
       )
+    )
     let combatReset = transition->Option.flatMap(transition => {
       let edge = transition == WorldState.Entered ? "entered" : "left"
       matchers->Array.some(matcher =>
@@ -95,7 +90,8 @@ let update = (observed: Frame.t) => {
     | (Some(event), None, Some(binding)) =>
       let relevant =
         current.encounter.encounterLogRules->Array.some(rule =>
-          rule.scope != "territory" && matchingEvent(event, execution, rule.on)->Option.isSome
+          rule.scope != "territory" &&
+            RuleMatcher.matchingEvent(Some(event), execution, rule.on)->Option.isSome
         )
       relevant ? bindRoot(current, event, binding) : current
     | _ => current

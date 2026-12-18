@@ -27,6 +27,7 @@ external dictionary: (
   Check.generator<'value>,
   'limits,
 ) => Check.generator<dict<'value>> = "dictionary"
+@set external setRawLanguage: (Codec.saved, string) => unit = "logLanguage"
 @val external copy: 'value => 'value = "structuredClone"
 @val @scope("Object") external merge: (dict<unit>, 'a, 'b) => unknown = "assign"
 @val @scope("Reflect") external delete: ('value, string) => bool = "deleteProperty"
@@ -76,7 +77,8 @@ let persisted = record({
 })
 
 check("normalizes the previous default only on read and never saves it as a preference", () => {
-  let previous = {...defaults, logLanguage: "unknown"}
+  let previous = copy(defaults)
+  setRawLanguage(previous, "unknown")
   partial(
     decode(Some(toml(previous))),
     {"kind": "loaded", "value": {"logLanguage": "followPlugin"}},
@@ -85,7 +87,9 @@ check("normalizes the previous default only on read and never saves it as a pref
 })
 ["followPlugni", "ja"]->Array.forEach(logLanguage =>
   check("rejects unsupported log preference " ++ logLanguage, () => {
-    let raw = toml({...defaults, logLanguage})
+    let invalid = copy(defaults)
+    setRawLanguage(invalid, logLanguage)
+    let raw = toml(invalid)
     equal(decode(Some(raw)), Codec.Invalid({raw: raw}))
   })
 )
@@ -197,7 +201,7 @@ check("loads older version 12 settings with their channel preferences intact", (
   delete(legacy, "timelineOptions")->ignore
   let restored = {
     ...value,
-    alertOutput: "textAndSound",
+    alertOutput: TextAndSound,
     timelineOptions: {
       fps: 60,
       motion: Smooth,

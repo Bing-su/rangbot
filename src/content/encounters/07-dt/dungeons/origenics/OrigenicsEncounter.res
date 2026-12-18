@@ -50,7 +50,7 @@ let encounter = define({
     ...OrigenicsDeceiver.rules,
     cast("psychic-wave", "8E54", aoe()),
     cast("overwhelming-charge", "9941", getBehind()),
-    cast("voltaic-slash", "8E55", tankBuster({})),
+    cast("voltaic-slash", "8E55", tankBuster()),
     bindAbilitySourcesDecision({
       id: "psychokinesis-cages",
       eventKind: StartsUsing,
@@ -85,13 +85,12 @@ let encounter = define({
       delayMs: Fixed(5000.0),
       alert: authoredAlert("avoidZigzag", ~options={...info, durationMs: 8000.0}),
     }),
-    bindAbility({
-      id: "electrolance-assimilation",
-      eventKind: ActionEffect,
-      match: {abilityId: One("982A"), source: "Electrolance"},
-      delayMs: Fixed(4500.0),
-      suppressMs: Fixed(10000.0),
-      alert: authoredAlert("global.sides"),
-    }),
+    onActionEffect(
+      "electrolance-assimilation",
+      {abilityId: One("982A"), source: "Electrolance"},
+      callout("global.sides"),
+      ~delayMs=4500.0,
+      ~suppressMs=10000.0,
+    ),
   ],
 })

@@ -65,15 +65,14 @@ let rules = [
     response: aoe(),
   }),
   cast("collective-agony", One("8E79"), stack()),
-  cast("convulsive-crush", One("8EA6"), tankBuster({})),
-  bindAbility({
-    id: "poison-heart",
-    eventKind: StartsUsing,
-    match: {abilityId: One("9421"), source: boss},
-    condition: isTarget,
-    delayMs: Fixed(3000.0),
-    response: spread(),
-  }),
+  cast("convulsive-crush", One("8EA6"), tankBuster()),
+  onCast(
+    "poison-heart",
+    {abilityId: One("9421"), source: boss},
+    spread(),
+    ~condition=isTarget,
+    ~delayMs=Fixed(3000.0),
+  ),
   cast("venomspill-right", Many(["924B", "8E66"]), goLeft()),
   cast("venomspill-left", Many(["8E64", "8E65"]), goRight()),
   bindAbilityDecision({

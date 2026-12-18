@@ -39,4 +39,4 @@ let initialState = () => {
   eclipse: emptyEclipse(),
 }
 
-external cardinalKey: cardinal => string = "%identity"
+let cardinalKey = (value: cardinal) => (value :> string)

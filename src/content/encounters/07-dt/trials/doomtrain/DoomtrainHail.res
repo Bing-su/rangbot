@@ -9,7 +9,7 @@ type actor = {id: option<string>, matches: string => bool}
 type world = {actor: string => actor}
 type moveContext = {state: state, event: move, world: world}
 type memory = {...MemoryFields.event, id: string}
-external asMemory: memory => MemoryFields.event = "%identity"
+let asMemory = (event: memory) => (event :> MemoryFields.event)
 type memoryContext = {state: state, event: memory, world: world}
 let rotate8 = CompassGeometry.rotate8
 

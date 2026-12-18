@@ -1,35 +1,5 @@
-type numbers
-type presentation = {frame: OverlayPreview.frame}
-type locale = {
-  contentFor: option<string> => ReplayCatalogs.catalog,
-  uiLanguage: string,
-  contentLanguage: string,
-  translate: LocalizedText.t,
-  numbers: numbers,
-}
-type options = {
-  timelineAtMs: float,
-  overlayTimeline: bool,
-  overlayAlerts: bool,
-  alertDurationMs: float,
-}
-
+type numbers = OverlayModel.numberFormat
 @new @scope("Intl") external formatter: string => numbers = "NumberFormat"
-@module("../overlay/OverlayModel.res.js")
-external project: (
-  ReplayTimeline.state,
-  array<unit>,
-  locale,
-  SummerfordPort.options,
-) => presentation = "create"
-@val @scope("Object")
-external playbackOptions: (
-  dict<unit>,
-  OverlayPreview.appearance,
-  options,
-) => SummerfordPort.options = "assign"
-@get external frameTitle: OverlayPreview.frame => option<string> = "title"
-@get external frameRows: OverlayPreview.frame => array<unit> = "timeline"
 let openPainter = PreviewPainter.openPainter
 
 @module("lucide") external pause: ShellIcon.icon = "Pause"
@@ -63,8 +33,8 @@ let make = (
     ~getSnapshot=playback.getSnapshot,
   )
   let numbers = React.useMemo1(() => formatter(uiLanguage), [uiLanguage])
-  let {frame} = project(
-    active.routed,
+  let {frame} = OverlayModel.create(
+    Some(EncounterRouter.timelineProjection(active.routed)),
     [],
     {
       contentFor: id => contentFor(catalogs, id),
@@ -73,18 +43,14 @@ let make = (
       translate,
       numbers,
     },
-    playbackOptions(
-      Dict.make(),
+    OverlayModel.options(
       appearance,
-      {
-        timelineAtMs: active.positionMs,
-        overlayTimeline: true,
-        overlayAlerts: false,
-        alertDurationMs: 0.0,
-      },
+      {overlayTimeline: true, overlayAlerts: false},
+      ~alertDurationMs=0.0,
+      ~timelineAtMs=active.positionMs,
     ),
   )
-  let preview = if frame->frameTitle->Option.isNone && frame->frameRows->Array.length == 0 {
+  let preview = if frame.title->Option.isNone && frame.timeline->Array.length == 0 {
     <p className="text-muted-foreground"> {React.string(text("replay.timeline.noTimeline"))} </p>
   } else {
     let prefix = "replay:" ++ Int.toString(active.seekRevision) ++ ":"

@@ -35,8 +35,6 @@ let planarSmallTwo = (players: array<status>, world: Input.world) =>
     ]
   }
 
-type rawMessage = {messageKey: string, severity: severity, values: dict<string>}
-external rawAlert: rawMessage => authoredAlert = "%identity"
 let planarOtherRoles = (number, players: array<status>) => {
   let key = switch number {
   | 1 => "planarOne"
@@ -46,7 +44,11 @@ let planarOtherRoles = (number, players: array<status>) => {
   let names = players->Array.map(player => player.name)->Array.join(", ")
   [
     authoredAlert(key, ~options={durationMs: 7000.0}),
-    rawAlert({messageKey: "planarSmallTwoOn", severity: Info, values: dict{"players": names}}),
+    explicitAlert({
+      messageKey: "planarSmallTwoOn",
+      severity: Info,
+      values: dict{"players": Text(names)},
+    }),
   ]
 }
 
@@ -96,7 +98,8 @@ let radiance =
   ->Array.map(direction =>
     bindTimelineCue({
       id: "radiance-" ++ direction,
-      on: {kind: TimelineCue, eventId: Many(radianceIds), beforeMs: 4000.0},
+      eventId: Many(radianceIds),
+      beforeMs: 4000.0,
       condition: ({state}: timelineContext<state>) =>
         state->Option.flatMap(state => state.lala.unseen->Null.toOption)->Option.getOr("unknown") ==
           direction,

@@ -101,24 +101,18 @@ let checkFields = (vocabulary, signal: TimelineScopes.signal, diagnostics) =>
     })
   }
 
-type chatRule = {code: string}
-type chatMode = | @as("exact") Exact | @as("regex") Regex
-type authoredRule = {code: string, mode: chatMode, text: string}
-type schema<'value>
-type parsed<'value> = {data: option<'value>}
-@module("../chat/ChatRuleCodecs.res.js") external hostRule: schema<chatRule> = "hostChatRuleSchema"
-@module("../chat/ChatRuleCodecs.res.js")
-external hostRules: schema<array<chatRule>> = "chatRulesSchema"
-@send external safeParse: (schema<'value>, 'input) => parsed<'value> = "safeParse"
+type chatRule = ChatRuleCodecs.hostRule
+let hostRule = ChatRuleCodecs.hostChatRuleSchema
+let hostRules = ChatRuleCodecs.chatRulesSchema
 @val @scope("JSON") external ruleKey: chatRule => string = "stringify"
 
 let chatDiagnostic = field => {field, kind: "GameLog", reason: UnsupportedChatFilter}
 
 let chatMatch = condition =>
   switch condition {
-  | Some(TimelineScopes.Literal({values})) => Some((Exact, values))
+  | Some(TimelineScopes.Literal({values})) => Some((ChatRuleCodecs.Exact, values))
   | Some(TimelineScopes.Regex({values, ?ignoreCase})) if ignoreCase != Some(true) =>
-    Some((Regex, values))
+    Some((ChatRuleCodecs.Regex, values))
   | _ => None
   }
 
@@ -130,7 +124,7 @@ let collectChatRules = (signal: TimelineScopes.signal, rules, diagnostics) => {
     | (Some(TimelineScopes.Literal({values})), Some((mode, texts))) =>
       values->Array.forEach(code =>
         texts->Array.forEach(text =>
-          switch safeParse(hostRule, ({code, mode, text}: authoredRule)).data {
+          switch ZodSchema.safeParse(hostRule, ({code, mode, text}: chatRule)).data {
           | Some(rule) if rule.code == code => rules->Map.set(ruleKey(rule), rule)
           | _ => diagnostics->Array.push(chatDiagnostic(Some("line")))
           }
@@ -159,7 +153,10 @@ let inspect = (vocabulary: vocabulary, document): profile => {
     collectChatRules(signal, rules, diagnostics)
   })
   // Repeated syncs consume one host slot after deduplication.
-  let chatRules = switch safeParse(hostRules, rules->Map.values->Array.fromIterator).data {
+  let chatRules = switch ZodSchema.safeParse(
+    hostRules,
+    rules->Map.values->Array.fromIterator,
+  ).data {
   | Some(chatRules) if diagnostics->Array.length == 0 => chatRules
   | Some(_) => []
   | None =>

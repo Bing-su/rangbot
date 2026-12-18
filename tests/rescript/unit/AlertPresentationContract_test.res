@@ -65,7 +65,8 @@ Vitest.verify(
         let result = Alert.presentAlerts(active, batch)
         let untouched =
           active->Array.filter(
-            alert => !(batch->Array.some(change => Some(owner(change)) == Alert.outputId(alert))),
+            alert =>
+              !(batch->Array.some(change => Some(owner(change)) == alert.SessionFrame.outputId)),
           )
         // Find final writes by looking ahead. The production reducer instead applies writes in order.
         let finalWrites = batch->Array.filterWithIndex(
@@ -79,7 +80,7 @@ Vitest.verify(
         let expected = finalWrites->Array.filterMap(
           change =>
             switch change {
-            | Alert.Upsert({id, alert}) if Alert.display(alert) != Some(false) =>
+            | Alert.Upsert({id, alert}) if alert.SessionFrame.display != Some(false) =>
               Some(withOwner(inspect(alert), id))
             | _ => None
             },
@@ -106,8 +107,8 @@ Vitest.verify(
                     | Alert.Retract(_) => false
                     | Upsert({alert, operation}) =>
                       Alert.speechKey(alert)->Option.isSome ||
-                      Alert.sound(alert)->Option.isSome ||
-                      (operation == Emitted && Alert.display(alert) != Some(false))
+                      alert.SessionFrame.sound->Option.isSome ||
+                      (operation == Emitted && alert.SessionFrame.display != Some(false))
                     },
                 )
               voiced ? Some(id) : None
@@ -115,7 +116,7 @@ Vitest.verify(
         )
         equal(result.visible, untouched->Array.concat(expected))
         equal(
-          result.announce->Array.map(Alert.outputId)->Set.fromArray,
+          result.announce->Array.map(alert => alert.outputId)->Set.fromArray,
           announced->Array.map(id => Some(id))->Set.fromArray,
         )
         equal(result.announce->Array.length, announced->Array.length)

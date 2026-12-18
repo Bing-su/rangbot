@@ -113,9 +113,9 @@ let encounter = define({
       "void-dark-spread",
       {abilityId: One("87E4"), source: elf},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
-    elfCast("staff-smite", One("8984"), tankBuster({})),
+    elfCast("staff-smite", One("8984"), tankBuster()),
     elfCast("pink-sigil", One("87DB"), callout("blueSquareSafe")),
     elfCast("blue-sigil", One("87DC"), callout("pinkTriangleSafe")),
     bindAbility({
@@ -149,14 +149,14 @@ let encounter = define({
       "pound-sand",
       {abilityId: One("8806"), source: antlion},
       callout("global.getOut"),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     duranteCast("old-magic", One("88C3"), aoe()),
     onCast(
       "fallen-grace",
       {abilityId: One("8C2A"), source: durante},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     onActionEffect("antipodal-assault", {abilityId: One("38FC"), source: durante}, stack()),
     onActionEffect(
@@ -167,7 +167,7 @@ let encounter = define({
     ),
     duranteCast("twilight-phase", One("8CD8"), callout("global.sides")),
     duranteCast("dark-impact", One("88BA"), callout("global.getBehindAndOut")),
-    duranteCast("arcane-edge", One("88C2"), tankBuster({})),
+    duranteCast("arcane-edge", One("88C2"), tankBuster()),
     bindAbility({
       id: "first-unsplit-explosion",
       eventKind: ActionEffect,

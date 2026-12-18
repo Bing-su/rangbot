@@ -2,7 +2,7 @@ open FieldContentScenario
 let ruminator: Input.actor = {id: "40000001", name: "Ruminator"}
 let player: Input.actor = {id: "10000001", name: "Player"}
 let other: Input.actor = {id: "10000002", name: "Other Player"}
-type encounterRun = {run: Driver.driver, registration: EncounterCompiler.registration}
+type encounterRun = {run: Driver.driver, registration: EncounterRegistry.registration}
 let hunt = (mark, zone, ~logLanguage="en", ()) => {
   let registration = registration(`ew-hunt-${mark}`)
 

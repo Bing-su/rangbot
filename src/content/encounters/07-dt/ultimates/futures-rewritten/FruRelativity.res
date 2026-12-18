@@ -99,7 +99,7 @@ let active = ({state}: context) => FruOraclePhase.current(state) == Some(Relativ
 let localRelativity = context => active(context) && isYou(context)
 let endOracleMechanic = FruOraclePhase.endOracleMechanic
 let relativityStep = (delayMs, step) =>
-  Rules.effectDecision({
+  bindEffectDecision({
     id: "relativity-step-" ++ Int.toString(step + 1),
     eventKind: GainsEffect,
     match: {effectId: One("9A0")},
@@ -194,14 +194,13 @@ let relativityYellowHourglass_updateState = ({state, event}: context) => {
 
 let rules =
   [
-    bindAbility({
-      id: "ultimate-relativity-raidwide",
-      eventKind: StartsUsing,
-      match: {abilityId: One("9D4A"), source: oracle},
-      delayMs: Fixed(4000.0),
-      response: bigAoe(),
-    }),
-    Rules.effectDecision({
+    onCast(
+      "ultimate-relativity-raidwide",
+      {abilityId: One("9D4A"), source: oracle},
+      bigAoe(),
+      ~delayMs=Fixed(4000.0),
+    ),
+    bindEffectDecision({
       id: "relativity-debuffs",
       eventKind: GainsEffect,
       match: {effectId: Many(["997", "99E"])},

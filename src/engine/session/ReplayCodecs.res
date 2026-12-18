@@ -1,20 +1,12 @@
 open ZodSchema
 
-type metadata
-type recording
-type logLanguageChange = {logLanguage: string, inputIndex: float}
-type inputs = {
-  inputs: array<OrderedInputCodec.source>,
-  logLanguageChanges?: array<logLanguageChange>,
-}
+open ReplayTypes
 type codecs = {
   metadata: t<metadata>,
-  languageChange: t<logLanguageChange>,
+  languageChange: t<change>,
   sizeLimit: t<float>,
   recording: t<recording>,
 }
-
-external inputs: recording => inputs = "%identity"
 
 let nonempty = SessionCodecs.nonempty
 let logLanguage = SessionCodecs.logLanguage
@@ -29,14 +21,14 @@ let metadata: t<metadata> = strict({
   "context": contextSchema,
   "contentLanguage": nonempty,
 })
-let languageChange: t<logLanguageChange> = strict({
+let languageChange: t<change> = strict({
   "logLanguage": logLanguage,
-  "inputIndex": finiteNumber()->integral->nonnegativeFloat,
+  "inputIndex": integer()->minInt(0),
 })
-let languageChangesAreOrdered = recording => {
-  let {inputs, ?logLanguageChanges} = inputs(recording)
-  let limit = inputs->Array.length->Int.toFloat
-  let previous = ref(-1.0)
+let languageChangesAreOrdered = (recording: recording) => {
+  let {inputs, ?logLanguageChanges} = recording
+  let limit = inputs->Array.length
+  let previous = ref(-1)
   logLanguageChanges->Option.mapOr(true, changes =>
     changes->Array.every(change => {
       let valid = change.inputIndex > previous.contents && change.inputIndex < limit

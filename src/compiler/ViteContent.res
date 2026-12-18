@@ -10,6 +10,7 @@ type hooks = {
   apply: (configuration, invocation) => bool,
   enforce: string,
   configResolved: configuration => unit,
+  resolveId: string => option<string>,
   load: loader,
 }
 type plugin
@@ -45,15 +46,26 @@ type assets = {
   timeline: option<bundleTimeline>,
 }
 
-let renderLoader = (globals, encounters) =>
-  "\nimport { mergeCatalogs } from \"#src/compiler/ContentCompiler.res.js\";\n" ++
-  "import { createCompiled } from \"#src/engine/timeline/TimelineDocument.res.js\";\n" ++
-  "const globals = JSON.parse(" ++
+// Keep compiled data independent of the loader's runtime imports so UI changes
+// do not invalidate the largest asset in the production build.
+let dataId = "virtual:rangbot-encounter-data"
+let resolvedDataId = "\x00" ++ dataId
+
+let dataPattern = RegExp.fromString(dataId ++ "$")
+let loaderPattern = RegExp.fromString("/src/content/EncounterAssets\\.res\\.js$|" ++ dataId ++ "$")
+
+let renderData = (globals, encounters) =>
+  "export const globals = JSON.parse(" ++
   stringify(stringify(globals)) ++
-  ");\n" ++
-  "const encounters = " ++
-  stringify(encounters) ++
+  ");\nexport const encounters = " ++
+  stringify(encounters) ++ ";\n"
+
+let loaderSource =
+  "import { globals, encounters } from " ++
+  stringify(dataId) ++
   ";\n" ++
+  "import { mergeCatalogs } from \"#src/compiler/ContentCompiler.res.js\";\n" ++
+  "import { createCompiled } from \"#src/engine/timeline/TimelineDocument.res.js\";\n" ++
   "export function loadEncounterAssets(directory) {\n" ++
   "  const { catalogs, messageContract, timeline } = JSON.parse(encounters[directory]);\n" ++
   "  return {\n" ++
@@ -99,7 +111,7 @@ let loadAll = (context, contentRoot) => {
     let assets: assets = {catalogs, messageContract: compiled.messageContract, timeline}
     (directory, stringify(assets))
   })
-  renderLoader(globals, fromEntries(entries))
+  renderData(globals, fromEntries(entries))
 }
 
 // Replace the asset loader while using the same encounter definitions in both builds.
@@ -112,12 +124,15 @@ let precompiledContentPlugin = () => {
         (invocation.command == "build" || invocation.mode == "test"),
     enforce: "pre",
     configResolved: config => root := config.root,
+    resolveId: id => id == dataId ? Some(resolvedDataId) : None,
     load: {
-      filter: {id: /\/src\/content\/EncounterAssets\.res\.js$/},
+      filter: {id: loaderPattern},
       handler: withContext((context, id) => {
         let contentRoot = join(root.contents, "src/content")
-        if normalizePath(id) == normalizePath(join(contentRoot, "EncounterAssets.res.js")) {
+        if id == resolvedDataId {
           Some(loadAll(context, contentRoot))
+        } else if normalizePath(id) == normalizePath(join(contentRoot, "EncounterAssets.res.js")) {
+          Some(loaderSource)
         } else {
           None
         }

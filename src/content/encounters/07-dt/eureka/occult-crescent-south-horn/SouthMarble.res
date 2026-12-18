@@ -25,23 +25,23 @@ let motionRows = [
   "marble-dragon/p4-crosses/draconiform-motion-511133",
   "marble-dragon/p4-circles/draconiform-motion-513130",
 ]
-let baitCue = {kind: TimelineCue, eventId: Many(motionRows), beforeMs: 6300.0}
-let baitUnknown = bindTimelineCue({
-  id: "marble-cleave-bait",
-  on: baitCue,
-  condition: ({state}: timelineContext<state>) =>
+let baitCue = (~id, ~condition, alert) =>
+  bindTimelineCue({id, eventId: Many(motionRows), beforeMs: 6300.0, condition, alert})
+let baitUnknown = baitCue(
+  ~id="marble-cleave-bait",
+  ~condition=({state}: timelineContext<state>) =>
     state->Option.flatMap(state => draconiformDirection(state.marble))->Option.isNone,
-  alert: authoredAlert("marbleBaitCleave"),
-})
-let baitDirections = ["E", "W", "northSouth", "eastWest"]->Array.map(direction =>
-  bindTimelineCue({
-    id: "marble-cleave-bait-" ++ String.toLowerCase(direction),
-    on: baitCue,
-    condition: ({state}: timelineContext<state>) =>
-      state->Option.flatMap(state => draconiformDirection(state.marble)) == Some(direction),
-    alert: authoredAlert("marbleBaitThen." ++ direction),
-  })
+  authoredAlert("marbleBaitCleave"),
 )
+let baitDirections =
+  ["E", "W", "northSouth", "eastWest"]->Array.map(direction =>
+    baitCue(
+      ~id="marble-cleave-bait-" ++ String.toLowerCase(direction),
+      ~condition=({state}: timelineContext<state>) =>
+        state->Option.flatMap(state => draconiformDirection(state.marble)) == Some(direction),
+      authoredAlert("marbleBaitThen." ++ direction),
+    )
+  )
 
 let edgeDirection = point =>
   // A position near the arena center may still be from before the move.
@@ -297,13 +297,12 @@ let rules =
       guard: marbleFrigidDiveClear_guard,
       postRun: marbleFrigidDiveClear_postRun,
     }),
-    bindAbility({
-      id: "marble-lifeless-legacy",
-      eventKind: StartsUsing,
-      match: {source: marbleDragon, abilityId: One("7798")},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(7000.0)),
-      response: bigAoe(),
-    }),
+    onCast(
+      "marble-lifeless-legacy",
+      {source: marbleDragon, abilityId: One("7798")},
+      bigAoe(),
+      ~delayMs=beforeCastEnds(7000.0),
+    ),
     bindMarker({
       id: "marble-wicked-water",
       eventKind: HeadMarker,
@@ -312,22 +311,20 @@ let rules =
       updateState: marbleWickedWater_updateState,
       alert: authoredAlert("marbleWickedWater", ~options={durationMs: 20000.0, severity: Info}),
     }),
-    bindMarker({
-      id: "marble-wicked-water-reminder",
-      eventKind: HeadMarker,
-      match: {markerId: One("0017")},
-      condition: waterTarget,
-      delayMs: Fixed(20000.0),
-      alert: authoredAlert("marbleTakeIceHit"),
-    }),
-    bindEffect({
-      id: "marble-gelid-gaol",
-      eventKind: GainsEffect,
-      match: {effectId: One("10EF")},
-      condition: marbleGelidGaol_condition,
-      suppressMs: Fixed(47000.0),
-      alert: authoredAlert("marbleBreakGaols"),
-    }),
+    onHeadMarker(
+      "marble-wicked-water-reminder",
+      One("0017"),
+      callout("marbleTakeIceHit"),
+      ~condition=waterTarget,
+      ~delayMs=20000.0,
+    ),
+    onGainsEffect(
+      "marble-gelid-gaol",
+      {effectId: One("10EF")},
+      callout("marbleBreakGaols"),
+      ~condition=marbleGelidGaol_condition,
+      ~suppressMs=47000.0,
+    ),
     bindCastExtra({
       id: "marble-rain-six-seven-towers",
       eventKind: StartsUsingExtra,

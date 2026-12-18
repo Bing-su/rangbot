@@ -1,4 +1,4 @@
-type registration = EncounterCompiler.registration
+type registration = {...EncounterCompiler.registration, navigationPath: array<string>}
 type metadata = EncounterCompiler.metadata
 type factory = EncounterCompiler.factory
 type encounter = EncounterCompiler.encounter
@@ -24,7 +24,7 @@ let registerEncounter = (path, input) =>
   | Some(factory) =>
     let directory = directoryFor(path)
     let assets = ref(None)
-    let registration: ref<option<registration>> = ref(None)
+    let registration: ref<option<EncounterCompiler.registration>> = ref(None)
     let loadAssets = () =>
       switch assets.contents {
       | Some(compiled) => compiled
@@ -76,3 +76,15 @@ let registry = {
     registerEncounter(path, input)
   })
 }
+
+type contentRoute = {id: string, zoneIds: option<array<string>>}
+@val @scope("Object")
+external bindRouteEncounter: (
+  contentRoute,
+  @as("encounter") _,
+  getter<encounter>,
+) => EncounterRouter.route = "defineProperty"
+let lazyRoute = (id, zoneIds, get) => bindRouteEncounter({id, zoneIds}, getter(get))
+
+let routes = (entries: array<registration>) =>
+  entries->Array.map(entry => lazyRoute(entry.id, Some(entry.zoneIds), () => entry.encounter))

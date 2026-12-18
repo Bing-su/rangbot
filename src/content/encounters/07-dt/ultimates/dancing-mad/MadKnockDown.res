@@ -104,12 +104,11 @@ let rules = [
     condition: inP3,
     postRun: knockDownBlizzard_postRun,
   }),
-  bindAbility({
-    id: "knock-down-stack-move",
-    eventKind: ActionEffect,
-    match: {source: chaos, abilityId: One("BB03")},
-    condition: knockDownStackMove_condition,
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("knockDownKeepMoving", ~options={severity: Info, durationMs: 3200.0}),
-  }),
+  onActionEffect(
+    "knock-down-stack-move",
+    {source: chaos, abilityId: One("BB03")},
+    callout("knockDownKeepMoving", ~options={severity: Info, durationMs: 3200.0}),
+    ~condition=knockDownStackMove_condition,
+    ~suppressMs=1000.0,
+  ),
 ]

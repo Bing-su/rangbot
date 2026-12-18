@@ -181,7 +181,7 @@ let rules = [
     condition: gravenImagePlacements_condition,
     updateState: gravenImagePlacements_updateState,
   }),
-  Rules.captureTether({
+  bindPositionTetherDecision({
     id: "graven-image-personal-tether",
     eventKind: Tether,
     match: {id: One("002D")},
@@ -250,6 +250,6 @@ let rules = [
     match: {source: kefka, abilityId: One("C622")},
     delayMs: Computed(Rules.beforeCastEnds(2000.0)),
     task: {cancelOn: endKefkaPhase},
-    response: tankBuster({}),
+    response: tankBuster(),
   }),
 ]

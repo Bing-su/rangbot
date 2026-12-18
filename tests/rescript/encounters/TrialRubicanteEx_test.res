@@ -185,3 +185,25 @@ let resolveOrdeal = (run: Driver.driver, atMs, ring: Input.actor) => {
     },
   )
 )
+
+let tether = (id, target: Input.actor) =>
+  `Tether 23:40000001:Rubicante:${target.id}:${target.name}:0000:0000:${id}:0:0:0`
+
+check("rubicante-ex", "only the player tethered by Ghastly Wind gets a facing warning", () => {
+  let run = enter()
+  equal(run.log(100.0, tether("00C0", other)).alerts, [])
+  partial(run.log(200.0, tether("00C0", you)).alerts, [{"messageKey": "faceOut", "dueMs": 200.0}])
+})
+
+check("rubicante-ex", "Shattering Heat shares its cooldown across tether targets", () => {
+  let run = enter()
+  partial(
+    run.log(100.0, tether("0054", other)).alerts,
+    [{"messageKey": "tankTethers", "dueMs": 100.0}],
+  )
+  equal(run.log(15099.0, tether("0054", you)).alerts, [])
+  partial(
+    run.log(15100.0, tether("0054", you)).alerts,
+    [{"messageKey": "tankTethers", "dueMs": 15100.0}],
+  )
+})

@@ -19,7 +19,6 @@ type abilityContext = {state: state, event: ability, nowMs: float}
 type line = {...ActionExecutions.fields, target: string}
 type lineContext = {state: state, event: line, nowMs: float}
 type personalContext = {state: state, event: targetEvent, world: targetWorld}
-external executionFields: line => ActionExecutions.fields = "%identity"
 
 let byregotCast = castFrom("Byregot")
 let emissaryCast = castFrom("Rhalgr's Emissary")
@@ -122,7 +121,8 @@ let hearthAbove = ({state, event, nowMs}: abilityContext): decision<state> => {
   {state: confirmColor(state, orange, nowMs), alerts: [alert]}
 }
 
-let lineKey = event => ActionExecutions.actionExecutionKey(executionFields(event))
+let lineKey = (event: line) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
 let farFlungFire = ({state, event, nowMs}: lineContext): decision<state> =>
   switch state.stackColor->Null.toOption {
@@ -166,7 +166,7 @@ let encounter = define({
       "lightning-storm",
       {abilityId: One("70BA"), source: rhalgr},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     bindAbility({
       id: "broken-world",
@@ -254,12 +254,11 @@ let encounter = define({
     ),
     naldthalCast("hell-of-fire-front", One("72B7"), getBehind()),
     naldthalCast("hell-of-fire-back", One("72B9"), callout("goFront")),
-    bindAbility({
-      id: "magmatic-spell",
-      eventKind: StartsUsing,
-      match: {abilityId: One("712D"), source: "Soul Vessel"},
-      suppressMs: Fixed(5000.0),
-      alert: authoredAlert("stackGroups", ~options=info),
-    }),
+    onCast(
+      "magmatic-spell",
+      {abilityId: One("712D"), source: "Soul Vessel"},
+      callout("stackGroups", ~options=info),
+      ~suppressMs=5000.0,
+    ),
   ]),
 })

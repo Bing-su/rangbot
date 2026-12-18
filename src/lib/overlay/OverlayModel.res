@@ -6,9 +6,9 @@ module Text = LocalizedText
 type catalog = I18nextRuntime.instance
 type numberFormat
 type values = ContentRuntime.values
-type instruction
-type sizes
-type opacity
+type instruction = RuleTask.instruction
+type sizes = SurfacePosition.surfaces<SurfacePosition.size>
+type opacity = SurfacePosition.surfaces<SurfacePosition.opacity>
 
 type locale = {
   uiLanguage: string,
@@ -19,8 +19,8 @@ type locale = {
 }
 type options = {
   scale: float,
-  style: string,
-  timelineDensity: string,
+  style: OverlayTheme.style,
+  timelineDensity: SurfaceOptions.density,
   timelineOptions?: OverlayCountdown.options,
   surfaceSizes: sizes,
   surfaceOpacity: opacity,
@@ -29,45 +29,30 @@ type options = {
   timelineAtMs?: float,
   alertDurationMs: float,
 }
-type alert = {
-  contentId?: string,
-  messageKey: string,
-  speechKey?: string,
-  values?: values,
-  dueMs: float,
-  durationMs?: float,
-  countdownMs?: float,
-  instruction: option<instruction>,
-  icon?: CombatIcon.id,
-  severity?: string,
+let options = (
+  appearance: OverlayFrame.appearance,
+  visibility: OverlayFrame.visibility,
+  ~alertDurationMs,
+  ~timelineAtMs=?,
+): options => {
+  scale: Int.toFloat(appearance.scale),
+  style: appearance.style,
+  timelineDensity: appearance.timelineDensity,
+  timelineOptions: appearance.timelineOptions,
+  surfaceSizes: appearance.surfaceSizes,
+  surfaceOpacity: appearance.surfaceOpacity,
+  overlayTimeline: visibility.overlayTimeline,
+  overlayAlerts: visibility.overlayAlerts,
+  ?timelineAtMs,
+  alertDurationMs,
 }
+
+type alert = SessionFrame.alert
 type translation = ContentRuntime.translation
 type alerts = array<alert>
 type translationOptions = ContentRuntime.messageOptions
 type translatedAlert = {alert: alert, translation: translation}
-type renderedAlert = {
-  actionKey: option<string>,
-  issuedAtMs: float,
-  instruction: option<instruction>,
-  icon: option<CombatIcon.id>,
-  severity: option<string>,
-  text: string,
-  remainingMs: float,
-  countdownRemainingMs?: float,
-}
-type displayHeader = {title: option<string>, elapsedMs: option<float>}
-type surfaces = {
-  alerts: array<renderedAlert>,
-  timeline: array<Rows.item>,
-  language: string,
-  scale: float,
-  style: string,
-  timelineDensity: string,
-  timelineOptions: option<OverlayCountdown.options>,
-  surfaceSizes: sizes,
-  surfaceOpacity: opacity,
-  timelineVisible: bool,
-}
+type renderedAlert = OverlayFrame.alert
 type model = {
   alerts: array<translatedAlert>,
   timeline: array<TimelineLayout.entry>,
@@ -79,18 +64,9 @@ let translateContent = (catalog, key, options: translationOptions) =>
 let translateTimeline = (catalog, key, options: translationOptions) =>
   ContentRuntime.translateTimeline(catalog, key, Some(options))
 
-@get external role: NativeTimeline.session => option<string> = "role"
-@get external elapsedMs: NativeTimeline.session => float = "elapsedMs"
 @send external formatNumber: (numberFormat, float) => string = "format"
 @val @scope("Math") external ceil: float => float = "ceil"
 @val @scope("JSON") external jsonKey: 'value => string = "stringify"
-@val @scope("Object")
-external frameFrom: (
-  displayHeader,
-  OverlayTimelineStatus.timelineState,
-  surfaces,
-) => OverlayPreview.frame = "assign"
-
 let mechanicIcons = Map.fromArray([
   ("global.aoe", CombatIcon.Raidwide),
   ("global.bigAoe", CombatIcon.Raidwide),
@@ -110,7 +86,7 @@ let missingTranslation = (locale, key) =>
   Text.format(locale.translate, "live.missingTranslation", dict{"key": key})
 
 let translateAlerts = (alerts, locale) =>
-  alerts->Array.map(alert => {
+  alerts->Array.map((alert: alert) => {
     let translation = translateContent(
       locale.contentFor(alert.contentId),
       alert.messageKey,
@@ -122,13 +98,15 @@ let translateAlerts = (alerts, locale) =>
 let alertMessage = ({alert, translation}, elapsedMs, durationMs, locale): renderedAlert => {
   let message: renderedAlert = {
     // Countdown alerts keep their distinct timing even when the action has the same text.
-    actionKey: Option.isNone(alert.countdownMs)
-      ? Some(jsonKey((alert.contentId, alert.messageKey, alert.values)))
-      : None,
+    actionKey: ?(
+      Option.isNone(alert.countdownMs)
+        ? Some(jsonKey((alert.contentId, alert.messageKey, alert.values)))
+        : None
+    ),
     issuedAtMs: alert.dueMs,
     instruction: alert.instruction,
-    icon: alert.icon->Option.orElse(mechanicIcons->Map.get(alert.messageKey)),
-    severity: alert.severity,
+    icon: ?(alert.icon->Option.orElse(mechanicIcons->Map.get(alert.messageKey))),
+    severity: ?alert.severity,
     text: switch translation {
     | ContentRuntime.Translated({text}) => text
     | ContentRuntime.Missing(_) => missingTranslation(locale, alert.messageKey)
@@ -184,9 +162,6 @@ let optionLabel = (locale, id, option: Display.choiceOption) => {
   }
 }
 
-external recipientName: TimelineScopes.recipient => string = "%identity"
-external timingName: TimelineScopes.timing => string = "%identity"
-
 let eventLabel = (locale, id, name, eventId, audience: TimelineScopes.audience) => {
   let translated = timelineText(locale, id, name)
   let label = switch translated {
@@ -195,7 +170,7 @@ let eventLabel = (locale, id, name, eventId, audience: TimelineScopes.audience) 
   }
   switch audience {
   | Some(audience) if label != "" =>
-    let key = "overlay.timeline.audience." ++ recipientName(audience)
+    let key = "overlay.timeline.audience." ++ (audience :> string)
     label ++ " · " ++ Text.format(locale.translate, key, dict{"lng": locale.contentLanguage})
   | _ => label
   }
@@ -216,12 +191,12 @@ external decorate: (dict<unit>, Display.eventRow, decoration) => Rows.row = "ass
 
 let displayEvent = (row: Display.eventRow, contentId, locale, role) => {
   let addressed = row.audience->Option.mapOr(false, audience => {
-    let recipient = recipientName(audience)
+    let recipient = (audience :> string)
     recipient == "personal" || Some(recipient) == role
   })
   let countdownLabel = switch row.timing {
   | Some(timing) if !row.active && !row.relative && row.route != TimelineState.UnresolvedRoute =>
-    let key = "overlay.timeline.timer." ++ timingName(timing)
+    let key = "overlay.timeline.timer." ++ (timing :> string)
     Some(Text.format(locale.translate, key, dict{"lng": locale.contentLanguage}))
   | _ => None
   }
@@ -241,19 +216,9 @@ let displayEvent = (row: Display.eventRow, contentId, locale, role) => {
   )
 }
 
-type optionRow = {
-  id: string,
-  confirmationKey: option<string>,
-  label: string,
-  actions: array<Rows.row>,
-  omitted: int,
-}
-type choice = {kind: string, id: string, options: array<optionRow>}
 type marker = {id: string, label: string, remaining: string}
 external asDisplay: NativeTimeline.displayRow => Display.displayRow = "%identity"
 external asEvent: NativeTimeline.displayRow => Display.eventRow = "%identity"
-external asChoice: choice => Rows.item = "%identity"
-external asItem: Rows.row => Rows.item = "%identity"
 @get external owner: NativeTimeline.displayRow => string = "contentId"
 @val @scope("Object")
 external decorateMarker: (dict<unit>, NativeTimeline.displayRow, marker) => Rows.row = "assign"
@@ -266,7 +231,7 @@ let choiceRows = (
   locale,
   role,
 ) =>
-  options->Array.filterMap(option => {
+  options->Array.filterMap((option): option<Rows.optionRow> => {
     let label = optionLabel(locale, contentId, option)
     let actions =
       option.actions
@@ -277,8 +242,10 @@ let choiceRows = (
     } else {
       Some({
         id: jsonKey((rowId, option.id)),
-        confirmationKey: selectionId->Option.map(selection =>
-          OverlayTimelineStatus.timelineOptionKey(contentId, selection, option.id)
+        confirmationKey: ?(
+          selectionId->Option.map(selection =>
+            OverlayTimelineStatus.timelineOptionKey(contentId, selection, option.id)
+          )
         ),
         label,
         actions,
@@ -303,7 +270,7 @@ let loopLabel = (locale, iteration, total, preview) =>
 
 let displayItem = (item, locale, role) => {
   let contentId = owner(item)
-  let visible = (row: Rows.row) => row.label == "" ? None : Some(asItem(row))
+  let visible = (row: Rows.row) => row.label == "" ? None : Some(Rows.Entry(row))
   let marker = (id, label) =>
     visible(
       decorateMarker(
@@ -317,7 +284,7 @@ let displayItem = (item, locale, role) => {
   | Display.EventRow(_) => visible(displayEvent(asEvent(item), contentId, locale, role))
   | ChoiceRow({id, selectionId, options}) =>
     let options = choiceRows(contentId, id, selectionId, options, locale, role)
-    options->Array.length == 0 ? None : Some(asChoice({kind: "choice", id, options}))
+    options->Array.length == 0 ? None : Some(Rows.Choice({id, options}))
   | LoopRow({id, ?iteration, ?totalIterations, ?loopPreview}) =>
     marker(id, loopLabel(locale, iteration, totalIterations, loopPreview))
   | MergeRow({id, ?relative}) =>
@@ -347,8 +314,8 @@ let create = (state, alerts: alerts, locale, options): model => {
     ->Array.map(entry => diagnosticRow(entry, locale))
     ->Array.filter(row => row.label != "")
   )
-  let current = state->Option.map(NativeTimeline.projected)
-  let role = current->Option.flatMap(role)
+  let current = state->Option.map(state => state.session)
+  let role = current->Option.flatMap(session => session.role)
   let rows =
     projection->Option.mapOr([], view =>
       view.display->Array.filterMap(item => displayItem(item, locale, role))
@@ -365,27 +332,29 @@ let create = (state, alerts: alerts, locale, options): model => {
   )
   let alerts = options.overlayAlerts
     ? translated->Array.map(alert =>
-        alertMessage(alert, current->Option.mapOr(0.0, elapsedMs), options.alertDurationMs, locale)
+        alertMessage(
+          alert,
+          current->Option.mapOr(0.0, session => session.elapsedMs),
+          options.alertDurationMs,
+          locale,
+        )
       )
     : []
-  let frame = frameFrom(
-    {
-      title: header->Option.map(header => translateName(header.id, header.name)),
-      elapsedMs: header->Option.map(header => header.elapsedMs),
-    },
-    timelineState,
-    {
-      alerts,
-      timeline: options.overlayTimeline ? rows : [],
-      language: locale.uiLanguage,
-      scale: options.scale,
-      style: options.style,
-      timelineDensity: options.timelineDensity,
-      timelineOptions: options.timelineOptions,
-      surfaceSizes: options.surfaceSizes,
-      surfaceOpacity: options.surfaceOpacity,
-      timelineVisible: options.overlayTimeline,
-    },
-  )
+  let frame: OverlayFrame.t = {
+    title: ?(header->Option.map(header => translateName(header.id, header.name))),
+    elapsedMs: ?(header->Option.map(header => header.elapsedMs)),
+    timelineStatus: ?timelineState.timelineStatus,
+    timelineKey: ?timelineState.timelineKey,
+    alerts,
+    timeline: options.overlayTimeline ? rows : [],
+    language: locale.uiLanguage,
+    scale: options.scale,
+    style: options.style,
+    timelineDensity: options.timelineDensity,
+    timelineOptions: ?options.timelineOptions,
+    surfaceSizes: options.surfaceSizes,
+    surfaceOpacity: options.surfaceOpacity,
+    timelineVisible: options.overlayTimeline,
+  }
   {alerts: translated, timeline, frame}
 }

@@ -4,46 +4,12 @@ type language = HostClient.language
 type languageUpdate = HostClient.languageUpdate
 type counts = HostClient.counts
 type context = ReplayRecording.context
-type route
-type input = {kind: string, sourceId: string, sequence: float, elapsedMs: float}
+type route = EncounterRouter.route
+type input = OrderedInputCodec.source
 type diagnosticKind = DiagnosticRecord.kind
-
-type positionRequest
-type query = {id: string}
-type task = {query?: query}
-type logRecord = {lineType: string}
-type gameEvent = {@as("type") eventType: string}
-type message = {event: gameEvent}
-type worldState = WorldState.t
-type session = {
-  elapsedMs: float,
-  sequence: option<float>,
-  role: option<string>,
-  world: worldState,
-  context: context,
-  logRuleTasks: array<task>,
-  messages: array<message>,
-  record?: logRecord,
-  positionRequests: array<positionRequest>,
-  zoneId: option<string>,
-  cleared: bool,
-  alerts: array<AlertPresentation.alert>,
-  alertChanges: array<AlertPresentation.change>,
-}
-type activeContent = {session: session}
-type timelineDiagnostic = {kind: string, id: string}
-type prepared = {id: string, initialSession: session}
-type state = {
-  sourceId: string,
-  sourceSession: session,
-  session: session,
-  entries: array<prepared>,
-  sessions: array<activeContent>,
-  selectedId: option<string>,
-  clearedContentIds: array<string>,
-  timelineDiagnostics: array<timelineDiagnostic>,
-}
-type frame = {state: state, outcome: string}
+type session = SessionFrame.t
+type state = RoutedSession.state
+type frame = RoutedSession.stepResult
 
 type observations = {
   disconnected: bool,
@@ -83,8 +49,6 @@ type options = {
   cleared: unit => unit,
   frame: (frame, input) => unit,
 }
-@send external reportKind: (options, diagnosticKind) => unit = "diagnostic"
-@send external reportDetail: (options, diagnosticKind, string) => unit = "diagnostic"
 
 type methods = {
   start: options => unit => unit,
@@ -98,10 +62,9 @@ type methods = {
 }
 type t = {...methods, ...snapshot}
 
-type incoming
+type incoming = HostClient.input
 type started = {sourceId: string, logLanguage?: Nullable.t<language>}
 type inputConfigError = {detail: string}
-type chatFilter
 type timer
 type getter<'value> = {get: unit => 'value, enumerable: bool, configurable: bool}
 type getters = {
@@ -116,7 +79,6 @@ type getters = {
   observed: getter<observations>,
 }
 @val @scope("Object") external withGetters: (methods, getters) => t = "defineProperties"
-@val @scope("Object") external withLogLanguage: (dict<unit>, context, context) => context = "assign"
 @val @scope("performance") external now: unit => float = "now"
 @val @scope("globalThis") external setInterval: (unit => unit, int) => timer = "setInterval"
 @val @scope("globalThis") external clearInterval: timer => unit = "clearInterval"
@@ -127,28 +89,8 @@ external asConfigError: incoming => inputConfigError = "%identity"
 external asInput: incoming => input = "%identity"
 @module("virtual:rangbot-build") external buildRevision: string = "buildRevision"
 @module("es-toolkit") external sameContext: (context, context) => bool = "isEqual"
-@module("../../engine/EncounterRouter.res.js") @scope("router")
-external prepare: array<route> => array<prepared> = "prepare"
-@module("../../engine/EncounterRouter.res.js") @scope("router")
-external createPrepared: (array<prepared>, string, context) => state = "createPrepared"
-@module("../../engine/EncounterRouter.res.js") @scope("router")
-external setContext: (state, context) => state = "setContext"
-@module("../../engine/EncounterRouter.res.js") @scope("router")
-external step: (state, input) => frame = "step"
-@module("../../engine/chat/ChatRules.res.js") @scope("chatRules")
-external chatRules: array<session> => array<chatFilter> = "fromSessions"
+let router = EncounterRouter.router
 external rawInput: input => unknown = "%identity"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external requestStart: array<chatFilter> => bool = "requestStart"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external requestPositions: (string, string, positionRequest) => unit = "requestPositions"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external cancelPositionQuery: (string, string) => unit = "cancelPositionQuery"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external listen: (counts => unit) => unit => unit = "listen"
-@module("../../host/HostClient.res.js") @scope("hostClient")
-external listenInput: (incoming => unit, unit => unit, unit => bool) => unit => unit = "listenInput"
-
 let pendingQueries = (current: state) =>
   current.sessions->Array.flatMap(({session}) =>
     session.logRuleTasks->Array.filterMap(task => task.query->Option.map(query => query.id))
@@ -163,7 +105,7 @@ let cancelPositionQueries = (previous: option<state>, current: option<state>) =>
     ->pendingQueries
     ->Array.forEach(id => {
       if !(pending->Set.has(id)) {
-        cancelPositionQuery(previous.sourceId, id)
+        HostClient.hostClient.cancelPositionQuery(previous.sourceId, id)->ignore
       }
     })
   })
@@ -171,16 +113,22 @@ let cancelPositionQueries = (previous: option<state>, current: option<state>) =>
 let requestPositionUpdates = (previous: state, next: state) => {
   cancelPositionQueries(Some(previous), Some(next))
   next.session.zoneId->Option.forEach(zoneId =>
-    next.session.positionRequests->Array.forEach(requestPositions(next.sourceId, zoneId, _))
+    next.session.positionRequests->Array.forEach(request =>
+      HostClient.hostClient.requestPositions(
+        next.sourceId,
+        zoneId,
+        (request :> HostClient.positionRequest),
+      )
+    )
   )
 }
 
-let gameLog = (record: logRecord) =>
+let gameLog = (record: SessionInput.logRecord) =>
   switch record.lineType {
   | "32" | "249" | "250" | "251" | "252" | "253" | "254" | "256" => false
   | _ => true
   }
-let gameEvent = (message: message) =>
+let gameEvent = (message: SessionInput.message) =>
   switch message.event.eventType {
   | "LogLine" | "GameVersion" | "BroadcastMessage" | "ImportedLogLines" | "CombatData" => false
   | _ => true
@@ -318,14 +266,17 @@ let createLiveConnection = (): t => {
 
   let updateContext = context =>
     state.contents->Option.forEach(current => {
-      let next = setContext(current, context)
+      let next = router.setContext(current, context)
       if !sameContext(current.sourceSession.context, next.sourceSession.context) {
         closeRecording()
       }
       state := Some(next)
     })
 
+  let activeStop = ref(None)
   let start = (options: options) => {
+    activeStop.contents->Option.forEach(stop => stop())
+    let stopped = ref(false)
     let lastInputAt = ref(0.0)
     let reconnectPending = ref(false)
     let lastReconnectAttempt = ref(None)
@@ -347,9 +298,9 @@ let createLiveConnection = (): t => {
     }
     let reportInputFailure = () =>
       switch preparationError.contents {
-      | None => reportKind(options, DiagnosticRecord.InputError)
+      | None => options.diagnostic(DiagnosticRecord.InputError, None)
       | Some(error) =>
-        reportDetail(options, DiagnosticRecord.InputPreparationError, error)
+        options.diagnostic(DiagnosticRecord.InputPreparationError, Some(error))
         preparationError := None
       }
     let fail = () => {
@@ -365,12 +316,14 @@ let createLiveConnection = (): t => {
         let entries = switch prepared.contents {
         | Some(existing) => existing
         | None =>
-          let entries = prepare(options.encounters())
+          let entries = router.prepare(options.encounters())
           prepared := Some(entries)
           entries
         }
-        createPrepared(entries, "validation", options.context())->ignore
-        requestStart(entries->Array.map(entry => entry.initialSession)->chatRules)
+        router.createPrepared(entries, "validation", Some(options.context()))->ignore
+        HostClient.hostClient.requestStart(
+          entries->Array.map(entry => entry.initialSession)->ChatRules.fromSessions,
+        )
       } catch {
       | JsExn(error) =>
         preparationError := Some(error->JsExn.message->Option.getOr(exceptionText(error)))
@@ -383,7 +336,7 @@ let createLiveConnection = (): t => {
     let connect = (sourceId, logLanguage) => {
       detectedLogLanguage := logLanguage
       connectingSince := None
-      reportKind(options, DiagnosticRecord.Connected)
+      options.diagnostic(DiagnosticRecord.Connected, None)
       reconnectPending := false
       lastReconnectAttempt := None
       observed := {
@@ -399,7 +352,7 @@ let createLiveConnection = (): t => {
       let current = try {
         switch prepared.contents {
         | None => JsError.throwWithMessage("Input started before content preparation")
-        | Some(entries) => Some(createPrepared(entries, sourceId, options.context()))
+        | Some(entries) => Some(router.createPrepared(entries, sourceId, Some(options.context())))
         }
       } catch {
       | _ => None
@@ -407,6 +360,7 @@ let createLiveConnection = (): t => {
       switch current {
       | None => fail()
       | Some(current) =>
+        cancelPositionQueries(state.contents, None)
         state := Some(current)
         failed := false
         beginRecording(current, options.contentLanguage)
@@ -416,7 +370,7 @@ let createLiveConnection = (): t => {
     let observeInput = (next: frame, event: input) => {
       lastInputAt := now()
       let previous = observed.contents
-      if next.outcome == "discontinuity" || event.kind == "sourceLost" {
+      if next.outcome == Discontinuity || event.kind == "sourceLost" {
         let sourceLost =
           event.kind == "sourceLost" &&
           next.state.session.cleared &&
@@ -442,7 +396,7 @@ let createLiveConnection = (): t => {
         let hasGameEvent =
           event.kind == "overlayEvent" &&
             session.messages->Array.get(0)->Option.map(gameEvent)->Option.getOr(false)
-        if next.outcome == "processed" && (hasGameLog || hasGameEvent) {
+        if next.outcome == Processed && (hasGameLog || hasGameEvent) {
           observed := {
               ...observed.contents,
               inputSequence: Some(event.sequence),
@@ -452,7 +406,7 @@ let createLiveConnection = (): t => {
       }
     }
     let applyRecord = (current: state, event: input) => {
-      let next = step(current, event)
+      let next = router.step(current, rawInput(event))
       switch recorder.contents {
       | Some(item) if item.status == ReplayRecording.Recording =>
         if Some(options.contentLanguage()) != recordedLanguage.contents {
@@ -466,13 +420,13 @@ let createLiveConnection = (): t => {
         refreshRecording()
       | _ => ()
       }
-      options.frame(next, event)
       state := Some(next.state)
-      requestPositionUpdates(current, next.state)
       observeInput(next, event)
       if event.kind == "sourceLost" {
         detectedLogLanguage := None
       }
+      requestPositionUpdates(current, next.state)
+      options.frame(next, event)
     }
     let rejectInput = () => {
       revision := revision.contents +. 1.0
@@ -524,13 +478,7 @@ let createLiveConnection = (): t => {
 
           // Automatic observations are recorded at the next input. User edits still end recording.
           if logLanguage != currentContext.logLanguage {
-            state :=
-              Some(
-                setContext(
-                  current,
-                  withLogLanguage(Dict.make(), currentContext, {logLanguage: logLanguage}),
-                ),
-              )
+            state := Some(router.setContext(current, {...currentContext, logLanguage}))
           }
         }
       | _ => ()
@@ -549,7 +497,7 @@ let createLiveConnection = (): t => {
       ) {
         lastReconnectAttempt := Some(now)
         connectingSince := Some(now)
-        reportKind(options, DiagnosticRecord.Reconnecting)
+        options.diagnostic(DiagnosticRecord.Reconnecting, None)
         if !request() {
           connectingSince := None
           reportInputFailure()
@@ -560,31 +508,49 @@ let createLiveConnection = (): t => {
       let last = state.contents->Option.map(_ => lastInputAt.contents)
       if Policy.timedOut(last, connectingSince.contents, now()) {
         connectingSince := None
-        reportKind(options, DiagnosticRecord.Timeout)
+        options.diagnostic(DiagnosticRecord.Timeout, None)
         reconnectPending := true
         lastReconnectAttempt := None
         clear()
       }
     }
-    let stopHost = listen(value => transaction(() => heartbeat(value)))
-    let stopInput = listenInput(
+    let stopHost = HostClient.hostClient.listen(value => transaction(() => heartbeat(value)))
+    let stopInput = HostClient.hostClient.listenInput(
       event => transaction(() => receive(event)),
       () =>
         transaction(() => {
           connectingSince := Some(now())
-          reportKind(options, DiagnosticRecord.Connecting)
+          options.diagnostic(DiagnosticRecord.Connecting, None)
         }),
       request,
     )
     let watchdog = setInterval(() => transaction(checkTimeout), 250)
-    () =>
-      transaction(() => {
-        closeRecording()
-        cancelPositionQueries(state.contents, None)
-        stopHost()
-        stopInput()
-        clearInterval(watchdog)
-      })
+    let stop = () => {
+      if !stopped.contents {
+        transaction(() => {
+          stopped := true
+          activeStop := None
+          stopHost()
+          stopInput()
+          clearInterval(watchdog)
+          closeRecording()
+          let previous = state.contents
+          cancelPositionQueries(previous, None)
+          state := None
+          observed := initialObservations
+          counts := None
+          detectedLogLanguage := None
+          connectingSince := None
+          failed := false
+          revision := revision.contents +. 1.0
+          if previous->Option.isSome {
+            options.cleared()
+          }
+        })
+      }
+    }
+    activeStop := Some(stop)
+    stop
   }
 
   withGetters(

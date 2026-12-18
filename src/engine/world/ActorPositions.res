@@ -7,8 +7,9 @@ type invalidationReason =
   | @as("CombatantMemory") ReplacedFromMemory
   | @as("AddedCombatant") ReplacedActor
   | @as("encounter") BeforeEncounter
-type invalidation = {kind: string, elapsedMs: float, sequence: float, reason: invalidationReason}
-type entry
+type entry =
+  | Observed(sample)
+  | Withdrawn({elapsedMs: float, sequence: float, reason: invalidationReason})
 type t = Map.t<string, entry>
 type freshness = {elapsedMs: float, maxAgeMs: float, minimumSequence?: float}
 @tag("kind")
@@ -28,12 +29,6 @@ type result =
 @get external y: event => wireNumber = "y"
 @get external z: event => wireNumber = "z"
 @get external heading: event => wireNumber = "heading"
-@get external sequence: entry => float = "sequence"
-@get external entryKind: entry => option<string> = "kind"
-external sampleEntry: sample => entry = "%identity"
-external invalidatedEntry: invalidation => entry = "%identity"
-external sampled: entry => sample = "%identity"
-external invalidationResult: entry => result = "%identity"
 @val @scope("Number") external isSafeInteger: float => bool = "isSafeInteger"
 @module("immer") external freezeMap: t => t = "freeze"
 @val @scope("Object")
@@ -92,16 +87,11 @@ let positionEvent = (event: WorldLog.event) =>
 let invalidate = (positions, actorId, receipt: receipt, reason) => {
   let key = HexFields.contentHex(actorId, 8)
   switch positions->Map.get(key) {
-  | Some(entry) if entryKind(entry)->Option.isNone =>
-    // Preserve the first invalidation until the actor is observed again or the territory changes.
-    let entry = freeze({
-      kind: "invalidated",
-      reason,
-      elapsedMs: receipt.elapsedMs,
-      sequence: receipt.sequence,
-    })
-    withEntry(positions, key, invalidatedEntry(entry))
-  | _ => positions
+  | Some(Observed(_)) =>
+    let entry = Withdrawn({reason, elapsedMs: receipt.elapsedMs, sequence: receipt.sequence})
+    withEntry(positions, key, freeze(entry))
+  // Preserve the first invalidation until the actor is observed again or the territory changes.
+  | Some(Withdrawn(_)) | None => positions
   }
 }
 
@@ -109,7 +99,7 @@ let observe = (positions, event, receipt: receipt) =>
   switch positionEvent(event) {
   | Some(event) =>
     let observation = freeze({elapsedMs: receipt.elapsedMs, event, sequence: receipt.sequence})
-    withEntry(positions, HexFields.contentHex(event.id, 8), sampleEntry(observation))
+    withEntry(positions, HexFields.contentHex(event.id, 8), freeze(Observed(observation)))
   | None =>
     switch replacedActor(event) {
     | Some(id) =>
@@ -134,11 +124,11 @@ let lookup = (positions, actorId, freshness: freshness) => {
   let key = HexFields.contentHex(actorId, 8)
   switch positions->Map.get(key) {
   | None => freeze(Unobserved({}))
-  | Some(entry) if sequence(entry) < minimumSequence =>
+  | Some(Observed({sequence})) | Some(Withdrawn({sequence})) if sequence < minimumSequence =>
     freeze(Invalidated({reason: BeforeEncounter}))
-  | Some(entry) if entryKind(entry)->Option.isSome => invalidationResult(entry)
-  | Some(entry) =>
-    let observation = sampled(entry)
+  | Some(Withdrawn({reason, elapsedMs, sequence})) =>
+    freeze(Invalidated({reason, elapsedMs, sequence}))
+  | Some(Observed(observation)) =>
     let ageMs = elapsedMs -. observation.elapsedMs
     freeze(ageMs > maxAgeMs ? Stale({ageMs, observation}) : Available({ageMs, observation}))
   }

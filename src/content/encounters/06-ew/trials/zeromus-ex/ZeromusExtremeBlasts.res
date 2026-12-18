@@ -13,7 +13,7 @@ type context = {
   query: option<Evidence.outcome>,
 }
 
-external samplePoint: Evidence.sample => Compass.point = "%identity"
+let samplePoint = (value: Evidence.sample) => (value :> Compass.point)
 
 let center: Compass.point = {x: 100.0, y: 100.0}
 let recent: Evidence.options = {maxAgeMs: 1500.0}

@@ -4,8 +4,8 @@ type temperature = Fire | Ice
 type state = {temperature: Null.t<OrthosFloor.effectReference>}
 type context<'event> = OrthosFloor.context<state, 'event>
 
-@module("#src/content/Responses.res.js")
-external isTemperatureTarget: context<OrthosFloor.effectReference> => bool = "isYou"
+let isTemperatureTarget = ({event, world}: context<OrthosFloor.effectReference>) =>
+  world.player.matches(Some(event.targetId))
 
 let excalibur = "Excalibur"
 let cast = castFrom(excalibur)
@@ -86,7 +86,7 @@ let encounter = OrthosFloor.restarting(
     onCast(
       "pounce-errant",
       {abilityId: One("8078"), source: "Orthos Zaghnal"},
-      awayFrom(authoredAlert("global.spread")),
+      awayFrom("global.spread"),
     ),
     onCast(
       "allagan-fear",

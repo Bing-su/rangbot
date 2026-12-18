@@ -122,20 +122,13 @@ let deathSharedNonDoom_postRun = ({state, world} as context: context): Rules.dec
   }
 
 let rules = [
-  bindTether({
-    id: "eye-blue",
-    eventKind: Tether,
-    match: {id: One("0033")},
-    condition: eyeBlue_condition,
-    alert: authoredAlert("blueEye.text"),
-  }),
-  bindTether({
-    id: "eye-red",
-    eventKind: Tether,
-    match: {id: One("0034")},
-    condition: eyeRed_condition,
-    alert: authoredAlert("redEye.text", ~options={severity: Info}),
-  }),
+  onTether("eye-blue", One("0033"), callout("blueEye.text"), ~condition=eyeBlue_condition),
+  onTether(
+    "eye-red",
+    One("0034"),
+    callout("redEye.text", ~options={severity: Info}),
+    ~condition=eyeRed_condition,
+  ),
   bindAbilitySources({
     id: "eyes-dive",
     eventKind: StartsUsing,
@@ -157,13 +150,12 @@ let rules = [
     suppressMs: Fixed(1000.0),
     alert: authoredAlert("global.bigAoe"),
   }),
-  bindAbility({
-    id: "eyes-right-reminder",
-    eventKind: StartsUsing,
-    match: {abilityId: One("68BD"), source: "Left Eye"},
-    delayMs: Computed(Rules.castTime),
-    alert: authoredAlert("rightEye.text", ~options={severity: Info}),
-  }),
+  onCast(
+    "eyes-right-reminder",
+    {abilityId: One("68BD"), source: "Left Eye"},
+    callout("rightEye.text", ~options={severity: Info}),
+    ~delayMs=Computed(Rules.castTime),
+  ),
   bindAbility({
     id: "spear-tank-lb",
     eventKind: StartsUsing,
@@ -173,20 +165,13 @@ let rules = [
     guard: spearTankLb_guard,
     alert: authoredAlert("limitBreak.text", ~options={severity: Alarm}),
   }),
-  bindAbility({
-    id: "wrath-twisting-dive",
-    eventKind: ActionEffect,
-    match: {abilityId: One("6B8B"), source: "Vedrfolnir"},
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("twistingDive.text"),
-  }),
-  bindTether({
-    id: "wrath-spiral-pierce",
-    eventKind: Tether,
-    match: {id: One("0005")},
-    condition: isYou,
-    alert: authoredAlert("pierce.text"),
-  }),
+  onActionEffect(
+    "wrath-twisting-dive",
+    {abilityId: One("6B8B"), source: "Vedrfolnir"},
+    callout("twistingDive.text"),
+    ~suppressMs=1000.0,
+  ),
+  onTether("wrath-spiral-pierce", One("0005"), callout("pierce.text"), ~condition=isYou),
   bindMarkerObserver({
     id: "wrath-leap-and-cauterize",
     eventKind: HeadMarker,
@@ -199,15 +184,14 @@ let rules = [
     match: thunder,
     updateState: wrathThunderCollect_updateState,
   }),
-  bindAbility({
-    id: "wrath-thunder-you",
-    eventKind: ActionEffect,
-    match: thunder,
-    condition: isYou,
-    delayMs: Fixed(2500.0),
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("thunder.text"),
-  }),
+  onActionEffect(
+    "wrath-thunder-you",
+    thunder,
+    callout("thunder.text"),
+    ~condition=isYou,
+    ~delayMs=2500.0,
+    ~suppressMs=1000.0,
+  ),
   bindAbility({
     id: "wrath-thunder-targets",
     eventKind: ActionEffect,

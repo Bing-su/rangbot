@@ -1,37 +1,22 @@
-type frame
+type frame = OverlayFrame.t
 
 type canvas
 
 external asCanvas: Dom.element => canvas = "%identity"
 
-type surface = | @as("timeline") Timeline | @as("alerts") Alerts
+type surface = SurfacePosition.surface = | @as("timeline") Timeline | @as("alerts") Alerts
 
-type appearance
+type appearance = OverlayFrame.appearance
 
-type playback = {sampledAtMs: float, positionMs: float, playing: bool}
-type sampledFrame = {timelineKey: option<string>, playback: playback}
+type playback = OverlayFrame.playback
+let withPlayback = (frame: frame, prefix, playback) => {
+  ...frame,
+  timelineKey: ?(frame.timelineKey->Option.map(key => prefix ++ key)),
+  playback,
+}
 
-@get external timelineKey: frame => option<string> = "timelineKey"
-@val @scope("Object")
-external copyFrame: (dict<unit>, frame, sampledFrame) => frame = "assign"
-
-let withPlayback = (frame, prefix, playback) =>
-  copyFrame(
-    Dict.make(),
-    frame,
-    {
-      timelineKey: frame->timelineKey->Option.map(key => prefix ++ key),
-      playback,
-    },
-  )
-
-type geometry = {width: float}
-type geometryBySurface = {timeline: geometry, alerts: geometry}
-
-@get external surfaceSizes: frame => geometryBySurface = "surfaceSizes"
-
-let width = (frame, surface) => {
-  let sizes = surfaceSizes(frame)
+let width = (frame: frame, surface) => {
+  let sizes = frame.surfaceSizes
   switch surface {
   | Timeline => sizes.timeline.width
   | Alerts => sizes.alerts.width

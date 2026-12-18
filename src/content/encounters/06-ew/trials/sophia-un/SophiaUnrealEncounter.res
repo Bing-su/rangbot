@@ -5,7 +5,7 @@ let cast = castFrom(sophia)
 let info = {severity: Info}
 
 let cue = (id, events, beforeMs, alert) =>
-  bindTimelineCue({id, on: {kind: TimelineCue, eventId: Many(events), beforeMs}, alert})
+  bindTimelineCue({id, eventId: Many(events), beforeMs, alert})
 
 let infusion = context => {
   let target = classifyTarget(context)

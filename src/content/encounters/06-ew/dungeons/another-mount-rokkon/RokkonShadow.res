@@ -366,14 +366,13 @@ let rules = (idFor: CriterionActions.idFor) => [
     suppressMs: Fixed(5000.0),
     postRun: secondShadowMark_postRun,
   }),
-  bindAbility({
-    id: "shadow-back-tether",
-    eventKind: ActionEffect,
-    match: {abilityId: One("85C9"), source: shadowName},
-    condition: shadowBackTether_condition,
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("relative.back", ~options={durationMs: 2000.0}),
-  }),
+  onActionEffect(
+    "shadow-back-tether",
+    {abilityId: One("85C9"), source: shadowName},
+    callout("relative.back", ~options={durationMs: 2000.0}),
+    ~condition=shadowBackTether_condition,
+    ~suppressMs=1000.0,
+  ),
   bindAbility({
     id: "shadow-followup",
     eventKind: ActionEffect,

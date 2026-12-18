@@ -7,14 +7,6 @@ type mapEvent = {location: string, flags: string}
 type tileContext = {state: state, event: mapEvent}
 type poseEvent = {...Data.pose, id: string}
 type poseContext = {state: state, event: poseEvent}
-type setPosition = ActorSetPos
-type positionRule = {
-  id: string,
-  eventKind: setPosition,
-  condition: poseContext => bool,
-  postRun: poseContext => decision<state>,
-}
-external bindSetPosition: positionRule => trigger = "%identity"
 
 let tileUpdates: mapMatch = {
   location: Many([

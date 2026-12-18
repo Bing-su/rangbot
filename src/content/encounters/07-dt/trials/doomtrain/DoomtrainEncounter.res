@@ -47,13 +47,7 @@ let encounter = define({
   triggers: [
     cast("lightning-express", "B232", "avoidLasers"),
     cast("windpipe", "B239", "drawIn"),
-    bindMarker({
-      id: "tank-cleave",
-      eventKind: HeadMarker,
-      match: {markerId: One("0157")},
-      condition: isTarget,
-      response: tankCleave(),
-    }),
+    onHeadMarker("tank-cleave", One("0157"), tankCleave(), ~condition=isTarget),
     bindAbility({
       id: "turret-side",
       eventKind: StartsUsing,
@@ -88,20 +82,8 @@ let encounter = define({
     ),
     cast("headlight", "B244", "down"),
     cast("thunderous-breath", "B242", "up"),
-    bindAbility({
-      id: "shockwave",
-      eventKind: ActionEffect,
-      match: {abilityId: One("B24E")},
-      delayMs: Fixed(2700.0),
-      response: aoe(),
-    }),
-    bindAbility({
-      id: "unlimited-express",
-      eventKind: StartsUsing,
-      match: {abilityId: One("B237")},
-      delayMs: Fixed(2700.0),
-      response: aoe(),
-    }),
+    onActionEffect("shockwave", {abilityId: One("B24E")}, aoe(), ~delayMs=2700.0),
+    onCast("unlimited-express", {abilityId: One("B237")}, aoe(), ~delayMs=Fixed(2700.0)),
     onCast(
       "battering-arms",
       {abilityId: One("B9A9")},

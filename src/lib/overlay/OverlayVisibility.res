@@ -1,28 +1,12 @@
-type alert
+type alert = OverlayFrame.alert
 
-type instruction = DiagnosticPreview.instruction
-type timelineEntry
-type severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
+type instruction = Instruction.scene
+type severity = RuleTask.severity = | @as("info") Info | @as("alert") Alert | @as("alarm") Alarm
 
-@get external alerts: OverlayPreview.frame => array<alert> = "alerts"
-@get external timeOffset: OverlayPreview.frame => option<float> = "timeOffsetMs"
-@get external remaining: alert => option<float> = "remainingMs"
-@get external actionKey: alert => option<string> = "actionKey"
-@get external issuedAt: alert => option<float> = "issuedAtMs"
-@get external severity: alert => option<severity> = "severity"
-@get external instruction: alert => option<instruction> = "instruction"
-@get external icon: alert => option<CombatIcon.id> = "icon"
-@get external text: alert => string = "text"
-@get external timelineVisible: OverlayPreview.frame => option<bool> = "timelineVisible"
-@get external timeline: OverlayPreview.frame => array<timelineEntry> = "timeline"
-@get external title: OverlayPreview.frame => option<string> = "title"
+let timelineEmpty = (frame: OverlayFrame.t) =>
+  frame.timelineVisible == Some(false) ||
+    (frame.timeline->Array.length == 0 && Option.isNone(frame.title))
 
-let timelineEmpty = frame =>
-  timelineVisible(frame) == Some(false) ||
-    (timeline(frame)->Array.length == 0 && Option.isNone(title(frame)))
-
-type illustration = {instruction: instruction, icon: option<CombatIcon.id>}
-@val @scope("Object") external illustrate: (dict<unit>, alert, illustration) => alert = "assign"
 @val @scope("JSON") external describe: instruction => string = "stringify"
 
 let severityRank = severity => {
@@ -34,30 +18,27 @@ let severityRank = severity => {
   }
 }
 
-let rank = alert => alert->severity->Option.getOr(Info)->severityRank
+let rank = (alert: alert) => alert.severity->Option.getOr(Info)->severityRank
 
-let sameVisibleAction = (previous, next) =>
-  switch (actionKey(previous), issuedAt(previous)) {
-  | (Some(key), Some(atMs)) if Some(key) == actionKey(next) && Some(atMs) == issuedAt(next) =>
+let sameVisibleAction = (previous: alert, next: alert) =>
+  switch (previous.actionKey, previous.issuedAtMs) {
+  | (Some(key), Some(atMs)) if Some(key) == next.actionKey && Some(atMs) == next.issuedAtMs =>
     // A diagram can illustrate text-only guidance for the same action at the same instant.
-    switch (instruction(previous), instruction(next)) {
+    switch (previous.instruction, next.instruction) {
     | (Some(left), Some(right)) => describe(left) == describe(right)
     | _ => true
     }
   | _ => false
   }
 
-let visibleAlerts = frame => {
-  let offset = frame->timeOffset->Option.getOr(0.0)
-  let active =
-    frame
-    ->alerts
-    ->Array.filter(alert =>
-      switch remaining(alert) {
-      | Some(ms) => ms > offset
-      | None => true
-      }
-    )
+let visibleAlerts = (frame: OverlayFrame.t) => {
+  let offset = frame.timeOffsetMs->Option.getOr(0.0)
+  let active = frame.alerts->Array.filter(alert =>
+    switch alert.remainingMs {
+    | Some(ms) => ms > offset
+    | None => true
+    }
+  )
   active->Array.sort((left, right) => Int.compare(rank(left), rank(right)))
   let result = []
   active->Array.forEach(alert => {
@@ -65,15 +46,15 @@ let visibleAlerts = frame => {
     switch result->Array.get(duplicate) {
     | None => result->Array.push(alert)
     | Some(previous) =>
-      switch (instruction(previous), instruction(alert)) {
+      switch (previous.instruction, alert.instruction) {
       | (None, Some(instruction)) =>
-        let chosenIcon = switch icon(previous) {
+        let chosenIcon = switch previous.icon {
         | Some(_) as icon => icon
-        | None => icon(alert)
+        | None => alert.icon
         }
         result->Array.set(
           duplicate,
-          illustrate(Dict.make(), previous, {instruction, icon: chosenIcon}),
+          {...previous, instruction: Some(instruction), icon: ?chosenIcon},
         )
       | _ => ()
       }

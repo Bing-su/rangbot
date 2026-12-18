@@ -3,8 +3,6 @@ module Clock = OverlayClock
 
 type frame = OverlayPreview.frame
 type canvas = OverlayPreview.canvas
-type renderClock = {renderAtMs: float, timeOffsetMs: float}
-type timingOptions = {fps?: float}
 type preview = {
   mutable latest: option<frame>,
   mutable closed: bool,
@@ -13,8 +11,6 @@ type preview = {
   mutable animation: int,
   mutable deadline: option<float>,
 }
-@get external options: frame => option<timingOptions> = "timelineOptions"
-@val @scope("Object") external withClock: (dict<unit>, frame, renderClock) => frame = "assign"
 @val external requestFrame: (float => unit) => int = "requestAnimationFrame"
 @val external cancelFrame: int => unit = "cancelAnimationFrame"
 let dimensions = canvas => {
@@ -43,7 +39,8 @@ let clear = target =>
     Canvas.clear(context, 0.0, 0.0, width, height)
   })
 
-let playing = frame => Clock.playback(frame)->Option.mapOr(false, playback => playback.playing)
+let playing = frame =>
+  frame.OverlayFrame.playback->Option.mapOr(false, playback => playback.playing)
 
 let stillCurrent = (preview, frame) =>
   !preview.closed && preview.latest->Option.mapOr(false, latest => latest === frame)
@@ -51,11 +48,7 @@ let stillCurrent = (preview, frame) =>
 let paint = async (preview, selected, target, scratch, onFailure, frame, now) => {
   let current = () => stillCurrent(preview, frame)
   try {
-    let renderFrame = withClock(
-      Dict.make(),
-      frame,
-      {renderAtMs: now, timeOffsetMs: Clock.playbackOffset(frame, now)},
-    )
+    let renderFrame = {...frame, renderAtMs: now, timeOffsetMs: Clock.playbackOffset(frame, now)}
     let assetFailed = await OverlayRenderRequest.draw(
       scratch,
       renderFrame,
@@ -77,7 +70,7 @@ let paint = async (preview, selected, target, scratch, onFailure, frame, now) =>
 
 let readyToPaint = (preview, frame, now) =>
   if playing(frame) {
-    let fps = frame->options->Option.flatMap(options => options.fps)->Option.getOr(60.0)
+    let fps = OverlayFrame.fps(frame)
     switch Clock.previewDeadline(now, fps, preview.deadline) {
     | None => false
     | Some(next) =>

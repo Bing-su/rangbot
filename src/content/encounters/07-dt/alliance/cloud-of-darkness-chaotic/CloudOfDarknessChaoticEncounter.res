@@ -88,25 +88,23 @@ let deadlyEmbrace = bindEffectPosition({
 })
 
 let rules = [
-  bindEffect({
-    id: "cleanse-doom",
-    eventKind: GainsEffect,
-    match: {effectId: One("D24")},
-    condition: (context: partyEffect) =>
+  onGainsEffect(
+    "cleanse-doom",
+    {effectId: One("D24")},
+    callout("cleanseDoom"),
+    ~condition=(context: partyEffect) =>
       context.world.player.hasCapability("cleanse") && isLocalParty(context),
-    suppressMs: Fixed(1000.0),
-    alert: authoredAlert("cleanseDoom"),
-  }),
-  bindEffect({
-    id: "lightning-resistance-swap",
-    eventKind: GainsEffect,
-    match: {effectId: One("1122")},
-    condition: (context: partyEffect) =>
+    ~suppressMs=1000.0,
+  ),
+  onGainsEffect(
+    "lightning-resistance-swap",
+    {effectId: One("1122")},
+    callout("tankSwap"),
+    ~condition=(context: partyEffect) =>
       context.world.player.isRole("tank") &&
       parseInt(context.event.count, 16) >= 5.0 &&
       isLocalParty(context),
-    alert: authoredAlert("tankSwap"),
-  }),
+  ),
   bindAbility({
     id: "blade-followup",
     eventKind: StartsUsing,
@@ -136,13 +134,7 @@ let rules = [
   deadlyEmbrace,
   cast("rapid-sequence-particle-beam", One("9E40"), callout("allianceWildCharge", ~options=info)),
   cast("unholy-darkness", One("A12D"), callout("global.healerGroups", ~options=info)),
-  bindMarker({
-    id: "flare-marker",
-    eventKind: HeadMarker,
-    match: {markerId: One("015A")},
-    condition: isTarget,
-    alert: authoredAlert("flareOnYou"),
-  }),
+  onHeadMarker("flare-marker", One("015A"), callout("flareOnYou"), ~condition=isTarget),
   cast("break-iv", One("9E4F"), callout("lookAway", ~options=info)),
   cast("death-iv", One("9E43"), callout("farThenIn", ~options=info)),
   cast("aero-iv", One("9E4C"), knockback()),

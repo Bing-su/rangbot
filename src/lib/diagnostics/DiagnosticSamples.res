@@ -1,7 +1,6 @@
 open DiagnosticEvidence
 
 type dimension = SurfacePosition.size
-type sizes = SurfacePosition.surfaces<dimension>
 type input = {
   elapsedMs: float,
   kind: string,
@@ -17,7 +16,6 @@ type input = {
 @get external kind: SettingsStore.loadResult => string = "kind"
 @get external rawSettings: SettingsStore.loadResult => string = "raw"
 @get external value: SettingsStore.loadResult => SettingsStore.saved = "value"
-@get external surfaceSizes: OverlayPreview.frame => sizes = "surfaceSizes"
 
 let size = (dimensions: dimension): values =>
   dict{
@@ -112,7 +110,7 @@ let roundTrip = () => {
   let stored = ref(Nullable.null)
   let save = SettingsStore.save(() => {
     {setItem: (_key, value) => stored := Nullable.make(value)}
-  }, {...baseline, contentLanguage: "ko", logLanguage: "followPlugin", uiLanguage: "en"})
+  }, {...baseline, contentLanguage: "ko", logLanguage: FollowPlugin, uiLanguage: "en"})
   let restored = SettingsStore.load(() => {{getItem: _ => stored.contents}})
   let denied = SettingsStore.save(() => JsError.throwWithMessage("Storage unavailable"), baseline)
   let legacyRaw = "version = 1\nuiLanguage = \"ko\""
@@ -122,7 +120,7 @@ let roundTrip = () => {
         let restored = value(restored)
         restored.uiLanguage == "en" &&
         restored.contentLanguage == "ko" &&
-        restored.logLanguage == "followPlugin"
+        restored.logLanguage == FollowPlugin
       }
   dict{
     "denied": flag(denied),
@@ -152,7 +150,7 @@ let canvas: OverlayPreview.frame => promise<DiagnosticEvidence.result> = async f
     let result = sample(
       "overlay.canvas",
       "overlay.preview",
-      size(surfaceSizes(frame).timeline),
+      size(frame.surfaceSizes.timeline),
       () =>
         dict{
           "height": number(OverlayCanvas.height(rendered)),

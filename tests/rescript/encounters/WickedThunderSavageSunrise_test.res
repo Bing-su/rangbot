@@ -1,6 +1,6 @@
 module F = LightHeavyweightFixture
 module Raid = WickedThunderSavageFixture
-module Sunrise = WickedThunderSavageSunrise
+module Sunrise = R4sSunrise
 open F
 
 let verify = (title, run) => check(Raid.raid, title, run)

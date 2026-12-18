@@ -37,16 +37,16 @@ let initialTablet = () => {
   towers: Null.null,
   npcs: dict{},
 }
-external platformKey: platform => string = "%identity"
-external statueKey: statueCorner => string = "%identity"
-external cometeorKey: cometeor => string = "%identity"
+let platformKey = (value: platform) => (value :> string)
+let statueKey = (value: statueCorner) => (value :> string)
+let cometeorKey = (value: cometeor) => (value :> string)
 
 type clock = | @as("clockwise") Clockwise | @as("counterclockwise") Counterclockwise
 type axis = | @as("northSouth") NorthSouth | @as("eastWest") EastWest
 type side = E | W
-external clockKey: clock => string = "%identity"
-external axisKey: axis => string = "%identity"
-external sideKey: side => string = "%identity"
+let clockKey = (value: clock) => (value :> string)
+let axisKey = (value: axis) => (value :> string)
+let sideKey = (value: side) => (value :> string)
 type cross = {x: float, y: float, atMs: float}
 type dive = {startedAt: float, direction: Null.t<direction>}
 type marble = {
@@ -56,7 +56,7 @@ type marble = {
   crossAxis: Null.t<axis>,
   clock: Null.t<clock>,
   crossSpawns: dict<cross>,
-  queriedCrosses: array<Compass.point>,
+  queriedCrosses: array<PositionQueryFields.sample>,
   dive: Null.t<dive>,
   wickedWater: bool,
   tankbusterActive: bool,
@@ -81,7 +81,7 @@ let starsCenter: Compass.point = {x: -800.0, y: 360.0}
 let starsTrio = ["Phobos", "Nereid", "Triton"]
 
 type color = | @as("red") Red | @as("blue") Blue
-external colorKey: color => string = "%identity"
+let colorKey = (value: color) => (value :> string)
 type stackEvidence = {stacks: float, observedAt: float}
 type patterns = {red: array<direction>, blue: array<direction>}
 type damage = {baseline: Null.t<stackEvidence>, colors: array<color>}
@@ -110,7 +110,7 @@ type vengeful = {atMs: float, first: Null.t<positioned>}
 let initialTargets = () => {volley: Slice, slice: [], fire: dict{}}
 
 type runeSize = | @as("big") Big | @as("small") Small
-external sizeKey: runeSize => string = "%identity"
+let sizeKey = (value: runeSize) => (value :> string)
 type rune = {
   startedAtMs: float,
   firstPrey: Null.t<runeSize>,
@@ -127,11 +127,11 @@ type rune = {
 type lancelight = {pulses: int, holyIvHits: int}
 let initialLancelight = () => {pulses: 0, holyIvHits: 0}
 type bridge = | @as("north") North | @as("south") South
-external bridgeKey: bridge => string = "%identity"
+let bridgeKey = (value: bridge) => (value :> string)
 type bridgeIdols = {north: array<string>, south: array<string>}
 let emptyIdols = () => {north: [], south: []}
 type wedge = | @as("cardinals") Cardinals | @as("intercards") Intercards | @as("unknown") Unknown
-external wedgeKey: wedge => string = "%identity"
+let wedgeKey = (value: wedge) => (value :> string)
 type state = {
   tablet: tablet,
   marble: marble,
@@ -174,13 +174,12 @@ type context = {
   query: option<PositionQueryFields.outcome>,
 }
 type captured<'capture> = {...context, capture: 'capture}
-external phantomWorld: Input.world => PhantomJob.world = "%identity"
-let phantomJob = world => PhantomJob.currentPhantomJob({world: phantomWorld(world)})->Null.toOption
+let phantomJob = world => PhantomJob.currentPhantomJob(world)->Null.toOption
 let actor = (world: Input.world, id) => world.actor(id)
 let you = ({event, world}: context) => world.player.matches(event.targetId)
-external executionFields: event => ActionExecutions.fields = "%identity"
-let executionKey = event => event->executionFields->ActionExecutions.actionExecutionKey
-external asMemory: event => MemoryFields.event = "%identity"
+let executionKey = (event: event) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
+let asMemory = (event: event) => (event :> MemoryFields.event)
 
 let direction8: float => direction = CompassGeometry.direction8
 let direction16: float => direction16 = CompassGeometry.direction16

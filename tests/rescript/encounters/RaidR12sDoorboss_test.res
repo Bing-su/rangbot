@@ -1,5 +1,5 @@
 open EncounterTimelineScenario
-open LindwurmDoorbossModel
+open R12sDoorbossModel
 let registration = registration("dt-raid-r12s")
 let boss: Input.actor = {id: "40000001", name: "Lindwurm"}
 let player: Input.actor = {id: "10000001", name: "Player"}
@@ -37,13 +37,13 @@ check(
   () => {
     let state = ref(initialDoorboss())
     ["one", "one", "two", "three"]->Array.forEach(id => {
-      state := observeOrb(state.contents, id, LindwurmDoorbossModel.Green, 90.0)
+      state := observeOrb(state.contents, id, R12sDoorbossModel.Green, 90.0)
     })
     equal(state.contents.purpleSide, Null.null)
-    state := observeOrb(state.contents, "four", LindwurmDoorbossModel.Green, 90.0)
+    state := observeOrb(state.contents, "four", R12sDoorbossModel.Green, 90.0)
     equal(state.contents.purpleSide, "right")
     equal(
-      observeOrb(state.contents, "purple", LindwurmDoorbossModel.Purple, 90.0).conflictingOrbs,
+      observeOrb(state.contents, "purple", R12sDoorbossModel.Purple, 90.0).conflictingOrbs,
       true,
     )
   },
@@ -53,7 +53,7 @@ check(
   "r12s-doorboss",
   "assigns opposite Act 1 safe positions to tanks and party without assuming an unobserved side",
   () => {
-    let state = {...initialDoorboss(), act1Corner: Null.make(LindwurmDoorbossModel.NW)}
+    let state = {...initialDoorboss(), act1Corner: Null.make(R12sDoorbossModel.NW)}
     equal(actOneSafeSpots(state, true), ["NW", "E"])
     equal(actOneSafeSpots({...state, reach: Null.make("E")}, true), ["NW"])
     equal(actOneSafeSpots({...state, reach: Null.make("E")}, false), ["E"])
@@ -62,17 +62,17 @@ check(
   },
 )
 
-[LindwurmDoorbossModel.NE, NW]->Array.forEach(corner =>
+[R12sDoorbossModel.NE, NW]->Array.forEach(corner =>
   check("r12s-doorboss", `solves every Curtain Call quadrant for ${Driver.text(corner)}`, () => {
     equal(curtainSafeSpot(Null.make(corner), {x: 90.0, y: 100.0}), Some(Driver.text(corner)))
     equal(curtainSafeSpot(Null.make(corner), {x: 110.0, y: 90.0}), Some(Driver.text(corner)))
     equal(
       curtainSafeSpot(Null.make(corner), {x: 90.0, y: 110.0}),
-      Some(corner == LindwurmDoorbossModel.NE ? "SW" : "NW"),
+      Some(corner == R12sDoorbossModel.NE ? "SW" : "NW"),
     )
     equal(
       curtainSafeSpot(Null.make(corner), {x: 100.0, y: 110.0}),
-      Some(corner == LindwurmDoorbossModel.NE ? "NE" : "SE"),
+      Some(corner == R12sDoorbossModel.NE ? "NE" : "SE"),
     )
     equal(curtainSafeSpot(Null.null, {x: 90.0, y: 110.0}), None)
   })

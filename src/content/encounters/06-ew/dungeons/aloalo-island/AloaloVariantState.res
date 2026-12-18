@@ -4,7 +4,7 @@ type direction =
   | @as("right") ToRight
   | @as("back") Back
   | @as("left") ToLeft
-external directionKey: direction => string = "%identity"
+let directionKey = (value: direction) => (value :> string)
 
 type reload = {actions: array<string>, failed: array<int>}
 type state = {

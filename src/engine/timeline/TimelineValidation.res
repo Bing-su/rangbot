@@ -1,8 +1,6 @@
 open TimelineScopes
 
 type declaration = {events: array<event>, phases: array<phase>, lifecycle: dict<array<signal>>}
-external scopeDocument: declaration => document = "%identity"
-@get external branchId: branch => string = "id"
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 @val @scope("Math") external minimum: (float, float) => float = "min"
 @val @scope("Math") external maximum: (float, float) => float = "max"
@@ -19,8 +17,8 @@ type selection = (string, string)
 let optionsOverlap = (left, right, branch) => {
   let first = TimelineTime.windowBounds(signalTiming(left))
   let second = TimelineTime.windowBounds(signalTiming(right))
-  let openMs = branch->Option.mapOr(0.0, opensAt)
-  let closeMs = branch->Option.mapOr(infinity, closesAt)
+  let openMs = branch->Option.mapOr(0.0, (b: branch) => b.openMs)
+  let closeMs = branch->Option.mapOr(infinity, (b: branch) => b.closeMs)
   maximum(openMs, maximum(first.startMs, second.startMs)) <
   minimum(closeMs, minimum(first.endMs, second.endMs)) && TimelineSignal.literalOverlap(left, right)
 }
@@ -33,7 +31,7 @@ let samePrerequisites = (left, right) => {
 }
 
 let checkOptionCollisions = branch => {
-  let options = options(branch)
+  let options = branch.TimelineScopes.options
   options->Array.forEachWithIndex((left, index) => {
     left.conditions->Array.forEachWithIndex((entry, entryIndex) => {
       let overlaps =
@@ -59,7 +57,7 @@ let checkOptionCollisions = branch => {
           )
         ensure(
           !overlaps,
-          "Conflicting options in " ++ branchId(branch) ++ ": " ++ left.id ++ "/" ++ right.id,
+          "Conflicting options in " ++ branch.branchKey ++ ": " ++ left.id ++ "/" ++ right.id,
         )
       }
     })
@@ -104,8 +102,8 @@ let checkPhaseReentry = (phase, lateSyncs) => {
 type zeroTiming = {atMs: float, beforeMs: float}
 @val @scope("Object") external withTiming: (dict<unit>, signal, zeroTiming) => signal = "assign"
 @val @scope("Object")
-external fromEntries: Iterator.t<(string, TimelineState.timedEntry)> => dict<
-  TimelineState.timedEntry,
+external fromEntries: Iterator.t<(string, TimelinePlan.timedEntry)> => dict<
+  TimelinePlan.timedEntry,
 > = "fromEntries"
 
 let compileTimedPhases = (phases, ids) => {
@@ -126,7 +124,7 @@ let compileTimedPhases = (phases, ids) => {
             entry.resumeAtMs->Option.getOr(0.0) == 0.0,
         )
         ->Array.map(entry => withTiming(Dict.make(), entry, {atMs: 0.0, beforeMs: 0.0}))
-      let scheduled: TimelineState.timedEntry = {
+      let scheduled: TimelinePlan.timedEntry = {
         joinedChoiceId: transition.joinedChoiceId,
         phaseIndex,
         afterMs: transition.atMs,
@@ -187,9 +185,7 @@ let validateRequirements = branches => {
       | None => JsError.throwWithMessage("Unknown branch: " ++ id)
       }
       visiting->Set.add(id)
-      item
-      ->options
-      ->Array.forEach(option => {
+      item.TimelineScopes.options->Array.forEach(option => {
         let required = Map.make()
         option.requires->Array.forEach(((branchId, optionId)) => {
           ensure(branchId != id, "An option cannot require its own branch")
@@ -198,7 +194,7 @@ let validateRequirements = branches => {
             ->Map.get(branchId)
             ->Option.mapOr(
               false,
-              branch => branch->options->Array.some(candidate => candidate.id == optionId),
+              branch => branch.options->Array.some(candidate => candidate.id == optionId),
             )
           ensure(supported, "Unknown requires: " ++ branchId ++ "/" ++ optionId)
           ensure(
@@ -253,8 +249,7 @@ let validate = (document: declaration) => {
   ->Dict.get("boss-complete")
   ->Option.forEach(signals => signals->Array.forEach(checkPhaseReference(phaseIds, _)))
   let schedule = compileTimedPhases(document.phases, phaseIds)
-  document
-  ->scopeDocument
+  (document :> TimelineScopes.document)
   ->timelineScopes
   ->Array.forEach(scope =>
     switch scope {
@@ -265,22 +260,19 @@ let validate = (document: declaration) => {
       body.enter->Array.forEach(checkPhaseReference(phaseIds, _))
       checkEvents(body.events, 0.0, None, false)
     | Branch({body, loop}) =>
-      let id = branchId(body)
+      let id = body.branchKey
       unique("branch", id)
       branches->Map.set(id, body)
       checkOptionCollisions(body)
-      let insideLoop = loop->Option.mapOr(true, iteration => closesAt(body) <= iteration.everyMs)
+      let insideLoop = loop->Option.mapOr(true, iteration => body.closeMs <= iteration.everyMs)
       ensure(insideLoop, "Branch " ++ id ++ " crosses the iteration boundary")
     | Option({body, branch, loop}) =>
-      let latestMs = closesAt(branch)
+      let latestMs = branch.closeMs
       let everyMs = loop->Option.map(iteration => iteration.everyMs)
       // Selection can approach the close at input precision.
       checkEvents(body.events, latestMs, everyMs, true)
       checkSyncs(body.syncs, latestMs, everyMs, true)
-      ensure(
-        Option.isNone(loop) || body->optionLoops->Array.length == 0,
-        "Nested loops are unsupported",
-      )
+      ensure(Option.isNone(loop) || body.loops->Array.length == 0, "Nested loops are unsupported")
     | Merge({body, loop}) =>
       let latestMs = mergeEnd(body, loop)
       let everyMs = loop->Option.map(iteration => iteration.everyMs)

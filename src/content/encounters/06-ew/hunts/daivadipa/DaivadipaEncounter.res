@@ -1,7 +1,7 @@
 open EncounterDefinition
 
 type actor = {matches: string => bool}
-type player = {isRole: string => bool}
+type player = ActorView.t
 type partyMember = {id: string, inParty: bool}
 type rosterEvent = {party: array<partyMember>}
 type roster = {sequence: float, event: rosterEvent}
@@ -15,12 +15,12 @@ type world = {
 type event = {targetId: string}
 type context = {event: event, world: world}
 
-@module("#src/content/Responses.res.js") external isYou: context => bool = "isYou"
+let isYou = ({event, world}: context) => world.player.matches(Some(event.targetId))
 
 let shouldWarnDrumbeat = (context: context) => {
   if isYou(context) {
     true
-  } else if !context.world.player.isRole("healer") {
+  } else if !context.world.player.isRole("healer", None) {
     false
   } else {
     let {event, world} = context
@@ -42,15 +42,15 @@ let shouldWarnDrumbeat = (context: context) => {
 
 let source = "Daivadipa"
 let cast = HuntCasts.from(source)
-let ids = HuntForcedMarch.effectIds
+let ids = ForcedMarch.effectIds
 
 let divineCall = (effectId, message) =>
   bindEffect({
     id: "divine-call-" ++ effectId,
     eventKind: GainsEffect,
     match: {effectId: One(effectId), source},
-    condition: HuntForcedMarch.isYou,
-    postRun: (context: HuntForcedMarch.context) => {
+    condition: isEffectTarget,
+    postRun: (context: targetedEffectContext) => {
       let durationMs = context.event.durationMs
       if durationMs == 0.0 {
         {}
@@ -68,8 +68,8 @@ let encounter = HuntCasts.encounter(
     onCast(
       "drumbeat",
       {abilityId: One("678E"), source},
-      tankBuster({}),
-      ~options={condition: shouldWarnDrumbeat},
+      tankBuster(),
+      ~condition=shouldWarnDrumbeat,
     ),
     cast("cosmic-weave", One("6791"), callout("global.getOut")),
     cast("infernal-redemption", One("6795"), aoe()),

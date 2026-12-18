@@ -7,6 +7,9 @@ type event = {
   @as("type") eventType: string,
   rawLine?: string,
   zoneID?: float,
+  zoneName?: Nullable.t<string>,
+  inACTCombat?: bool,
+  inGameCombat?: bool,
   charID?: float,
   charName?: Nullable.t<string>,
 }

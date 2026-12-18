@@ -4,9 +4,6 @@ type fakeClock = {"toFake": array<string>}
 @module("vite-plus/test") @scope("vi") external fakeTimers: fakeClock => unit = "useFakeTimers"
 @module("vite-plus/test") @scope("vi") external realTimers: unit => unit = "useRealTimers"
 @module("vite-plus/test") @scope("vi") external advance: float => unit = "advanceTimersByTime"
-external recorded: Replay.inputs => Cursor.recording = "%identity"
-external stored: RoutedSession.state => Cursor.state = "%identity"
-external routed: Cursor.state => RoutedSession.state = "%identity"
 external snapshot: 'wire => ReplayRecording.input = "%identity"
 let equal = LogTest.equal
 let partial = EncounterScenario.partial
@@ -24,7 +21,7 @@ let inputs = sourceId => [
     "sourceId": sourceId,
   }),
   {
-    ReplayRecording.kind: "log",
+    OrderedInputCodec.kind: "log",
     imported: false,
     elapsedMs: 0.0,
     sequence: 2.0,
@@ -40,7 +37,7 @@ let tick = (sourceId, sequence, elapsedMs): ReplayRecording.input => {
 }
 let collect = (route, sourceId, recording: Replay.inputs) => {
   let state = ref(Router.create([route], sourceId, None))
-  let collector = Cursor.collectReplayTimeline(recorded(recording))
+  let collector = Cursor.collectReplayTimeline(Replay.recordedInputs(recording))
   recording.inputs->Array.forEachWithIndex((input, index) => {
     recording.logLanguageChanges
     ->Option.flatMap(changes => changes->Array.find(change => change.inputIndex == index))
@@ -48,7 +45,7 @@ let collect = (route, sourceId, recording: Replay.inputs) => {
       state := Router.router.setContext(state.contents, {logLanguage: change.logLanguage})
     )
     state := Router.router.step(state.contents, Replay.raw(input)).state
-    collector.append(stored(state.contents), input.elapsedMs)
+    collector.append(state.contents, input.elapsedMs)
   })
   (collector.finish()->Option.getOrThrow, state.contents)
 }
@@ -71,7 +68,7 @@ Vitest.verify("projects sparse replay between inputs without advancing the recor
     },
   )
   let cursor = timeline.createCursor()
-  let at = atMs => Router.router.timeline(routed(cursor.seek(atMs)), Some({atMs: atMs})).display
+  let at = atMs => Router.router.timeline(cursor.seek(atMs), Some({atMs: atMs})).display
   partial(at(2000.0), [{"active": true, "remainingMs": 1000.0}])
   equal(at(4000.0), [])
   partial(at(500.0), [{"active": false, "remainingMs": 500.0}])
@@ -110,11 +107,11 @@ Vitest.verify("seeks across checkpoints, preserving the order of inputs with the
   let timeline = createRecordedTimeline()
   partial(timeline, {"startMs": 0.0, "firstTimelineMs": 0.0, "endMs": 14500.0})
   let cursor = timeline.createCursor()
-  let last = routed(cursor.seek(14500.0))
+  let last = cursor.seek(14500.0)
   equal(last.session.sequence, Some(292.0))
-  equal(routed(cursor.seek(0.0)).session.sequence, Some(2.0))
+  equal(cursor.seek(0.0).session.sequence, Some(2.0))
   equal(cursor.nextInputMs(), Some(100.0))
-  equal(routed(cursor.seek(6510.0)).session.sequence, Some(132.0))
+  equal(cursor.seek(6510.0).session.sequence, Some(132.0))
   equal(cursor.nextInputMs(), Some(6600.0))
 })
 
@@ -122,7 +119,7 @@ Vitest.verify(
   "restores detected languages on forward and backward seeks across checkpoints",
   () => {
     let cursor = createRecordedTimeline().createCursor()
-    let languageAt = time => routed(cursor.seek(time)).session.context.logLanguage
+    let languageAt = time => cursor.seek(time).session.context.logLanguage
     equal(languageAt(6510.0), "ja")
     equal(languageAt(100.0), "ko")
     equal(languageAt(0.0), "unknown")
@@ -158,7 +155,7 @@ Vitest.verify("publishes a single paused sample at the current wall time", () =>
     playback.toggle()
     equal(notifications.contents, 1)
     partial(playback.getSnapshot(), {"playing": false, "positionMs": 255.0})
-    equal(routed(playback.getSnapshot().routed).session.sequence, Some(6.0))
+    equal(playback.getSnapshot().routed.session.sequence, Some(6.0))
     advance(500.0)
     equal(notifications.contents, 1)
     unsubscribe()

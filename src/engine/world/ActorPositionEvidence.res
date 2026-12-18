@@ -1,15 +1,14 @@
-type position = {x: float, y: float, heading?: float}
-type observation = {event: position, elapsedMs: float}
-type freshness = {maxAgeMs: float}
-type result
+type position = ActorPositions.position
+type observation = ActorPositions.sample
+type freshness = WorldState.positionQuery
+type result = ActorPositions.result
 type read = (string, freshness) => result
-@get external kind: result => string = "kind"
-@get external observation: result => observation = "observation"
 
-let observed = (read, id, maxAgeMs) => {
-  let result = read(id, {maxAgeMs: maxAgeMs})
-  kind(result) == "available" ? Some(observation(result)) : None
-}
+let observed = (read: read, id, maxAgeMs) =>
+  switch read(id, {maxAgeMs: maxAgeMs}) {
+  | Available({observation}) => Some(observation)
+  | _ => None
+  }
 
 let available = (read, id, maxAgeMs) =>
   observed(read, id, maxAgeMs)->Option.map(sample => sample.event)

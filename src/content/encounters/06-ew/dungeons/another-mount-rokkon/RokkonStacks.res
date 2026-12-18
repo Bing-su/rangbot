@@ -18,8 +18,6 @@ let collectStatus = (effects: array<Fight.status>, event) => {
   ->Array.concat([current])
 }
 
-type roleActor = {...Input.actor, isRole: string => bool, isCategory: string => bool}
-external roleActor: Input.actor => roleActor = "%identity"
 let stackType = (world: Input.world, marked: array<string>, order: Fight.stackOrder): group => {
   let roster =
     world.partyRoster()->Option.mapOr([], roster =>
@@ -28,13 +26,13 @@ let stackType = (world: Input.world, marked: array<string>, order: Fight.stackOr
   if roster->Array.length != 4 {
     Stack
   } else {
-    let actors = roster->Array.map(member => world.actor(Some(member.id))->roleActor)
+    let actors = roster->Array.map(member => world.actor(Some(member.id)))
     let (marked, unmarked) = actors->Array.partition(actor => marked->Array.some(actor.matches))
     if marked->Array.length != 2 || actors->Array.some(actor => Option.isNone(actor.role())) {
       Stack
     } else {
-      let melee = (actor: roleActor) => actor.isRole("tank") || actor.isCategory("melee")
-      let support = (actor: roleActor) => actor.isRole("tank") || actor.isRole("healer")
+      let melee = (actor: Input.actor) => actor.isRole("tank") || actor.isCategory("melee")
+      let support = (actor: Input.actor) => actor.isRole("tank") || actor.isRole("healer")
       let count = (group, predicate) => group->Array.filter(predicate)->Array.length
       let markedSupport = count(marked, support)
       let unmarkedSupport = count(unmarked, support)
@@ -51,11 +49,6 @@ let stackType = (world: Input.world, marked: array<string>, order: Fight.stackOr
   }
 }
 
-type raw<'value> = {messageKey: string, severity: severity, values: dict<'value>}
-type timedRaw<'value> = {...raw<'value>, durationMs: float}
-external rawAlert: raw<'value> => authoredAlert = "%identity"
-external timedRawAlert: timedRaw<'value> => authoredAlert = "%identity"
-
 type assignment = {durationMs: float, stack: group, info: authoredAlert}
 let stackAssignments = (effects: array<Fight.status>, stackId, world, order): option<assignment> =>
   switch effects->Array.filter(effect => effect.effectId == stackId) {
@@ -67,10 +60,10 @@ let stackAssignments = (effects: array<Fight.status>, stackId, world, order): op
     Some({
       durationMs: first.durationMs,
       stack: stackType(world, [first.targetId, second.targetId], order),
-      info: rawAlert({
+      info: explicitAlert({
         messageKey: "stackPlayers",
         severity: Info,
-        values: dict{"player1": name(one), "player2": name(two)},
+        values: dict{"player1": Text(name(one)), "player2": Text(name(two))},
       }),
     })
   | _ => None

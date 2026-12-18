@@ -11,7 +11,7 @@ let different = (actual, expected) => actual->Vitest.expect->negate->Vitest.equa
 type document = {plan: TimelinePlan.timeline, phases: array<TimelineScopes.phase>}
 let readDocument = source => {
   let plan = TimelineDocument.read(Text(source))
-  {plan, phases: plan->TimelinePlan.scopeDocument->TimelineScopes.phases}
+  {plan, phases: plan.TimelinePlan.phases}
 }
 let createTimeline = document => TimelineRuntime.create(document.plan, None, None)
 let translatedTimeline = (instance, key, options) =>

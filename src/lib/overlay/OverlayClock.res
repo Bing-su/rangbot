@@ -35,16 +35,14 @@ let previewDeadline = (now, fps, deadline) =>
   | None => Some(nextTimelineFrame(now, fps, None))
   }
 
-type playback = {sampledAtMs: float, positionMs: float, playing: bool}
+type playback = OverlayFrame.playback
 
-@get external playback: OverlayPreview.frame => option<playback> = "playback"
-@get external timeOffset: OverlayPreview.frame => option<float> = "timeOffsetMs"
-
-let playbackAdvance = (playback, now) =>
+let playbackAdvance = (playback: option<playback>, now) =>
   switch playback {
   | Some({playing: true, sampledAtMs}) => max(0.0, now -. sampledAtMs)
   | _ => 0.0
   }
 
 let playbackOffset = (frame, now) =>
-  frame->timeOffset->Option.getOr(0.0) +. playbackAdvance(playback(frame), now)
+  frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0) +.
+    playbackAdvance(frame.OverlayFrame.playback, now)

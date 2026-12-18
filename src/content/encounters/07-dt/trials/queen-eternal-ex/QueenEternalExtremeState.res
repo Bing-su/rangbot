@@ -34,5 +34,5 @@ let initialState = () => {
   coronation: emptyCoronation(false),
 }
 
-external elementKey: element => string = "%identity"
-external sideKey: side => string = "%identity"
+let elementKey = (value: element) => (value :> string)
+let sideKey = (value: side) => (value :> string)

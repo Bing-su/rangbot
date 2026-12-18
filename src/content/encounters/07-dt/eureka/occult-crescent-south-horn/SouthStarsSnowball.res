@@ -21,7 +21,6 @@ let ownerPosition = ({world, event}: captured<tetherSnapshot>, query): option<Co
   }
 
 let deadStarsIceboundStart_updateState = ({state}: context) => {...state, starsSnowballs: []}
-let deadStarsSnowballFlightKnockback_delayMs = ReactionTiming.beforeCastEnds(700.0)
 let deadStarsAvalaunchTethers_condition = ({state, event}: captured<tetherSnapshot>) =>
   state.starsSnowballs->Array.length < 2 &&
     !(state.starsSnowballs->Array.some(({source}) => source == event.sourceId))
@@ -85,20 +84,18 @@ let rules = [
     match: {source: "Nereid", abilityId: One("A636")},
     updateState: deadStarsIceboundStart_updateState,
   }),
-  bindAbility({
-    id: "dead-stars-snowball-flight-positions",
-    eventKind: StartsUsing,
-    match: {source: "Nereid", abilityId: One("A5CE")},
-    alert: authoredAlert("snowballWildCharge", ~options={severity: Info}),
-  }),
-  bindAbility({
-    id: "dead-stars-snowball-flight-knockback",
-    eventKind: StartsUsing,
-    match: {source: "Nereid", abilityId: One("A5CE")},
-    delayMs: Computed(deadStarsSnowballFlightKnockback_delayMs),
-    response: knockback(),
-  }),
-  Rules.positionTetherDecision({
+  onCast(
+    "dead-stars-snowball-flight-positions",
+    {source: "Nereid", abilityId: One("A5CE")},
+    callout("snowballWildCharge", ~options={severity: Info}),
+  ),
+  onCast(
+    "dead-stars-snowball-flight-knockback",
+    {source: "Nereid", abilityId: One("A5CE")},
+    knockback(),
+    ~delayMs=beforeCastEnds(700.0),
+  ),
+  bindPositionTetherDecision({
     id: "dead-stars-avalaunch-tethers",
     eventKind: Tether,
     match: {id: One("00F6")},

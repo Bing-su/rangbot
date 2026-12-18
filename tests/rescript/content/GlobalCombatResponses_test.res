@@ -62,7 +62,7 @@ test("classifies actor identity separately from the target's display name", () =
 })
 
 test("uses the away-from response's explicit fallback for an unverified target", () => {
-  let fallback = Callouts.callout("global.spread", Some({severity: "info"}))
+  let fallback = Callouts.callout("global.spread", Some({severity: Info}))
   let response = library.awayFrom(fallback)
   let world = queries(observed)
   equal(response.evaluate(context).alerts, Some([fallback]))
@@ -107,7 +107,7 @@ test("keeps the get-out warning when the player's interruption capability is uno
   test("defines " ++ name ++ " with source default and explicit presentation", () => {
     equal(factory(None).evaluate(neutral), reminder(messageKey, severity, 3000.0))
     equal(
-      factory(Some({severity: "alarm", durationMs: 9500.0})).evaluate(neutral),
+      factory(Some({severity: Alarm, durationMs: 9500.0})).evaluate(neutral),
       reminder(messageKey, "alarm", 9500.0),
     )
   })
@@ -138,6 +138,26 @@ targetFactories->Array.forEach(((name, factory, messageKey, severity)) =>
 
 let staticResponse = factory => options => factory(options).Responses.evaluate(neutral)
 let targetedResponse = factory => options => factory(options).Responses.evaluate(context)
+[
+  ("tankBuster", library.tankBuster),
+  ("stack", library.stack),
+  ("sharedTankBuster", library.sharedTankBuster),
+]->Array.forEach(((name, factory)) =>
+  test("uses an absolute deadline without a default duration for " ++ name, () => {
+    let response = factory(Some({expiresAtMs: 5000.0}))
+    let self = opposing(queries(observed), "10000001", "Local Player")
+    let unnamed = opposing(initial, "E0000000", "")
+    [context, self, unnamed]->Array.forEach(
+      input => {
+        let alert = response.evaluate(input)->single
+        equal(alert.expiresAtMs, Some(5000.0))
+        equal(alert.durationMs, None)
+        ZodSchema.parse(SessionCodecs.decisionAlert, alert)->ignore
+      },
+    )
+  })
+)
+
 [
   ("aoe", staticResponse(library.aoe)),
   ("knockback", staticResponse(library.knockback)),
@@ -174,7 +194,7 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
       None,
     )
     let input = opposing(queries(current.world), "10FF0001", "Different Display Name")
-    let result = factory(Some({severity: "alarm", durationMs: 4500.0})).evaluate(input)
+    let result = factory(Some({severity: Alarm, durationMs: 4500.0})).evaluate(input)
     equal(result, reminder(messageKey, "alarm", 4500.0))
   })
 )

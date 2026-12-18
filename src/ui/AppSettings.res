@@ -2,10 +2,6 @@ type displayNames
 type displayOptions = {@as("type") kind: string}
 type detection = {language: string}
 
-@module("#src/settings/LanguagePreferences.res.js") @scope("languagePreferences")
-external interfaceLanguage: ValidatedChoice.schema<string> = "interfaceLanguage"
-@module("#src/settings/LanguagePreferences.res.js") @scope("languagePreferences")
-external logLanguage: ValidatedChoice.schema<string> = "logLanguage"
 let languageChoices = LanguageOptions.choices
 
 @new @scope("Intl") external displayNames: (string, displayOptions) => displayNames = "DisplayNames"
@@ -22,8 +18,8 @@ let languageName = (locale, language) => {
   displayNames(locale, {kind: "language"})->ofLocale(code)
 }
 
-let detectedLanguage = (translate, locale, detected) =>
-  switch detected->Option.flatMap(language => languageName(locale, language)) {
+let detectedLanguage = (translate, locale, detected: option<LiveConnection.language>) =>
+  switch detected->Option.flatMap(language => languageName(locale, (language :> string))) {
   | Some(language) =>
     formatDetection(translate, Nullable.null, "language.detected", {language: language})
   | None => LocalizedText.text(translate, "language.unspecified")
@@ -34,17 +30,20 @@ let make = (
   ~runtime: Runtime.t,
   ~translate: LocalizedText.t,
   ~uiLanguage: string,
-  ~detected: option<string>,
+  ~detected: option<LiveConnection.language>,
 ) => {
   let preferences = runtime.preferences
   let snapshot = preferences.state
   let text = key => LocalizedText.text(translate, key)
   let withDefault = (value, key) =>
     Array.concat([{SettingSelect.value, label: text(key)}], languageChoices)
-  let changeUi = ValidatedChoice.change(interfaceLanguage, uiLanguage =>
-    preferences.savePreferences({uiLanguage: uiLanguage})->ignore
+  let changeUi = ValidatedChoice.change(LanguagePreferences.interfaceLanguage, uiLanguage =>
+    preferences.savePreferences({uiLanguage: (uiLanguage :> string)})->ignore
   )
-  let changeLog = ValidatedChoice.change(logLanguage, preferences.selectLogLanguage)
+  let changeLog = ValidatedChoice.change(
+    LanguagePreferences.logLanguage,
+    preferences.selectLogLanguage,
+  )
   <>
     <h2 className="mb-2 font-semibold"> {React.string(text("navigation.appSettings"))} </h2>
     <SettingSelect.Row
@@ -57,11 +56,11 @@ let make = (
     <SettingSelect.Row
       id="log-language"
       label={text("language.gameLog")}
-      value={snapshot.logLanguage}
+      value={(snapshot.logLanguage :> string)}
       choices={withDefault("followPlugin", "language.followPlugin")}
       change=changeLog
     />
-    {snapshot.logLanguage == "followPlugin"
+    {snapshot.logLanguage == FollowPlugin
       ? <p role="status" className="mt-2 text-sm text-muted-foreground">
           {React.string(detectedLanguage(translate, uiLanguage, detected))}
         </p>

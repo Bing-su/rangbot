@@ -1,15 +1,11 @@
-type combatEvent = {inGameCombat: bool}
-
-type observation = {event: combatEvent}
-
-type world = {combatState: unit => ObservationFreshness.result<observation>}
+type world = WorldState.queries
 
 type context = {world: world}
 
-let observedInCombat = observation =>
+let observedInCombat = (observation: ObservationFreshness.result<WorldState.combatObservation>) =>
   switch observation {
   | ObservationFreshness.Available({observation}) => observation.event.inGameCombat
   | Unobserved(_) | Stale(_) => false
   }
 
-let inCombat = (context: context) => observedInCombat(context.world.combatState())
+let inCombat = (context: context) => observedInCombat(context.world.combatState(None))

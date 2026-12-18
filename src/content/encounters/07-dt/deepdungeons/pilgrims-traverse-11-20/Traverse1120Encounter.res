@@ -45,12 +45,6 @@ let encounter = TraverseFloor.restarting(
       match: {abilityId: One("A9BF"), source},
       updateState: _ => initialState(),
     }),
-    bindMarker({
-      id: "bare-root-planting",
-      eventKind: HeadMarker,
-      match: {markerId: One("0017")},
-      condition: isTarget,
-      alert: authoredAlert("seedOnYou"),
-    }),
+    onHeadMarker("bare-root-planting", One("0017"), callout("seedOnYou"), ~condition=isTarget),
   ],
 )

@@ -48,19 +48,22 @@ let towerBleed = ({state}: timelineContext<state>) =>
 let towers = [
   bindTimelineCue({
     id: "tower-light-vengeance",
-    on: {kind: TimelineCue, eventId: Many([towerOpening, towerPrediction]), beforeMs: 16000.0},
+    eventId: Many([towerOpening, towerPrediction]),
+    beforeMs: 16000.0,
     condition: towerBleed,
     alert: authoredAlert("towerLight", ~options=info),
   }),
   bindTimelineCue({
     id: "towers",
-    on: {kind: TimelineCue, eventId: towerEvents, beforeMs: 4000.0},
+    eventId: towerEvents,
+    beforeMs: 4000.0,
     condition: context => !towerBleed(context),
     alert: authoredAlert("towersThenAoe"),
   }),
   bindTimelineCue({
     id: "towers-bleed",
-    on: {kind: TimelineCue, eventId: towerEvents, beforeMs: 4000.0},
+    eventId: towerEvents,
+    beforeMs: 4000.0,
     condition: towerBleed,
     alert: authoredAlert("towersThenBleed"),
   }),
@@ -122,13 +125,12 @@ let encounter = define({
   ])
   ->Array.concat(bladeAndFollowup)
   ->Array.concat([
-    bindMarker({
-      id: "stack-for-chains",
-      eventKind: HeadMarker,
-      match: {markerId: One("0061")},
-      condition: isTarget,
-      alert: authoredAlert("stackForChains", ~options=info),
-    }),
+    onHeadMarker(
+      "stack-for-chains",
+      One("0061"),
+      callout("stackForChains", ~options=info),
+      ~condition=isTarget,
+    ),
     bindEffect({
       id: "break-chains",
       eventKind: GainsEffect,
@@ -250,13 +252,12 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),
-    bindAbility({
-      id: "dark-drain-aether",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["AC63", "AC65"]), source: eater},
-      delayMs: Computed(drainDelay("AC63", 4000.0, _)),
-      alert: authoredAlert("getDark", ~options=info),
-    }),
+    onCast(
+      "dark-drain-aether",
+      {abilityId: Many(["AC63", "AC65"]), source: eater},
+      callout("getDark", ~options=info),
+      ~delayMs=Computed(drainDelay("AC63", 4000.0, _)),
+    ),
     bindCombatant({
       id: "flameborn",
       eventKind: AddedCombatant,

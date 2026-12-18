@@ -7,7 +7,7 @@ type emission = {outputId: option<string>, values: option<Task.values>}
 type expiry = {nowMs: float, world: Task.worldQueries, lastQuery: option<Task.positionOutcome>}
 
 type admission = {
-  localState: Task.state,
+  localState: Task.values,
   sharedState: option<Task.state>,
   dueMs: float,
   taskKey: option<string>,
@@ -109,7 +109,7 @@ let admit = (
     let initial = switch (previous, rule.initialLocalState) {
     | (Some(previous), _) => Some(previous.localState)
     | (None, Some(initial)) => readState(initial())
-    | _ => Some(emptyState)
+    | _ => Some(emptyValues)
     }
     switch initial {
     | None => Invalid

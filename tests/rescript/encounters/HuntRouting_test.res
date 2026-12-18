@@ -1,7 +1,7 @@
 open FieldContentScenario
 let routes =
   EncounterRegistry.registry
-  ->Array.filter(entry => entry.EncounterCompiler.id->String.startsWith("ew-hunt-"))
+  ->Array.filter(entry => entry.EncounterRegistry.id->String.startsWith("ew-hunt-"))
   ->Array.map((entry): EncounterRouter.route => {
     id: entry.id,
     zoneIds: entry.zoneIds,

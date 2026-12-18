@@ -8,15 +8,11 @@ type value = unknown
 type active = dict<value>
 external fields: optionDefinition => EncounterSettings.fields = "%identity"
 
-type keySchema
-@module("#src/settings/TriggerOptions.res.js")
-external triggerOptionKey: keySchema = "triggerOptionKey"
-@send external readKey: (keySchema, string) => string = "parse"
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 external activeValue: 'value => value = "%identity"
 
 let optionStorageKey = (encounterId, optionId) =>
-  readKey(triggerOptionKey, encounterId ++ "." ++ optionId)
+  ZodSchema.parse(TriggerOptions.triggerOptionKey, encounterId ++ "." ++ optionId)
 
 let text = (keys, label, description, unavailable) => {
   keys->Array.push(label)

@@ -67,7 +67,7 @@ let encounter = define({
       ~suppressMs=1000.0,
     ),
     cast("crescent-blade", One("846B"), getBehind()),
-    cast("void-meteor", One("84AC"), tankBuster({})),
+    cast("void-meteor", One("84AC"), tankBuster()),
     cast("binding-cold", One("84B2"), callout("global.bleedAoe", ~options={severity: Info})),
     cast("black-fang", One("8471"), bigAoe()),
     cast(

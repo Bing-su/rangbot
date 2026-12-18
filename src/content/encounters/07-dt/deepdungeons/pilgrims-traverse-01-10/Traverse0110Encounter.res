@@ -62,12 +62,11 @@ let encounter = TraverseFloor.restarting(
       match: {abilityId: One("AF36"), source},
       updateState: _ => initialState(),
     }),
-    bindAbility({
-      id: "leafmash",
-      eventKind: StartsUsing,
-      match: {abilityId: One("AC17"), source},
-      delayMs: Computed(ReactionTiming.beforeCastEnds(5000.0)),
-      alert: authoredAlert("awayFromJumps", ~options={severity: Info}),
-    }),
+    onCast(
+      "leafmash",
+      {abilityId: One("AC17"), source},
+      callout("awayFromJumps", ~options={severity: Info}),
+      ~delayMs=beforeCastEnds(5000.0),
+    ),
   ],
 )

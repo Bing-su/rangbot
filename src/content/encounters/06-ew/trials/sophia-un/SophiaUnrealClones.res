@@ -19,7 +19,7 @@ let clone = "Aion Teleos"
 let quadrants: array<Data.cloneSpot> = [NW, NE, SW, SE]
 let cloneCleanupMs = 5000.0
 let clonesPerWave = 4
-external quadrantKey: Data.cloneSpot => string = "%identity"
+let quadrantKey = (value: Data.cloneSpot) => (value :> string)
 
 let cloneSpot = (x, y): Data.cloneSpot =>
   switch (Compass.measured(x), Compass.measured(y)) {
@@ -173,14 +173,13 @@ let rules = [
     match: {id: One("002D")},
     updateState: rememberTether,
   }),
-  bindAbility({
-    id: "light-dew",
-    eventKind: ActionEffect,
-    match: {abilityId: One("7D9D"), source: Data.sophia},
-    condition: ({state, nowMs}: Data.stateTime) =>
+  onActionEffect(
+    "light-dew",
+    {abilityId: One("7D9D"), source: Data.sophia},
+    callout("avoidHeadLaser", ~options={severity: Info}),
+    ~condition=({state, nowMs}: Data.stateTime) =>
       Data.activeClones(state.clones, nowMs)->Option.isSome,
-    alert: authoredAlert("avoidHeadLaser", ~options={severity: Info}),
-  }),
+  ),
   bindAbility({
     id: "execute",
     eventKind: StartsUsing,

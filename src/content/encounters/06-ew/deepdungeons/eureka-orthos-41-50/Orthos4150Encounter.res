@@ -5,14 +5,8 @@ let cast = castFrom(boss)
 let outThenIn = authoredAlert("outThenIn", ~options={speechKey: "global.outThenInSpeech"})
 let inThenOut = authoredAlert("inThenOut", ~options={speechKey: "global.inThenOutSpeech"})
 
-let personalTether = (id, tetherId, source, alert) =>
-  bindTether({
-    id,
-    eventKind: Tether,
-    match: {id: One(tetherId), source},
-    condition: isTarget,
-    alert,
-  })
+let personalTether = (id, tetherId, source, warning) =>
+  onTether(id, One(tetherId), warning, ~source, ~condition=isTarget)
 
 let delayedCast = (id, abilityId, alert) =>
   bindAbility({
@@ -49,14 +43,14 @@ let encounter = OrthosFloor.restarting(
     cast("rightbreathed-cold", One("7C77"), goLeft()),
     cast("songs-ice-thunder", One("7C6B"), castAlert(outThenIn)),
     cast("songs-thunder-ice", One("7C6C"), castAlert(inThenOut)),
-    personalTether("chimera-tether", "0039", boss, authoredAlert("awayFromBoss")),
+    personalTether("chimera-tether", "0039", boss, callout("awayFromBoss")),
     delayedCast("cold-thunder", "7C6F", outThenIn),
     delayedCast("thunderous-cold", "7C70", inThenOut),
     personalTether(
       "cacophony-tether",
       "0011",
       "Cacophony",
-      authoredAlert("orbOnYou", ~options={severity: Info}),
+      callout("orbOnYou", ~options={severity: Info}),
     ),
   ],
 )

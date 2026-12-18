@@ -85,8 +85,8 @@ let encounter = TraverseFloor.restarting(
       {abilityId: One("AEC4"), source: "Traverse Cliffmole"},
       callout("global.awayFromFront"),
     ),
-    riot("right-sided-shockwave", One("A4E6"), leftThenRight({})),
-    riot("left-sided-shockwave", One("A4E8"), rightThenLeft({})),
+    riot("right-sided-shockwave", One("A4E6"), leftThenRight()),
+    riot("left-sided-shockwave", One("A4E8"), rightThenLeft()),
     onCast(
       "plain-pound",
       {abilityId: One("AED1"), source: "Traverse Gnome"},

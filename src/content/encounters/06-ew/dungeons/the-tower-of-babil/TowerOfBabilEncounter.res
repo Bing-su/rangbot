@@ -81,12 +81,7 @@ let encounter = define({
       postRun: resolvePolarity,
     }),
     barnabasCast("rolling-scrapline", One("62EB"), callout("global.outOfMelee", ~options=info)),
-    bindMarker({
-      id: "shocking-force",
-      eventKind: HeadMarker,
-      match: {markerId: One("003E")},
-      response: stack(),
-    }),
+    onHeadMarker("shocking-force", One("003E"), stack()),
     onActionEffect(
       "magitek-chakram",
       {abilityId: One("62F3"), source: lugae},
@@ -114,19 +109,13 @@ let encounter = define({
       "aetherial-pull",
       {abilityId: One("6301"), source: "Mega-graviton"},
       callout("awayFromTether"),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     onActionEffect(
       "boundless-pain",
       {abilityId: One("6303"), source: anima},
       callout("getToCorner"),
     ),
-    bindMarker({
-      id: "coffin-scratch",
-      eventKind: HeadMarker,
-      match: {markerId: One("00C5")},
-      condition: isTarget,
-      alert: authoredAlert("chasingPuddles"),
-    }),
+    onHeadMarker("coffin-scratch", One("00C5"), callout("chasingPuddles"), ~condition=isTarget),
   ],
 })

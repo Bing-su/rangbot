@@ -3,7 +3,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "kiwakin-sharp-strike",
     {abilityId: One(idFor("8C63")), source: "Aloalo Kiwakin"},
-    tankBuster({}),
+    tankBuster(),
   ),
   onCast(
     "kiwakin-tail-screw",
@@ -16,13 +16,12 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
     callout("backThenFront", ~options={severity: Info}),
   ),
-  bindAbility({
-    id: "snipper-crab-dribble",
-    eventKind: ActionEffect,
-    match: {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
-    suppressMs: Fixed(5000.0),
-    alert: authoredAlert("global.goFront", ~options={severity: Info}),
-  }),
+  onActionEffect(
+    "snipper-crab-dribble",
+    {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
+    callout("global.goFront", ~options={severity: Info}),
+    ~suppressMs=5000.0,
+  ),
   onCast("ray-hydrocannon", {abilityId: One(idFor("8BBD")), source: "Aloalo Ray"}, getBehind()),
   onCast(
     "ray-expulsion",
@@ -34,11 +33,7 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One(idFor("8BBE")), source: "Aloalo Ray"},
     callout("global.getUnder", ~options={severity: Info}),
   ),
-  onCast(
-    "monk-cross-attack",
-    {abilityId: One(idFor("8BBB")), source: "Aloalo Monk"},
-    tankBuster({}),
-  ),
+  onCast("monk-cross-attack", {abilityId: One(idFor("8BBB")), source: "Aloalo Monk"}, tankBuster()),
   onCast(
     "ketuduke-tidal-roar",
     {abilityId: One("8AD4"), source: "Ketuduke"},
@@ -66,11 +61,11 @@ let rules = (idFor: CriterionActions.idFor) => [
     callout("global.bleedAoe", ~options={severity: Info}),
   ),
   onCast("lala-inferno-theorem", {abilityId: One(idFor("88AE")), source: "Lala"}, aoe()),
-  onCast("lala-strategic-strike", {abilityId: One(idFor("88AD")), source: "Lala"}, tankBuster({})),
+  onCast("lala-strategic-strike", {abilityId: One(idFor("88AD")), source: "Lala"}, tankBuster()),
   onCast("statice-aero-iv", {abilityId: One(idFor("8949")), source: "Statice"}, aoe()),
   onCast(
     "statice-shocking-abandon",
     {abilityId: One(idFor("8948")), source: "Statice"},
-    tankBuster({}),
+    tankBuster(),
   ),
 ]

@@ -9,7 +9,7 @@ type lane =
 type lanes<'lane> = array<'lane>
 
 let lanes = [NorthFront, NorthBack, MiddleFront, MiddleBack, SouthFront, SouthBack]
-external laneKey: lane => string = "%identity"
+let laneKey = (value: lane) => (value :> string)
 
 let sphereLane = y =>
   // Sphere centers are five yalms apart, with the northernmost at Y=87.5.

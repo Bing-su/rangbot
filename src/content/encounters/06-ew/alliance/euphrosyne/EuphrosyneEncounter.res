@@ -70,18 +70,12 @@ let opening = [
 ]
 
 let firstAdds = [
-  bindAbility({
-    id: "roaring-rumble",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7D3B"), source: ktenos},
-    suppressMs: Fixed(5000.0),
-    response: aoe(),
-  }),
+  onCast("roaring-rumble", {abilityId: One("7D3B"), source: ktenos}, aoe(), ~suppressMs=5000.0),
   onCast(
     "sweeping-gouge",
     {abilityId: One("7D39"), source: ktenos},
-    tankBuster({}),
-    ~options={condition: isTarget},
+    tankBuster(),
+    ~condition=isTarget,
   ),
   behemothCast("localized-maelstrom", One("7D37"), sharedTankBuster()),
   behemothCast("trounce", One("7D38"), callout("awayFromFront")),
@@ -96,14 +90,13 @@ let althykAndKtenos = [
   ),
   althykCast("inexorable-pull", One("7A42"), callout("standInPurple")),
   althykCast("petrai", One("7A48"), sharedTankBuster()),
-  bindAbility({
-    id: "rapid-sever",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7D3C"), source: ktenos},
-    condition: isTarget,
-    suppressMs: Fixed(5000.0),
-    response: tankBuster({}),
-  }),
+  onCast(
+    "rapid-sever",
+    {abilityId: One("7D3C"), source: ktenos},
+    tankBuster(),
+    ~condition=isTarget,
+    ~suppressMs=5000.0,
+  ),
   haloneCast("rain-of-spears", One("7D79"), aoe()),
 ]
 
@@ -161,7 +154,7 @@ let finalMenphina = [
     "keen-moonbeam",
     {abilityId: One("7BF4"), source: menphina},
     spread(),
-    ~options={condition: isTarget},
+    ~condition=isTarget,
   ),
   menphinaCast("moonset-rays", One("80FA"), stack()),
 ]

@@ -1,5 +1,3 @@
-type document
-
 @tag("kind")
 type condition =
   | @as("literal") Literal({values: array<string>})
@@ -8,20 +6,18 @@ type condition =
 type signalFields = dict<condition>
 type signal = {
   kind: string,
-  atMs: option<float>,
-  afterMs?: float,
-  beforeMs: float,
+  ...TimelineTime.timing,
   resumeAtMs: option<float>,
   from: option<string>,
   joinedChoiceId?: string,
   fields: signalFields,
 }
 
-external signalTiming: signal => TimelineTime.timing = "%identity"
+let signalTiming = (signal: signal) => (signal :> TimelineTime.timing)
 
-type recipient
+type recipient = | ...CombatRoles.role | @as("personal") Personal
 type audience = option<recipient>
-type icon
+type icon = CombatIcon.id
 type importance = | @as("low") Low | @as("high") High
 type timing = | @as("cast") Cast | @as("impact") Impact
 
@@ -110,44 +106,28 @@ type documentScope =
   | @as("merge") Merge({body: merge, phase: phase, loop: option<loop>})
   | @as("loop") Loop({body: loop, phase: phase})
 
-@get external phases: document => array<phase> = "phases"
-external fightEvents: document => events = "%identity"
-@get external sequences: phase => array<sequence> = "sequences"
-@get external branches: phase => array<branch> = "branches"
-@get external loops: phase => array<loop> = "loops"
-@get external options: branch => array<branchOption> = "options"
-@get external merge: branch => option<merge> = "merge"
-@get external opensAt: branch => float = "openMs"
-@get external closesAt: branch => float = "closeMs"
-@get external optionLoops: branchOption => array<loop> = "loops"
-@get external loopBranches: loop => array<branch> = "branches"
+type document = {events: array<event>, phases: array<phase>}
 
 let rec addBranch = (scopes, phase, body, loop) => {
   scopes->Array.push(Branch({body, phase, loop}))
-  body
-  ->options
-  ->Array.forEach(option => {
+  body.options->Array.forEach(option => {
     scopes->Array.push(Option({body: option, phase, branch: body, loop}))
-    option->optionLoops->Array.forEach(child => addLoop(scopes, phase, child))
+    option.loops->Array.forEach(child => addLoop(scopes, phase, child))
   })
-  body->merge->Option.forEach(body => scopes->Array.push(Merge({body, phase, loop})))
+  body.merge->Option.forEach(body => scopes->Array.push(Merge({body, phase, loop})))
 }
 and addLoop = (scopes, phase, body) => {
   scopes->Array.push(Loop({body, phase}))
-  body->loopBranches->Array.forEach(child => addBranch(scopes, phase, child, Some(body)))
+  body.branches->Array.forEach(child => addBranch(scopes, phase, child, Some(body)))
 }
 
-let timelineScopes = document => {
-  let scopes = [Fight({body: fightEvents(document)})]
-  document
-  ->phases
-  ->Array.forEach(phase => {
+let timelineScopes = (document: document) => {
+  let scopes = [Fight({body: (document :> events)})]
+  document.phases->Array.forEach(phase => {
     scopes->Array.push(Phase({body: phase, phase}))
-    phase->sequences->Array.forEach(body => scopes->Array.push(Sequence({body, phase})))
-    phase->branches->Array.forEach(body => addBranch(scopes, phase, body, None))
-    phase->loops->Array.forEach(body => addLoop(scopes, phase, body))
+    phase.sequences->Array.forEach(body => scopes->Array.push(Sequence({body, phase})))
+    phase.branches->Array.forEach(body => addBranch(scopes, phase, body, None))
+    phase.loops->Array.forEach(body => addLoop(scopes, phase, body))
   })
   scopes
 }
-
-@get external branchId: branch => string = "id"

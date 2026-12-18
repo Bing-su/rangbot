@@ -24,16 +24,8 @@ type prepared = {
 type row = {alert: prepared, top: float, graphicSize: float}
 type reservation = {alert: prepared, height: float}
 type layout = {rows: array<row>, top: float, hidden: int, showOverflow: bool}
-type dimensions = {width: float, height: float}
-type surfaceSizes = {alerts: dimensions}
-type surfaceOpacity = {background: float, content: float}
-type opacities = {alerts: surfaceOpacity}
 type timer = Inline | Below | Hidden
 
-@get external scalePercent: OverlayPreview.frame => float = "scale"
-@get external surfaceSizes: OverlayPreview.frame => surfaceSizes = "surfaceSizes"
-@get external surfaceOpacity: OverlayPreview.frame => opacities = "surfaceOpacity"
-@get external heightLimit: OverlayPreview.frame => option<float> = "maximumHeight"
 @get external font: Canvas.context => string = "font"
 type measurementKey = (string, string, float, float)
 @val @scope("JSON") external textKey: measurementKey => string = "stringify"
@@ -90,7 +82,7 @@ let measureAlert = (context, text, iconWidth, width, lineHeight) => {
 }
 
 let loadGraphic = (instruction, frame) => {
-  let ratio = Math.max(DrawInstruction.pixelScale(None), scalePercent(frame) /. 100.0)
+  let ratio = Math.max(DrawInstruction.pixelScale(None), frame.OverlayFrame.scale /. 100.0)
   let cache = switch graphicCache->WeakMap.get(instruction) {
   | Some(cache) => cache
   | None =>
@@ -115,35 +107,35 @@ let loadGraphic = (instruction, frame) => {
 }
 
 let prepareAlert = async (alert, frame, measure, width, loadIcon) => {
-  let severity = alert->Alerts.severity->Option.getOr(Alerts.Info)
+  let severity = alert.OverlayFrame.severity->Option.getOr(Alerts.Info)
   let palette = OverlayTheme.palette(frame)
   let color = switch severity {
   | Alarm => palette.severity.alarm
   | Alert => palette.severity.alert
   | Info => palette.severity.info
   }
-  let sourceIcon = Alerts.icon(alert)
+  let sourceIcon = alert.OverlayFrame.icon
   let icon = switch sourceIcon {
   | Some(id) => await loadIcon(id, color)
   | None => None
   }
   let countdown = OverlayCountdown.alertCountdown(
     alert,
-    frame->Alerts.timeOffset->Option.getOr(0.0),
-    OverlayCountdown.language(frame),
+    frame.OverlayFrame.timeOffsetMs->Option.getOr(0.0),
+    frame.OverlayFrame.language,
   )
   let clock = switch countdown {
   | Some(_) => await loadIcon(CombatIcon.Clock, color)
   | None => None
   }
-  let instruction = Alerts.instruction(alert)
+  let instruction = alert.OverlayFrame.instruction
   let graphic = switch instruction {
   | Some(instruction) => await loadGraphic(instruction, frame)
   | None => None
   }
   let iconWidth = Option.isNone(icon) ? 0.0 : 28.0
   let timerWidth = Option.isNone(countdown) ? 0.0 : countdownWidth
-  let text = Alerts.text(alert)
+  let text = alert.OverlayFrame.text
   let layout = measureAlert(measure, text, iconWidth, width -. timerWidth, standardLineHeight)
   {
     text,
@@ -393,8 +385,8 @@ let paintAlert = (context, row: row, width) => {
 }
 
 let drawAlerts = async (canvas, frame, loadIcon: Canvas.iconLoader) => {
-  let scale = scalePercent(frame) /. 100.0
-  let size = surfaceSizes(frame).alerts
+  let scale = frame.OverlayFrame.scale /. 100.0
+  let size = frame.OverlayFrame.surfaceSizes.alerts
   let width = size.width /. scale
   let measure = switch Canvas.measureContext(canvas) {
   | Some(measure) => measure
@@ -406,13 +398,13 @@ let drawAlerts = async (canvas, frame, loadIcon: Canvas.iconLoader) => {
   ->Array.map(alert => prepareAlert(alert, frame, measure, width, loadIcon))
   ->Promise.all
   let maximumHeight = Math.min(
-    frame->heightLimit->Option.getOr(1600.0 /. scale),
+    frame.OverlayFrame.maximumHeight->Option.getOr(1600.0 /. scale),
     size.height /. scale,
   )
   let layout = fitAlerts(prepared, maximumHeight, measure, width)
   let height = visible->Array.length == 0 ? 1.0 : maximumHeight
   let context = Canvas.canvasContext(canvas, width, height, scale)
-  let opacity = surfaceOpacity(frame).alerts
+  let opacity = frame.OverlayFrame.surfaceOpacity.alerts
   Canvas.alpha(context, opacity.background /. 100.0)
   layout.rows->Array.forEach(row => paintBackground(context, row, width))
   Canvas.alpha(context, 1.0)
@@ -426,7 +418,7 @@ let drawAlerts = async (canvas, frame, loadIcon: Canvas.iconLoader) => {
       Canvas.textAlign(foreground, "center")
       Canvas.fillStyle(foreground, "#f1f5f9")
       Canvas.font(foreground, "14px " ++ OverlayTheme.font)
-      let count = numberText(numberFormat(OverlayCountdown.language(frame)), layout.hidden)
+      let count = numberText(numberFormat(frame.OverlayFrame.language), layout.hidden)
       Canvas.text(foreground, "… (+" ++ count ++ ")", width /. 2.0, layout.top +. 14.0)
     }
   })

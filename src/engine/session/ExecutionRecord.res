@@ -10,7 +10,7 @@ type request = {
   expiresAtMs: float,
   notBeforeMs: option<float>,
   selection: selection,
-  required: option<array<string>>,
+  required: option<array<PositionQueryFields.required>>,
 }
 @tag("kind")
 type change =

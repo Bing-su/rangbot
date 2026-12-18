@@ -72,7 +72,7 @@ let predictBat = (x, y, heading, distance) => {
 let collectBat = ({state, world, event}: batContext) =>
   switch Position.available(world.actorPosition, event.id, 30000.0) {
   | None => state
-  | Some({x, y, ?heading}) =>
+  | Some({x, y, heading}) =>
     let distance = Compass.hypot(x -. center.x, y -. center.y)
     switch heading {
     | Some(heading) if distance < 16.0 =>
@@ -123,25 +123,14 @@ let encounter = define({
   initialState,
   resetOn: [actorControlReset(One("4000000F"))],
   triggers: [
-    bindMarker({
-      id: "party-stack",
-      eventKind: HeadMarker,
-      match: {markerId: One("0131")},
-      response: stack(),
-    }),
-    bindMarker({
-      id: "huge-buster",
-      eventKind: HeadMarker,
-      match: {markerId: One("0289")},
-      condition: isTarget,
-      response: tankBuster({}),
-    }),
-    onCast("personal-spread", {abilityId: One("B348")}, spread(), ~options={condition: isTarget}),
+    onHeadMarker("party-stack", One("0131"), stack()),
+    onHeadMarker("huge-buster", One("0289"), tankBuster(), ~condition=isTarget),
+    onCast("personal-spread", {abilityId: One("B348")}, spread(), ~condition=isTarget),
     onCast(
       "flaying-fry",
       {abilityId: Many(["B362", "B363"]), source: boss},
       spread(),
-      ~options={condition: isTarget},
+      ~condition=isTarget,
     ),
     onActionEffect(
       "aetherletting-lines",

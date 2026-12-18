@@ -5,9 +5,6 @@ module Transition = RuleTransition
 type prepared = {id: option<string>, alert: option<alert>}
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @module("immer") external deepFreeze: ('value, @as(json`true`) _) => 'value = "freeze"
-@module("./SessionInitialize.res.js") @scope("sessionState")
-external createAlert: (float, string, Task.decisionAlert, option<Task.instruction>) => alert =
-  "createAlert"
 @val @scope("Object")
 external issue: (dict<unit>, Task.positionRequest, Task.issueIdentity) => positionRequest = "assign"
 external allTasks: Task.cancelTasks => bool = "%identity"
@@ -51,7 +48,12 @@ let prepareAlerts = (target: t, task: Task.t, alerts: array<Task.decisionAlert>)
       | None => input
       | Some(atMs) => {...input, durationMs: atMs -. task.dueMs}
       }
-      let alert = createAlert(task.dueMs, input.messageKey, options, input.instruction)
+      let alert = SessionInitialize.createAlert(
+        task.dueMs,
+        input.messageKey,
+        (options :> SessionFrame.ruleTemplate),
+        input.instruction,
+      )
       let alert = {...alert, scope: task.rule.scope}
       let alert = switch input.values {
       | None => alert

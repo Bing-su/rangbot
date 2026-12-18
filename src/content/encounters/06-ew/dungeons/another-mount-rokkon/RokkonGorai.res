@@ -122,10 +122,10 @@ let malformedSetup = (state: state, world: Input.world): decision<state> => {
       state: {...state, personalTowers: mine->Array.map(effect => effect.effectId)},
       alerts: [
         authoredAlert("malformedOrder", ~options={durationMs: 10000.0, values}),
-        Stacks.rawAlert({
+        explicitAlert({
           messageKey: "malformedPartner",
           severity: Info,
-          values: dict{"color": Fight.colorKey(first), "player": partner},
+          values: dict{"color": Text(Fight.colorKey(first)), "player": Text(partner)},
         }),
       ],
     }

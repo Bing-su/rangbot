@@ -93,41 +93,16 @@ let encounter = define({
   initialState,
   resetOn: [actorControlReset(One("4000000F"))],
   triggers: [
-    bindMarker({
-      id: "hot-impact",
-      eventKind: HeadMarker,
-      match: {markerId: One("0103")},
-      response: sharedTankBuster(),
-    }),
-    bindMarker({
-      id: "deep-impact",
-      eventKind: HeadMarker,
-      match: {markerId: One("0158")},
-      response: tankBuster({}),
-    }),
-    bindMarker({
-      id: "pyrotation",
-      eventKind: HeadMarker,
-      match: {markerId: One("0293")},
-      response: stack(),
-    }),
-    bindMarker({
-      id: "inferno",
-      eventKind: HeadMarker,
-      match: {markerId: One("0294")},
-      condition: isTarget,
-      response: spread(),
-    }),
-    bindMarker({
-      id: "cutback",
-      eventKind: HeadMarker,
-      match: {markerId: One("0298")},
-      condition: ({event, world}: context<marker>) => {
-        event.data0
-        ->EncounterActors.playerId
-        ->Option.mapOr(false, id => world.player.id == Some(id))
-      },
-      alert: authoredAlert("coneSpread", ~options=info),
+    onHeadMarker("hot-impact", One("0103"), sharedTankBuster()),
+    onHeadMarker("deep-impact", One("0158"), tankBuster()),
+    onHeadMarker("pyrotation", One("0293"), stack()),
+    onHeadMarker("inferno", One("0294"), spread(), ~condition=isTarget),
+    onHeadMarker("cutback", One("0298"), callout("coneSpread", ~options=info), ~condition=(
+      {event, world}: context<marker>,
+    ) => {
+      event.data0
+      ->EncounterActors.playerId
+      ->Option.mapOr(false, id => world.player.id == Some(id))
     }),
     hotCast("raidwide", Many(["B582", "B57E"]), aoe()),
     bindTether({
@@ -177,27 +152,18 @@ let encounter = define({
       suppressMs: Fixed(5000.0),
       alert: authoredAlert("orbs", ~options=info),
     }),
-    bindAbility({
-      id: "maelstrom",
-      eventKind: StartsUsing,
-      match: {abilityId: One("B59E")},
-      suppressMs: Fixed(10000.0),
-      alert: authoredAlert("dodgeCones", ~options=info),
-    }),
-    bindTether({
-      id: "firesnaking-tether",
-      eventKind: Tether,
-      match: {id: One("017D")},
-      condition: ({event, world}: context<tether>) => world.player.matches(event.sourceId),
-      alert: authoredAlert("baitFire", ~options=info),
-    }),
-    bindTether({
-      id: "watersnaking-tether",
-      eventKind: Tether,
-      match: {id: One("017C")},
-      condition: ({event, world}: context<tether>) => world.player.matches(event.sourceId),
-      alert: authoredAlert("baitWater", ~options=info),
-    }),
+    onCast(
+      "maelstrom",
+      {abilityId: One("B59E")},
+      callout("dodgeCones", ~options=info),
+      ~suppressMs=10000.0,
+    ),
+    onTether("firesnaking-tether", One("017D"), callout("baitFire", ~options=info), ~condition=(
+      {event, world}: context<tether>,
+    ) => world.player.matches(event.sourceId)),
+    onTether("watersnaking-tether", One("017C"), callout("baitWater", ~options=info), ~condition=(
+      {event, world}: context<tether>,
+    ) => world.player.matches(event.sourceId)),
     bindMarker({
       id: "snaking-count",
       eventKind: HeadMarker,

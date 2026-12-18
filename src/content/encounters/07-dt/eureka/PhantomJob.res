@@ -26,16 +26,6 @@ let phantomJobEffects = [
 ]
 
 type job = {effectId: string, level: float}
-type application = {kind: string, effectId: string, count: string}
-type observed = {event: application}
-type player = {id: option<string>}
-type world = {
-  player: player,
-  latestStatusApplication: (string, array<string>) => option<observed>,
-}
-
-type context = {world: world}
-
 @val @scope("Number") external parseInt: (string, int) => float = "parseInt"
 
 let read = (effectId, count) => {
@@ -43,7 +33,7 @@ let read = (effectId, count) => {
   {effectId, level: parseInt(count->String.slice(~start=-2), 16)}
 }
 
-let currentPhantomJob = ({world}: context) => {
+let currentPhantomJob = (world: CombatContext.world) => {
   let application =
     world.player.id->Option.flatMap(id => world.latestStatusApplication(id, phantomJobEffects))
   switch application {

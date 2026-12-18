@@ -211,7 +211,7 @@ let rules = [
     task: {cancelOn: endKefkaPhase},
     postRun: boaCrystalPreview_postRun,
   }),
-  Rules.instanceEffect({
+  Instanced.effect({
     id: "boa-element-resolution",
     eventKind: GainsEffect,
     match: {effectId: Many(["640", "641"])},
