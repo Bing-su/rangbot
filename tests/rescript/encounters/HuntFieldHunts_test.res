@@ -3,6 +3,13 @@ let log = HuntFixture.log
 let actor = (name, ~id="40000001", ()): Input.actor => {id, name}
 let cast = (sequence, time, ability, name, ~id=?, ()) =>
   log(sequence, time, Input.cast(ability, actor(name, ~id?, ()), None, None))
+
+check("field-hunts", "registers each cast hunt in its expected zone", () => {
+  equal(registration("dt-hunt-starcrier").zoneIds, ["4A5"])
+  equal(registration("dt-hunt-neyoozoteel").zoneIds, ["4A5"])
+  equal(registration("dt-hunt-cats-eye").zoneIds, ["4A8"])
+})
+
 [
   (
     "starcrier",

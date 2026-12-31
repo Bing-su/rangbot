@@ -84,11 +84,16 @@ let rememberStar = ({state, event}: context) => {
   star: Null.make(event.count == "2F0" ? "partners" : "spread"),
 }
 
-let warnSpark = ({state, event}: context): decision<state> => {
+let isLong = durationMs => durationMs > 30000.0
+let ownCondenser = (state: state, playerId) =>
+  playerId->Option.flatMap(id => state.condenserPlayers->Dict.get(id))
+
+let warnSpark = ({state, event, world}: context): decision<state> => {
   let next = {...state, star: Null.null}
   let mech = state.star->Null.toOption->Option.getOr("unknown")
-  let long = state.condenser->Null.toOption == Some("long")
-  if state.condenser->Null.toOption->Option.isSome || state.witchgleamHits > 0 {
+  let member = ownCondenser(state, world.player.id)
+  if member->Option.isSome || state.witchgleamHits > 0 {
+    let long = member->Option.mapOr(false, recipient => isLong(recipient.durationMs))
     let key = long ? "electropePlayerLong" : "electropePlayer"
     let dir = event.abilityId == "95EC" ? "W" : "E"
     let values = stackValues(state.witchgleamHits, long)
@@ -115,15 +120,12 @@ type condenserContext = EffectReminder.context<state>
 type castContext = {state: state, world: targetWorld}
 
 let condenserEffect: effectMatch = {effectId: One("F9F")}
-let isLong = durationMs => durationMs > 30000.0
 let rememberCondenser = ({state, event, world}: condenserContext) =>
   switch world.actor(Some(event.targetId)).id {
   | Some(id) =>
-    let duration = isLong(event.durationMs) ? "long" : "short"
-    let condenser = world.player.matches(Some(id)) ? Null.make(duration) : state.condenser
     let condenserPlayers = Dict.copy(state.condenserPlayers)
     condenserPlayers->Dict.set(id, EffectReminder.recipient(event))
-    {...state, condenser, condenserPlayers}
+    {...state, condenserPlayers}
   | None => state
   }
 
@@ -156,7 +158,7 @@ let warnInitial = ({state, event, world}: condenserContext): decision<state> => 
 
 let countWitchgleam = ({state}: context) => {...state, witchgleamHits: state.witchgleamHits + 1}
 let longCondenser = ({state, world}: castContext) =>
-  switch world.player.id->Option.flatMap(id => state.condenserPlayers->Dict.get(id)) {
+  switch ownCondenser(state, world.player.id) {
   | Some(member) =>
     isLong(member.durationMs) && EffectReminder.hasActiveEffect(world, member.effect)
   | None => false

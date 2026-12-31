@@ -1,0 +1,130 @@
+encounter,owner,path,primary_use,decision,advance_at_354dc42f,use_at_354dc42f,initial_value,advance_and_use,other_literal_writes_at_354dc42f
+dt-alliance-windurst-third-walk,*,explosionWave,order,Cycle explosion delays after intermission.,WindurstAlexanderPromathia:270,WindurstAlexanderPromathia:263,0,callbacks,
+dt-deep-dungeon-the-final-verse-quantum,bounds,boundsCasts,progress,A checkpoint can advance the wall pattern.,QuantumVersePositions:168,QuantumVersePositions:101,0,bindings,
+dt-deep-dungeon-the-final-verse-quantum,hellish-earth,eruptions,gate,Limit the early eruption warnings while Hellish Earth is active.,QuantumVerseEncounter:182,QuantumVerseEncounter:183,0,local,
+dt-eureka-occult-crescent-south-horn,*,lancelight.holyIvHits,sync,Holy IV sets a lower bound on paired pulse progress.,SouthMagitaur:75,SouthMagitaur:77,0,local,
+dt-eureka-occult-crescent-south-horn,*,lancelight.pulses,sync,Reconcile pulse count with Holy IV before selecting a cue.,SouthMagitaur:83,SouthMagitaur:84,0,local,
+dt-eureka-occult-crescent-south-horn,*,marble.blizzards,progress,Capture the volley for the later cast decision.,SouthMarbleRain:243,SouthMarbleRain:147,0,bindings,SouthMarbleRain:179
+dt-hunt-ttokrrone,*,nextPattern,cursor,Read a previously collected pattern in order.,TtokrroneEncounter:84,TtokrroneEncounter:81,0,local,
+dt-raid-r11n,domination,horizontal,tally,Count east and west observations for the safe axis.,R11nEncounter:146,R11nEncounter:153,0,bindings,
+dt-raid-r11n,domination,vertical,tally,Count north and south observations for the safe axis.,R11nEncounter:145,R11nEncounter:151,0,bindings,
+dt-raid-r11s,*,assaultEvolvedCount,gate,Enable Void Stardust logic at the third assault.,R11sEncounter:47,R11sEncounter:49,0,bindings,
+dt-raid-r11s,*,fireballCount,gate,Distinguish the first fireball for the next call.,R11sEncounter:122,R11sEncounter:131,0,bindings,
+dt-raid-r11s,*,maelstromCount,gate,Warn on the fourth maelstrom.,R11sEncounter:112,R11sEncounter:115,0,bindings,
+dt-raid-r11s,*,weaponMechCount,progress,Drive weapon timing and collection across phases.,R11sWeapons:95,R11sWeapons:83,0,callbacks,
+dt-raid-r11s,dance-safe-spots,horizontal,tally,Count horizontal observations alongside remaining safe spots.,R11sEncounter:85,R11sEncounter:93,0,local,
+dt-raid-r11s,dance-safe-spots,vertical,tally,Count vertical observations alongside remaining safe spots.,R11sEncounter:84,R11sEncounter:91,0,local,
+dt-raid-r12n,*,blobs,tally,Test how many blobs have appeared before launch.,R12nEncounter:122,R12nEncounter:133,0,callbacks,R12nEncounter:136
+dt-raid-r12s,*,flesh.splits,progress,Use separate split thresholds for movement and the seventh call.,R12sFlesh:113,R12sFlesh:116,0,bindings,
+dt-raid-r12s,*,idyllic.pair,progress,Track pair progress during the fourth vision.,R12sIdyllic:287,R12sIdyllic:15,0,bindings,
+dt-raid-r4s,*,electropeUses,progress,Prior uses and mine evidence determine the variant.,R4sElectrope:40,R4sElectrope:39,0,local,
+dt-raid-r4s,*,fieldHits,gate,Restart on the opening hit and call the third hit.,R4sFulminousField:11,R4sFulminousField:12,0,local,
+dt-raid-r4s,*,sabbathSequence,version,Reject captured work from an earlier Sabbath sequence.,R4sWallBoss:33,R4sSabbaths:61,0,bindings,
+dt-raid-r4s,*,sunrise.round,progress,Match long or short debuffs to the Sunrise round.,R4sSunrise:234,R4sSunrise:94,0,bindings,
+dt-raid-r4s,*,swords.sequence,version,Reject discoveries from a previous sword sequence.,R4sRainingSwords:124,R4sRainingSwords:136,0,bindings,
+dt-raid-r4s,*,witchgleamHits,tally,Use personal hit count to calculate stack values.,R4sElectrope:157,R4sElectrope:94,0,bindings,
+dt-raid-r8n,*,dash,gate,Issue the move call only on the second dash.,R8nEncounter:161,R8nEncounter:167,0,callbacks,R8nEncounter:126
+dt-raid-r8n,*,received,cursor,Assign incoming cleaves to numbered slots.,R8nEncounter:135,R8nEncounter:147,0,callbacks,R8nEncounter:124
+dt-raid-r8s,*,decayCount,gate,Use coordinates at the second decay.,R8sOpening:96,R8sOpening:98,0,local,
+dt-raid-r8s,*,galeCount,gate,Require four gales and no personal assignment.,R8sOpening:113,R8sOpening:152,0,bindings,
+dt-raid-r8s,*,markerWave,progress,Choose the opening or later marker assignment.,R8sWolves:94,R8sWolves:92,0,local,R8sPhases:33
+dt-raid-r8s,*,predation,sync,Compare the current predation with the assigned group.,R8sWolves:57,R8sWolves:73,0,bindings,R8sPhases:30
+dt-raid-r8s,*,surges,order,"Choose warnings for surges one, three and five.",R8sWolves:69,R8sWolves:241,0,bindings,R8sPhases:31
+dt-raid-r8s,*,twofold.wave,cursor,Look up a direction by side and wave.,R8sPlatforms:256,R8sPlatforms:261,0,local,R8sPlatforms:294
+dt-trial-byakko-un,*,roarCount,gate,Check tank role on the second roar.,ByakkoUnrealEncounter:63,ByakkoUnrealEncounter:66,0,callbacks,
+dt-trial-byakko-un,*,stakeCount,number,Announce the stake number before the reset.,ByakkoUnrealEncounter:107,ByakkoUnrealEncounter:108,0,callbacks,ByakkoUnrealEncounter:116
+dt-trial-doomtrain-ex,*,car2Count,progress,Track car two separately and advance on multiple events.,DoomtrainExtremeCars:96,DoomtrainExtremeCars:94,0,callbacks,
+dt-trial-doomtrain-ex,*,car6Count,progress,Car six progress affects different follow-up attacks.,DoomtrainExtremeCars:47,DoomtrainExtremeCars:11,0,bindings,
+dt-trial-doomtrain-ex,*,psychokinesisCount,gate,Test the second occurrence outside car six.,DoomtrainExtremeCars:133,DoomtrainExtremeCars:134,0,local,
+dt-trial-necron-ex,*,circleCasts,progress,Select timings and allow progress to jump forward.,NecronExtremeSpecters:103,NecronExtremeSpecters:44,0,bindings,
+dt-trial-necron-ex,*,mementoCasts,gate,Skip only the second warning. The current ability selects the side.,NecronExtremeEncounter:20,NecronExtremeEncounter:22,0,local,
+dt-trial-necron-ex,*,reapingCasts,progress,A later marker reads which reaping cast was reached.,NecronExtremeReaping:73,NecronExtremeReaping:82,0,bindings,
+dt-trial-necron-ex,*,specterCasts,progress,Recover the specter round from a checkpoint.,NecronExtremeSpecters:89,NecronExtremeSpecters:90,0,bindings,
+dt-ultimate-dancing-mad,*,image.count,progress,Other tells can imply a later image stage.,MadGravenImage:93,MadGravenImage:49,0,bindings,MadGravenImage:99
+ew-dungeon-aloalo-island,*,armaments,order,Select a fixed Armaments warning and repeat the final one.,AloaloVariantEncounter:52,AloaloVariantEncounter:50,0,local,
+ew-dungeon-another-aloalo-island,*,ketuduke.crystalRound,progress,Crystal round changes collection and response conditions.,AloaloCriterionKetuduke:128,AloaloCriterionKetuduke:67,0,bindings,
+ew-dungeon-another-aloalo-island,*,ketuduke.hydroRound,progress,Different hydro rounds enable different combinations.,AloaloCriterionKetuduke:106,AloaloCriterionKetuduke:107,0,local,
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.crystalRound,progress,Crystal round changes collection and response conditions.,AloaloCriterionKetuduke:128,AloaloCriterionKetuduke:67,0,bindings,
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.hydroRound,progress,Different hydro rounds enable different combinations.,AloaloCriterionKetuduke:106,AloaloCriterionKetuduke:107,0,local,
+ew-dungeon-another-mount-rokkon,*,reisho,number,Announce the ordinal and add a conditional tower cue at eight.,RokkonShishio:203,RokkonShishio:208,0,local,
+ew-dungeon-another-mount-rokkon,*,smokeaters,number,Announce a capped count restarted by a reset ability.,RokkonShishio:36,RokkonShishio:43,0,local,
+ew-dungeon-another-mount-rokkon,*,sparks.round,progress,Gate collection by sparks round.,RokkonGorai:167,RokkonGorai:175,0,bindings,
+ew-dungeon-another-mount-rokkon,*,towerStep,sync,Reconcile counted bursts with elapsed time before reading tower colors.,RokkonGorai:77,RokkonGorai:52,0,bindings,
+ew-dungeon-another-mount-rokkon,*,wailing.round,progress,Wailing can start by cast or recover at first impact.,RokkonShishio:66,RokkonShishio:68,0,bindings,RokkonShishio:71
+ew-dungeon-another-mount-rokkon-savage,*,reisho,number,Announce the ordinal and add a conditional tower cue at eight.,RokkonShishio:203,RokkonShishio:208,0,local,
+ew-dungeon-another-mount-rokkon-savage,*,smokeaters,number,Announce a capped count restarted by a reset ability.,RokkonShishio:36,RokkonShishio:43,0,local,
+ew-dungeon-another-mount-rokkon-savage,*,sparks.round,progress,Gate collection by sparks round.,RokkonGorai:167,RokkonGorai:175,0,bindings,
+ew-dungeon-another-mount-rokkon-savage,*,towerStep,sync,Reconcile counted bursts with elapsed time before reading tower colors.,RokkonGorai:77,RokkonGorai:52,0,bindings,
+ew-dungeon-another-mount-rokkon-savage,*,wailing.round,progress,Wailing can start by cast or recover at first impact.,RokkonShishio:66,RokkonShishio:68,0,bindings,RokkonShishio:71
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthCuts,tally,Combine cuts with waves and brand.,SildihnShadowcaster:217,SildihnShadowcaster:66,0,bindings,
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthWaves,tally,Combine waves with cuts and brand.,SildihnShadowcaster:202,SildihnShadowcaster:66,0,bindings,
+ew-dungeon-another-sildihn-subterrane,*,shadow.fonts,cursor,Map font position in the sequence to brand color.,SildihnShadowcaster:96,SildihnShadowcaster:122,0,bindings,
+ew-dungeon-another-sildihn-subterrane,*,shadow.round,progress,Select second and fifth shadow mechanics.,SildihnShadowcaster:88,SildihnShadowcaster:90,0,bindings,
+ew-dungeon-another-sildihn-subterrane,*,silkie.beaterRound,gate,Differentiate the second beater.,SildihnSilkie:175,SildihnSilkie:179,0,local,
+ew-dungeon-another-sildihn-subterrane,*,silkie.puffRound,progress,Bound puff collection and identify the captured round.,SildihnSilkie:20,SildihnSilkie:29,0,bindings,
+ew-dungeon-another-sildihn-subterrane,*,silkie.soapRound,progress,Select the soap mechanic for this round.,SildihnSilkie:131,SildihnSilkie:148,0,bindings,
+ew-dungeon-another-sildihn-subterrane,*,silkie.spreeRound,progress,Vary movement by spree round and other evidence.,SildihnSilkie:198,SildihnSilkie:200,0,local,
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthCuts,tally,Combine cuts with waves and brand.,SildihnShadowcaster:217,SildihnShadowcaster:66,0,bindings,
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthWaves,tally,Combine waves with cuts and brand.,SildihnShadowcaster:202,SildihnShadowcaster:66,0,bindings,
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fonts,cursor,Map font position in the sequence to brand color.,SildihnShadowcaster:96,SildihnShadowcaster:122,0,bindings,
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.round,progress,Select second and fifth shadow mechanics.,SildihnShadowcaster:88,SildihnShadowcaster:90,0,bindings,
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.beaterRound,gate,Differentiate the second beater.,SildihnSilkie:175,SildihnSilkie:179,0,local,
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.puffRound,progress,Bound puff collection and identify the captured round.,SildihnSilkie:20,SildihnSilkie:29,0,bindings,
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.soapRound,progress,Select the soap mechanic for this round.,SildihnSilkie:131,SildihnSilkie:148,0,bindings,
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.spreeRound,progress,Vary movement by spree round and other evidence.,SildihnSilkie:198,SildihnSilkie:200,0,local,
+ew-dungeon-the-sildihn-subterrane,*,catapults,sync,Avoid double counting a launch seen through two signals.,SildihnGeryon:70,SildihnGeryon:147,0,bindings,
+ew-dungeon-the-sildihn-subterrane,*,seal,version,Invalidate a delayed cast read across arena seals.,SildihnGeryon:89,SildihnGeryon:134,0,callbacks,
+ew-dungeon-the-tower-of-zot,*,orbCount,cursor,Store the order in which fire and bio orbs appeared.,TowerOfZotEncounter:37,TowerOfZotEncounter:40,0,local,
+ew-raid-p10s,*,bonds.round,cursor,Look up the lead time for this bonds round.,P10sBonds:79,P10sBonds:63,0,bindings,
+ew-raid-p11s,*,styx,number,Announce the incremented Styx total.,P11sEncounter:170,P11sEncounter:172,4,local,
+ew-raid-p12s,*,caloric.round,progress,Select different Caloric assignment rules.,P12sCommon:100,P12sCaloric:9,0,bindings,
+ew-raid-p12s,*,caloric.transfers,tally,Combine local carrier evidence with transfers in this round.,P12sCaloric:122,P12sCaloric:126,0,local,
+ew-raid-p12s,*,classical.round,progress,Select the strategy and flip behavior for this round.,P12sCommon:97,P12sClassical:98,0,bindings,
+ew-raid-p12s,*,engrave.round,progress,Route engrave evidence and reset its round state.,P12sEngravement:150,P12sEngravement:94,0,bindings,
+ew-raid-p12s,*,gaiaochos.round,progress,Initialize a new Gaiaochos round and set the phase.,P12sCommon:94,P12sCommon:95,0,local,
+ew-raid-p12s,*,genesis.towers,progress,Match the tower round with the configured strategy.,P12sPangenesis:121,P12sPangenesis:60,0,bindings,
+ew-raid-p12s,*,palladion.hits,tally,Use the hit within Palladion to compute the flame cue.,P12sPalladion:125,P12sPalladion:128,0,local,
+ew-raid-p12s,*,paradeigma,progress,Gate clone rules by Paradeigma occurrence.,P12sCommon:135,P12sCommon:136,0,bindings,
+ew-raid-p4s,*,bloodrakes,gate,Capture the second Bloodrake deadline.,P4sPinax:64,P4sPinax:66,0,local,
+ew-raid-p4s,*,curtainBreaks,tally,Track broken tethers until the group ends.,P4sActs:231,P4sActs:242,0,bindings,P4sActs:137 P4sActs:242
+ew-raid-p4s,*,pinaxCount,order,Alternate the shift pattern within each Pinax set.,P4sPinax:160,P4sPinax:52,0,bindings,P4sPinax:158
+ew-raid-p5n,*,stoneCount,tally,Accumulate stones and keep them available to the reflected ray.,P5nEncounter:112,P5nEncounter:84,0,bindings,P5nEncounter:125
+ew-raid-p5s,*,clawHitCount,tally,Count hits within a Raging Claw sequence.,P5sEncounter:47,P5sEncounter:48,0,local,P5sEncounter:44
+ew-raid-p6s,*,cellCount,number,Include the cell number in the call.,P6sEncounter:105,P6sEncounter:108,0,local,
+ew-raid-p6s,*,poly,progress,Several unrelated actions depend on the Polyominoid round.,P6sTiles:198,P6sTiles:132,0,bindings,
+ew-raid-p6s,*,predationCount,sync,Match the next predation with the personal order.,P6sEncounter:152,P6sEncounter:155,0,local,P6sEncounter:118 P6sEncounter:129
+ew-raid-p7s,*,fruit,progress,Capture the fruit wave for later tether decisions.,P7sFruit:127,P7sFruit:129,0,bindings,
+ew-raid-p7s,*,purgationResolved,sync,Read the later of the resolved and planned Purgation steps.,P7sEncounter:116,P7sEncounter:38,0,bindings,
+ew-raid-p7s,*,roots,order,"Stay silent, call platforms, then repeat bait.",P7sEncounter:52,P7sEncounter:53,0,local,
+ew-raid-p8s,*,channel,progress,Select the tower behavior by channel round.,P8sConcepts:173,P8sConcepts:124,0,bindings,
+ew-raid-p8s,*,flare,sync,Match the flare ordinal against the assigned tower.,P8sFinal:92,P8sFinal:94,0,local,P8sFinal:69
+ew-raid-p8s,*,gorgonWave,progress,Change the required Gorgon sample size across waves.,P8sSnakes:152,P8sSnakes:148,0,local,
+ew-raid-p8s,*,trailblaze,progress,Handle the opening and second jump differently.,P8sFootfalls:143,P8sFootfalls:121,0,bindings,P8sFootfalls:67
+ew-raid-p9s,*,limitCut.dashIndex,cursor,Read the dash stage for the personal number.,P9sLimitCut:80,P9sLimitCut:70,0,bindings,
+ew-raid-p9s,*,limitCut.towerIndex,sync,Advance towers at least as far as dash progress.,P9sLimitCut:189,P9sLimitCut:190,0,local,
+ew-trial-barbariccia-ex,*,blowAwayCount,progress,Alter the fourth puddle call in the second Blow Away.,BarbaricciaExtremeEncounter:253,BarbaricciaExtremeEncounter:68,0,bindings,
+ew-trial-barbariccia-ex,*,breezeCount,gate,Suppress the opening Breeze warning.,BarbaricciaExtremeEncounter:202,BarbaricciaExtremeEncounter:203,0,local,
+ew-trial-barbariccia-ex,*,puddleCount,number,Show the puddle ordinal and optionally add middle bait.,BarbaricciaExtremeEncounter:67,BarbaricciaExtremeEncounter:73,0,local,BarbaricciaExtremeEncounter:254
+ew-trial-endsinger-ex,*,elenchosCount,cursor,Multiple calls consult the Elenchos combination table.,EndsingerExtremeEncounter:62,EndsingerExtremeEncounter:59,0,local,
+ew-trial-golbez-ex,*,arcticRound,progress,The second arctic round can combine safe slots with a meteor.,GolbezExtremeGale:186,GolbezExtremeGale:191,0,local,
+ew-trial-golbez-ex,*,terrastormCount,gate,Suppress the second direction call while retaining the meteor.,GolbezExtremeGale:257,GolbezExtremeGale:262,0,local,
+ew-trial-rubicante-ex,*,clawCount,sync,Check the claw hit against the assigned number.,RubicanteExtremeEncounter:133,RubicanteExtremeEncounter:239,0,bindings,RubicanteExtremeEncounter:125
+ew-trial-rubicante-ex,*,ordeal,progress,Recover Ordeal progress from cast and impact evidence.,RubicanteExtremeOrdeal:97,RubicanteExtremeOrdeal:104,0,bindings,
+ew-trial-thordan-un,*,defamationCount,number,Announce the current defamation number before incrementing.,ThordanUnrealEncounter:302,ThordanUnrealEncounter:299,1,local,
+ew-trial-ultima-un,*,boomCasts,order,Issue three fixed orb directions and then stop.,UltimaUnrealEncounter:67,UltimaUnrealEncounter:64,0,local,
+ew-trial-zeromus-ex,*,blastWave,version,Guard a delayed response against a newer blast wave.,ZeromusExtremeEncounter:162,ZeromusExtremeBlasts:88,0,bindings,
+ew-trial-zodiark-ex,*,eclipse.explosions,cursor,Read the next observed eclipse flag.,ZodiarkEclipse:72,ZodiarkEclipse:79,0,local,
+ew-trial-zodiark-ex,*,paradeigmaNumber,progress,Use the round with animal evidence and recover on adds clear.,ZodiarkParadeigma:182,ZodiarkParadeigma:121,0,bindings,
+ew-trial-zodiark-ex,*,portalRevision,version,Reject a captured portal query after the layout changes.,ZodiarkParadeigma:221,ZodiarkSigils:87,0,bindings,
+ew-trial-zodiark-ex,*,styxCount,number,Announce the hit count with both a cap and an adds checkpoint.,ZodiarkExtremeEncounter:21,ZodiarkExtremeEncounter:23,6,local,
+ew-ultimate-dragonsongs-reprise,*,brightwing,order,Emit the numbered Brightwing message keys through four.,DsrOpening:57,DsrOpening:53,1,local,DsrPhases:62 DsrPhases:85
+ew-ultimate-dragonsongs-reprise,*,diveWave,progress,Rotate current and previous dive evidence by wave.,DsrDive:197,DsrDive:226,0,bindings,
+ew-ultimate-dragonsongs-reprise,*,eyeDive,number,Show dive numbers through four.,DsrInterludes:24,DsrInterludes:18,1,local,
+ew-ultimate-dragonsongs-reprise,*,eyeOfTyrant,sync,Reconcile the pending eye wave with confirmed progress.,DsrDive:177,DsrDive:181,0,local,
+ew-ultimate-dragonsongs-reprise,*,wings,progress,Decide whether to retain dragon data across wing casts.,DsrDragons:48,DsrDragons:51,0,bindings,
+ew-ultimate-the-omega-protocol,*,alphaOmega.nextArrowDodge,cursor,Advance through arrow dodges and reset at the end.,TopAlphaOmega:55,TopAlphaOmega:57,0,local,TopAlphaOmega:12 TopAlphaOmega:42
+ew-ultimate-the-omega-protocol,*,beetle.blaster,sync,Compare the next Blaster round to player order.,TopBeetle:61,TopBeetle:65,0,local,
+ew-ultimate-the-omega-protocol,*,beetle.missile,sync,Compare the next Missile round to player order.,TopBeetle:71,TopBeetle:75,0,local,
+ew-ultimate-the-omega-protocol,*,helloWorld.brokenPatches,tally,Accumulate broken patches until the eighth closes the set.,TopHelloWorld:151,TopHelloWorld:154,0,bindings,TopHelloWorld:155
+ew-ultimate-the-omega-protocol,*,helloWorld.latentDefect,progress,Gate rot instructions across Hello World rounds.,TopHelloWorld:119,TopHelloWorld:111,0,bindings,
+summerford,*,pokeCount,number,Display the poke count in the test encounter.,SummerfordEncounter:181,SummerfordEncounter:182,0,callbacks,

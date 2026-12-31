@@ -83,6 +83,24 @@ checkAsync(
   })
 )
 
+check("rrax", "starts fresh after a complete triple even when adjacent directions repeat", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-rrax",
+    [
+      Replay.raw(cast(2.0, 100.0, "912C", ())),
+      Replay.raw(cast(3.0, 200.0, "912E", ())),
+      Replay.raw(cast(4.0, 300.0, "912D", ())),
+      Replay.raw(cast(5.0, 400.0, "9132", ())),
+      Replay.raw(cast(6.0, 500.0, "912F", ())),
+      Replay.raw(cast(7.0, 600.0, "912C", ())),
+      Replay.raw(cast(8.0, 700.0, "912E", ())),
+      Replay.raw(cast(9.0, 800.0, "9132", ())),
+    ],
+  )
+  partial(at(frames, 4).SessionFrame.alerts, [{"messageKey": "sequenceLLR"}])
+  partial(current.alerts, [{"messageKey": "sequenceRLL"}])
+})
+
 check("rrax", "consumes the sequence and collects the next one independently", () => {
   let {frames, current} = runHunt(
     "dt-hunt-rrax",

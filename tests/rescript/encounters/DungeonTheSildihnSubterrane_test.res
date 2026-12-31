@@ -135,3 +135,27 @@ check("the-sildihn-subterrane", "a new seal invalidates only the preceding catap
     equal(run.failures, [])
   })
 )
+
+check(
+  "the-sildihn-subterrane",
+  "the third catapult samples route evidence in delivery order at 7700 ms",
+  () => {
+    let prepare = () => {
+      let run = createRun()
+      [1000.0, 1100.0, 1200.0]->Array.forEach(ms =>
+        run.log(ms, Input.cast("74C7", geryon, None, None))->ignore
+      )
+      run.tick(7699.0)->ignore
+      run
+    }
+    let early = prepare()
+    early.log(7700.0, Input.action("74DA", geryon, None))->ignore
+    partial(early.tick(7700.0).alerts, [{"messageKey": "avoidBoulders", "dueMs": 7700.0}])
+    let late = prepare()
+    equal(late.tick(7700.0).alerts, [])
+    equal(late.log(7700.0, Input.action("74DA", geryon, None)).alerts, [])
+    equal(late.tick(7701.0).alerts, [])
+    equal(early.failures, [])
+    equal(late.failures, [])
+  },
+)

@@ -9,7 +9,7 @@ let adjacent = (chains: array<darklitChain>, first, second) =>
     (a.id == first && b.id == second) || (a.id == second && b.id == first)
   )
 let nullableName = name => name == "" ? Null.null : Null.make(name)
-let nextChain = ({event, state, world}: context): option<darklitChain> =>
+let nextChain = ({event, state, world}: captured<_>): option<darklitChain> =>
   switch (world.actor(Some(event.sourceId)).id, world.actor(Some(event.targetId)).id) {
   | (Some(first), Some(second))
     if first != second &&
@@ -205,36 +205,46 @@ let darklitDarkWater_updateState = ({state, event}: context) => {
   ...state,
   darklit: {...state.darklit, stacks: state.darklit.stacks->Array.concat([event.targetId])},
 }
-let darklitStackSwaps_condition = (context: context) =>
-  darklitActive(context) &&
-  context.state.darklit.chains->Array.length == 3 &&
-  nextChain(context)->Option.isSome
-let darklitStackSwaps_postRun = ({state, world, context}: context) =>
-  stackAdvice(state.darklit, world, context.options.darklit == "healerPlantNW")->Option.map(alert =>
-    Rules.alerts([alert])
+type step = CheckStacks
+type chainCapture = {message?: step}
+type chainInput = captured<chainCapture>
+type chainRule = {
+  match: tetherMatch,
+  condition: context => bool,
+  postRun: chainInput => option<Mechanic.Timed.timed<Rules.decision, step>>,
+}
+
+let darklitChains = ({state, world, context, capture} as input: chainInput) => {
+  let healerPlant = context.options.darklit == "healerPlantNW"
+  let finish = (decision: Rules.decision, timers) => Some(
+    Mechanic.Timed.withTimers(decision, timers),
   )
-let darklitChains_postRun = ({state, world, context} as input: context): option<Rules.decision> =>
-  switch nextChain(input) {
-  | None => None
-  | Some(chain) =>
-    let chains = state.darklit.chains->Array.concat([chain])
-    let next = {...state, darklit: {...state.darklit, chains}}
-    let advice =
-      chains->Array.length == 4
-        ? initialAdvice(chains, world, context.options.darklit == "healerPlantNW")
-        : None
-    switch advice {
-    | Some(alert) => Some({state: next, alerts: [alert]})
-    | None => Some({state: next})
+  switch capture.message {
+  | None =>
+    switch nextChain(input) {
+    | None => None
+    | Some(chain) =>
+      let chains = [...state.darklit.chains, chain]
+      let next = {...state, darklit: {...state.darklit, chains}}
+      if chains->Array.length < 4 {
+        finish({state: next}, [])
+      } else {
+        let alerts = initialAdvice(chains, world, healerPlant)->Option.mapOr([], alert => [alert])
+        finish({state: next, alerts}, [After(2000.0, CheckStacks)])
+      }
     }
+  | Some(CheckStacks) if FruOraclePhase.current(state) != Some(Darklit) => None
+  | Some(CheckStacks) =>
+    stackAdvice(state.darklit, world, healerPlant)->Option.flatMap(alert =>
+      finish(Rules.alerts([alert]), [])
+    )
   }
+}
 let darklitHallowedWings_postRun = ({event}: context) =>
   announce(
     "darklitWingStacks",
     ~options={...info, values: dict{"dir": event.abilityId == "9D23" ? "E" : "W"}},
   )
-
-let chainTether: tetherMatch = {id: One("006E")}
 
 let rules = [
   bindEffect({
@@ -255,21 +265,17 @@ let rules = [
     condition: darklitDarkWater_condition,
     updateState: darklitDarkWater_updateState,
   }),
-  bindTetherDecision({
-    id: "darklit-stack-swaps",
-    eventKind: Tether,
-    match: chainTether,
-    condition: darklitStackSwaps_condition,
-    delayMs: Fixed(2000.0),
-    task: {cancelOn: endOracleMechanic},
-    postRun: darklitStackSwaps_postRun,
-  }),
-  bindTetherDecision({
+  bindEventGroup({
     id: "darklit-chains",
-    eventKind: Tether,
-    match: chainTether,
-    condition: darklitActive,
-    postRun: darklitChains_postRun,
+    events: {
+      "Tether": (
+        {
+          match: {id: One("006E")},
+          condition: darklitActive,
+          postRun: darklitChains,
+        }: chainRule
+      ),
+    },
   }),
   bindAbility({
     id: "darklit-spirit-taker",

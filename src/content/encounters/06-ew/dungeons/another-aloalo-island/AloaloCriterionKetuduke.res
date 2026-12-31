@@ -9,7 +9,6 @@ type ketuduke = Fight.ketuduke
 
 let source = "Ketuduke"
 let crystalsMatch: combatantMatch = {npcNameId: One("12607")}
-let bubbleNet: effectMatch = {effectId: Many(["ECC", "E9F"])}
 let hydroBuff: executionMatch = {abilityId: Many(["8AB8", "8AB4"]), source}
 
 type axes = {horizontal: array<Fight.crystal>, vertical: array<Fight.crystal>}
@@ -168,13 +167,12 @@ let bubbleNetStart_updateState = ({state}: context) => {
   ...state,
   ketuduke: clearNet(state.ketuduke),
 }
-let bubbleNetCollect_updateState = ({state, event}: context) => {
+let rememberNetStatus = ({state, event}: context) => {
   ...state,
   ketuduke: {...state.ketuduke, net: Evidence.addStatus(state.ketuduke.net, event)},
 }
-let foamyFettersBubbleWeave_delayMs = ({state}: context) =>
-  state.ketuduke.net->Array.length == 4 ? 0.0 : 500.0
-let foamyFettersBubbleWeave_postRun = ({state, world}: context): decision<state> =>
+let waitForNet = ({state}: context) => state.ketuduke.net->Array.length == 4 ? 0.0 : 500.0
+let resolveNet = ({state, world}: context): decision<state> =>
   if state.ketuduke.net->Array.length == 0 {
     {}
   } else {
@@ -321,17 +319,12 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
       updateState: bubbleNetStart_updateState,
     }),
     bindEffect({
-      id: "bubble-net-collect",
-      eventKind: GainsEffect,
-      match: bubbleNet,
-      updateState: bubbleNetCollect_updateState,
-    }),
-    bindEffect({
       id: "foamy-fetters-bubble-weave",
       eventKind: GainsEffect,
-      match: bubbleNet,
-      delayMs: Computed(foamyFettersBubbleWeave_delayMs),
-      postRun: foamyFettersBubbleWeave_postRun,
+      match: {effectId: Many(["ECC", "E9F"])},
+      updateState: rememberNetStatus,
+      delayMs: Computed(waitForNet),
+      postRun: resolveNet,
     }),
     bindAbility({
       id: "hydro-buff",

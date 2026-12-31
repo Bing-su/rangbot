@@ -1,0 +1,1210 @@
+encounter,owner,path,origin,initial_shape,role_candidate,source_candidates_ee210b09
+dt-alliance-cloud-of-darkness-chaotic,*,arts,initial,dict,index,CloudOfDarknessTiles:89 CloudOfDarknessState:25 CloudOfDarknessTiles:92
+dt-alliance-cloud-of-darkness-chaotic,*,embrace,initial,str,value,CloudOfDarknessChaoticEncounter:57 CloudOfDarknessChaoticEncounter:100 CloudOfDarknessChaoticEncounter:50
+dt-alliance-cloud-of-darkness-chaotic,*,outerDarkness,initial,bool,flag,CloudOfDarknessTiles:66 CloudOfDarknessState:22 CloudOfDarknessTiles:113
+dt-alliance-cloud-of-darkness-chaotic,*,playerSide,initial,null,value,CloudOfDarknessTiles:65 CloudOfDarknessState:23 CloudOfDarknessTiles:268
+dt-alliance-cloud-of-darkness-chaotic,*,sideInvalidatedAt,initial,int,time,CloudOfDarknessTiles:75 CloudOfDarknessState:24 CloudOfDarknessTiles:269
+dt-alliance-cloud-of-darkness-chaotic,blade-of-darkness,-,reader,-,history,MechanicInput:7
+dt-alliance-jeuno-first-walk,*,breath,initial,null,value,JeunoFafnir:25 JeunoFafnir:13 JeunoFafnir:17
+dt-alliance-jeuno-first-walk,*,burningBattlements,initial,bool,flag,JeunoShadowLord:16 JeunoShadowLord:62 JeunoShadowLord:24
+dt-alliance-jeuno-first-walk,*,burningKeep,initial,bool,flag,JeunoShadowLord:18 JeunoShadowLord:68 JeunoShadowLord:24
+dt-alliance-jeuno-first-walk,*,pastFirstNebula,initial,bool,milestone,JeunoShadowLord:102 JeunoShadowLord:35 JeunoShadowLord:31
+dt-alliance-jeuno-first-walk,*,rage.pending,initial,bool,flag,JeunoCleave:53 JeunoCleave:39 JeunoState:4
+dt-alliance-jeuno-first-walk,*,rage.targets,initial,list,collection,JeunoCleave:25 JeunoState:4 JeunoCleave:41
+dt-alliance-jeuno-first-walk,*,spike.pending,initial,bool,flag,JeunoCleave:53 JeunoCleave:39 JeunoState:4
+dt-alliance-jeuno-first-walk,*,spike.targets,initial,list,collection,JeunoCleave:25 JeunoState:4 JeunoCleave:41
+dt-alliance-jeuno-first-walk,*,splitter.pending,initial,bool,flag,JeunoCleave:53 JeunoCleave:39 JeunoState:4
+dt-alliance-jeuno-first-walk,*,splitter.targets,initial,list,collection,JeunoCleave:25 JeunoState:4 JeunoCleave:41
+dt-alliance-windurst-third-walk,*,aspect,initial,null,value,WindurstEncounter:49 WindurstEncounter:43 WindurstState:48
+dt-alliance-windurst-third-walk,*,blessingSafe,initial,null,result,WindurstAlexanderPromathia:141 WindurstAlexanderPromathia:133 WindurstAlexanderPromathia:187
+dt-alliance-windurst-third-walk,*,earthbound,initial,bool,flag,WindurstAlexanderPromathia:260 WindurstAlexanderPromathia:247 WindurstAlexanderPromathia:279
+dt-alliance-windurst-third-walk,*,explosionWave,initial,int,counter,WindurstAlexanderPromathia:270 WindurstState:46 WindurstAlexanderPromathia:263
+dt-alliance-windurst-third-walk,*,fireCount,initial,null,value,WindurstFirePlatforms:103 WindurstFirePlatforms:105 WindurstFirePlatforms:111
+dt-alliance-windurst-third-walk,*,fireDirections,initial,list,collection,WindurstFirePlatforms:91 WindurstFirePlatforms:135 WindurstFirePlatforms:128
+dt-alliance-windurst-third-walk,*,fireSequenceLength,initial,null,value,WindurstFirePlatforms:111 WindurstFirePlatforms:39 WindurstFirePlatforms:119
+dt-alliance-windurst-third-walk,*,leyLineActive,initial,bool,flag,WindurstFirePlatforms:171 WindurstFirePlatforms:162 WindurstFirePlatforms:40
+dt-alliance-windurst-third-walk,*,penanceActive,initial,bool,flag,WindurstAlexanderPromathia:138 WindurstAlexanderPromathia:195 WindurstAlexanderPromathia:204
+dt-alliance-windurst-third-walk,*,platform,initial,null,value,WindurstFirePlatforms:74 WindurstFirePlatforms:69 WindurstFirePlatforms:75
+dt-alliance-windurst-third-walk,*,platformChangedAtMs,initial,null,time,WindurstFirePlatforms:51 WindurstFirePlatforms:222 WindurstFirePlatforms:66
+dt-alliance-windurst-third-walk,*,puddles,initial,list,collection,WindurstAlexanderPromathia:123 WindurstAlexanderPromathia:269 WindurstAlexanderPromathia:272
+dt-alliance-windurst-third-walk,*,seenIntermission,initial,bool,milestone,WindurstAlexanderPromathia:270 WindurstAlexanderPromathia:150 WindurstAlexanderPromathia:263
+dt-alliance-windurst-third-walk,*,spears,initial,list,collection,WindurstAlexanderPromathia:112 WindurstAlexanderPromathia:31 WindurstAlexanderPromathia:103
+dt-alliance-windurst-third-walk,*,tookTrailTower,initial,bool,milestone,WindurstEncounter:98 WindurstEncounter:92 WindurstState:49
+dt-alliance-windurst-third-walk,*,wheelBastionActive,initial,bool,flag,WindurstAlexanderPromathia:128 WindurstAlexanderPromathia:178 WindurstAlexanderPromathia:186
+dt-alliance-windurst-third-walk,comet-call,assignment,conditional,-,value,PersonalTargetWindow:6
+dt-deep-dungeon-pilgrims-traverse,-,-,none,-,-,TraverseEncounter
+dt-deep-dungeon-pilgrims-traverse-01-10,hedge-mazing,shrubDirections,initial,list,collection,Traverse0110Encounter:31 Traverse0110Encounter:9 Traverse0110Encounter:32
+dt-deep-dungeon-pilgrims-traverse-11-20,touchdown,footOrder,initial,list,sequence,Traverse1120Encounter:13 Traverse1120Encounter:9 Traverse1120Encounter:14
+dt-deep-dungeon-pilgrims-traverse-21-30,-,-,none,-,-,Traverse2130Encounter
+dt-deep-dungeon-pilgrims-traverse-31-40,-,-,none,-,-,Traverse3140Encounter
+dt-deep-dungeon-pilgrims-traverse-41-50,-,-,none,-,-,Traverse4150Encounter
+dt-deep-dungeon-pilgrims-traverse-51-60,-,-,none,-,-,Traverse5160Encounter
+dt-deep-dungeon-pilgrims-traverse-61-70,octuple-swipe,swipes,initial,list,sequence,Traverse6170Encounter:47 Traverse6170Encounter:18 Traverse6170Encounter:53
+dt-deep-dungeon-pilgrims-traverse-71-80,roaring-ring-perilous-lair,-,reader,-,history,MechanicInput:7
+dt-deep-dungeon-pilgrims-traverse-81-90,-,-,none,-,-,Traverse8190Encounter
+dt-deep-dungeon-pilgrims-traverse-91-100,-,-,none,-,-,Traverse91100Encounter
+dt-deep-dungeon-the-final-verse,abyssal,abyssalFrontBack,initial,null,value,FinalVerseEncounter:56 FinalVerseEncounter:9 FinalVerseEncounter:136
+dt-deep-dungeon-the-final-verse,abyssal,origins,initial,str,value,FinalVerseEncounter:37 FinalVerseEncounter:9 FinalVerseEncounter:47
+dt-deep-dungeon-the-final-verse,blade-and-followup,blade,initial,null,value,FinalVerseMechanics:53 FinalVerseEncounter:14 FinalVerseMechanics:63
+dt-deep-dungeon-the-final-verse,blade-and-followup,followup,initial,null,value,FinalVerseMechanics:53 FinalVerseEncounter:15 FinalVerseMechanics:68
+dt-deep-dungeon-the-final-verse,bounds,walls,initial,str,value,FinalVerseEncounter:71 FinalVerseEncounter:73 FinalVerseEncounter:162
+dt-deep-dungeon-the-final-verse-quantum,*,offerings,initial,dict,index,QuantumVerseEncounter:37 QuantumVerseEncounter:70 QuantumVerseEncounter:68
+dt-deep-dungeon-the-final-verse-quantum,blade-and-followup,blade,initial,null,value,FinalVerseMechanics:53 FinalVerseMechanics:38 FinalVerseMechanics:63
+dt-deep-dungeon-the-final-verse-quantum,blade-and-followup,followup,initial,null,value,FinalVerseMechanics:53 FinalVerseMechanics:38 FinalVerseMechanics:68
+dt-deep-dungeon-the-final-verse-quantum,blaze,blaze,initial,null,value,QuantumVersePositions:67 QuantumVersePositions:10 QuantumVersePositions:73
+dt-deep-dungeon-the-final-verse-quantum,bounds,boundsCasts,initial,int,counter,QuantumVersePositions:168 QuantumVersePositions:162 QuantumVersePositions:101
+dt-deep-dungeon-the-final-verse-quantum,bounds,walls,initial,list,collection,QuantumVersePositions:102 QuantumVersePositions:162 QuantumVersePositions:109
+dt-deep-dungeon-the-final-verse-quantum,hellish-earth,eruptions,initial,int,counter,QuantumVerseEncounter:182 QuantumVerseEncounter:169 QuantumVerseEncounter:183
+dt-deep-dungeon-the-final-verse-quantum,hellish-earth,hellishEarth,initial,bool,flag,QuantumVerseEncounter:183 QuantumVerseEncounter:175 QuantumVerseEncounter:169
+dt-deep-dungeon-the-final-verse-quantum,lashings-laser,-,reader,-,history,MechanicInput:7
+dt-deep-dungeon-the-final-verse-quantum,sin-bearer,sinBearer,initial,bool,flag,QuantumVerseEncounter:236 QuantumVerseEncounter:219 QuantumVerseEncounter:212
+dt-dungeon-alexandria,*,interferons,initial,list,collection,AlexandriaEncounter:54 AlexandriaEncounter:21 AlexandriaEncounter:59
+dt-dungeon-alexandria,*,markedForDisinfection,initial,bool,flag,AlexandriaEncounter:128 AlexandriaEncounter:22 AlexandriaEncounter:117
+dt-dungeon-alexandria,*,marker00DA,initial,null,value,AlexandriaEncounter:46 AlexandriaEncounter:23 AlexandriaEncounter:150
+dt-dungeon-ihuykatumu,-,-,none,-,-,IhuykatumuEncounter
+dt-dungeon-meso-terminal,*,bombardment,initial,str,value,ImmortalRemains:36 ImmortalRemains:81 ImmortalRemains:32
+dt-dungeon-meso-terminal,*,bombardmentSide,initial,null,value,ImmortalRemains:117 ImmortalRemains:37 ImmortalRemains:104
+dt-dungeon-meso-terminal,*,diagonal,initial,null,value,ImmortalRemains:58 ImmortalRemains:42 ImmortalRemains:49
+dt-dungeon-meso-terminal,*,executionerId,initial,null,value,MesoTerminalEncounter:21 MesoTerminalEncounter:110 MesoTerminalState:14
+dt-dungeon-meso-terminal,*,orthogonal,initial,null,value,ImmortalRemains:58 ImmortalRemains:43 ImmortalRemains:51
+dt-dungeon-meso-terminal,*,spheres,initial,list,collection,MesoTerminalEncounter:30 MesoTerminalEncounter:35 MesoTerminalEncounter:27
+dt-dungeon-mistwake,-,-,none,-,-,MistwakeEncounter
+dt-dungeon-origenics,*,blockedCages,initial,list,collection,OrigenicsEncounter:21 OrigenicsEncounter:66 OrigenicsEncounter:24
+dt-dungeon-origenics,*,sawCages,initial,bool,milestone,OrigenicsEncounter:31 OrigenicsEncounter:37 OrigenicsEncounter:66
+dt-dungeon-origenics,*,sawCharge,initial,bool,milestone,OrigenicsEncounter:79 OrigenicsEncounter:80 OrigenicsState:15
+dt-dungeon-origenics,*,sawDroids,initial,bool,milestone,OrigenicsDeceiver:64 OrigenicsDeceiver:76 OrigenicsDeceiver:75
+dt-dungeon-origenics,*,turrets,initial,list,collection,OrigenicsDeceiver:27 OrigenicsDeceiver:101 OrigenicsDeceiver:24
+dt-dungeon-origenics,sweeps,directions,initial,list,sequence,OrigenicsHerpekaris:12 OrigenicsHerpekaris:7 OrigenicsHerpekaris:17
+dt-dungeon-skydeep-cenote,*,bubbles,initial,null,value,SkydeepCenoteEncounter:41 SkydeepCenoteEncounter:32 SkydeepCenoteEncounter:53
+dt-dungeon-skydeep-cenote,*,mirror,initial,str,value,SkydeepCenoteEncounter:159 SkydeepCenoteEncounter:33 SkydeepCenoteEncounter:76
+dt-dungeon-skydeep-cenote,*,seenShatter,initial,bool,milestone,SkydeepCenoteEncounter:227 SkydeepCenoteEncounter:212 SkydeepCenoteEncounter:234
+dt-dungeon-skydeep-cenote,*,thunder,initial,str,value,SkydeepCenoteEncounter:161 SkydeepCenoteEncounter:34 SkydeepCenoteEncounter:88
+dt-dungeon-strayborough-deadwalk,*,playerIsGhost,initial,bool,flag,StrayboroughEncounter:56 StrayboroughEncounter:15 StrayboroughEncounter:64
+dt-dungeon-strayborough-deadwalk,*,solidLinesNext,initial,bool,flag,StrayboroughEncounter:98 StrayboroughEncounter:92 StrayboroughEncounter:105
+dt-dungeon-the-underkeep,*,moveAfter,initial,null,value,UnderkeepEncounter:137 UnderkeepEncounter:62 UnderkeepEncounter:166
+dt-dungeon-the-underkeep,*,orbs,initial,list,collection,UnderkeepEncounter:255 UnderkeepEncounter:73 UnderkeepEncounter:133
+dt-dungeon-the-underkeep,*,tethers,initial,dict,index,UnderkeepEncounter:105 UnderkeepEncounter:73 UnderkeepEncounter:217
+dt-dungeon-the-underkeep,*,turrets,initial,list,collection,UnderkeepEncounter:201 UnderkeepEncounter:73 UnderkeepEncounter:118
+dt-dungeon-vanguard,rush,seenFirstRush,initial,bool,milestone,VanguardEncounter:40 VanguardEncounter:42 VanguardEncounter:10
+dt-dungeon-worqor-zormor,*,coldFeat.cleaves,initial,dict,index,ColdFeat:118 WorqorState:6 ColdFeat:62
+dt-dungeon-worqor-zormor,*,coldFeat.followup,initial,list,collection,ColdFeat:198 ColdFeat:185 WorqorState:6
+dt-dungeon-worqor-zormor,*,coldFeat.tethers,initial,list,links,ColdFeat:174 WorqorState:6 ColdFeat:169
+dt-dungeon-worqor-zormor,*,fluffleCount,initial,null,value,ColdFeat:132 WorqorZormorEncounter:57 ColdFeat:65
+dt-dungeon-worqor-zormor,*,pastFirstTiles,initial,bool,milestone,WorqorZormorEncounter:117 WorqorZormorEncounter:104 WorqorZormorEncounter:111
+dt-dungeon-worqor-zormor,*,seenFire,initial,bool,milestone,WorqorZormorEncounter:127 WorqorZormorEncounter:128 WorqorState:21
+dt-dungeon-worqor-zormor,*,seenWater,initial,bool,milestone,WorqorZormorEncounter:117 WorqorZormorEncounter:118 WorqorState:22
+dt-dungeon-worqor-zormor,*,storm,initial,null,value,WorqorZormorEncounter:58 WorqorState:20 WorqorZormorEncounter:18
+dt-dungeon-yuweyawata,-,-,none,-,-,YuweyawataEncounter
+dt-eureka-occult-crescent-north-horn,*,criticalEncounter,initial,null,value,NorthHornEncounter:39 NorthHornEncounter:47
+dt-eureka-occult-crescent-south-horn,*,bridgeIdols.north,initial,list,collection,SouthBridge:85 SouthBridge:90 SouthHornState:131
+dt-eureka-occult-crescent-south-horn,*,bridgeIdols.south,initial,list,collection,SouthBridge:85 SouthBridge:90 SouthHornState:131
+dt-eureka-occult-crescent-south-horn,*,lancelight.holyIvHits,initial,int,counter,SouthMagitaur:75 SouthHornState:127 SouthMagitaur:73
+dt-eureka-occult-crescent-south-horn,*,lancelight.pulses,initial,int,counter,SouthMagitaur:83 SouthHornState:127 SouthMagitaur:77
+dt-eureka-occult-crescent-south-horn,*,marble.blizzards,initial,int,counter,SouthMarbleRain:243 SouthHornState:67 SouthMarbleRain:143
+dt-eureka-occult-crescent-south-horn,*,marble.clock,initial,null,value,SouthMarble:191 SouthMarblePatterns:138 SouthMarble:199
+dt-eureka-occult-crescent-south-horn,*,marble.crossAxis,initial,null,value,SouthMarbleRain:119 SouthHornState:69 SouthMarblePatterns:81
+dt-eureka-occult-crescent-south-horn,*,marble.crossSpawns,initial,dict,index,SouthMarbleRain:188 SouthHornState:71 SouthMarbleRain:190
+dt-eureka-occult-crescent-south-horn,*,marble.delugeTargets,initial,list,collection,SouthMarble:151 SouthHornState:76 SouthMarble:153
+dt-eureka-occult-crescent-south-horn,*,marble.dive,initial,null,value,SouthMarble:7 SouthHornState:73 SouthMarble:70
+dt-eureka-occult-crescent-south-horn,*,marble.queriedCrosses,initial,list,collection,SouthMarbleRain:208 SouthHornState:72 SouthMarbleRain:53
+dt-eureka-occult-crescent-south-horn,*,marble.rain,initial,null,value,SouthMarbleRain:171 SouthMarbleRain:31 SouthMarbleRain:88
+dt-eureka-occult-crescent-south-horn,*,marble.side,initial,null,value,SouthMarbleRain:117 SouthHornState:68 SouthMarbleRain:144
+dt-eureka-occult-crescent-south-horn,*,marble.tankbusterActive,initial,bool,flag,SouthMarble:151 SouthMarble:139 SouthMarble:143
+dt-eureka-occult-crescent-south-horn,*,marble.wickedWater,initial,bool,flag,SouthMarble:188 SouthMarble:186 SouthMarbleRain:218
+dt-eureka-occult-crescent-south-horn,*,ooze.damage,initial,null,value,SouthStarsOoze:199 SouthHornState:102 SouthStarsOoze:213
+dt-eureka-occult-crescent-south-horn,*,ooze.initial,initial,bool,flag,SouthStarsOoze:172 SouthHornState:97 SouthStarsOoze:196
+dt-eureka-occult-crescent-south-horn,*,ooze.patterns.blue,initial,list,collection,SouthStarsOoze:29 SouthHornState:99 SouthStarsOoze:72
+dt-eureka-occult-crescent-south-horn,*,ooze.patterns.red,initial,list,collection,SouthStarsOoze:29 SouthHornState:99 SouthStarsOoze:71
+dt-eureka-occult-crescent-south-horn,*,ooze.round,initial,null,value,SouthStarsOoze:195 SouthHornState:101 SouthStarsOoze:105
+dt-eureka-occult-crescent-south-horn,*,ooze.status,initial,null,value,SouthStarsOoze:162 SouthHornState:98 SouthStarsOoze:172
+dt-eureka-occult-crescent-south-horn,*,ooze.tellActions,initial,list,sequence,SouthStarsOoze:151 SouthHornState:100 SouthStarsOoze:137
+dt-eureka-occult-crescent-south-horn,*,rune,initial,null,value,SouthMagitaur:43 SouthHornState:149 SouthMagitaur:46
+dt-eureka-occult-crescent-south-horn,*,sisyphusWedge,initial,str,value,SouthFieldMechanics:43 SouthFieldMechanics:36 SouthFieldMechanics:46
+dt-eureka-occult-crescent-south-horn,*,starTargets.fire,initial,dict,index,SouthStarsTargets:52 SouthHornState:110 SouthStarsTargets:60
+dt-eureka-occult-crescent-south-horn,*,starTargets.slice,initial,list,collection,SouthStarsTargets:27 SouthHornState:110 SouthStarsTargets:28
+dt-eureka-occult-crescent-south-horn,*,starTargets.volley,initial,str,value,SouthStarsTargets:19 SouthHornState:110 SouthStarsTargets:46
+dt-eureka-occult-crescent-south-horn,*,starsSnowballs,initial,list,collection,SouthStarsSnowball:29 SouthHornState:153 SouthStarsSnowball:25
+dt-eureka-occult-crescent-south-horn,*,tablet.chisel,initial,dict,index,SouthTablet:17 SouthHornState:27 SouthTablet:18
+dt-eureka-occult-crescent-south-horn,*,tablet.cometTargets,initial,dict,index,SouthTabletCometeor:57 SouthHornState:32 SouthTabletCometeor:111
+dt-eureka-occult-crescent-south-horn,*,tablet.cometeor,initial,null,value,SouthTabletCometeor:95 SouthHornState:31 SouthTabletCometeor:109
+dt-eureka-occult-crescent-south-horn,*,tablet.cometeorAt,initial,null,time,SouthTabletCometeor:79 SouthHornState:30 SouthTabletPositions:91
+dt-eureka-occult-crescent-south-horn,*,tablet.frontAtRotation,initial,bool,flag,SouthTabletRotation:90 SouthHornState:29 SouthTabletRotation:107
+dt-eureka-occult-crescent-south-horn,*,tablet.meteorApplication,initial,null,value,SouthTabletCometeor:25 SouthHornState:33 SouthTabletCometeor:27
+dt-eureka-occult-crescent-south-horn,*,tablet.meteorSide,initial,null,value,SouthTabletPositions:62 SouthHornState:34 SouthTabletCometeor:114
+dt-eureka-occult-crescent-south-horn,*,tablet.npcs,initial,dict,index,SouthTabletPositions:139 SouthHornState:38 SouthTabletPositions:144
+dt-eureka-occult-crescent-south-horn,*,tablet.rotation,initial,null,value,SouthTabletRotation:63 SouthHornState:28 SouthTabletRotation:66
+dt-eureka-occult-crescent-south-horn,*,tablet.statueCorner,initial,null,value,SouthTablet:68 SouthHornState:36 SouthTablet:78
+dt-eureka-occult-crescent-south-horn,*,tablet.statueSummonAt,initial,null,time,SouthTabletPositions:121 SouthHornState:35 SouthTabletPositions:109
+dt-eureka-occult-crescent-south-horn,*,tablet.towers,initial,null,value,SouthTablet:49 SouthHornState:37 SouthTabletPositions:111
+dt-eureka-occult-crescent-south-horn,*,vengeful,initial,null,value,SouthDeadStars:51 SouthDeadStars:41 SouthDeadStars:43
+dt-eureka-occult-crescent-south-horn,marble-rain-two-dodge,-,reader,-,history,MechanicInput:7
+dt-fate-mica,*,cards,initial,dict,index,MicaEncounter:80 MicaEncounter:44 MicaEncounter:86
+dt-fate-mica,*,conflicting,initial,bool,flag,MicaEncounter:114 MicaEncounter:88 MicaEncounter:141
+dt-fate-mica,*,draw,initial,str,value,MicaEncounter:138 MicaEncounter:46 MicaEncounter:156
+dt-hunt-arch-aethereater,-,-,none,-,-,ArchAethereaterEncounter
+dt-hunt-atticus,*,collectFromMs,initial,int,time,AtticusEncounter:112 AtticusEncounter:143 AtticusEncounter:15
+dt-hunt-atticus,*,yells,initial,list,collection,AtticusEncounter:115 AtticusEncounter:15 AtticusEncounter:112
+dt-hunt-cats-eye,-,-,none,-,-,CatsEyeEncounter
+dt-hunt-forecaster,*,safe,initial,list,collection,ForecasterEncounter:50 ForecasterEncounter:9 ForecasterEncounter:60
+dt-hunt-heshuala,release,-,reader,-,history,MechanicInput:7
+dt-hunt-heshuala,stored,-,reader,-,history,MechanicInput:7
+dt-hunt-ihnuxokiy,march,side,conditional,-,value,IhnuxokiyEncounter:25
+dt-hunt-ihnuxokiy,smog-with-stock,-,reader,-,history,MechanicInput:7
+dt-hunt-keheniheyamewi,-,-,none,-,-,KeheniheyamewiEncounter
+dt-hunt-kirlirger,-,-,none,-,-,KirlirgerEncounter
+dt-hunt-nechuciho,*,order,initial,null,value,NechucihoEncounter:23 NechucihoEncounter:9 NechucihoEncounter:34
+dt-hunt-neyoozoteel,-,-,none,-,-,NeyoozoteelEncounter
+dt-hunt-pkuucha,-,-,none,-,-,PkuuchaEncounter
+dt-hunt-queen-hawk,-,-,none,-,-,QueenHawkEncounter
+dt-hunt-raintriller,*,safe,initial,null,result,RaintrillerEncounter:52 RaintrillerEncounter:9 RaintrillerEncounter:33
+dt-hunt-rrax,*,safe,initial,list,collection,RraxEncounter:14 RraxEncounter:22 RraxEncounter:12
+dt-hunt-sally,execute-models,-,reader,-,history,MechanicInput:7
+dt-hunt-sansheya,-,-,none,-,-,SansheyaEncounter
+dt-hunt-starcrier,-,-,none,-,-,StarcrierEncounter
+dt-hunt-ttokrrone,*,nextPattern,initial,int,counter,TtokrroneEncounter:84 TtokrroneEncounter:127 TtokrroneEncounter:81
+dt-hunt-ttokrrone,*,patterns,initial,list,collection,TtokrroneSpheres:104 TtokrroneSpheres:54 TtokrroneEncounter:81
+dt-hunt-ttokrrone,*,rotated,initial,bool,flag,TtokrroneEncounter:80 TtokrroneEncounter:27 TtokrroneEncounter:28
+dt-hunt-ttokrrone,*,tempestExtra,initial,null,value,TtokrroneEncounter:101 TtokrroneEncounter:127 TtokrroneEncounter:106
+dt-hunt-ttokrrone,*,wave,initial,null,value,TtokrroneSpheres:85 TtokrroneSpheres:53 TtokrroneSpheres:91
+dt-hunt-urna-variabilis,magnetic-cleave,-,reader,-,history,MechanicInput:7
+dt-hunt-yehehetoauapyo,*,followup,initial,null,value,YehehetoauapyoEncounter:37 YehehetoauapyoEncounter:13 YehehetoauapyoEncounter:42
+dt-hunt-yehehetoauapyo,*,windups,initial,list,collection,YehehetoauapyoEncounter:59 YehehetoauapyoEncounter:79 YehehetoauapyoEncounter:50
+dt-map-cenote-ja-ja-gural,-,-,none,-,-,CenoteJajaGuralEncounter
+dt-raid-r10n,*,snakeMid,initial,null,value,R10nEncounter:191 R10nEncounter:35 R10nEncounter:181
+dt-raid-r10n,*,snaking,initial,str,progress,R10nEncounter:76 R10nEncounter:34 R10nEncounter:82
+dt-raid-r10n,*,wave,initial,null,value,R10nEncounter:53 R10nEncounter:33 R10nEncounter:58
+dt-raid-r10s,*,dare,initial,str,progress,R10sEncounter:42 R10sEncounter:27 R10sEncounter:35
+dt-raid-r10s,*,pendingSnake,initial,null,value,R10sSnaking:70 R10sSnaking:71 R10sSnaking:73
+dt-raid-r10s,*,phase,initial,str,progress,R10sEncounter:9 R10sState:23 R10sEncounter:20
+dt-raid-r10s,*,progress,initial,str,progress,R10sSnaking:46 R10sSnaking:43 R10sSnaking:16
+dt-raid-r10s,*,snakingDebuff,initial,null,value,R10sEncounter:86 R10sSnaking:90 R10sEncounter:117
+dt-raid-r10s,*,waveDirection,initial,str,value,R10sWaves:14 R10sState:25 R10sWaves:36
+dt-raid-r11n,*,links,initial,dict,index,R11nEncounter:43 R11nEncounter:33 R11nEncounter:69
+dt-raid-r11n,*,models,initial,dict,index,R11nEncounter:37 R11nEncounter:32 R11nEncounter:68
+dt-raid-r11n,*,trophyActive,initial,bool,flag,R11nEncounter:94 R11nEncounter:100
+dt-raid-r11n,domination,horizontal,initial,int,counter,R11nEncounter:146 R11nEncounter:141 R11nEncounter:153
+dt-raid-r11n,domination,vertical,initial,int,counter,R11nEncounter:145 R11nEncounter:141 R11nEncounter:151
+dt-raid-r11s,*,assaultEvolvedCount,initial,int,counter,R11sEncounter:47 R11sState:46 R11sEncounter:49
+dt-raid-r11s,*,calledBait,initial,bool,output,R11sArena:88 R11sArena:91 R11sArena:234
+dt-raid-r11s,*,calledTether,initial,bool,output,R11sArena:62 R11sArena:63 R11sArena:233
+dt-raid-r11s,*,fireballCount,initial,int,counter,R11sEncounter:122 R11sState:49 R11sEncounter:131
+dt-raid-r11s,*,hasAtomic,initial,bool,flag,R11sEncounter:145 R11sEncounter:143 R11sEncounter:155
+dt-raid-r11s,*,hasMeteor,initial,bool,flag,R11sEncounter:124 R11sEncounter:117 R11sEncounter:118
+dt-raid-r11s,*,heartbreaker,initial,str,value,R11sEncounter:190 R11sEncounter:185 R11sEncounter:193
+dt-raid-r11s,*,maelstromCount,initial,int,counter,R11sEncounter:112 R11sState:47 R11sEncounter:115
+dt-raid-r11s,*,meteorain,initial,null,value,R11sArena:26 R11sArena:43 R11sArena:186
+dt-raid-r11s,*,phase,initial,str,progress,R11sArena:38 R11sState:42 R11sArena:46
+dt-raid-r11s,*,stretch,initial,null,value,R11sArena:121 R11sArena:75 R11sArena:130
+dt-raid-r11s,*,tethers,initial,list,links,R11sArena:52 R11sArena:9 R11sArena:46
+dt-raid-r11s,*,voidStardust,initial,null,value,R11sEncounter:34 R11sEncounter:35 R11sEncounter:44
+dt-raid-r11s,*,weaponMechCount,initial,int,counter,R11sWeapons:95 R11sWeapons:153 R11sWeapons:57
+dt-raid-r11s,*,weapons,initial,list,collection,R11sWeapons:91 R11sWeapons:95 R11sState:43
+dt-raid-r11s,dance-safe-spots,horizontal,initial,int,counter,R11sEncounter:85 R11sEncounter:251 R11sEncounter:93
+dt-raid-r11s,dance-safe-spots,safe,initial,list,collection,R11sEncounter:77 R11sEncounter:90 R11sEncounter:82
+dt-raid-r11s,dance-safe-spots,vertical,initial,int,counter,R11sEncounter:84 R11sEncounter:251 R11sEncounter:91
+dt-raid-r12n,*,blobs,initial,int,counter,R12nEncounter:122 R12nEncounter:24 R12nEncounter:133
+dt-raid-r12n,*,firstHead,initial,null,first,R12nEncounter:56 R12nEncounter:24 R12nEncounter:57
+dt-raid-r12s,*,doorboss.act1Corner,initial,null,value,R12sDoorbossModel:95 R12sDoorbossModel:30 R12sDoorbossModel:152
+dt-raid-r12s,*,doorboss.cleave,initial,null,value,R12sDoorboss:43 R12sDoorboss:69 R12sDoorboss:24
+dt-raid-r12s,*,doorboss.conflictingOrbs,initial,bool,flag,R12sDoorboss:104 R12sDoorbossModel:119 R12sDoorbossModel:145
+dt-raid-r12s,*,doorboss.curtainCorner,initial,null,value,R12sDoorboss:183 R12sDoorbossModel:31 R12sDoorboss:228
+dt-raid-r12s,*,doorboss.orbs,initial,dict,index,R12sDoorbossModel:117 R12sDoorboss:123 R12sDoorbossModel:121
+dt-raid-r12s,*,doorboss.purpleSide,initial,null,value,R12sDoorboss:102 R12sDoorboss:124 R12sDoorbossModel:135
+dt-raid-r12s,*,doorboss.reach,initial,null,value,R12sDoorbossModel:157 R12sDoorboss:150 R12sDoorbossModel:34
+dt-raid-r12s,*,doorboss.stackCorner,initial,null,value,R12sSlaughtershed:92 R12sDoorbossModel:32 R12sSlaughtershed:106
+dt-raid-r12s,*,flesh.bond,initial,null,value,R12sFlesh:41 R12sFlesh:20 R12sFlesh:80
+dt-raid-r12s,*,flesh.chainLinks,initial,list,links,R12sFleshModel:84 R12sFleshModel:49 R12sFleshModel:31
+dt-raid-r12s,*,flesh.coilStart,initial,null,value,R12sFleshModel:71 R12sFlesh:109 R12sFleshModel:47
+dt-raid-r12s,*,flesh.orders,initial,dict,index,R12sFlesh:59 R12sFleshModel:44 R12sFleshModel:27
+dt-raid-r12s,*,flesh.splits,initial,int,counter,R12sFlesh:113 R12sFleshModel:48 R12sFlesh:116
+dt-raid-r12s,*,flesh.towers,initial,list,collection,R12sFlesh:28 R12sFleshModel:46 R12sFlesh:15
+dt-raid-r12s,*,hasRot,initial,null,value,R12sEncounter:91 R12sEncounter:87 R12sEncounter:96
+dt-raid-r12s,*,idyllic.actors.ew,initial,null,value,R12sIdyllic:300 R12sIdyllic:258 R12sIdyllic:305
+dt-raid-r12s,*,idyllic.actors.ns,initial,null,value,R12sIdyllic:301 R12sIdyllic:259 R12sIdyllic:319
+dt-raid-r12s,*,idyllic.actors.snaking,initial,null,value,R12sIdyllic:326 R12sIdyllic:260 R12sIdyllicModel:35
+dt-raid-r12s,*,idyllic.cleaveOrigin,initial,null,value,R12sIdyllic:239 R12sIdyllic:267 R12sIdyllic:270
+dt-raid-r12s,*,idyllic.collection.abilities,initial,list,collection,R12sIdyllicModel:42 R12sIdyllicModel:68
+dt-raid-r12s,*,idyllic.collection.clones,initial,list,collection,R12sIdyllicModel:51 R12sIdyllicModel:66
+dt-raid-r12s,*,idyllic.collection.conflicting,initial,bool,flag,R12sIdyllic:71 R12sIdyllicModel:65
+dt-raid-r12s,*,idyllic.collection.locks,initial,list,collection,R12sIdyllicModel:53 R12sIdyllicModel:67
+dt-raid-r12s,*,idyllic.pair,initial,int,counter,R12sIdyllic:287 R12sIdyllicModel:33 R12sIdyllic:15
+dt-raid-r12s,*,idyllic.plan,initial,null,result,R12sIdyllic:57 R12sIdyllicModel:34 R12sIdyllicModel:80
+dt-raid-r12s,*,idyllic.spawned,initial,list,collection,R12sIdyllic:22 R12sIdyllicModel:31 R12sIdyllic:163
+dt-raid-r12s,*,idyllic.vision,initial,null,value,R12sIdyllic:52 R12sIdyllic:105 R12sIdyllic:121
+dt-raid-r12s,*,idyllic.visionEight,initial,null,value,R12sIdyllic:311 R12sIdyllic:308 R12sIdyllic:348
+dt-raid-r12s,*,idyllic.visionSeven.announced,initial,bool,output,R12sIdyllic:335 R12sIdyllic:336
+dt-raid-r12s,*,idyllic.visionSeven.platform,initial,null,value,R12sIdyllic:141 R12sIdyllicModel:37 R12sIdyllic:328
+dt-raid-r12s,*,idyllic.visionSeven.sides,initial,null,value,R12sIdyllic:141 R12sIdyllic:305 R12sIdyllic:324
+dt-raid-r12s,*,mana.plan,initial,null,result,R12sMana:72 R12sIdyllicModel:34 R12sMana:88
+dt-raid-r12s,*,mana.spheres,initial,dict,index,R12sMana:20 R12sManaModel:32 R12sMana:45
+dt-raid-r12s,*,meteor.dooms,initial,dict,index,R12sMeteor:81 R12sMeteor:20 R12sMeteor:116
+dt-raid-r12s,*,meteor.lightPlayers,initial,dict,index,R12sMeteor:72 R12sMeteor:19 R12sMeteor:73
+dt-raid-r12s,*,meteor.lightResistanceDown,initial,bool,flag,R12sMeteorRules:54 R12sMeteor:75 R12sMeteorRules:151
+dt-raid-r12s,*,meteor.pattern,initial,str,value,R12sMeteorRules:67 R12sEncounter:69 R12sIdyllic:336
+dt-raid-r12s,*,meteor.pyretic,initial,bool,flag,R12sMeteorRules:108 R12sMeteor:85 R12sMeteorRules:122
+dt-raid-r12s,*,mutation,initial,null,value,R12sMana:71 R12sEncounter:108 R12sMana:99
+dt-raid-r12s,*,phase,initial,str,progress,R12sDoorboss:44 R12sReplication:87 R12sDoorboss:196
+dt-raid-r12s,*,replication2.assignmentAnnounced,initial,bool,output,R12sReplication:58 R12sReplication:74
+dt-raid-r12s,*,replication2.bossId,initial,null,value,R12sReplication:169 R12sReplication:104 R12sReplication:102
+dt-raid-r12s,*,replication2.collection.abilities,initial,list,collection,R12sReplicationModel:101 R12sReplicationModel:74 R12sReplicationModel:55
+dt-raid-r12s,*,replication2.collection.clones,initial,list,collection,R12sReplicationModel:88 R12sReplicationModel:74 R12sReplicationModel:52
+dt-raid-r12s,*,replication2.collection.conflicting,initial,bool,flag,R12sReplication:60 R12sReplicationModel:87 R12sReplicationModel:100
+dt-raid-r12s,*,replication2.collection.locks,initial,list,collection,R12sReplicationModel:115 R12sReplicationModel:74 R12sReplicationModel:64
+dt-raid-r12s,*,replication2.followupStarted,initial,bool,flag,R12sReplication:319 R12sReplication:322
+dt-raid-r12s,*,replication2.initialAnnounced,initial,bool,output,R12sReplication:217 R12sReplication:220
+dt-raid-r12s,*,replication2.plan,initial,null,result,R12sReplication:159 R12sReplicationModel:68 R12sReplication:256
+dt-raid-r12s,*,replicationCounter,initial,null,value,R12sReplication:164 R12sReplication:94 R12sReplication:208
+dt-raid-r12s,*,slaughterDodge,initial,null,value,R12sState:74 R12sSlaughtershed:55 R12sSlaughtershed:41
+dt-raid-r12s,*,towerAssignment,initial,null,value,R12sEncounter:56 R12sEncounter:57 R12sEncounter:76
+dt-raid-r12s,idyllic-spawn-order,announced,initial,int,output,R12sIdyllic:171 R12sIdyllic:157 R12sIdyllic:176
+dt-raid-r12s,light-tower-guidance,announced,initial,int,output,R12sMeteorRules:54 R12sMeteorRules:50 R12sMeteorRules:61
+dt-raid-r12s,mortal-slayer,notifiedAtMs,initial,int,output,R12sDoorboss:105 R12sDoorboss:100 R12sDoorboss:109
+dt-raid-r12s,replication-one,announced,initial,bool,output,R12sFirstReplication:81 R12sFirstReplication:82 R12sReplicationOneModel:22
+dt-raid-r12s,replication-one,conflicting,initial,bool,flag,R12sReplicationOneModel:34 R12sReplicationOneModel:20 R12sReplicationOneModel:42
+dt-raid-r12s,replication-one,debuffs,initial,dict,index,R12sReplicationOneModel:28 R12sReplicationOneModel:19 R12sReplicationOneModel:32
+dt-raid-r12s,replication-one,finished,initial,bool,flag,R12sFirstReplication:149 R12sFirstReplication:64 R12sReplicationOneModel:23
+dt-raid-r12s,replication-one,fireActor,initial,null,value,R12sFirstReplication:36 R12sReplicationOneModel:24 R12sFirstReplication:108
+dt-raid-r12s,replication-one,followup,initial,bool,flag,R12sFirstReplication:95 R12sFirstReplication:93 R12sFirstReplication:130
+dt-raid-r1n,mouser,tile,conditional,-,value,R1nMouser:9
+dt-raid-r1s,*,crossing,initial,null,value,R1sLeaps:69 R1sLeaps:80 R1sLeaps:44
+dt-raid-r1s,*,paw,initial,null,value,R1sLeaps:27 R1sLeaps:66 R1sLeaps:75
+dt-raid-r1s,*,pawprint,initial,null,value,R1sEncounter:55 R1sEncounter:51 R1sState:15
+dt-raid-r1s,*,placements,initial,dict,index,R1sPlacements:10 R1sPlacements:15 R1sEncounter:35
+dt-raid-r2n,-,-,none,-,-,R2nEncounter
+dt-raid-r2s,*,beat,initial,null,value,R2sHearts:7 R2sHearts:13 R2sState:18
+dt-raid-r2s,*,oneHeartStart,initial,bool,flag,R2sHearts:43 R2sHearts:26 R2sHearts:14
+dt-raid-r2s,*,venom,initial,list,collection,R2sVenom:56 R2sState:20 R2sVenom:68
+dt-raid-r2s,attack-reminder,-,reader,-,history,MechanicInput:7
+dt-raid-r2s,attack-resolve,-,reader,-,history,MechanicInput:7
+dt-raid-r2s,poison,group,initial,null,value,R2sVenom:18 R2sVenom:30 R2sVenom:26
+dt-raid-r2s,spread-towers,targets,reader,-,collection,MechanicInput:649
+dt-raid-r2s,tank-laser,targets,reader,-,collection,MechanicInput:649
+dt-raid-r3n,-,-,none,-,-,R3nEncounter
+dt-raid-r3s,*,clones,initial,list,collection,R3sTagTeam:81 R3sTagTeam:27 R3sTagTeam:82
+dt-raid-r3s,*,resolved,initial,bool,flag,R3sTagTeam:78 R3sTagTeam:109 R3sTagTeam:27
+dt-raid-r3s,*,tetherId,initial,null,value,R3sTagTeam:81 R3sTagTeam:27 R3sTagTeam:82
+dt-raid-r4n,*,cleaves,initial,list,collection,R4nCleaves:91 R4nCleaves:199 R4nCleaves:218
+dt-raid-r4n,*,spark,initial,str,value,R4nCleaves:36 R4nCleaves:149 R4nCleaves:147
+dt-raid-r4n,*,witch,initial,str,progress,R4nEncounter:14 R4nEncounter:22 R4nEncounter:28
+dt-raid-r4n,blast-sequence,blasts,initial,list,collection,R4nBlasts:57 R4nBlasts:7 R4nBlasts:33
+dt-raid-r4n,blast-sequence,collecting,initial,null,value,R4nBlasts:30 R4nBlasts:7 R4nBlasts:24
+dt-raid-r4s,*,aetherial,initial,null,value,R4sWallBoss:143 R4sState:85 R4sWallBoss:155
+dt-raid-r4s,*,bait,initial,null,value,R4sWitchHunt:48 R4sState:103 R4sWitchHunt:81
+dt-raid-r4s,*,burstSafe,initial,null,result,R4sWitchHunt:65 R4sState:100 R4sWitchHunt:81
+dt-raid-r4s,*,condenser,initial,null,value,R4sElectrope:90 R4sState:97 R4sElectrope:91
+dt-raid-r4s,*,condenserPlayers,initial,dict,index,R4sElectrope:124 R4sState:98 R4sElectrope:133
+dt-raid-r4s,*,conduction,initial,null,value,R4sFulminousField:20 R4sFulminousField:26 R4sFulminousField:31
+dt-raid-r4s,*,electropeUses,initial,int,counter,R4sElectrope:40 R4sElectrope:102 R4sElectrope:39
+dt-raid-r4s,*,fieldHits,initial,int,counter,R4sFulminousField:11 R4sState:92 R4sFulminousField:8
+dt-raid-r4s,*,forkedLightning,initial,bool,flag,R4sWitchHunt:83 R4sWitchHunt:77 R4sState:101
+dt-raid-r4s,*,kindlingHits,initial,list,collection,R4sWallBoss:57 R4sWallBoss:66 R4sWallBoss:90
+dt-raid-r4s,*,midnightFirst,initial,null,value,R4sSabbaths:170 R4sSabbaths:153 R4sSabbaths:174
+dt-raid-r4s,*,midnightSecond,initial,null,value,R4sSabbaths:174 R4sSabbaths:165 R4sState:88
+dt-raid-r4s,*,mines,initial,dict,index,R4sElectrope:39 R4sElectrope:21 R4sElectrope:54
+dt-raid-r4s,*,mustardHits,initial,list,collection,R4sWallBoss:55 R4sWallBoss:64 R4sWallBoss:89
+dt-raid-r4s,*,phase,initial,str,progress,R4sWallBoss:31 R4sState:81 R4sElectronStream:9
+dt-raid-r4s,*,sabbathSequence,initial,int,counter,R4sWallBoss:33 R4sState:82 R4sSabbaths:56
+dt-raid-r4s,*,seenBasicWitchHunt,initial,bool,milestone,R4sWitchHunt:71 R4sWitchHunt:80 R4sWitchHunt:72
+dt-raid-r4s,*,seenConductor,initial,bool,milestone,R4sElectronStream:26 R4sElectronStream:43 R4sState:91
+dt-raid-r4s,*,sequenceBait,initial,null,value,R4sWitchHunt:38 R4sState:104 R4sWitchHunt:103
+dt-raid-r4s,*,star,initial,null,value,R4sElectrope:89 R4sElectrope:40 R4sElectrope:84
+dt-raid-r4s,*,streamColor,initial,null,value,R4sElectronStream:16 R4sElectronStream:12 R4sState:89
+dt-raid-r4s,*,streamSide,initial,null,value,R4sElectronStream:25 R4sElectronStream:20 R4sState:90
+dt-raid-r4s,*,sunrise.cannons,initial,list,collection,R4sSunrise:187 R4sState:22 R4sSunrise:181
+dt-raid-r4s,*,sunrise.clone,initial,null,value,R4sSunrise:141 R4sState:20 R4sSunrise:154
+dt-raid-r4s,*,sunrise.debuff,initial,null,value,R4sSunrise:126 R4sState:18 R4sSunrise:89
+dt-raid-r4s,*,sunrise.resolvedAtMs,initial,null,time,R4sSunrise:174 R4sState:23 R4sSunrise:237
+dt-raid-r4s,*,sunrise.round,initial,int,counter,R4sSunrise:234 R4sSunrise:194 R4sSunrise:141
+dt-raid-r4s,*,sunrise.towerAxis,initial,null,value,R4sSunrise:245 R4sState:21 R4sSunrise:168
+dt-raid-r4s,*,swords.active,initial,bool,flag,R4sRainingSwords:136 R4sRainingSwords:189 R4sRainingSwords:152
+dt-raid-r4s,*,swords.bossId,initial,str,value,R4sRainingSwords:64 R4sRainingSwords:9
+dt-raid-r4s,*,swords.firstId,initial,null,first,R4sRainingSwords:61 R4sRainingSwords:147 R4sRainingSwords:78
+dt-raid-r4s,*,swords.pendingAtMs,initial,null,time,R4sRainingSwords:92 R4sRainingSwords:110 R4sRainingSwords:182
+dt-raid-r4s,*,swords.sequence,initial,int,counter,R4sRainingSwords:124 R4sRainingSwords:130 R4sRainingSwords:136
+dt-raid-r4s,*,swords.side,initial,null,value,R4sRainingSwords:61 R4sSabbaths:88 R4sRainingSwords:96
+dt-raid-r4s,*,swords.tethers,initial,list,links,R4sRainingSwords:161 R4sRainingSwords:9 R4sRainingSwords:62
+dt-raid-r4s,*,twilight,initial,dict,index,R4sSabbaths:32 R4sSabbaths:51 R4sSabbaths:37
+dt-raid-r4s,*,witchgleamHits,initial,int,counter,R4sElectrope:157 R4sState:99 R4sElectrope:91
+dt-raid-r5n,deep-cut,firstTarget,initial,null,first,PairedTargetCleave:10 PairedTargetCleave:4 PairedTargetCleave:11
+dt-raid-r5s,deep-cut,firstTarget,initial,null,first,PairedTargetCleave:10 PairedTargetCleave:4 PairedTargetCleave:11
+dt-raid-r5s,hustle,cleaves,initial,list,collection,R5sDances:112 R5sDances:116 R5sDances:7
+dt-raid-r5s,hustle,wave,initial,null,value,R5sDances:19 R5sDances:116 R5sDances:94
+dt-raid-r5s,lets-dance,directions,initial,list,sequence,R5sDances:70 R5sDances:67 R5sDances:75
+dt-raid-r5s,twist,-,reader,-,history,MechanicInput:7
+dt-raid-r5s,wavelength-alpha-order,next,initial,null,value,R5sDebuffs:86 R5sDances:116 R5sDebuffs:82
+dt-raid-r6n,color-riot,firstTarget,initial,null,first,PairedTargetCleave:10 PairedTargetCleave:4 PairedTargetCleave:11
+dt-raid-r6s,*,cloud,initial,null,value,R6sRiver:37 R6sRiver:70 R6sRiver:82
+dt-raid-r6s,*,drawingPlacements,initial,dict,index,R6sCanvas:70 R6sCanvas:85 R6sCanvas:65
+dt-raid-r6s,*,painting,initial,null,value,R6sCanvas:71 R6sCanvas:91 R6sCanvas:63
+dt-raid-r6s,*,tint,initial,null,value,R6sEncounter:14 R6sEncounter:10 R6sState:33
+dt-raid-r6s,*,towers,initial,str,value,R6sRiver:90 R6sRiver:91 R6sRiver:93
+dt-raid-r7n,-,-,none,-,-,R7nEncounter
+dt-raid-r7s,*,hits,initial,null,value,R7sEncounter:64 R7sEncounter:79 R7sEncounter:69
+dt-raid-r7s,*,pairedPhase,initial,null,value,R7sEncounter:65 R7sEncounter:187 R7sEncounter:164
+dt-raid-r7s,*,pairedWeapons,initial,null,value,R7sEncounter:161 R7sEncounter:35 R7sEncounter:181
+dt-raid-r7s,*,seeds,initial,list,collection,R7sEncounter:127 R7sEncounter:32 R7sEncounter:143
+dt-raid-r7s,*,stone,initial,null,value,R7sEncounter:100 R7sEncounter:33 R7sEncounter:92
+dt-raid-r8n,*,cleaves,initial,dict,index,R8nEncounter:84 MoonlightWolves:43 R8nEncounter:171
+dt-raid-r8n,*,dash,initial,int,counter,R8nEncounter:161 R8nEncounter:32 R8nEncounter:167
+dt-raid-r8n,*,moonlightOrderKnown,initial,bool,flag,R8nEncounter:134 R8nEncounter:135 R8nEncounter:123
+dt-raid-r8n,*,received,initial,int,counter,R8nEncounter:135 R8nEncounter:32 R8nEncounter:143
+dt-raid-r8s,*,assignment,initial,str,value,R8sWolves:81 R8sWolves:94 R8sWolves:95
+dt-raid-r8s,*,barrage,initial,list,collection,R8sPlatforms:308 R8sPhases:38 R8sPlatforms:304
+dt-raid-r8s,*,beams,initial,list,collection,R8sPlatforms:130 R8sPhases:51 R8sPlatforms:127
+dt-raid-r8s,*,circuit,initial,null,value,R8sPlatforms:325 R8sPhases:20 R8sPlatforms:332
+dt-raid-r8s,*,circuitClock,initial,null,value,R8sPlatforms:282 R8sPlatforms:274 R8sPlatforms:337
+dt-raid-r8s,*,cleaves,initial,dict,index,R8sWolves:141 MoonlightWolves:43 R8sWolves:177
+dt-raid-r8s,*,crossing,initial,list,collection,R8sOpening:188 R8sState:83 R8sOpening:184
+dt-raid-r8s,*,dash,initial,null,value,R8sWolves:171 R8sPhases:37 R8sWolves:173
+dt-raid-r8s,*,decayCount,initial,int,counter,R8sOpening:96 R8sState:80 R8sOpening:98
+dt-raid-r8s,*,diagonal,initial,null,value,R8sOpening:30 R8sOpening:165 R8sState:82
+dt-raid-r8s,*,element,initial,null,value,R8sWolves:72 R8sPhases:29 R8sState:69
+dt-raid-r8s,*,firstTarget,initial,null,first,R8sWolves:54 R8sWolves:57 R8sPhases:32
+dt-raid-r8s,*,galeCount,initial,int,counter,R8sOpening:113 R8sState:78 R8sOpening:152
+dt-raid-r8s,*,galePersonal,initial,bool,flag,R8sOpening:114 R8sState:79 R8sOpening:152
+dt-raid-r8s,*,group,initial,int,value,R8sWolves:73 R8sPhases:28 R8sWolves:74
+dt-raid-r8s,*,hero,initial,null,value,R8sPlatforms:215 R8sPlatforms:152 R8sState:86
+dt-raid-r8s,*,markerWave,initial,int,counter,R8sWolves:94 R8sPhases:33 R8sWolves:92
+dt-raid-r8s,*,phase,initial,str,progress,R8sEncounter:45 R8sState:66 R8sOpening:183
+dt-raid-r8s,*,platforms,initial,null,value,R8sEncounter:71 R8sPhases:45 R8sEncounter:67
+dt-raid-r8s,*,predation,initial,int,counter,R8sWolves:57 R8sPhases:30 R8sWolves:73
+dt-raid-r8s,*,purgeTarget,initial,null,value,R8sEncounter:48 R8sEncounter:49 R8sEncounter:51
+dt-raid-r8s,*,shadowCount,initial,null,value,R8sWolves:118 R8sPhases:35 R8sWolves:121
+dt-raid-r8s,*,surges,initial,int,counter,R8sWolves:69 R8sPhases:31 R8sWolves:241
+dt-raid-r8s,*,towerAxis,initial,null,value,R8sOpening:33 R8sState:81 R8sOpening:163
+dt-raid-r8s,*,twofold.side,initial,null,value,R8sPlatforms:258 R8sPlatforms:249 R8sState:6
+dt-raid-r8s,*,twofold.wave,initial,int,counter,R8sPlatforms:256 R8sPlatforms:328 R8sPlatforms:235
+dt-raid-r8s,*,twofold.you,initial,null,value,R8sPlatforms:230 R8sPlatforms:224 R8sPlatforms:234
+dt-raid-r8s,*,uv,initial,bool,flag,R8sPlatforms:135 R8sPlatforms:122 R8sPhases:53
+dt-raid-r9n,*,bats.inner,initial,list,collection,BlastBeat:33 BlastBeat:5 BlastBeat:53
+dt-raid-r9n,*,bats.middle,initial,list,collection,BlastBeat:33 BlastBeat:5 BlastBeat:37
+dt-raid-r9n,plummet,first,initial,null,first,R9Plummet:11 R9Plummet:6 R9Plummet:12
+dt-raid-r9s,*,bats.inner,initial,list,collection,BlastBeat:33 BlastBeat:5 BlastBeat:53
+dt-raid-r9s,*,bats.middle,initial,list,collection,BlastBeat:33 BlastBeat:5 BlastBeat:37
+dt-raid-r9s,*,coffins,initial,list,collection,R9sCoffins:63 R9sCoffins:33 R9sCoffins:51
+dt-raid-r9s,*,hellAwaitsAvoidUntilMs,initial,null,time,R9sEncounter:48 R9sEncounter:44 R9sState:17
+dt-raid-r9s,*,satisfiedCount,initial,int,value,R9sEncounter:17 R9sEncounter:14 R9sState:16
+dt-raid-r9s,plummet,first,initial,null,first,R9Plummet:11 R9Plummet:6 R9Plummet:12
+dt-trial-arkveld,-,-,none,-,-,ArkveldEncounter
+dt-trial-arkveld-ex,-,-,none,-,-,ArkveldExtremeEncounter
+dt-trial-byakko-un,*,personalFlare,initial,bool,flag,ByakkoUnrealEncounter:46 ByakkoUnrealEncounter:87 ByakkoUnrealEncounter:29
+dt-trial-byakko-un,*,roarCount,initial,int,counter,ByakkoUnrealEncounter:63 ByakkoUnrealEncounter:29 ByakkoUnrealEncounter:66
+dt-trial-byakko-un,*,stakeCount,initial,int,counter,ByakkoUnrealEncounter:107 ByakkoUnrealEncounter:29 ByakkoUnrealEncounter:108
+dt-trial-doomtrain,*,addTrainId,initial,null,value,DoomtrainEncounter:19 DoomtrainEncounter:69 DoomtrainState:12
+dt-trial-doomtrain,*,findingHailActor,initial,bool,flag,DoomtrainHail:89 DoomtrainHail:64 DoomtrainHail:95
+dt-trial-doomtrain,*,hailActorId,initial,null,value,DoomtrainHail:110 DoomtrainHail:63 DoomtrainHail:94
+dt-trial-doomtrain,*,hailArmed,initial,bool,flag,DoomtrainHail:109 DoomtrainHail:103 DoomtrainState:18
+dt-trial-doomtrain,*,hailCar,initial,null,value,DoomtrainHail:26 DoomtrainHail:50 DoomtrainState:13
+dt-trial-doomtrain,*,hailLandingSide,initial,str,value,DoomtrainHail:28 DoomtrainHail:34 DoomtrainHail:65
+dt-trial-doomtrain,*,hailMoveCount,initial,int,value,DoomtrainHail:27 DoomtrainHail:66 DoomtrainHail:111
+dt-trial-doomtrain-ex,*,assignment.cleaveOnMe,initial,bool,flag,DoomtrainExtremeAdds:82 DoomtrainExtremeState:16
+dt-trial-doomtrain-ex,*,assignment.direction,initial,null,value,DoomtrainExtremeAdds:61 DoomtrainExtremeAdds:32 DoomtrainExtremeState:16
+dt-trial-doomtrain-ex,*,car2Count,initial,int,counter,DoomtrainExtremeCars:96 DoomtrainExtremeCars:19 DoomtrainExtremeCars:94
+dt-trial-doomtrain-ex,*,car6Count,initial,int,counter,DoomtrainExtremeCars:47 DoomtrainExtremeCars:20 DoomtrainExtremeCars:11
+dt-trial-doomtrain-ex,*,findingHailActor,initial,bool,flag,DoomtrainExtremeHail:65 DoomtrainExtremeHail:47 DoomtrainExtremeEncounter:88
+dt-trial-doomtrain-ex,*,hailActorId,initial,null,value,DoomtrainExtremeHail:85 DoomtrainExtremeEncounter:87 DoomtrainExtremeHail:46
+dt-trial-doomtrain-ex,*,hailArmed,initial,bool,flag,DoomtrainExtremeHail:84 DoomtrainExtremeHail:78 DoomtrainExtremeState:55
+dt-trial-doomtrain-ex,*,hailLanding,initial,str,value,DoomtrainExtremeHail:18 DoomtrainExtremeHail:24 DoomtrainExtremeHail:48
+dt-trial-doomtrain-ex,*,hailMoves,initial,int,value,DoomtrainExtremeHail:18 DoomtrainExtremeHail:57 DoomtrainExtremeHail:21
+dt-trial-doomtrain-ex,*,phase,initial,str,progress,DoomtrainExtremeCars:19 DoomtrainExtremeEncounter:64 DoomtrainExtremeCars:20
+dt-trial-doomtrain-ex,*,psychokinesisCount,initial,int,counter,DoomtrainExtremeCars:133 DoomtrainExtremeState:48 DoomtrainExtremeCars:134
+dt-trial-doomtrain-ex,*,stored,initial,null,value,DoomtrainExtremeCars:30 DoomtrainExtremeCars:69 DoomtrainExtremeCars:73
+dt-trial-doomtrain-ex,*,train,initial,null,value,DoomtrainExtremeAdds:18 DoomtrainExtremeAdds:65 DoomtrainExtremeAdds:62
+dt-trial-doomtrain-ex,*,turretSide,initial,null,value,DoomtrainExtremeCars:5 DoomtrainExtremeCars:87 DoomtrainExtremeCars:40
+dt-trial-enuo,*,portals,initial,list,collection,EnuoPositions:69 EnuoPositions:14 EnuoPositions:63
+dt-trial-enuo,*,rotation,initial,str,value,EnuoPositions:111 EnuoPositions:14 EnuoPositions:122
+dt-trial-enuo,deep-freeze,-,reader,-,history,MechanicInput:7
+dt-trial-enuo-ex,*,cones,initial,list,collection,EnuoExtremeAdds:67 EnuoExtremeAdds:16 EnuoExtremeAdds:17
+dt-trial-enuo-ex,*,darkOrbs,initial,list,collection,EnuoExtremeGaze:73 EnuoExtremeGaze:49 EnuoExtremeGaze:83
+dt-trial-enuo-ex,*,gazeCone,initial,null,value,EnuoExtremeGaze:73 EnuoExtremeGaze:48 EnuoExtremeGaze:78
+dt-trial-enuo-ex,*,passages,initial,list,collection,EnuoExtremePositions:98 EnuoExtremePositions:108 EnuoExtremePositions:99
+dt-trial-enuo-ex,*,portals,initial,list,collection,EnuoExtremePositions:134 EnuoExtremePositions:11 EnuoExtremePositions:12
+dt-trial-enuo-ex,*,rotation,initial,str,value,EnuoExtremeGaze:53 EnuoExtremeGaze:43 EnuoExtremeGaze:64
+dt-trial-enuo-ex,*,stack,initial,str,value,EnuoExtremePositions:22 EnuoExtremePositions:119 EnuoExtremePositions:40
+dt-trial-enuo-ex,*,towers,initial,list,collection,EnuoExtremeAdds:58 EnuoExtremeAdds:16 EnuoExtremeAdds:22
+dt-trial-enuo-ex,deep-freeze,-,reader,-,history,MechanicInput:7
+dt-trial-necron-ex,*,circleCasts,initial,int,counter,NecronExtremeSpecters:103 NecronExtremeSpecters:78 NecronExtremeSpecters:44
+dt-trial-necron-ex,*,cropActors,initial,dict,index,NecronExtremeReaping:39 NecronExtremeReaping:115 NecronExtremeReaping:40
+dt-trial-necron-ex,*,cropOrder,initial,list,sequence,NecronExtremeReaping:116 NecronExtremeReaping:68 NecronExtremeReaping:115
+dt-trial-necron-ex,*,grandCrossTargets,initial,list,collection,NecronExtremeEncounter:31 NecronExtremeEncounter:33 NecronExtremeEncounter:35
+dt-trial-necron-ex,*,macabreReminderHits,initial,list,collection,NecronExtremeEncounter:58 NecronExtremeState:27 NecronExtremeEncounter:53
+dt-trial-necron-ex,*,mementoCasts,initial,int,counter,NecronExtremeEncounter:20 NecronExtremeEncounter:21 NecronExtremeState:18
+dt-trial-necron-ex,*,reapingCasts,initial,int,counter,NecronExtremeReaping:73 NecronExtremeState:19 NecronExtremeReaping:82
+dt-trial-necron-ex,*,reapingDirections,initial,list,sequence,NecronExtremeReaping:52 NecronExtremeReaping:94 NecronExtremeReaping:67
+dt-trial-necron-ex,*,specterCasts,initial,int,counter,NecronExtremeSpecters:89 NecronExtremeSpecters:77 NecronExtremeSpecters:90
+dt-trial-necron-ex,*,specterRows,initial,list,collection,NecronExtremeSpecters:85 NecronExtremeSpecters:62 NecronExtremeSpecters:41
+dt-trial-queen-eternal,*,floating,initial,bool,flag,QueenEternalEncounter:126 QueenEternalEncounter:116 QueenEternalEncounter:15
+dt-trial-queen-eternal,*,gazeTargets,initial,list,collection,QueenEternalEncounter:59 QueenEternalEncounter:15 QueenEternalEncounter:54
+dt-trial-queen-eternal,*,seenFirstCastellation,initial,bool,milestone,QueenEternalEncounter:47 QueenEternalEncounter:127 QueenEternalEncounter:115
+dt-trial-queen-eternal-ex,*,authoritySpread,initial,bool,flag,QueenEternalExtremeEncounter:100 QueenEternalExtremeEncounter:98 QueenEternalExtremeEncounter:97
+dt-trial-queen-eternal-ex,*,clockwise,initial,null,value,QueenEternalExtremeEncounter:111 QueenEternalExtremeEncounter:106 QueenEternalExtremeState:32
+dt-trial-queen-eternal-ex,*,coronation.announced,initial,bool,output,QueenEternalExtremePositions:64 QueenEternalExtremePositions:80 QueenEternalExtremeState:26
+dt-trial-queen-eternal-ex,*,coronation.links,initial,list,links,QueenEternalExtremePositions:133 QueenEternalExtremeState:26 QueenEternalExtremePositions:50
+dt-trial-queen-eternal-ex,*,coronation.samples,initial,list,collection,QueenEternalExtremePositions:40 QueenEternalExtremeState:26 QueenEternalExtremePositions:107
+dt-trial-queen-eternal-ex,*,coronation.scanning,initial,bool,flag,QueenEternalExtremePositions:77 QueenEternalExtremePositions:116 QueenEternalExtremeState:26
+dt-trial-queen-eternal-ex,*,counterclockwise,initial,null,value,QueenEternalExtremeEncounter:111 QueenEternalExtremeEncounter:107 QueenEternalExtremeState:33
+dt-trial-queen-eternal-ex,*,gravity,initial,str,value,QueenEternalExtremeEncounter:95 QueenEternalExtremeEncounter:34 QueenEternalExtremeEncounter:91
+dt-trial-queen-eternal-ex,*,phase,initial,str,progress,QueenEternalExtremeEncounter:31 QueenEternalExtremeState:28 QueenEternalExtremeEncounter:61
+dt-trial-queen-eternal-ex,*,windKnockback,initial,null,value,QueenEternalExtremeEncounter:75 QueenEternalExtremeEncounter:33 QueenEternalExtremeEncounter:70
+dt-trial-seiryu-un,*,blazing,initial,bool,flag,SeiryuUnrealEncounter:37 SeiryuUnrealEncounter:94 SeiryuUnrealEncounter:99
+dt-trial-seiryu-un,*,marked,initial,list,collection,SeiryuUnrealEncounter:37 SeiryuUnrealEncounter:99 SeiryuUnrealEncounter:39
+dt-trial-seiryu-un,*,withForce,initial,bool,flag,SeiryuUnrealEncounter:73 SeiryuUnrealEncounter:79 SeiryuUnrealEncounter:76
+dt-trial-shinryu-un,*,firstShaker,initial,null,first,ShinryuUnrealEncounter:59 ShinryuUnrealEncounter:28 ShinryuUnrealEncounter:60
+dt-trial-shinryu-un,*,phase,initial,int,progress,ShinryuUnrealEncounter:28 ShinryuUnrealEncounter:86 ShinryuUnrealEncounter:71
+dt-trial-shinryu-un,*,wingCalled,initial,bool,output,ShinryuUnrealEncounter:78 ShinryuUnrealEncounter:79 ShinryuUnrealEncounter:86
+dt-trial-suzaku-un,-,-,none,-,-,SuzakuUnEncounter
+dt-trial-tsukuyomi-un,*,moon,initial,null,value,TsukuyomiUnrealEncounter:36 TsukuyomiUnrealEncounter:67 TsukuyomiUnrealEncounter:84
+dt-trial-tsukuyomi-un,*,moonlight.lit,initial,null,value,TsukuyomiUnrealEncounter:49 TsukuyomiUnrealEncounter:18 TsukuyomiUnrealEncounter:53
+dt-trial-tsukuyomi-un,*,moonlight.shadowed,initial,null,value,TsukuyomiUnrealEncounter:49 TsukuyomiUnrealEncounter:18 TsukuyomiUnrealEncounter:54
+dt-trial-valigarmanda,*,iceTalonOnYou,initial,bool,flag,ValigarmandaEncounter:74 ValigarmandaEncounter:66 ValigarmandaEncounter:20
+dt-trial-valigarmanda,*,occupiedLanes,initial,list,collection,ValigarmandaEncounter:32 ValigarmandaEncounter:20 ValigarmandaEncounter:114
+dt-trial-valigarmanda,*,phase,initial,str,progress,ValigarmandaEncounter:24 ValigarmandaEncounter:20 ValigarmandaEncounter:28
+dt-trial-valigarmanda-ex,*,avalanche,initial,null,value,ValigarmandaExtremeEncounter:87 ValigarmandaExtremeEncounter:56 ValigarmandaExtremeEncounter:96
+dt-trial-valigarmanda-ex,*,firstStormDebuff,initial,null,first,ValigarmandaExtremeEncounter:267 ValigarmandaExtremeEncounter:245 ValigarmandaExtremeEncounter:302
+dt-trial-valigarmanda-ex,*,iceNorthSpheres,initial,list,collection,ValigarmandaExtremeEncounter:125 ValigarmandaExtremeEncounter:57 ValigarmandaExtremeEncounter:124
+dt-trial-valigarmanda-ex,*,occupiedLanes,initial,list,collection,ValigarmandaExtremeEncounter:115 ValigarmandaExtremeEncounter:55 ValigarmandaExtremeEncounter:282
+dt-trial-valigarmanda-ex,*,phase,initial,str,progress,ValigarmandaExtremeEncounter:52 ValigarmandaExtremeEncounter:391 ValigarmandaExtremeEncounter:61
+dt-trial-zelenia,-,-,none,-,-,ZeleniaEncounter
+dt-trial-zelenia-ex,*,bloom4Half,initial,null,value,ZeleniaExtremeBlooms:147 ZeleniaExtremeBlooms:134 ZeleniaExtremeEncounter:36
+dt-trial-zelenia-ex,*,bloom5Directions,initial,null,value,ZeleniaExtremeBlooms:84 ZeleniaExtremeBlooms:87 ZeleniaExtremeBlooms:175
+dt-trial-zelenia-ex,*,bloom6Rose,initial,null,value,ZeleniaExtremeBlooms:195 ZeleniaExtremeBlooms:187 ZeleniaExtremeEncounter:39
+dt-trial-zelenia-ex,*,chakram,initial,null,value,ZeleniaExtremeBlooms:83 ZeleniaExtremeBlooms:170 ZeleniaExtremeBlooms:162
+dt-trial-zelenia-ex,*,escelon,initial,str,progress,ZeleniaExtremeEncounter:62 ZeleniaExtremeEncounter:78 ZeleniaExtremeEncounter:68
+dt-trial-zelenia-ex,*,phase,initial,str,progress,ZeleniaExtremeBlooms:83 ZeleniaExtremeState:35 ZeleniaExtremeBlooms:111
+dt-trial-zelenia-ex,*,tiles,initial,dict,index,ZeleniaExtremeBlooms:83 ZeleniaExtremeBlooms:41 ZeleniaExtremeBlooms:100
+dt-trial-zoraal-ja,half-circuit,-,reader,-,history,MechanicInput:7
+dt-trial-zoraal-ja,reaping,targets,initial,null,value,ZoraalJaEncounter:141 ZoraalJaEncounter:23 ZoraalJaEncounter:29
+dt-trial-zoraal-ja,track,tiles,initial,list,collection,ZoraalJaEncounter:77 ZoraalJaEncounter:24 ZoraalJaEncounter:76
+dt-trial-zoraal-ja,vollok,seenSync,initial,bool,milestone,ZoraalJaEncounter:153 ZoraalJaEncounter:59 ZoraalJaEncounter:148
+dt-trial-zoraal-ja,vollok,unsafe,initial,list,collection,ZoraalJaEncounter:61 ZoraalJaEncounter:64 ZoraalJaEncounter:60
+dt-trial-zoraal-ja-ex,*,cantTakeTornadoJump,initial,bool,flag,ZoraalJaExtremeEncounter:226 ZoraalJaExtremeEncounter:220 ZoraalJaExtremeEncounter:223
+dt-trial-zoraal-ja-ex,*,drumFar,initial,null,value,ZoraalJaExtremeEncounter:58 ZoraalJaExtremeEncounter:189 ZoraalJaExtremeEncounter:214
+dt-trial-zoraal-ja-ex,*,halfCircuitSide,initial,null,value,ZoraalJaExtremeEncounter:240 ZoraalJaExtremeEncounter:234 ZoraalJaExtremeEncounter:364
+dt-trial-zoraal-ja-ex,*,knockPlatform,initial,null,value,ZoraalJaExtremeEncounter:208 ZoraalJaExtremeEncounter:215 ZoraalJaExtremeEncounter:214
+dt-trial-zoraal-ja-ex,*,phase,initial,str,progress,ZoraalJaExtremeEncounter:36 ZoraalJaExtremeEncounter:250 ZoraalJaExtremeEncounter:58
+dt-trial-zoraal-ja-ex,*,seenHalfCircuit,initial,bool,milestone,ZoraalJaExtremeEncounter:127 ZoraalJaExtremeEncounter:233 ZoraalJaExtremeEncounter:128
+dt-trial-zoraal-ja-ex,*,trackLayout.cross,initial,null,value,ZoraalJaExtremeTrack:119 ZoraalJaExtremeTrack:9 ZoraalJaExtremeTrack:107
+dt-trial-zoraal-ja-ex,*,trackLayout.fireWind,initial,null,value,ZoraalJaExtremeTrack:119 ZoraalJaExtremeTrack:9 ZoraalJaExtremeTrack:105
+dt-trial-zoraal-ja-ex,*,trackSwords,initial,list,collection,ZoraalJaExtremeEncounter:161 ZoraalJaExtremeEncounter:182 ZoraalJaExtremeEncounter:167
+dt-trial-zoraal-ja-ex,*,unsafeQuadrants,initial,list,collection,ZoraalJaExtremeEncounter:203 ZoraalJaExtremeEncounter:209 ZoraalJaExtremeEncounter:204
+dt-trial-zoraal-ja-ex,*,vollokUnsafe,initial,list,collection,ZoraalJaExtremeEncounter:86 ZoraalJaExtremeEncounter:132 ZoraalJaExtremeEncounter:84
+dt-trial-zoraal-ja-ex,drum-of-vollok,targets,reader,-,collection,MechanicInput:649
+dt-ultimate-dancing-mad,*,accretion.active,initial,dict,index,MadAccretion:118 MadState:165 MadAccretion:106
+dt-ultimate-dancing-mad,*,accretion.lines,initial,dict,index,MadAccretion:98 MadState:165 MadBlackHoleAssignments:107
+dt-ultimate-dancing-mad,*,accretion.observedTargets,initial,list,collection,MadAccretion:107 MadState:165 MadBlackHoleAssignments:109
+dt-ultimate-dancing-mad,*,blackHoles.announced,initial,int,output,MadBlackHoles:124 MadBlackHoles:95 MadBlackHoles:35
+dt-ultimate-dancing-mad,*,blackHoles.kefka,initial,null,value,MadBlackHoles:200 MadBlackHoles:102 MadBlackHoles:199
+dt-ultimate-dancing-mad,*,blackHoles.kefkaSide,initial,null,value,MadBlackHoleAssignments:127 MadBlackHoleAssignments:8 MadBlackHoles:55
+dt-ultimate-dancing-mad,*,blackHoles.nextRound,initial,null,value,MadBlackHoles:104 MadPathOfLight:141 MadBlackHoles:117
+dt-ultimate-dancing-mad,*,blackHoles.openingCastSeen,initial,bool,milestone,MadBlackHoles:115 MadBlackHoles:118 MadBlackHoles:123
+dt-ultimate-dancing-mad,*,blackHoles.positions,initial,dict,index,MadBlackHoles:23 MadState:177 MadBlackHoles:46
+dt-ultimate-dancing-mad,*,blackHoles.tethers,initial,dict,index,MadBlackHoles:37 MadState:178 MadBlackHoles:36
+dt-ultimate-dancing-mad,*,blackHoles.whiteHoleAnnounced,initial,bool,output,MadBlackHoles:223 MadBlackHoles:246 MadBlackHoles:217
+dt-ultimate-dancing-mad,*,blaster.first,initial,null,first,MadUltimaBlaster:16 MadKefkaWings:56 MadUltimaBlaster:23
+dt-ultimate-dancing-mad,*,blaster.jumpSeen,initial,bool,milestone,MadUltimaBlaster:8 MadUltimaBlaster:11 MadUltimaBlaster:15
+dt-ultimate-dancing-mad,*,blaster.rotation,initial,null,value,MadUltimaBlaster:17 MadState:166 MadUltimaBlaster:57
+dt-ultimate-dancing-mad,*,bowels.afterShockwave,initial,bool,flag,MadBowelsOfAgony:92 MadBowelsOfAgony:104 MadBowelsOfAgony:106
+dt-ultimate-dancing-mad,*,bowels.directions,initial,dict,index,MadBowelsOfAgony:71 MadState:189 MadBowelsOfAgony:111
+dt-ultimate-dancing-mad,*,bowels.durations,initial,dict,index,MadState:188 MadBowelsOfAgony:28
+dt-ultimate-dancing-mad,*,bowels.hero,initial,null,value,MadCrystalPlan:107 MadBowelsOfAgony:18 MadCrystalPlan:120
+dt-ultimate-dancing-mad,*,bowels.players,initial,dict,index,MadCrystalPlan:18 MadState:187 MadCrystalPlan:20
+dt-ultimate-dancing-mad,*,bowels.wind,initial,null,value,MadBowelsOfAgony:119 MadBowelsOfAgony:37 MadBowelsOfAgony:147
+dt-ultimate-dancing-mad,*,grandCross.deathOrField,initial,null,value,MadGrandCross:162 MadGrandCross:254 MadGrandCross:260
+dt-ultimate-dancing-mad,*,grandCross.elements,initial,dict,index,MadGrandCrossElements:92 MadGrandCrossElements:72 MadGrandCrossElements:59
+dt-ultimate-dancing-mad,*,grandCross.mana.charged,initial,dict,index,MadGrandCrossElements:110 MadState:163 MadGrandCrossElements:111
+dt-ultimate-dancing-mad,*,grandCross.mana.releasedAfterMs,initial,null,time,MadGrandCrossElements:128 MadState:163
+dt-ultimate-dancing-mad,*,grandCross.mana.started,initial,bool,flag,MadGrandCrossElements:99 MadGrandCrossElements:101 MadGrandCrossElements:105
+dt-ultimate-dancing-mad,*,grandCross.openedAtMs,initial,null,time,MadGrandCross:208 MadGrandCross:210 MadPhase:94
+dt-ultimate-dancing-mad,*,grandCross.personal.first,initial,dict,index,MadKefkaWings:56 MadGrandCross:73 MadGrandCross:62
+dt-ultimate-dancing-mad,*,grandCross.personal.third,initial,dict,index,MadGrandCross:62 MadGrandCross:73 MadGrandCross:64
+dt-ultimate-dancing-mad,*,grandCross.recentChaos,initial,null,value,MadGrandCross:229 MadGrandCross:225 MadGrandCrossElements:10
+dt-ultimate-dancing-mad,*,grandCross.recentNeo,initial,null,value,MadGrandCross:51 MadGrandCross:224 MadState:155
+dt-ultimate-dancing-mad,*,grandCross.shrieks.first,initial,dict,index,MadKefkaWings:56 MadGrandCross:73 MadGrandCross:62
+dt-ultimate-dancing-mad,*,grandCross.shrieks.third,initial,dict,index,MadGrandCross:62 MadGrandCross:73 MadGrandCross:64
+dt-ultimate-dancing-mad,*,grandCross.truth,initial,dict,index,MadGrandCross:286 MadState:154 MadGrandCross:54
+dt-ultimate-dancing-mad,*,grandCross.wound,initial,null,value,MadGrandCross:162 MadGrandCross:252 MadGrandCross:260
+dt-ultimate-dancing-mad,*,grandCross.woundAnnounced,initial,bool,output,MadGrandCross:261 MadGrandCross:267 MadState:161
+dt-ultimate-dancing-mad,*,image.cannonTargets,initial,list,collection,MadGravenImage:122 MadState:150 MadGravenImage:120
+dt-ultimate-dancing-mad,*,image.count,initial,int,counter,MadGravenImage:93 MadGravenImage:99 MadGravenImage:49
+dt-ultimate-dancing-mad,*,image.placements,initial,dict,index,MadGravenImage:30 MadState:150 MadGravenImage:106
+dt-ultimate-dancing-mad,*,image.tether,initial,null,value,MadGravenImage:111 MadGravenImage:63 MadGravenImage:142
+dt-ultimate-dancing-mad,*,knockDown.blizzardStarted,initial,bool,flag,MadKnockDown:68 MadKnockDown:64 MadState:171
+dt-ultimate-dancing-mad,*,knockDown.firstPuddleSeen,initial,bool,milestone,MadKnockDown:45 MadKnockDown:46 MadState:169
+dt-ultimate-dancing-mad,*,knockDown.secondStack,initial,bool,flag,MadKnockDown:24 MadKnockDown:57 MadKnockDown:54
+dt-ultimate-dancing-mad,*,knockDown.target,initial,null,value,MadKnockDown:48 MadGrandCrossElements:205 MadKnockDown:61
+dt-ultimate-dancing-mad,*,magic.fireMarker,initial,null,value,MadMysteryMagic:40 MadState:97
+dt-ultimate-dancing-mad,*,magic.tells,initial,dict,index,MadGrandCrossElements:41 MadState:97 MadGrandCrossElements:109
+dt-ultimate-dancing-mad,*,path.firstMarks,initial,list,collection,MadPathOfLight:148 MadPathOfLight:25 MadForsakenStrategy:14
+dt-ultimate-dancing-mad,*,path.marks,initial,dict,index,MadPathOfLight:159 MadPathOfLight:153 MadPathOfLight:158
+dt-ultimate-dancing-mad,*,path.nextRound,initial,null,value,MadPathOfLight:136 MadPathOfLight:141 MadPathOfLight:140
+dt-ultimate-dancing-mad,*,path.secondMarks,initial,list,collection,MadPathOfLight:26 MadState:191 MadForsakenStrategy:16
+dt-ultimate-dancing-mad,*,phase,initial,str,progress,MadPhase:82 MadPhase:101 MadBlackHoles:199
+dt-ultimate-dancing-mad,*,portents,initial,dict,index,MadPortents:56 MadPortents:70 MadPortents:59
+dt-ultimate-dancing-mad,*,towers.actors,initial,dict,index,MadTowers:33 MadState:194 MadTowers:31
+dt-ultimate-dancing-mad,*,towers.cannonWarningDone,initial,bool,output,MadTowers:43 MadTowers:46 MadTowers:67
+dt-ultimate-dancing-mad,*,towers.gaze,initial,null,value,MadMysteryMagic:77 MadState:198 MadTowers:87
+dt-ultimate-dancing-mad,*,towers.highestId,initial,null,value,MadState:195 MadTowers:66
+dt-ultimate-dancing-mad,*,towers.pulseAtMs,initial,null,time,MadState:196 MadTowers:40
+dt-ultimate-dancing-mad,*,traps,initial,dict,index,MadTraps:59 MadState:200 MadTraps:22
+dt-ultimate-dancing-mad,*,trines.facing,initial,null,value,MadKefkaWings:73 MadState:192 MadCrystalPlan:143
+dt-ultimate-dancing-mad,*,trines.first,initial,dict,index,MadKefkaWings:56 MadGrandCross:73 MadKefkaWings:54
+dt-ultimate-dancing-mad,*,trines.startedAtMs,initial,null,time,MadKefkaWings:36 MadKefkaWings:39 MadKefkaWings:51
+dt-ultimate-futures-rewritten,*,apocalypse.debuffs,initial,dict,index,FruApocalypse:146 FruState:46 FruApocalypse:147
+dt-ultimate-futures-rewritten,*,apocalypse.firstStackMs,initial,null,time,FruApocalypse:178 FruState:49 FruApocalypse:153
+dt-ultimate-futures-rewritten,*,apocalypse.firstStackSide,initial,null,first,FruApocalypse:179 FruApocalypse:185 FruApocalypse:29
+dt-ultimate-futures-rewritten,*,apocalypse.originalSide,initial,null,value,FruApocalypse:125 FruApocalypse:134 FruApocalypse:29
+dt-ultimate-futures-rewritten,*,apocalypse.rotation,initial,null,value,FruApocalypse:206 FruApocalypse:96 FruApocalypse:74
+dt-ultimate-futures-rewritten,*,apocalypse.start,initial,null,value,FruApocalypse:83 FruState:52 FruApocalypse:74
+dt-ultimate-futures-rewritten,*,concealSafe,initial,list,collection,FruFatebreaker:47 FruState:115 FruFatebreaker:36
+dt-ultimate-futures-rewritten,*,crystallize.effects,initial,dict,index,FruCrystallize:131 FruCrystallize:7 FruCrystallize:135
+dt-ultimate-futures-rewritten,*,crystallize.hourglasses,initial,dict,index,FruCrystallize:159 FruState:113 FruCrystallize:91
+dt-ultimate-futures-rewritten,*,crystallize.purple,initial,list,collection,FruCrystallize:164 FruState:113 FruCrystallize:165
+dt-ultimate-futures-rewritten,*,crystallize.startShown,initial,bool,output,FruCrystallize:87 FruCrystallize:113 FruState:113
+dt-ultimate-futures-rewritten,*,crystallize.tidal,initial,list,collection,FruCrystallize:196 FruState:113 FruCrystallize:189
+dt-ultimate-futures-rewritten,*,darklit.chains,initial,list,links,FruDarklit:16 FruDarklit:7 FruDarklit:17
+dt-ultimate-futures-rewritten,*,darklit.stacks,initial,list,collection,FruDarklit:206 FruState:112 FruDarklit:203
+dt-ultimate-futures-rewritten,*,faithTethers,initial,null,value,FruFatebreaker:63 FruFatebreaker:75 FruFatebreaker:67
+dt-ultimate-futures-rewritten,*,frost.firstHolyLight,initial,bool,flag,FruFrost:227 FruFrost:231 FruState:80
+dt-ultimate-futures-rewritten,*,frost.firstSlap,initial,null,first,FruFrost:112 FruFrost:99 FruState:74
+dt-ultimate-futures-rewritten,*,frost.frigidTargets,initial,list,collection,FruFrost:142 FruState:77
+dt-ultimate-futures-rewritten,*,frost.holyDirection,initial,null,value,FruFrost:181 FruFrost:176 FruState:78
+dt-ultimate-futures-rewritten,*,frost.icicles,initial,list,collection,FruFrost:121 FruState:76 FruFrost:123
+dt-ultimate-futures-rewritten,*,frost.kick,initial,null,value,FruFrost:120 FruState:75
+dt-ultimate-futures-rewritten,*,frost.mechanic,initial,null,value,FruFrost:58 FruFrost:66 FruFrost:81
+dt-ultimate-futures-rewritten,*,frost.puddles,initial,list,collection,FruFrost:202 FruFrost:207 FruState:79
+dt-ultimate-futures-rewritten,*,oracle,initial,null,value,FruOraclePhase:25 FruOraclePhase:41 FruState:109
+dt-ultimate-futures-rewritten,*,placements,initial,dict,index,FruFatebreaker:22 FruFatebreaker:32 FruFatebreaker:25
+dt-ultimate-futures-rewritten,*,relativity.debuffs,initial,dict,index,FruRelativity:112 FruState:46 FruRelativity:131
+dt-ultimate-futures-rewritten,*,relativity.lights,initial,dict,index,FruRelativity:180 FruState:46 FruRelativity:36
+dt-ultimate-futures-rewritten,*,relativity.yellow,initial,list,collection,FruRelativity:191 FruState:46 FruRelativity:185
+dt-ultimate-futures-rewritten,*,utopian,initial,null,value,FruFatebreaker:43 FruFatebreaker:19 FruState:114
+ew-alliance-aglaia,*,arrow,initial,bool,flag,AglaiaEncounter:88 AglaiaEncounter:228 AglaiaEncounter:99
+ew-alliance-aglaia,*,line,initial,null,value,AglaiaEncounter:115 AglaiaEncounter:39 AglaiaEncounter:110
+ew-alliance-aglaia,*,smelting,initial,bool,flag,AglaiaEncounter:68 AglaiaEncounter:213 AglaiaEncounter:36
+ew-alliance-aglaia,*,stackColor,initial,null,value,AglaiaEncounter:123 AglaiaEncounter:38 AglaiaEncounter:83
+ew-alliance-aglaia,broken-world,untilMs,initial,int,time,AglaiaEncounter:186 AglaiaEncounter:181 AglaiaEncounter:177
+ew-alliance-aglaia,destructive-bolt,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-alliance-aglaia,rhalgr-beacon,nextCall,initial,str,result,AglaiaEncounter:164 AglaiaEncounter:157 AglaiaEncounter:163
+ew-alliance-aglaia,stygian-tenet,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-alliance-aglaia,wardens-warmth,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-alliance-euphrosyne,*,claw,initial,null,value,EuphrosyneFrostAndMarch:168 EuphrosyneFrostAndMarch:171 EuphrosyneFrostAndMarch:170
+ew-alliance-euphrosyne,*,hydro,initial,list,collection,EuphrosyneNymeia:160 EuphrosyneNymeia:86 EuphrosyneNymeia:85
+ew-alliance-euphrosyne,*,hydroRepeatKnown,initial,bool,flag,EuphrosyneNymeia:97 EuphrosyneNymeia:102 EuphrosyneNymeia:185
+ew-alliance-euphrosyne,*,iceDartUntil,initial,int,time,EuphrosyneFrostAndMarch:116 EuphrosyneFrostAndMarch:147 EuphrosyneState:43
+ew-alliance-euphrosyne,*,march,initial,null,value,EuphrosyneFrostAndMarch:53 EuphrosyneFrostAndMarch:54 EuphrosyneFrostAndMarch:35
+ew-alliance-euphrosyne,*,pendingHydro,initial,null,value,EuphrosyneNymeia:99 EuphrosyneNymeia:86 EuphrosyneNymeia:186
+ew-alliance-euphrosyne,*,spinner,initial,null,value,EuphrosyneNymeia:32 EuphrosyneNymeia:35 EuphrosyneNymeia:131
+ew-alliance-euphrosyne,*,tetra,initial,list,collection,EuphrosyneFrostAndMarch:105 EuphrosyneFrostAndMarch:125 EuphrosyneFrostAndMarch:80
+ew-alliance-euphrosyne,*,tetraResolved,initial,bool,flag,EuphrosyneFrostAndMarch:78 EuphrosyneFrostAndMarch:94 EuphrosyneFrostAndMarch:139
+ew-alliance-euphrosyne,heavens-earth,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-alliance-euphrosyne,lunar-kiss,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-alliance-euphrosyne,spears-three,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-alliance-thaleia,*,busterTargets,initial,list,collection,ThaleiaEncounter:65 ThaleiaEncounter:82 ThaleiaEncounter:72
+ew-alliance-thaleia,*,route,initial,str,progress,ThaleiaEncounter:96 ThaleiaEncounter:94 ThaleiaEncounter:102
+ew-alliance-thaleia,*,soaringMinuet,initial,bool,flag,ThaleiaEncounter:182 ThaleiaEncounter:200 ThaleiaEncounter:117
+ew-deep-dungeon-eureka-orthos,-,-,none,-,-,OrthosEncounter
+ew-deep-dungeon-eureka-orthos-01-10,-,-,none,-,-,Orthos0110Encounter
+ew-deep-dungeon-eureka-orthos-11-20,-,-,none,-,-,Orthos1120Encounter
+ew-deep-dungeon-eureka-orthos-21-30,-,-,none,-,-,Orthos2130Encounter
+ew-deep-dungeon-eureka-orthos-31-40,-,-,none,-,-,Orthos3140Encounter
+ew-deep-dungeon-eureka-orthos-41-50,-,-,none,-,-,Orthos4150Encounter
+ew-deep-dungeon-eureka-orthos-51-60,octuple-swipe,octuple,initial,null,value,Orthos5160Encounter:81 Orthos5160Encounter:20 Orthos5160Encounter:103
+ew-deep-dungeon-eureka-orthos-51-60,octuple-swipe,swipeWarning,initial,null,value,Orthos5160Encounter:33 Orthos5160Encounter:38 Orthos5160Encounter:84
+ew-deep-dungeon-eureka-orthos-61-70,-,-,none,-,-,Orthos6170Encounter
+ew-deep-dungeon-eureka-orthos-71-80,*,droneCharges,initial,dict,index,Orthos7180Encounter:69 Orthos7180Encounter:28 Orthos7180Encounter:88
+ew-deep-dungeon-eureka-orthos-71-80,*,playerCharge,initial,null,value,Orthos7180Encounter:90 Orthos7180Encounter:27 Orthos7180Encounter:177
+ew-deep-dungeon-eureka-orthos-71-80,*,tetheredPair,initial,null,value,Orthos7180Encounter:74 Orthos7180Encounter:29 Orthos7180Encounter:49
+ew-deep-dungeon-eureka-orthos-81-90,*,mechanic,initial,null,value,Orthos8190Encounter:66 Orthos8190Encounter:32 Orthos8190Encounter:81
+ew-deep-dungeon-eureka-orthos-91-100,*,temperature,initial,null,value,Orthos91100Encounter:21 Orthos91100Encounter:17 Orthos91100Encounter:114
+ew-dungeon-aloalo-island,*,armaments,initial,int,counter,AloaloVariantEncounter:52 AloaloVariantState:19 AloaloVariantEncounter:50
+ew-dungeon-aloalo-island,*,blightSafe,initial,null,result,AloaloVariantLala:52 AloaloVariantLala:51 AloaloVariantLala:84
+ew-dungeon-aloalo-island,*,bossTurn,initial,null,value,AloaloVariantLala:55 AloaloVariantLala:51 AloaloVariantLala:67
+ew-dungeon-aloalo-island,*,ketudukeActive,initial,bool,flag,AloaloVariantEncounter:16 AloaloVariantEncounter:72 AloaloVariantState:20
+ew-dungeon-aloalo-island,*,playerTurn,initial,null,value,AloaloVariantLala:43 AloaloVariantLala:45 AloaloVariantLala:78
+ew-dungeon-aloalo-island,*,reload,initial,null,value,AloaloVariantEncounter:19 AloaloVariantEncounter:24 AloaloVariantEncounter:23
+ew-dungeon-alzadaals-legacy,*,effects,initial,list,collection,AlzadaalsLegacyEncounter:98 AlzadaalsLegacyEncounter:31 AlzadaalsLegacyEncounter:109
+ew-dungeon-another-aloalo-island,*,ketuduke.assignment,initial,null,value,AloaloCriterionKetuduke:35 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:80
+ew-dungeon-another-aloalo-island,*,ketuduke.crystalRound,initial,int,counter,AloaloCriterionKetuduke:128 AloaloCriterionState:53 AloaloCriterionKetuduke:152
+ew-dungeon-another-aloalo-island,*,ketuduke.crystals,initial,list,collection,AloaloCriterionKetuduke:146 AloaloCriterionKetuduke:16 AloaloCriterionKetuduke:137
+ew-dungeon-another-aloalo-island,*,ketuduke.first,initial,null,first,AloaloCriterionKetuduke:222 AloaloCriterionKetuduke:112 AloaloCriterionKetuduke:227
+ew-dungeon-another-aloalo-island,*,ketuduke.hydroCast,initial,null,value,AloaloCriterionKetuduke:198 AloaloCriterionKetuduke:192 AloaloCriterionKetuduke:187
+ew-dungeon-another-aloalo-island,*,ketuduke.hydroRound,initial,int,counter,AloaloCriterionKetuduke:106 AloaloCriterionState:57 AloaloCriterionKetuduke:211
+ew-dungeon-another-aloalo-island,*,ketuduke.net,initial,list,collection,AloaloCriterionKetuduke:173 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:176
+ew-dungeon-another-aloalo-island,*,ketuduke.roleStacks,initial,bool,flag,AloaloCriterionKetuduke:226 AloaloCriterionKetuduke:98 AloaloCriterionKetuduke:245
+ew-dungeon-another-aloalo-island,*,ketuduke.stackTargets,initial,list,collection,AloaloCriterionKetuduke:232 AloaloCriterionKetuduke:87 AloaloCriterionKetuduke:236
+ew-dungeon-another-aloalo-island,*,ketuduke.twintide,initial,null,value,AloaloCriterionKetuduke:262 AloaloCriterionKetuduke:257 AloaloCriterionKetuduke:267
+ew-dungeon-another-aloalo-island,*,lala.boss.count,initial,null,value,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.boss.direction,initial,null,value,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.planar,initial,list,collection,AloaloCriterionLala:157 AloaloCriterionState:68 AloaloCriterionLala:158
+ew-dungeon-another-aloalo-island,*,lala.planarResolved,initial,bool,flag,AloaloCriterionLala:154 AloaloCriterionState:69 AloaloCriterionLala:158
+ew-dungeon-another-aloalo-island,*,lala.player.count,initial,null,value,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.player.direction,initial,null,value,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.spatialResolved,initial,bool,flag,AloaloCriterionLala:174 AloaloCriterionLala:179 AloaloCriterionState:70
+ew-dungeon-another-aloalo-island,*,lala.unseen,initial,null,value,AloaloCriterionLala:104 AloaloCriterionLala:131 AloaloCriterionLala:148
+ew-dungeon-another-aloalo-island,*,statice.bullets,initial,list,collection,AloaloCriterionReload:69 AloaloCriterionReload:25 AloaloCriterionReload:22
+ew-dungeon-another-aloalo-island,*,statice.chamber,initial,str,value,AloaloCriterionReload:116 AloaloCriterionReload:48 AloaloCriterionReload:15
+ew-dungeon-another-aloalo-island,*,statice.claws,initial,list,collection,AloaloCriterionStatice:100 AloaloCriterionState:78 AloaloCriterionStatice:14
+ew-dungeon-another-aloalo-island,*,statice.darts,initial,list,collection,AloaloCriterionStatice:66 AloaloCriterionState:76 AloaloCriterionStatice:70
+ew-dungeon-another-aloalo-island,*,statice.missiles,initial,list,collection,AloaloCriterionStatice:98 AloaloCriterionState:77 AloaloCriterionStatice:13
+ew-dungeon-another-aloalo-island,*,statice.pinwheeling,initial,bool,flag,AloaloCriterionStatice:69 AloaloCriterionStatice:111 AloaloCriterionStatice:129
+ew-dungeon-another-aloalo-island,*,statice.tethers,initial,list,links,AloaloCriterionStatice:134 AloaloCriterionState:80 AloaloCriterionStatice:139
+ew-dungeon-another-aloalo-island,*,statice.trapshooting,initial,list,sequence,AloaloCriterionReload:94 AloaloCriterionReload:47 AloaloCriterionReload:87
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.assignment,initial,null,value,AloaloCriterionKetuduke:35 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:80
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.crystalRound,initial,int,counter,AloaloCriterionKetuduke:128 AloaloCriterionState:53 AloaloCriterionKetuduke:152
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.crystals,initial,list,collection,AloaloCriterionKetuduke:146 AloaloCriterionKetuduke:16 AloaloCriterionKetuduke:137
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.first,initial,null,first,AloaloCriterionKetuduke:222 AloaloCriterionKetuduke:112 AloaloCriterionKetuduke:227
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.hydroCast,initial,null,value,AloaloCriterionKetuduke:198 AloaloCriterionKetuduke:192 AloaloCriterionKetuduke:187
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.hydroRound,initial,int,counter,AloaloCriterionKetuduke:106 AloaloCriterionState:57 AloaloCriterionKetuduke:211
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.net,initial,list,collection,AloaloCriterionKetuduke:173 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:176
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.roleStacks,initial,bool,flag,AloaloCriterionKetuduke:226 AloaloCriterionKetuduke:98 AloaloCriterionKetuduke:245
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.stackTargets,initial,list,collection,AloaloCriterionKetuduke:232 AloaloCriterionKetuduke:87 AloaloCriterionKetuduke:236
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.twintide,initial,null,value,AloaloCriterionKetuduke:262 AloaloCriterionKetuduke:257 AloaloCriterionKetuduke:267
+ew-dungeon-another-aloalo-island-savage,*,lala.boss.count,initial,null,value,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.boss.direction,initial,null,value,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.planar,initial,list,collection,AloaloCriterionLala:157 AloaloCriterionState:68 AloaloCriterionLala:158
+ew-dungeon-another-aloalo-island-savage,*,lala.planarResolved,initial,bool,flag,AloaloCriterionLala:154 AloaloCriterionState:69 AloaloCriterionLala:158
+ew-dungeon-another-aloalo-island-savage,*,lala.player.count,initial,null,value,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.player.direction,initial,null,value,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.spatialResolved,initial,bool,flag,AloaloCriterionLala:174 AloaloCriterionLala:179 AloaloCriterionState:70
+ew-dungeon-another-aloalo-island-savage,*,lala.unseen,initial,null,value,AloaloCriterionLala:104 AloaloCriterionLala:131 AloaloCriterionLala:148
+ew-dungeon-another-aloalo-island-savage,*,statice.bullets,initial,list,collection,AloaloCriterionReload:69 AloaloCriterionReload:25 AloaloCriterionReload:22
+ew-dungeon-another-aloalo-island-savage,*,statice.chamber,initial,str,value,AloaloCriterionReload:116 AloaloCriterionReload:48 AloaloCriterionReload:15
+ew-dungeon-another-aloalo-island-savage,*,statice.claws,initial,list,collection,AloaloCriterionStatice:100 AloaloCriterionState:78 AloaloCriterionStatice:14
+ew-dungeon-another-aloalo-island-savage,*,statice.darts,initial,list,collection,AloaloCriterionStatice:66 AloaloCriterionState:76 AloaloCriterionStatice:70
+ew-dungeon-another-aloalo-island-savage,*,statice.missiles,initial,list,collection,AloaloCriterionStatice:98 AloaloCriterionState:77 AloaloCriterionStatice:13
+ew-dungeon-another-aloalo-island-savage,*,statice.pinwheeling,initial,bool,flag,AloaloCriterionStatice:69 AloaloCriterionStatice:111 AloaloCriterionStatice:129
+ew-dungeon-another-aloalo-island-savage,*,statice.tethers,initial,list,links,AloaloCriterionStatice:134 AloaloCriterionState:80 AloaloCriterionStatice:139
+ew-dungeon-another-aloalo-island-savage,*,statice.trapshooting,initial,list,sequence,AloaloCriterionReload:94 AloaloCriterionReload:47 AloaloCriterionReload:87
+ew-dungeon-another-mount-rokkon,*,fireLines,initial,list,collection,RokkonMoko:106 RokkonState:94 RokkonMoko:109
+ew-dungeon-another-mount-rokkon,*,ghostTask,initial,null,value,RokkonShishio:211 RokkonShishio:242 RokkonShishio:226
+ew-dungeon-another-mount-rokkon,*,ghosts,initial,list,collection,RokkonShishio:218 RokkonState:84 RokkonShishio:222
+ew-dungeon-another-mount-rokkon,*,invocation,initial,list,collection,RokkonMoko:132 RokkonState:95 RokkonMoko:136
+ew-dungeon-another-mount-rokkon,*,invocationAnnounced,initial,bool,output,RokkonMoko:134 RokkonMoko:139 RokkonState:96
+ew-dungeon-another-mount-rokkon,*,invocationFollowup,initial,null,value,RokkonMoko:144 RokkonMoko:139 RokkonMoko:147
+ew-dungeon-another-mount-rokkon,*,kasumi,initial,list,collection,RokkonMoko:71 RokkonMoko:102 RokkonMoko:72
+ew-dungeon-another-mount-rokkon,*,kasumiFollowups,initial,null,value,RokkonMoko:85 RokkonMoko:73 RokkonMoko:102
+ew-dungeon-another-mount-rokkon,*,malformed,initial,list,collection,RokkonGorai:272 RokkonState:90 RokkonGorai:103
+ew-dungeon-another-mount-rokkon,*,personalTowers,initial,list,collection,RokkonGorai:156 RokkonGorai:129 RokkonGorai:144
+ew-dungeon-another-mount-rokkon,*,rairin,initial,list,collection,RokkonShishio:51 RokkonState:80 RokkonShishio:52
+ew-dungeon-another-mount-rokkon,*,reisho,initial,int,counter,RokkonShishio:203 RokkonShishio:214 RokkonState:83
+ew-dungeon-another-mount-rokkon,*,rousingCastEndsMs,initial,null,time,RokkonGorai:78 RokkonGorai:236 RokkonState:89
+ew-dungeon-another-mount-rokkon,*,shadow.accursedEdge,initial,null,value,RokkonShadow:68 RokkonShadow:140 RokkonShadow:171
+ew-dungeon-another-mount-rokkon,*,shadow.axis,initial,null,value,RokkonShadow:68 RokkonShadow:141 RokkonState:103
+ew-dungeon-another-mount-rokkon,*,shadow.directions,initial,list,collection,RokkonShadow:164 RokkonShadow:139 RokkonShadow:181
+ew-dungeon-another-mount-rokkon,*,shadow.opening,initial,null,value,RokkonShadow:176 RokkonShadow:129 RokkonMoko:35
+ew-dungeon-another-mount-rokkon,*,shadow.soldiers,initial,bool,flag,RokkonShadow:203 RokkonShadow:288 RokkonShadow:256
+ew-dungeon-another-mount-rokkon,*,shadow.tethers,initial,list,links,RokkonShadow:152 RokkonShadow:138 RokkonShadow:181
+ew-dungeon-another-mount-rokkon,*,smokeaters,initial,int,counter,RokkonShishio:36 RokkonState:79 RokkonShishio:38
+ew-dungeon-another-mount-rokkon,*,sparks.effects,initial,list,collection,RokkonGorai:171 RokkonShishio:75 RokkonGorai:176
+ew-dungeon-another-mount-rokkon,*,sparks.round,initial,int,counter,RokkonGorai:167 RokkonMoko:48 RokkonShishio:66
+ew-dungeon-another-mount-rokkon,*,sparks.second,initial,null,value,RokkonGorai:195 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon,*,thralls,initial,list,collection,RokkonShishio:172 RokkonShishio:179 RokkonShishio:169
+ew-dungeon-another-mount-rokkon,*,towerStep,initial,int,counter,RokkonGorai:77 RokkonGorai:49 RokkonGorai:215
+ew-dungeon-another-mount-rokkon,*,towers,initial,list,collection,RokkonGorai:52 RokkonState:87 RokkonGorai:53
+ew-dungeon-another-mount-rokkon,*,wailing.effects,initial,list,collection,RokkonShishio:75 RokkonGorai:171 RokkonShishio:79
+ew-dungeon-another-mount-rokkon,*,wailing.first,initial,null,first,RokkonShishio:91 RokkonShishio:122 RokkonShishio:109
+ew-dungeon-another-mount-rokkon,*,wailing.round,initial,int,counter,RokkonShishio:66 RokkonGorai:167 RokkonShishio:68
+ew-dungeon-another-mount-rokkon,*,wailing.second,initial,null,value,RokkonShishio:136 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon,*,wailing.vortex,initial,null,value,RokkonShishio:136 RokkonShishio:107 RokkonShishio:124
+ew-dungeon-another-mount-rokkon,*,yukiAttacked,initial,bool,milestone,RokkonShishio:25 RokkonShishio:21 RokkonState:78
+ew-dungeon-another-mount-rokkon-savage,*,fireLines,initial,list,collection,RokkonMoko:106 RokkonState:94 RokkonMoko:109
+ew-dungeon-another-mount-rokkon-savage,*,ghostTask,initial,null,value,RokkonShishio:211 RokkonShishio:242 RokkonShishio:226
+ew-dungeon-another-mount-rokkon-savage,*,ghosts,initial,list,collection,RokkonShishio:218 RokkonState:84 RokkonShishio:222
+ew-dungeon-another-mount-rokkon-savage,*,invocation,initial,list,collection,RokkonMoko:132 RokkonState:95 RokkonMoko:136
+ew-dungeon-another-mount-rokkon-savage,*,invocationAnnounced,initial,bool,output,RokkonMoko:134 RokkonMoko:139 RokkonState:96
+ew-dungeon-another-mount-rokkon-savage,*,invocationFollowup,initial,null,value,RokkonMoko:144 RokkonMoko:139 RokkonMoko:147
+ew-dungeon-another-mount-rokkon-savage,*,kasumi,initial,list,collection,RokkonMoko:71 RokkonMoko:102 RokkonMoko:72
+ew-dungeon-another-mount-rokkon-savage,*,kasumiFollowups,initial,null,value,RokkonMoko:85 RokkonMoko:73 RokkonMoko:102
+ew-dungeon-another-mount-rokkon-savage,*,malformed,initial,list,collection,RokkonGorai:272 RokkonState:90 RokkonGorai:103
+ew-dungeon-another-mount-rokkon-savage,*,personalTowers,initial,list,collection,RokkonGorai:156 RokkonGorai:129 RokkonGorai:144
+ew-dungeon-another-mount-rokkon-savage,*,rairin,initial,list,collection,RokkonShishio:51 RokkonState:80 RokkonShishio:52
+ew-dungeon-another-mount-rokkon-savage,*,reisho,initial,int,counter,RokkonShishio:203 RokkonShishio:214 RokkonState:83
+ew-dungeon-another-mount-rokkon-savage,*,rousingCastEndsMs,initial,null,time,RokkonGorai:78 RokkonGorai:236 RokkonState:89
+ew-dungeon-another-mount-rokkon-savage,*,shadow.accursedEdge,initial,null,value,RokkonShadow:68 RokkonShadow:140 RokkonShadow:171
+ew-dungeon-another-mount-rokkon-savage,*,shadow.axis,initial,null,value,RokkonShadow:68 RokkonShadow:141 RokkonState:103
+ew-dungeon-another-mount-rokkon-savage,*,shadow.directions,initial,list,collection,RokkonShadow:164 RokkonShadow:139 RokkonShadow:181
+ew-dungeon-another-mount-rokkon-savage,*,shadow.opening,initial,null,value,RokkonShadow:176 RokkonShadow:129 RokkonMoko:35
+ew-dungeon-another-mount-rokkon-savage,*,shadow.soldiers,initial,bool,flag,RokkonShadow:203 RokkonShadow:288 RokkonShadow:256
+ew-dungeon-another-mount-rokkon-savage,*,shadow.tethers,initial,list,links,RokkonShadow:152 RokkonShadow:138 RokkonShadow:181
+ew-dungeon-another-mount-rokkon-savage,*,smokeaters,initial,int,counter,RokkonShishio:36 RokkonState:79 RokkonShishio:38
+ew-dungeon-another-mount-rokkon-savage,*,sparks.effects,initial,list,collection,RokkonGorai:171 RokkonShishio:75 RokkonGorai:176
+ew-dungeon-another-mount-rokkon-savage,*,sparks.round,initial,int,counter,RokkonGorai:167 RokkonMoko:48 RokkonShishio:66
+ew-dungeon-another-mount-rokkon-savage,*,sparks.second,initial,null,value,RokkonGorai:195 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon-savage,*,thralls,initial,list,collection,RokkonShishio:172 RokkonShishio:179 RokkonShishio:169
+ew-dungeon-another-mount-rokkon-savage,*,towerStep,initial,int,counter,RokkonGorai:77 RokkonGorai:49 RokkonGorai:215
+ew-dungeon-another-mount-rokkon-savage,*,towers,initial,list,collection,RokkonGorai:52 RokkonState:87 RokkonGorai:53
+ew-dungeon-another-mount-rokkon-savage,*,wailing.effects,initial,list,collection,RokkonShishio:75 RokkonGorai:171 RokkonShishio:79
+ew-dungeon-another-mount-rokkon-savage,*,wailing.first,initial,null,first,RokkonShishio:91 RokkonShishio:122 RokkonShishio:109
+ew-dungeon-another-mount-rokkon-savage,*,wailing.round,initial,int,counter,RokkonShishio:66 RokkonGorai:167 RokkonShishio:68
+ew-dungeon-another-mount-rokkon-savage,*,wailing.second,initial,null,value,RokkonShishio:136 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon-savage,*,wailing.vortex,initial,null,value,RokkonShishio:136 RokkonShishio:107 RokkonShishio:124
+ew-dungeon-another-mount-rokkon-savage,*,yukiAttacked,initial,bool,milestone,RokkonShishio:25 RokkonShishio:21 RokkonState:78
+ew-dungeon-another-sildihn-subterrane,*,gladiator.accursedVisage,initial,bool,flag,SildihnGladiator:193 SildihnGladiator:196 SildihnGladiator:224
+ew-dungeon-another-sildihn-subterrane,*,gladiator.beams,initial,dict,index,SildihnGladiator:209 SildihnGladiator:71 SildihnGladiator:210
+ew-dungeon-another-sildihn-subterrane,*,gladiator.echo,initial,null,value,SildihnGladiator:135 SildihnGladiator:136 SildihnGladiator:95
+ew-dungeon-another-sildihn-subterrane,*,gladiator.fate.gold,initial,int,value,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane,*,gladiator.fate.silver,initial,int,value,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane,*,gladiator.lingering,initial,bool,flag,SildihnGladiator:95 SildihnGladiator:333 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane,*,gladiator.mirage,initial,null,value,SildihnGladiator:116 SildihnGladiator:115 SildihnGladiator:29
+ew-dungeon-another-sildihn-subterrane,*,gladiator.scream,initial,dict,index,SildihnGladiator:257 SildihnState:64 SildihnGladiator:264
+ew-dungeon-another-sildihn-subterrane,*,gladiator.spreadFirst,initial,null,value,SildihnGladiator:141 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane,*,shadow.brand,initial,null,value,SildihnShadowcaster:93 SildihnShadowcaster:132 SildihnShadowcaster:150
+ew-dungeon-another-sildihn-subterrane,*,shadow.brands,initial,dict,index,SildihnShadowcaster:113 SildihnShadowcaster:132 SildihnShadowcaster:123
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthColor,initial,null,value,SildihnShadowcaster:218 SildihnShadowcaster:225 SildihnState:73
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthCuts,initial,int,counter,SildihnShadowcaster:217 SildihnState:74 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthWaves,initial,int,counter,SildihnShadowcaster:202 SildihnState:75 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane,*,shadow.fonts,initial,int,counter,SildihnShadowcaster:96 SildihnState:68 SildihnShadowcaster:122
+ew-dungeon-another-sildihn-subterrane,*,shadow.lastPersonalCut,initial,null,value,SildihnShadowcaster:155 SildihnShadowcaster:182 SildihnState:72
+ew-dungeon-another-sildihn-subterrane,*,shadow.nextSecondColor,initial,null,value,SildihnShadowcaster:161 SildihnState:71 SildihnShadowcaster:139
+ew-dungeon-another-sildihn-subterrane,*,shadow.round,initial,int,counter,SildihnShadowcaster:88 SildihnSilkie:39 SildihnShadowcaster:90
+ew-dungeon-another-sildihn-subterrane,*,silkie.beaterRound,initial,int,counter,SildihnSilkie:175 SildihnState:51 SildihnSilkie:176
+ew-dungeon-another-sildihn-subterrane,*,silkie.pendingPuffs,initial,dict,index,SildihnSilkie:35 SildihnSilkie:22 SildihnSilkie:44
+ew-dungeon-another-sildihn-subterrane,*,silkie.pendingSoap,initial,null,value,SildihnSilkie:136 SildihnSilkie:132 SildihnSilkie:139
+ew-dungeon-another-sildihn-subterrane,*,silkie.puffRound,initial,int,counter,SildihnSilkie:20 SildihnState:46 SildihnSilkie:29
+ew-dungeon-another-sildihn-subterrane,*,silkie.puffs,initial,dict,index,SildihnSilkie:70 SildihnSilkie:21 SildihnSilkie:224
+ew-dungeon-another-sildihn-subterrane,*,silkie.safeAfterBait,initial,null,result,SildihnSilkie:241 SildihnSilkie:23 SildihnSilkie:244
+ew-dungeon-another-sildihn-subterrane,*,silkie.soapRound,initial,int,counter,SildihnSilkie:131 SildihnState:49 SildihnSilkie:148
+ew-dungeon-another-sildihn-subterrane,*,silkie.spreeRound,initial,int,counter,SildihnSilkie:198 SildihnState:52 SildihnSilkie:199
+ew-dungeon-another-sildihn-subterrane,*,silkie.suds,initial,null,value,SildihnSilkie:100 SildihnSilkie:97 SildihnSilkie:140
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.accursedVisage,initial,bool,flag,SildihnGladiator:193 SildihnGladiator:196 SildihnGladiator:224
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.beams,initial,dict,index,SildihnGladiator:209 SildihnGladiator:71 SildihnGladiator:210
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.echo,initial,null,value,SildihnGladiator:135 SildihnGladiator:136 SildihnGladiator:95
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.fate.gold,initial,int,value,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.fate.silver,initial,int,value,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.lingering,initial,bool,flag,SildihnGladiator:95 SildihnGladiator:333 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.mirage,initial,null,value,SildihnGladiator:116 SildihnGladiator:115 SildihnGladiator:29
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.scream,initial,dict,index,SildihnGladiator:257 SildihnState:64 SildihnGladiator:264
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.spreadFirst,initial,null,value,SildihnGladiator:141 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.brand,initial,null,value,SildihnShadowcaster:93 SildihnShadowcaster:132 SildihnShadowcaster:150
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.brands,initial,dict,index,SildihnShadowcaster:113 SildihnShadowcaster:132 SildihnShadowcaster:123
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthColor,initial,null,value,SildihnShadowcaster:218 SildihnShadowcaster:225 SildihnState:73
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthCuts,initial,int,counter,SildihnShadowcaster:217 SildihnState:74 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthWaves,initial,int,counter,SildihnShadowcaster:202 SildihnState:75 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fonts,initial,int,counter,SildihnShadowcaster:96 SildihnState:68 SildihnShadowcaster:122
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.lastPersonalCut,initial,null,value,SildihnShadowcaster:155 SildihnShadowcaster:182 SildihnState:72
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.nextSecondColor,initial,null,value,SildihnShadowcaster:161 SildihnState:71 SildihnShadowcaster:139
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.round,initial,int,counter,SildihnShadowcaster:88 SildihnSilkie:39 SildihnShadowcaster:90
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.beaterRound,initial,int,counter,SildihnSilkie:175 SildihnState:51 SildihnSilkie:176
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.pendingPuffs,initial,dict,index,SildihnSilkie:35 SildihnSilkie:22 SildihnSilkie:44
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.pendingSoap,initial,null,value,SildihnSilkie:136 SildihnSilkie:132 SildihnSilkie:139
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.puffRound,initial,int,counter,SildihnSilkie:20 SildihnState:46 SildihnSilkie:29
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.puffs,initial,dict,index,SildihnSilkie:70 SildihnSilkie:21 SildihnSilkie:224
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.safeAfterBait,initial,null,result,SildihnSilkie:241 SildihnSilkie:23 SildihnSilkie:244
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.soapRound,initial,int,counter,SildihnSilkie:131 SildihnState:49 SildihnSilkie:148
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.spreeRound,initial,int,counter,SildihnSilkie:198 SildihnState:52 SildihnSilkie:199
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.suds,initial,null,value,SildihnSilkie:100 SildihnSilkie:97 SildihnSilkie:140
+ew-dungeon-ktisis-hyperboreia,*,breath.heads,initial,dict,index,KtisisHyperboreiaEncounter:29 KtisisHyperboreiaEncounter:18 KtisisHyperboreiaEncounter:70
+ew-dungeon-ktisis-hyperboreia,*,breath.openingCenterAtMs,initial,null,time,KtisisHyperboreiaEncounter:40 KtisisHyperboreiaEncounter:18 KtisisHyperboreiaEncounter:81
+ew-dungeon-ktisis-hyperboreia,*,isHermes,initial,bool,flag,KtisisHyperboreiaEncounter:109 KtisisHyperboreiaEncounter:52 KtisisHyperboreiaEncounter:57
+ew-dungeon-lapis-manalis,-,-,none,-,-,LapisManalisEncounter
+ew-dungeon-mount-rokkon,*,kasumi,initial,null,value,RokkonVariantEncounter:36 RokkonVariantEncounter:44 RokkonVariantEncounter:53
+ew-dungeon-mount-rokkon,*,piped,initial,bool,flag,RokkonVariantEncounter:120 RokkonVariantEncounter:112 RokkonVariantEncounter:119
+ew-dungeon-mount-rokkon,*,seals,initial,list,collection,RokkonVariantYozakura:53 RokkonVariantYozakura:74 RokkonVariantYozakura:51
+ew-dungeon-mount-rokkon,*,tatami,initial,list,collection,RokkonVariantYozakura:100 RokkonVariantState:13 RokkonVariantYozakura:98
+ew-dungeon-mount-rokkon,*,thralls,initial,list,collection,RokkonVariantShishio:34 RokkonVariantShishio:48 RokkonVariantShishio:29
+ew-dungeon-mount-rokkon,gorai-expanding-aoes,-,reader,-,history,MechanicInput:7
+ew-dungeon-smileton,*,color,initial,null,value,SmiletonEncounter:73 SmiletonEncounter:143 SmiletonEncounter:46
+ew-dungeon-smileton,*,firstMixUntilMs,initial,int,time,SmiletonEncounter:49 SmiletonEncounter:89 SmiletonEncounter:35
+ew-dungeon-smileton,*,pendingMixUntilMs,initial,int,time,SmiletonEncounter:143 SmiletonEncounter:56 SmiletonEncounter:35
+ew-dungeon-the-aetherfont,-,-,none,-,-,AetherfontEncounter
+ew-dungeon-the-aitiascope,-,-,none,-,-,TheAitiascopeEncounter
+ew-dungeon-the-dead-ends,*,embrace,initial,null,value,DeadEndsEncounter:23 DeadEndsEncounter:25 DeadEndsEncounter:50
+ew-dungeon-the-fell-court-of-troia,-,-,none,-,-,TheFellCourtOfTroiaEncounter
+ew-dungeon-the-lunar-subterrane,*,duranteSealMs,initial,null,time,LunarSubterraneEncounter:91 LunarSubterraneEncounter:36
+ew-dungeon-the-lunar-subterrane,*,fountAtMs,initial,null,time,LunarSubterraneEncounter:69 LunarSubterraneEncounter:200 LunarSubterraneEncounter:82
+ew-dungeon-the-lunar-subterrane,*,laterFounts,initial,bool,flag,LunarSubterraneEncounter:83 LunarSubterraneEncounter:190 LunarSubterraneEncounter:216
+ew-dungeon-the-lunar-subterrane,*,orbs,initial,null,value,LunarSubterraneEncounter:59 LunarSubterraneEncounter:42 LunarSubterraneEncounter:69
+ew-dungeon-the-lunar-subterrane,*,staff,initial,list,collection,LunarSubterraneEncounter:47 LunarSubterraneEncounter:37 LunarSubterraneEncounter:134
+ew-dungeon-the-lunar-subterrane,*,unsplitExplosionMs,initial,null,time,LunarSubterraneEncounter:84 LunarSubterraneEncounter:39 LunarSubterraneEncounter:180
+ew-dungeon-the-sildihn-subterrane,*,barrelsUntilMs,initial,int,time,SildihnGeryon:144 SildihnGeryon:71 SildihnGeryon:155
+ew-dungeon-the-sildihn-subterrane,*,catapultCastPending,initial,bool,flag,SildihnGeryon:144 SildihnGeryon:72 SildihnGeryon:42
+ew-dungeon-the-sildihn-subterrane,*,catapults,initial,int,counter,SildihnGeryon:70 SildihnGeryon:147 SildihnGeryon:75
+ew-dungeon-the-sildihn-subterrane,*,route,initial,str,progress,SildihnGeryon:76 SildihnGeryon:39 SildihnGeryon:120
+ew-dungeon-the-sildihn-subterrane,*,seal,initial,int,counter,SildihnGeryon:89 SildihnGeryon:75 SildihnGeryon:134
+ew-dungeon-the-sildihn-subterrane,catapult-barrels,-,reader,-,history,MechanicInput:7
+ew-dungeon-the-stigma-dreamscape,*,stigmaActorId,initial,null,value,StigmaDreamscapeEncounter:53 StigmaDreamscapeEncounter:39 StigmaDreamscapeEncounter:133
+ew-dungeon-the-tower-of-babil,*,barnabasMark,initial,null,value,TowerOfBabilEncounter:38 TowerOfBabilEncounter:15 TowerOfBabilEncounter:72
+ew-dungeon-the-tower-of-babil,*,playerMark,initial,null,value,TowerOfBabilEncounter:40 TowerOfBabilEncounter:15 TowerOfBabilEncounter:63
+ew-dungeon-the-tower-of-zot,*,bioOrb,initial,null,value,TowerOfZotEncounter:41 TowerOfZotEncounter:7 TowerOfZotEncounter:19
+ew-dungeon-the-tower-of-zot,*,fireOrb,initial,null,value,TowerOfZotEncounter:40 TowerOfZotEncounter:7 TowerOfZotEncounter:18
+ew-dungeon-the-tower-of-zot,*,orbCount,initial,int,counter,TowerOfZotEncounter:37 TowerOfZotEncounter:7 TowerOfZotEncounter:39
+ew-dungeon-vanaspati,-,-,none,-,-,VanaspatiEncounter
+ew-hunt-aegeiros,-,-,none,-,-,AegeirosEncounter
+ew-hunt-arch-eta,-,-,none,-,-,ArchEtaEncounter
+ew-hunt-chi,-,-,none,-,-,ChiEncounter
+ew-hunt-daivadipa,-,-,none,-,-,DaivadipaEncounter
+ew-hunt-fan-ail,-,-,none,-,-,FanAilEncounter
+ew-hunt-gurangatch,-,-,none,-,-,GurangatchEncounter
+ew-hunt-hulder,-,-,none,-,-,HulderEncounter
+ew-hunt-ker,-,-,none,-,-,KerEncounter
+ew-hunt-lunatender-queen,-,-,none,-,-,LunatenderQueenEncounter
+ew-hunt-minerva,-,-,none,-,-,MinervaEncounter
+ew-hunt-mousse-princess,-,-,none,-,-,MoussePrincessEncounter
+ew-hunt-narrow-rift,-,-,none,-,-,NarrowRiftEncounter
+ew-hunt-ophioneus,-,-,none,-,-,OphioneusEncounter
+ew-hunt-petalodus,-,-,none,-,-,PetalodusEncounter
+ew-hunt-ruminator,*,sequence,initial,str,progress,RuminatorEncounter:58 RuminatorEncounter:47 RuminatorEncounter:102
+ew-hunt-sphatika,*,bearing,initial,null,value,SphatikaEncounter:39 SphatikaEncounter:12 SphatikaEncounter:74
+ew-hunt-sphatika,*,remaining,initial,list,collection,SphatikaEncounter:71 SphatikaEncounter:12 SphatikaEncounter:76
+ew-hunt-storsie,-,-,none,-,-,StorsieEncounter
+ew-hunt-sugriva,-,-,none,-,-,SugrivaEncounter
+ew-hunt-yilan,-,-,none,-,-,YilanEncounter
+ew-map-the-excitatron-6000,riddle-of-frost,warnedUntilMs,conditional,-,output,ExcitatronEncounter:86 ExcitatronEncounter:93
+ew-map-the-shifting-gymnasion-agonon,-,-,none,-,-,ShiftingGymnasionEncounter
+ew-raid-p10n,*,pendingMeltdown,initial,null,value,P10nEncounter:87 P10nEncounter:15 P10nEncounter:79
+ew-raid-p10n,*,silkspitOnSelf,initial,bool,flag,P10nEncounter:49 P10nEncounter:40 P10nEncounter:15
+ew-raid-p10s,*,bonds.grouping,initial,null,value,P10sBonds:104 P10sBonds:51 P10sBonds:109
+ew-raid-p10s,*,bonds.resolved,initial,bool,flag,P10sBonds:123 P10sBonds:160 P10sBonds:110
+ew-raid-p10s,*,bonds.round,initial,int,counter,P10sBonds:79 P10sBonds:63
+ew-raid-p10s,*,bonds.spreadDurationMs,initial,null,time,P10sBonds:95 P10sBonds:52 P10sBonds:109
+ew-raid-p10s,*,bonds.targets,initial,list,collection,P10sBonds:103 P10sBonds:53 P10sBonds:119
+ew-raid-p10s,*,markerOffset,initial,null,calibration,P10sEncounter:22 P10sBonds:57 P10sEncounter:24
+ew-raid-p10s,*,meltdownSpread,initial,bool,flag,P10sEncounter:97 P10sEncounter:79 P10sBonds:59
+ew-raid-p10s,*,wingAssignment,initial,null,value,P10sEncounter:64 P10sBonds:58 P10sEncounter:90
+ew-raid-p11n,dike,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-raid-p11s,*,cylinders,initial,dict,index,P11sEncounter:147 P11sEncounter:161 P11sEncounter:167
+ew-raid-p11s,*,dike,initial,null,value,P11sEncounter:20 P11sEncounter:32 P11sEncounter:37
+ew-raid-p11s,*,divisive,initial,null,value,P11sEncounter:129 P11sEncounter:124 P11sEncounter:131
+ew-raid-p11s,*,offset,initial,null,value,P11sEncounter:13 P11sEncounter:16 P11sEncounter:144
+ew-raid-p11s,*,phase,initial,null,progress,P11sDarkLight:8 P11sState:35 P11sEncounter:116
+ew-raid-p11s,*,styx,initial,int,counter,P11sEncounter:170 P11sState:39 P11sEncounter:172
+ew-raid-p11s,*,upheld,initial,list,collection,P11sEncounter:44 P11sEncounter:51 P11sEncounter:56
+ew-raid-p11s,dark-light-pair,-,reader,-,history,MechanicInput:7
+ew-raid-p12n,*,finalSuperchainCount,initial,null,value,P12nEncounter:66 P12nEncounter:73 P12nEncounter:82
+ew-raid-p12n,*,openingOriginMs,initial,null,time,P12nEncounter:39 P12nEncounter:14 P12nEncounter:33
+ew-raid-p12n,*,pendingSuperchainImpactMs,initial,null,time,P12nEncounter:86 P12nEncounter:16 P12nEncounter:54
+ew-raid-p12n,*,wings.first,initial,null,first,P12nWings:32 P12nWings:16 P12nWings:47
+ew-raid-p12n,*,wings.second,initial,null,value,P12nWings:96 P12nWings:16 P12nWings:33
+ew-raid-p12n,*,wings.third,initial,null,value,P12nWings:103 P12nWings:35 P12nWings:47
+ew-raid-p12s,*,calibration,initial,str,progress,P12sCommon:60 P12sCommon:63 P12sCommon:62
+ew-raid-p12s,*,caloric.beacons,initial,dict,index,P12sCommon:101 P12sCaloric:58 P12sCaloric:14
+ew-raid-p12s,*,caloric.carrier,initial,null,value,P12sCaloric:119 P12sCaloric:123 P12sState:21
+ew-raid-p12s,*,caloric.first,initial,null,first,P12sCaloric:94 P12sSuperchain:158 P12sTankCleaves:39
+ew-raid-p12s,*,caloric.group,initial,dict,index,P12sCaloric:42 P12sCaloric:58 P12sCaloric:96
+ew-raid-p12s,*,caloric.round,initial,int,counter,P12sCommon:100 P12sCommon:94
+ew-raid-p12s,*,caloric.transfers,initial,int,counter,P12sCaloric:122 P12sState:22 P12sCaloric:123
+ew-raid-p12s,*,chain.firstTwoB,initial,null,first,P12sSuperchain:233 P12sState:101 P12sSuperchain:217
+ew-raid-p12s,*,chain.orbs,initial,list,collection,P12sSuperchain:202 P12sState:99 P12sSuperchain:43
+ew-raid-p12s,*,chain.secondTwoB,initial,null,value,P12sSuperchain:167 P12sState:102 P12sSuperchain:232
+ew-raid-p12s,*,chain.tiles,initial,list,collection,P12sSuperchain:267 P12sState:104 P12sSuperchain:265
+ew-raid-p12s,*,chain.twoA,initial,null,value,P12sWings:52 P12sWings:29 P12sWings:151
+ew-raid-p12s,*,chain.wing.casts,initial,list,collection,P12sWings:117 P12sState:96 P12sWings:112
+ew-raid-p12s,*,chain.wing.first,initial,null,first,P12sWings:71 P12sSuperchain:158 P12sCaloric:94
+ew-raid-p12s,*,chain.wing.second,initial,null,value,P12sWings:29 P12sState:94 P12sWings:38
+ew-raid-p12s,*,chain.wing.startsAbove,initial,bool,flag,P12sWings:78 P12sState:93 P12sWings:79
+ew-raid-p12s,*,chain.wing.third,initial,null,value,P12sWings:40 P12sState:95 P12sWings:76
+ew-raid-p12s,*,classical.board,initial,dict,index,P12sClassical:149 P12sState:52 P12sClassical:41
+ew-raid-p12s,*,classical.debuff,initial,null,value,P12sClassical:171 P12sClassical:136 P12sClassical:95
+ew-raid-p12s,*,classical.pair,initial,null,value,P12sClassical:95 P12sClassical:130 P12sState:50
+ew-raid-p12s,*,classical.round,initial,int,counter,P12sCommon:97 P12sCommon:94
+ew-raid-p12s,*,classical.spot,initial,null,value,P12sClassical:161 P12sClassical:68 P12sClassical:83
+ew-raid-p12s,*,engrave.crystals,initial,dict,index,P12sEngravement:151 P12sState:124 P12sEngravement:96
+ew-raid-p12s,*,engrave.round,initial,int,counter,P12sEngravement:150 P12sCommon:94
+ew-raid-p12s,*,engrave.tetherSide,initial,null,value,P12sEngravement:260 P12sEngravement:247 P12sState:124
+ew-raid-p12s,*,engrave.towers,initial,dict,index,P12sPangenesis:121 P12sEngravement:79 P12sEngravement:168
+ew-raid-p12s,*,engrave2,initial,null,value,P12sSuperchain:94 P12sEngravement:192 P12sSuperchain:125
+ew-raid-p12s,*,gaiaochos.clones,initial,dict,index,P12sGaiaochos:41 P12sEngravement:96 P12sGaiaochos:42
+ew-raid-p12s,*,gaiaochos.geocentrism,initial,null,value,P12sGaiaochos:102 P12sGaiaochos:81 P12sState:35
+ew-raid-p12s,*,gaiaochos.linked,initial,bool,flag,P12sGaiaochos:32 P12sGaiaochos:104 P12sState:36
+ew-raid-p12s,*,gaiaochos.round,initial,int,counter,P12sCommon:94 P12sCommon:97
+ew-raid-p12s,*,gaiaochos.targets,initial,list,collection,P12sGaiaochos:123 P12sGaiaochos:131 P12sGaiaochos:121
+ew-raid-p12s,*,genesis.assignments,initial,dict,index,P12sPangenesis:12 P12sState:66 P12sPangenesis:22
+ew-raid-p12s,*,genesis.called,initial,bool,output,P12sPangenesis:14 P12sPangenesis:101 P12sState:65
+ew-raid-p12s,*,genesis.lastTower,initial,null,value,P12sPangenesis:133 P12sPangenesis:117 P12sPangenesis:54
+ew-raid-p12s,*,genesis.tilt,initial,null,value,P12sPangenesis:112 P12sPangenesis:109 P12sPangenesis:56
+ew-raid-p12s,*,genesis.towers,initial,int,counter,P12sPangenesis:121 P12sEngravement:79 P12sPangenesis:134
+ew-raid-p12s,*,glaukopis,initial,null,value,P12sTankCleaves:31 P12sState:149 P12sTankCleaves:44
+ew-raid-p12s,*,graspTarget,initial,null,value,P12sTankCleaves:69 P12sState:150 P12sTankCleaves:65
+ew-raid-p12s,*,palladion.candidates,initial,dict,index,P12sPalladion:93 P12sState:116 P12sPalladion:34
+ew-raid-p12s,*,palladion.hits,initial,int,counter,P12sPalladion:125 P12sState:119 P12sPalladion:122
+ew-raid-p12s,*,palladion.jumps,initial,bool,flag,P12sPalladion:100 P12sPalladion:101 P12sPalladion:103
+ew-raid-p12s,*,palladion.number,initial,null,value,P12sPalladion:60 P12sPalladion:78 P12sState:115
+ew-raid-p12s,*,palladion.order,initial,list,sequence,P12sPalladion:104 P12sPalladion:114 P12sPalladion:28
+ew-raid-p12s,*,paradeigma,initial,int,counter,P12sCommon:135 P12sState:148 P12sCommon:24
+ew-raid-p12s,*,phase,initial,null,progress,P12sState:204 P12sCommon:56 P12sCommon:95
+ew-raid-p1n,-,-,none,-,-,P1nEncounter
+ew-raid-p1s,aetherial-shackles,pending,initial,null,value,P1sEncounter:59 P1sEncounter:9 P1sEncounter:67
+ew-raid-p2n,coherence,key,conditional,-,value,P2nEncounter:6
+ew-raid-p2n,coherence,stage,initial,str,progress,P2nEncounter:5
+ew-raid-p2s,coherence,flareOnYou,initial,bool,flag,P2sEncounter:105 P2sEncounter:18
+ew-raid-p2s,coherence,stage,initial,str,progress,P2sEncounter:6
+ew-raid-p2s,coherence,untilMs,conditional,-,time,P2sEncounter:7
+ew-raid-p2s,kampeos-harma,markerOffset,initial,null,calibration,P2sEncounter:54 P2sEncounter:55 P2sEncounter:116
+ew-raid-p2s,mark-of-the-tides,marks,initial,list,collection,P2sEncounter:70 P2sEncounter:17 P2sEncounter:22
+ew-raid-p3n,ashen-eye,firstBearing,conditional,-,first,P3nEncounter:8
+ew-raid-p3n,ashen-eye,flightAtMs,conditional,-,time,P3nEncounter:7
+ew-raid-p3n,ashen-eye,stage,initial,str,progress,P3nEncounter:4
+ew-raid-p3s,*,deathsToll,initial,bool,flag,P3sEncounter:64 P3sEncounter:183 P3sEncounter:50
+ew-raid-p3s,*,deathsTollCalled,initial,bool,output,P3sEncounter:184 P3sEncounter:189 P3sEncounter:51
+ew-raid-p3s,*,markerOffset,initial,null,calibration,P3sEncounter:72 P3sEncounter:48 P3sEncounter:174
+ew-raid-p3s,*,sunbirds.directions,initial,dict,index,P3sEncounter:102 P3sEncounter:49 P3sEncounter:129
+ew-raid-p3s,*,sunbirds.parents,initial,dict,index,P3sEncounter:115 P3sEncounter:49 P3sEncounter:128
+ew-raid-p4n,-,-,none,-,-,P4nEncounter
+ew-raid-p4s,*,act,initial,null,progress,P4sActs:36 P4sActs:130 P4sActs:75
+ew-raid-p4s,*,actFourCalled,initial,bool,output,P4sActs:75 P4sActs:111 P4sActs:134
+ew-raid-p4s,*,beloneCoilsTwo,initial,bool,flag,P4sPinax:120 P4sPinax:124 P4sPinax:156
+ew-raid-p4s,*,bloodrakeActions,initial,dict,index,P4sPinax:74 P4sPinax:97 P4sPinax:75
+ew-raid-p4s,*,bloodrakes,initial,int,counter,P4sPinax:64 P4sState:59 P4sPinax:70
+ew-raid-p4s,*,curtainBreaks,initial,int,counter,P4sActs:231 P4sActs:137 P4sActs:235
+ew-raid-p4s,*,curtainGroup,initial,int,value,P4sActs:234 P4sActs:136 P4sActs:225
+ew-raid-p4s,*,debuffRole,initial,null,value,P4sPinax:104 P4sPinax:108 P4sPinax:142
+ew-raid-p4s,*,hasRoleCall,initial,bool,flag,P4sPinax:152 P4sPinax:127 P4sPinax:147
+ew-raid-p4s,*,hesperosIds,initial,list,collection,P4sActs:145 P4sState:72 P4sActs:119
+ew-raid-p4s,*,ignoreChlamys,initial,bool,flag,P4sPinax:153 P4sPinax:128 P4sPinax:135
+ew-raid-p4s,*,impulses,initial,list,collection,P4sActs:201 P4sActs:131 P4sActs:205
+ew-raid-p4s,*,jumpSide,initial,null,value,P4sEncounter:8 P4sActs:46 P4sEncounter:20
+ew-raid-p4s,*,markerOffset,initial,null,calibration,P4sActs:153 P4sActs:167 P4sState:70
+ew-raid-p4s,*,markers,initial,dict,index,P4sActs:72 P4sActs:132 P4sActs:161
+ew-raid-p4s,*,pinaxCount,initial,int,counter,P4sPinax:160 P4sPinax:158 P4sPinax:52
+ew-raid-p4s,*,safeSpotAct,initial,null,value,P4sActs:37 P4sActs:39 P4sActs:133
+ew-raid-p4s,*,secondBloodrakeEndsAt,initial,null,time,P4sPinax:66 P4sPinax:67 P4sPinax:79
+ew-raid-p4s,*,tetherRole,initial,null,value,P4sPinax:107 P4sPinax:105 P4sPinax:133
+ew-raid-p4s,*,thornIds,initial,list,collection,P4sActs:38 P4sState:73 P4sActs:126
+ew-raid-p4s,*,wellShiftKnockback,initial,bool,flag,P4sPinax:167 P4sPinax:158 P4sPinax:176
+ew-raid-p5n,*,acidicSlaver,initial,bool,milestone,P5nEncounter:102 P5nEncounter:144 P5nEncounter:25
+ew-raid-p5n,*,clusterRay,initial,null,value,P5nEncounter:49 P5nEncounter:70 P5nEncounter:26
+ew-raid-p5n,*,hasSeenTopazStones,initial,bool,milestone,P5nEncounter:80 P5nEncounter:23
+ew-raid-p5n,*,stoneCount,initial,int,counter,P5nEncounter:112 P5nEncounter:24 P5nEncounter:102
+ew-raid-p5s,*,clawHitCount,initial,int,counter,P5sEncounter:47 P5sEncounter:44 P5sEncounter:45
+ew-raid-p5s,*,cluster,initial,list,collection,P5sTopaz:72 P5sState:18 P5sTopaz:79
+ew-raid-p5s,*,rubyOneDone,initial,bool,flag,P5sTopaz:49 P5sTopaz:60 P5sState:17
+ew-raid-p5s,*,rubyOneStones,initial,list,collection,P5sTopaz:54 P5sState:16 P5sTopaz:61
+ew-raid-p5s,*,victim,initial,null,value,P5sEncounter:23 P5sEncounter:15 P5sEncounter:35
+ew-raid-p6n,synergy-warning,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-raid-p6s,*,cachexiaSafeSide,initial,null,result,P6sEncounter:88 P6sEncounter:115 P6sState:36
+ew-raid-p6s,*,cellCount,initial,int,counter,P6sEncounter:105 P6sState:28 P6sEncounter:108
+ew-raid-p6s,*,exocleaverSeen,initial,bool,milestone,P6sEncounter:100 P6sEncounter:101 P6sState:29
+ew-raid-p6s,*,frontBackTile,initial,null,value,P6sEncounter:73 P6sState:34 P6sTiles:142
+ew-raid-p6s,*,markerOffset,initial,null,calibration,P6sEncounter:43 P6sEncounter:44 P6sState:27
+ew-raid-p6s,*,poly,initial,int,counter,P6sTiles:198 P6sState:30 P6sEncounter:75
+ew-raid-p6s,*,polyAction,initial,null,value,P6sTiles:178 P6sState:31 P6sTiles:173
+ew-raid-p6s,*,predationCount,initial,int,counter,P6sEncounter:152 P6sEncounter:118 P6sEncounter:155
+ew-raid-p6s,*,predationDurationMs,initial,null,time,P6sEncounter:148 P6sEncounter:117 P6sEncounter:153
+ew-raid-p6s,*,predationSide,initial,null,value,P6sEncounter:133 P6sEncounter:116 P6sEncounter:168
+ew-raid-p6s,*,sideTile,initial,null,value,P6sEncounter:73 P6sState:35 P6sTiles:142
+ew-raid-p6s,*,tileActors,initial,list,collection,P6sTiles:151 P6sState:33 P6sTiles:181
+ew-raid-p6s,*,tiles,initial,dict,index,P6sTiles:76 P6sState:32 P6sTiles:165
+ew-raid-p6s,dark-sphere,targets,reader,-,collection,MechanicInput:649
+ew-raid-p7n,aero-warning,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-raid-p7s,*,bonds,initial,null,value,P7sEncounter:43 P7sEncounter:47 P7sEncounter:62
+ew-raid-p7s,*,eggs,initial,list,collection,P7sFruit:97 P7sFruit:119 P7sFruit:118
+ew-raid-p7s,*,fruit,initial,int,counter,P7sFruit:127 P7sState:24 P7sFruit:129
+ew-raid-p7s,*,harvest,initial,null,value,P7sFruit:184 P7sFruit:124 P7sFruit:188
+ew-raid-p7s,*,markerOffset,initial,null,calibration,P7sEncounter:20 P7sEncounter:25 P7sEncounter:22
+ew-raid-p7s,*,purgation,initial,list,collection,P7sEncounter:39 P7sState:30 P7sEncounter:75
+ew-raid-p7s,*,purgationIndex,initial,null,value,P7sEncounter:70 P7sEncounter:41 P7sEncounter:35
+ew-raid-p7s,*,purgationResolved,initial,int,counter,P7sEncounter:116 P7sState:32 P7sEncounter:38
+ew-raid-p7s,*,roots,initial,int,counter,P7sEncounter:52 P7sState:27 P7sEncounter:53
+ew-raid-p7s,harvest-tethers,closed,conditional,-,flag,P7sFruit:243
+ew-raid-p7s,harvest-tethers,targetKey(id),conditional,-,index,P7sFruit:199
+ew-raid-p8n,*,torchWaveStartedAt,initial,null,time,P8nEncounter:52 P8nEncounter:30 P8nEncounter:110
+ew-raid-p8n,*,torches,initial,list,collection,P8nEncounter:51 P8nEncounter:30 P8nEncounter:49
+ew-raid-p8n,*,vents,initial,list,collection,P8nEncounter:33 P8nEncounter:30 P8nEncounter:59
+ew-raid-p8s,*,alignmentFollowup,initial,null,value,P8sAlignment:34 P8sAlignment:38 P8sAlignment:77
+ew-raid-p8s,*,alignmentTargets,initial,list,collection,P8sAlignment:53 P8sAlignment:68 P8sAlignment:48
+ew-raid-p8s,*,channel,initial,int,counter,P8sConcepts:173 P8sConcepts:14 P8sConcepts:124
+ew-raid-p8s,*,clone,initial,null,value,P8sDoor:42 P8sDoor:47 P8sDoor:82
+ew-raid-p8s,*,colors,initial,list,collection,P8sConcepts:164 P8sConcepts:173 P8sConcepts:81
+ew-raid-p8s,*,concepts,initial,dict,index,P8sConcepts:49 P8sConcepts:132 P8sConcepts:114
+ew-raid-p8s,*,conceptual,initial,null,value,P8sDoor:16 P8sDoor:18 P8sDoor:35
+ew-raid-p8s,*,deformation,initial,list,collection,P8sFinal:105 P8sFinal:100 P8sFinal:16
+ew-raid-p8s,*,dominion,initial,bool,flag,P8sFinal:102 P8sFinal:100 P8sFinal:107
+ew-raid-p8s,*,final,initial,bool,flag,P8sConcepts:159 P8sFinal:68 P8sEncounter:27
+ew-raid-p8s,*,fireExecutions,initial,list,collection,P8sFinal:73 P8sFinal:69 P8sFinal:82
+ew-raid-p8s,*,flare,initial,int,counter,P8sFinal:92 P8sDoor:10 P8sFinal:69
+ew-raid-p8s,*,flareCalled,initial,bool,output,P8sDoor:95 P8sDoor:96 P8sDoor:105
+ew-raid-p8s,*,flareHits,initial,list,collection,P8sDoor:89 P8sDoor:103 P8sDoor:93
+ew-raid-p8s,*,footfalls,initial,list,collection,P8sFootfalls:113 P8sFootfalls:68 P8sFootfalls:22
+ew-raid-p8s,*,footfallsConcept,initial,null,value,P8sFootfalls:97 P8sFootfalls:66 P8sState:98
+ew-raid-p8s,*,footfallsKey,initial,null,value,P8sFootfalls:83 P8sFootfalls:69 P8sFootfalls:114
+ew-raid-p8s,*,gorgonWave,initial,int,counter,P8sSnakes:152 P8sState:102 P8sSnakes:148
+ew-raid-p8s,*,gorgons,initial,list,collection,P8sSnakes:142 P8sSnakes:152 P8sSnakes:136
+ew-raid-p8s,*,gorgospit,initial,bool,flag,P8sLocations:227 P8sDoor:118 P8sState:104
+ew-raid-p8s,*,inverse,initial,list,collection,P8sAlignment:43 P8sState:110 P8sAlignment:41
+ew-raid-p8s,*,secondSnakes,initial,bool,flag,P8sSnakes:160 P8sSnakes:167 P8sSnakes:164
+ew-raid-p8s,*,seenAlignmentResolution,initial,bool,milestone,P8sAlignment:76 P8sAlignment:97 P8sAlignment:92
+ew-raid-p8s,*,seenFlare,initial,bool,milestone,P8sDoor:77 P8sDoor:88 P8sLocations:219
+ew-raid-p8s,*,snakeTargets,initial,dict,index,P8sSnakes:56 P8sSnakes:161 P8sSnakes:63
+ew-raid-p8s,*,torchSide,initial,null,value,P8sFootfalls:37 P8sFootfalls:70 P8sState:100
+ew-raid-p8s,*,torches,initial,list,collection,P8sLocations:155 P8sLocations:301 P8sLocations:153
+ew-raid-p8s,*,tower,initial,null,value,P8sFinal:94 P8sFinal:69 P8sFinal:48
+ew-raid-p8s,*,trailblaze,initial,int,counter,P8sFootfalls:143 P8sFootfalls:67 P8sFootfalls:26
+ew-raid-p8s,*,upliftExecutions,initial,list,collection,P8sDoor:51 P8sState:106 P8sDoor:60
+ew-raid-p8s,*,ventKind,initial,null,value,P8sLocations:161 P8sLocations:165 P8sLocations:267
+ew-raid-p8s,*,vents,initial,list,collection,P8sLocations:161 P8sLocations:166 P8sLocations:239
+ew-raid-p9n,-,-,none,-,-,P9nEncounter
+ew-raid-p9s,*,busterOnYou,initial,bool,flag,P9sEncounter:64 P9sEncounter:60 P9sEncounter:71
+ew-raid-p9s,*,limitCut.chimeric,initial,bool,flag,P9sLimitCut:76 P9sLimitCut:97
+ew-raid-p9s,*,limitCut.dashIndex,initial,int,counter,P9sLimitCut:80 P9sLimitCut:52 P9sLimitCut:84
+ew-raid-p9s,*,limitCut.number,initial,null,value,P9sLimitCut:84 P9sLimitCut:140 P9sLimitCut:201
+ew-raid-p9s,*,limitCut.orbs,initial,dict,index,P9sLimitCut:162 P9sLimitCut:51 P9sLimitCut:106
+ew-raid-p9s,*,limitCut.players,initial,list,collection,P9sLimitCut:137 P9sLimitCut:50 P9sLimitCut:138
+ew-raid-p9s,*,limitCut.towerIndex,initial,int,counter,P9sLimitCut:189 P9sLimitCut:53 P9sLimitCut:190
+ew-raid-p9s,*,offset,initial,null,value,P9sEncounter:51 P9sEncounter:54 P9sLimitCut:62
+ew-raid-p9s,dualspell-symbol,-,reader,-,history,MechanicInput:7
+ew-raid-p9s,roundhouse,-,reader,-,history,MechanicInput:7
+ew-trial-asura,*,icon,initial,null,value,AsuraEncounter:139 AsuraEncounter:111 AsuraEncounter:184
+ew-trial-asura,*,iconPhase,initial,dict,index,AsuraEncounter:139 AsuraEncounter:164 AsuraEncounter:161
+ew-trial-asura,*,image,initial,null,value,AsuraEncounter:195 AsuraEncounter:110 AsuraEncounter:197
+ew-trial-asura,*,khadga,initial,null,value,AsuraEncounter:97 AsuraEncounter:113 AsuraEncounter:71
+ew-trial-barbariccia,*,flareOnPlayerUntilMs,initial,int,time,BarbaricciaEncounter:87 BarbaricciaEncounter:23 BarbaricciaEncounter:73
+ew-trial-barbariccia-ex,*,blowAwayCount,initial,int,counter,BarbaricciaExtremeEncounter:253 BarbaricciaExtremeEncounter:37 BarbaricciaExtremeEncounter:68
+ew-trial-barbariccia-ex,*,breezeCount,initial,int,counter,BarbaricciaExtremeEncounter:202 BarbaricciaExtremeEncounter:36 BarbaricciaExtremeEncounter:203
+ew-trial-barbariccia-ex,*,hairAssignment,initial,null,value,BarbaricciaExtremeEncounter:173 BarbaricciaExtremeEncounter:34 BarbaricciaExtremeEncounter:59
+ew-trial-barbariccia-ex,*,nextHairAssignment,initial,null,value,BarbaricciaExtremeEncounter:43 BarbaricciaExtremeEncounter:35 BarbaricciaExtremeEncounter:55
+ew-trial-barbariccia-ex,*,puddleCount,initial,int,counter,BarbaricciaExtremeEncounter:67 BarbaricciaExtremeEncounter:38 BarbaricciaExtremeEncounter:227
+ew-trial-barbariccia-ex,bold-boulder,personal,initial,bool,flag,BarbaricciaExtremeEncounter:118 BarbaricciaExtremeEncounter:107 BarbaricciaExtremeEncounter:85
+ew-trial-barbariccia-ex,hair-flay-upbraid,personal,initial,bool,flag,BarbaricciaExtremeEncounter:118 BarbaricciaExtremeEncounter:107 BarbaricciaExtremeEncounter:85
+ew-trial-endsinger,*,phase,initial,str,progress,EndsingerEncounter:162 EndsingerEncounter:149 EndsingerEncounter:118
+ew-trial-endsinger,*,stars,initial,dict,index,EndsingerEncounter:84 EndsingerEncounter:154 EndsingerEncounter:104
+ew-trial-endsinger-ex,*,diairesisId,initial,null,value,EndsingerExtremeStars:101 EndsingerExtremeStars:93 EndsingerExtremeState:28
+ew-trial-endsinger-ex,*,echoed,initial,list,collection,EndsingerExtremeEncounter:27 EndsingerExtremeState:32 EndsingerExtremeEncounter:39
+ew-trial-endsinger-ex,*,elenchosCount,initial,int,counter,EndsingerExtremeEncounter:62 EndsingerExtremeState:27 EndsingerExtremeEncounter:59
+ew-trial-endsinger-ex,*,headPhase,initial,null,value,EndsingerExtremeHeads:68 EndsingerExtremeHeads:234 EndsingerExtremeHeads:74
+ew-trial-endsinger-ex,*,heads,initial,dict,index,EndsingerExtremeHeads:104 EndsingerExtremeHeads:41 EndsingerExtremeHeads:101
+ew-trial-endsinger-ex,*,rewindHeads,initial,dict,index,EndsingerExtremeHeads:181 EndsingerExtremeHeads:186 EndsingerExtremeHeads:252
+ew-trial-golbez,gale-sphere,shadows,initial,null,value,GolbezEncounter:22 GolbezEncounter:8 GolbezEncounter:46
+ew-trial-golbez-ex,*,arcticRound,initial,int,counter,GolbezExtremeGale:186 GolbezExtremeGale:189 GolbezExtremeState:35
+ew-trial-golbez-ex,*,arcticSafe,initial,list,collection,GolbezExtremeGale:160 GolbezExtremeGale:184 GolbezExtremeState:36
+ew-trial-golbez-ex,*,arcticSlots,initial,list,collection,GolbezExtremeGale:179 GolbezExtremeGale:184 GolbezExtremeGale:182
+ew-trial-golbez-ex,*,clones,initial,list,collection,GolbezExtremeGale:207 GolbezExtremeGale:228 GolbezExtremeGale:208
+ew-trial-golbez-ex,*,descentTargets,initial,list,collection,GolbezExtremeEncounter:36 GolbezExtremeEncounter:51 GolbezExtremeEncounter:37
+ew-trial-golbez-ex,*,firstStack,initial,null,first,GolbezExtremeGale:117 GolbezExtremeGale:114 GolbezExtremeGale:241
+ew-trial-golbez-ex,*,galeSafeSpots,initial,list,collection,GolbezExtremeGale:154 GolbezExtremeGale:113 GolbezExtremeGale:157
+ew-trial-golbez-ex,*,meteor,initial,null,value,GolbezExtremeGale:190 GolbezExtremeGale:198 GolbezExtremeGale:261
+ew-trial-golbez-ex,*,secondStack,initial,null,value,GolbezExtremeGale:172 GolbezExtremeGale:242 GolbezExtremeGale:166
+ew-trial-golbez-ex,*,shadow,initial,null,value,GolbezExtremeEncounter:20 GolbezExtremeEncounter:27 GolbezExtremeEncounter:93
+ew-trial-golbez-ex,*,spheres,initial,dict,index,GolbezExtremeGale:52 GolbezExtremeGale:62 GolbezExtremeGale:126
+ew-trial-golbez-ex,*,terrastormCount,initial,int,counter,GolbezExtremeGale:257 GolbezExtremeGale:261 GolbezExtremeState:32
+ew-trial-hydaelyn,crystal-mantle,crystal,initial,null,value,HydaelynEncounter:24 HydaelynEncounter:16 HydaelynEncounter:55
+ew-trial-hydaelyn-ex,*,brightSpectrumOnYou,initial,bool,flag,HydaelynExtremeEncounter:109 HydaelynExtremeEncounter:224 HydaelynExtremeEncounter:112
+ew-trial-hydaelyn-ex,*,crystal,initial,null,value,HydaelynExtremeEncounter:152 HydaelynExtremeEncounter:53 HydaelynExtremeEncounter:41
+ew-trial-hydaelyn-ex,*,parhelion,initial,bool,flag,HydaelynExtremeEncounter:146 HydaelynExtremeEncounter:134 HydaelynExtremeEncounter:120
+ew-trial-rubicante,*,dualfireOnPlayer,initial,bool,flag,RubicanteEncounter:147 RubicanteEncounter:138 RubicanteEncounter:46
+ew-trial-rubicante,*,line,initial,null,value,RubicanteEncounter:112 RubicanteEncounter:43 RubicanteEncounter:79
+ew-trial-rubicante,*,purgationCast,initial,null,value,RubicanteEncounter:104 RubicanteEncounter:45 RubicanteEncounter:75
+ew-trial-rubicante,*,ringOffset,initial,null,calibration,RubicanteEncounter:113 RubicanteEncounter:44 RubicanteEncounter:84
+ew-trial-rubicante-ex,*,brandMarks,initial,dict,index,RubicanteExtremeEncounter:30 RubicanteExtremeEncounter:206 RubicanteExtremeEncounter:59
+ew-trial-rubicante-ex,*,clawCount,initial,int,counter,RubicanteExtremeEncounter:133 RubicanteExtremeEncounter:125 RubicanteExtremeEncounter:239
+ew-trial-rubicante-ex,*,clawNumber,initial,null,value,RubicanteExtremeEncounter:240 RubicanteExtremeEncounter:125 RubicanteExtremeState:38
+ew-trial-rubicante-ex,*,dualfireOnYou,initial,bool,flag,RubicanteExtremeEncounter:224 RubicanteExtremeEncounter:113 RubicanteExtremeEncounter:223
+ew-trial-rubicante-ex,*,firstSafe,initial,null,result,RubicanteExtremeEncounter:89 RubicanteExtremeEncounter:84 RubicanteExtremeEncounter:207
+ew-trial-rubicante-ex,*,hasFlare,initial,bool,flag,RubicanteExtremeEncounter:64 RubicanteExtremeEncounter:205 RubicanteExtremeEncounter:71
+ew-trial-rubicante-ex,*,innerRing,initial,null,value,RubicanteExtremeOrdeal:105 RubicanteExtremeOrdeal:88 RubicanteExtremeState:30
+ew-trial-rubicante-ex,*,markerOffset,initial,null,calibration,RubicanteExtremeEncounter:108 RubicanteExtremeEncounter:109 RubicanteExtremeState:27
+ew-trial-rubicante-ex,*,middleRing,initial,null,value,RubicanteExtremeOrdeal:105 RubicanteExtremeOrdeal:88 RubicanteExtremeState:31
+ew-trial-rubicante-ex,*,ordeal,initial,int,counter,RubicanteExtremeOrdeal:97 RubicanteExtremeOrdeal:148 RubicanteExtremeOrdeal:104
+ew-trial-rubicante-ex,*,ordealImpactDeadlineMs,initial,null,time,RubicanteExtremeOrdeal:94 RubicanteExtremeOrdeal:149 RubicanteExtremeOrdeal:98
+ew-trial-rubicante-ex,*,rotations,initial,dict,index,RubicanteExtremeOrdeal:113 RubicanteExtremeOrdeal:99 RubicanteExtremeOrdeal:131
+ew-trial-rubicante-ex,*,stackTarget,initial,null,value,RubicanteExtremeEncounter:63 RubicanteExtremeEncounter:204 RubicanteExtremeEncounter:96
+ew-trial-sephirot-un,*,mainTankId,initial,null,value,SephirotUnrealEncounter:33 SephirotUnrealEncounter:58 SephirotUnrealEncounter:51
+ew-trial-sephirot-un,*,pastOpening,initial,bool,milestone,SephirotUnrealEncounter:82 SephirotUnrealEncounter:47 SephirotUnrealEncounter:76
+ew-trial-sephirot-un,earth-shaker,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-trial-sophia-un,*,clones,initial,null,value,SophiaUnrealClones:71 SophiaUnrealClones:166 SophiaUnrealClones:94
+ew-trial-sophia-un,*,quasar,initial,null,value,SophiaUnrealQuasar:80 SophiaUnrealQuasar:84 SophiaUnrealQuasar:134
+ew-trial-sophia-un,*,scaleBase,initial,null,value,SophiaUnrealQuasar:83 SophiaUnrealQuasar:125 SophiaUnrealQuasar:88
+ew-trial-thordan-un,*,defamationCount,initial,int,counter,ThordanUnrealEncounter:302 ThordanUnrealEncounter:138 ThordanUnrealEncounter:299
+ew-trial-thordan-un,*,mainTank,initial,null,value,ThordanUnrealEncounter:174 ThordanUnrealEncounter:131 ThordanUnrealEncounter:97
+ew-trial-thordan-un,*,phase,initial,int,progress,ThordanUnrealEncounter:166 ThordanUnrealEncounter:130 ThordanUnrealEncounter:114
+ew-trial-thordan-un,*,shieldKnight,initial,null,value,ThordanUnrealEncounter:88 ThordanUnrealEncounter:135 ThordanUnrealEncounter:248
+ew-trial-thordan-un,*,shieldTarget,initial,null,value,ThordanUnrealEncounter:70 ThordanUnrealEncounter:89 ThordanUnrealEncounter:137
+ew-trial-thordan-un,*,swordKnight,initial,null,value,ThordanUnrealEncounter:86 ThordanUnrealEncounter:134 ThordanUnrealEncounter:251
+ew-trial-thordan-un,*,swordTarget,initial,null,value,ThordanUnrealEncounter:70 ThordanUnrealEncounter:87 ThordanUnrealEncounter:136
+ew-trial-thordan-un,*,thrustResolved,initial,bool,flag,ThordanUnrealEncounter:114 ThordanUnrealEncounter:237 ThordanUnrealEncounter:133
+ew-trial-thordan-un,*,thrusts,initial,dict,index,ThordanUnrealEncounter:224 ThordanUnrealEncounter:132 ThordanUnrealEncounter:238
+ew-trial-ultima-un,*,boomCasts,initial,int,counter,UltimaUnrealEncounter:67 UltimaUnrealEncounter:22 UltimaUnrealEncounter:64
+ew-trial-ultima-un,homing-aetheroplasm,assignment,conditional,-,value,PersonalTargetWindow:6
+ew-trial-zeromus,sable-thread,occurrence,conditional,-,milestone,ZeromusSableThread:6
+ew-trial-zeromus,sable-thread,pending,conditional,-,value,ZeromusSableThread:6
+ew-trial-zeromus-ex,*,beckons.forkedOnYou,initial,bool,flag,ZeromusExtremeEncounter:180 ZeromusExtremeState:6
+ew-trial-zeromus-ex,*,beckons.target,initial,null,value,ZeromusExtremeEncounter:202 ZeromusExtremeEncounter:104 ZeromusExtremeEncounter:28
+ew-trial-zeromus-ex,*,blackHoleOnYou,initial,bool,flag,ZeromusExtremeEncounter:62 ZeromusExtremeEncounter:233 ZeromusExtremeEncounter:67
+ew-trial-zeromus-ex,*,blastWave,initial,int,counter,ZeromusExtremeEncounter:162 ZeromusExtremeState:27 ZeromusExtremeBlasts:86
+ew-trial-zeromus-ex,*,blasts,initial,dict,index,ZeromusExtremeBlasts:67 ZeromusExtremeEncounter:162 ZeromusExtremeBlasts:68
+ew-trial-zeromus-ex,*,busters,initial,list,collection,ZeromusExtremeEncounter:40 ZeromusExtremeEncounter:151 ZeromusExtremeEncounter:39
+ew-trial-zeromus-ex,*,flareMechanic,initial,null,value,ZeromusExtremeEncounter:73 ZeromusExtremeEncounter:251 ZeromusExtremeEncounter:84
+ew-trial-zeromus-ex,*,flow,initial,null,value,ZeromusExtremeEncounter:94 ZeromusExtremeEncounter:98 ZeromusExtremeEncounter:301
+ew-trial-zeromus-ex,*,noxTargets,initial,list,collection,ZeromusExtremeEncounter:79 ZeromusExtremeEncounter:252 ZeromusExtremeEncounter:72
+ew-trial-zeromus-ex,*,phase,initial,str,progress,ZeromusExtremeEncounter:187 ZeromusExtremeEncounter:103 ZeromusExtremeEncounter:202
+ew-trial-zeromus-ex,sable-thread,occurrence,conditional,-,milestone,ZeromusSableThread:6
+ew-trial-zeromus-ex,sable-thread,pending,conditional,-,value,ZeromusSableThread:6
+ew-trial-zodiark,-,-,none,-,-,ZodiarkEncounter
+ew-trial-zodiark-ex,*,animalLocations,initial,list,collection,ZodiarkParadeigma:196 ZodiarkParadeigma:184 ZodiarkParadeigma:119
+ew-trial-zodiark-ex,*,eclipse.explosions,initial,int,counter,ZodiarkEclipse:72 ZodiarkState:28 ZodiarkEclipse:97
+ew-trial-zodiark-ex,*,eclipse.flags,initial,list,collection,ZodiarkEclipse:78 ZodiarkEclipse:95 ZodiarkEclipse:98
+ew-trial-zodiark-ex,*,eclipse.locations,initial,list,collection,ZodiarkEclipse:99 ZodiarkEclipse:33 ZodiarkParadeigma:53
+ew-trial-zodiark-ex,*,firebarFlags,initial,null,value,ZodiarkParadeigma:121 ZodiarkParadeigma:184 ZodiarkParadeigma:204
+ew-trial-zodiark-ex,*,firstLaser,initial,null,first,ZodiarkSigils:25 ZodiarkSigils:162 ZodiarkSigils:116
+ew-trial-zodiark-ex,*,frontSigils,initial,list,collection,ZodiarkSigils:133 ZodiarkSigils:151 ZodiarkSigils:112
+ew-trial-zodiark-ex,*,lastSigilDir,initial,null,value,ZodiarkParadeigma:120 ZodiarkParadeigma:220 ZodiarkParadeigma:146
+ew-trial-zodiark-ex,*,paradeigmaNumber,initial,int,counter,ZodiarkParadeigma:182 ZodiarkExtremeEncounter:34 ZodiarkParadeigma:121
+ew-trial-zodiark-ex,*,portalRevision,initial,int,counter,ZodiarkParadeigma:221 ZodiarkSigils:81 ZodiarkSigils:84
+ew-trial-zodiark-ex,*,seenAdikia,initial,bool,milestone,ZodiarkParadeigma:168 ZodiarkExtremeEncounter:36 ZodiarkParadeigma:241
+ew-trial-zodiark-ex,*,styxCount,initial,int,counter,ZodiarkExtremeEncounter:21 ZodiarkExtremeEncounter:35 ZodiarkExtremeEncounter:23
+ew-trial-zurvan-un,*,sealAssignment.buddy,initial,null,value,ZurvanUnrealEncounter:132 ZurvanUnrealEncounter:20 ZurvanUnrealEncounter:230
+ew-trial-zurvan-un,*,sealAssignment.element,initial,null,value,ZurvanUnrealEncounter:260 ZurvanUnrealEncounter:20 ZurvanUnrealEncounter:132
+ew-trial-zurvan-un,*,sealAssignment.expiresAtMs,initial,int,time,ZurvanUnrealEncounter:24 ZurvanUnrealEncounter:26 ZurvanUnrealEncounter:20
+ew-trial-zurvan-un,*,waveTarget,initial,null,value,ZurvanUnrealEncounter:108 ZurvanUnrealEncounter:107 ZurvanUnrealEncounter:144
+ew-trial-zurvan-un,demonic-dive,coolFlameOnYou,initial,bool,flag,ZurvanUnrealEncounter:122 ZurvanUnrealEncounter:188 ZurvanUnrealEncounter:120
+ew-ultimate-dragonsongs-reprise,*,adelphel,initial,null,value,DsrOpening:13 DsrOpening:49 DsrOpening:16
+ew-ultimate-dragonsongs-reprise,*,adelphelJumped,initial,bool,milestone,DsrOpening:12 DsrOpening:14 DsrState:74
+ew-ultimate-dragonsongs-reprise,*,brightwing,initial,int,counter,DsrOpening:57 DsrPhases:62 DsrOpening:53
+ew-ultimate-dragonsongs-reprise,*,deathChains,initial,dict,index,DsrInterludes:77 DsrState:89 DsrInterludes:89
+ew-ultimate-dragonsongs-reprise,*,diveWave,initial,int,counter,DsrDive:197 DsrDive:212 DsrDive:226
+ew-ultimate-dragonsongs-reprise,*,dives,initial,dict,index,DsrDive:94 DsrState:79 DsrDive:19
+ew-ultimate-dragonsongs-reprise,*,doom,initial,list,collection,DsrInterludes:58 DsrState:88 DsrInterludes:60
+ew-ultimate-dragonsongs-reprise,*,dragon,initial,null,value,DsrDragons:51 DsrPhases:21 DsrDragons:55
+ew-ultimate-dragonsongs-reprise,*,emptyDimension,initial,bool,flag,DsrOpening:33 DsrOpening:34 DsrState:72
+ew-ultimate-dragonsongs-reprise,*,eyeDive,initial,int,counter,DsrInterludes:24 DsrState:86 DsrInterludes:14
+ew-ultimate-dragonsongs-reprise,*,eyeOfTyrant,initial,int,counter,DsrDive:177 DsrDive:178 DsrDive:152
+ew-ultimate-dragonsongs-reprise,*,flameCalled,initial,bool,output,DsrDragons:87 DsrState:95 DsrDragons:95
+ew-ultimate-dragonsongs-reprise,*,geirskogul,initial,str,progress,DsrDive:230 DsrDive:228 DsrDive:233
+ew-ultimate-dragonsongs-reprise,*,giga,initial,dict,index,DsrDragonKing:46 DsrDragonKing:59 DsrState:97
+ew-ultimate-dragonsongs-reprise,*,glows,initial,list,collection,DsrDragons:18 DsrDragons:32 DsrDragons:15
+ew-ultimate-dragonsongs-reprise,*,inOut,initial,str,value,DsrDive:184 DsrDive:25 DsrDive:186
+ew-ultimate-dragonsongs-reprise,*,knights,initial,dict,index,DsrPhases:20 DsrState:76 DsrThordan:13
+ew-ultimate-dragonsongs-reprise,*,markerOffset,initial,null,calibration,DsrPhases:19 DsrEncounter:44 DsrEncounter:39
+ew-ultimate-dragonsongs-reprise,*,meteors,initial,list,collection,DsrThordan:158 DsrState:78 DsrThordan:180
+ew-ultimate-dragonsongs-reprise,*,pendingEye,initial,int,value,DsrDive:152 DsrDive:160 DsrDive:177
+ew-ultimate-dragonsongs-reprise,*,pendingSword,initial,null,value,DsrThordan:140 DsrState:77 DsrThordan:148
+ew-ultimate-dragonsongs-reprise,*,phase,initial,str,progress,DsrDive:90 DsrState:70 DsrDragons:20
+ew-ultimate-dragonsongs-reprise,*,previousDive,initial,dict,index,DsrDive:153 DsrState:80 DsrDive:164
+ew-ultimate-dragonsongs-reprise,*,spreads,initial,list,collection,DsrDragons:93 DsrState:93 DsrDragons:95
+ew-ultimate-dragonsongs-reprise,*,stacks,initial,list,collection,DsrDragons:94 DsrState:94 DsrDragons:95
+ew-ultimate-dragonsongs-reprise,*,thunder,initial,list,collection,DsrInterludes:41 DsrInterludes:6 DsrInterludes:38
+ew-ultimate-dragonsongs-reprise,*,vow,initial,null,value,DsrEncounter:10 DsrDragons:36 DsrState:96
+ew-ultimate-dragonsongs-reprise,*,wings,initial,int,counter,DsrDragons:48 DsrState:92 DsrDragons:51
+ew-ultimate-the-omega-protocol,*,alphaOmega.arrowCasters,initial,list,collection,TopAlphaOmega:37 TopAlphaOmega:32 TopAlphaOmega:9
+ew-ultimate-the-omega-protocol,*,alphaOmega.arrowInsideFirst,initial,null,value,TopAlphaOmega:48 TopAlphaOmega:11 TopAlphaOmega:51
+ew-ultimate-the-omega-protocol,*,alphaOmega.lastArrowCastMs,initial,null,time,TopAlphaOmega:15 TopAlphaOmega:10 TopAlphaOmega:31
+ew-ultimate-the-omega-protocol,*,alphaOmega.latestFlareCasts,initial,null,value,TopAlphaOmega:75 TopState:112 TopAlphaOmega:105
+ew-ultimate-the-omega-protocol,*,alphaOmega.nextArrowDodge,initial,int,counter,TopAlphaOmega:55 TopAlphaOmega:12 TopAlphaOmega:42
+ew-ultimate-the-omega-protocol,*,beetle.blaster,initial,int,counter,TopBeetle:61 TopState:23 TopBeetle:62
+ew-ultimate-the-omega-protocol,*,beetle.inLine,initial,dict,index,TopBeetle:8 TopBeetle:35 TopBeetle:30
+ew-ultimate-the-omega-protocol,*,beetle.missile,initial,int,counter,TopBeetle:71 TopState:24 TopBeetle:72
+ew-ultimate-the-omega-protocol,*,beetle.solarRay,initial,list,collection,TopBeetle:82 TopBeetle:84 TopState:25
+ew-ultimate-the-omega-protocol,*,dynamis.clonePairs,initial,null,value,TopDynamis:233 TopDynamis:203 TopState:95
+ew-ultimate-the-omega-protocol,*,dynamis.clones,initial,dict,index,TopPhases:32 TopDynamis:134 TopDynamis:180
+ew-ultimate-the-omega-protocol,*,dynamis.deltaTethers,initial,dict,index,TopPhases:27 TopState:90 TopDynamis:77
+ew-ultimate-the-omega-protocol,*,dynamis.dodges,initial,null,value,TopDynamis:260 TopDynamis:253 TopState:96
+ew-ultimate-the-omega-protocol,*,dynamis.omegaTetherSeen,initial,bool,milestone,TopDynamis:176 TopDynamis:174 TopState:92
+ew-ultimate-the-omega-protocol,*,dynamis.trio,initial,dict,index,TopDynamis:89 TopState:91 TopDynamis:97
+ew-ultimate-the-omega-protocol,*,dynamis.weapons,initial,dict,index,TopPhases:32 TopDynamis:135 TopDynamis:162
+ew-ultimate-the-omega-protocol,*,helloWorld.brokenPatches,initial,int,counter,TopHelloWorld:151 TopHelloWorld:155 TopHelloWorld:141
+ew-ultimate-the-omega-protocol,*,helloWorld.bugRot,initial,dict,index,TopHelloWorld:104 TopHelloWorld:119 TopHelloWorld:89
+ew-ultimate-the-omega-protocol,*,helloWorld.cannonFodder,initial,dict,index,TopHelloWorld:12 TopState:61 TopHelloWorld:29
+ew-ultimate-the-omega-protocol,*,helloWorld.cannonStacks,initial,list,collection,TopHelloWorld:186 TopHelloWorld:190 TopHelloWorld:191
+ew-ultimate-the-omega-protocol,*,helloWorld.defamationColor,initial,null,value,TopHelloWorld:91 TopHelloWorld:84 TopHelloWorld:127
+ew-ultimate-the-omega-protocol,*,helloWorld.defamationTargets,initial,list,collection,TopHelloWorld:70 TopState:62 TopHelloWorld:80
+ew-ultimate-the-omega-protocol,*,helloWorld.latentDefect,initial,int,counter,TopHelloWorld:119 TopState:66 TopHelloWorld:111
+ew-ultimate-the-omega-protocol,*,helloWorld.monitors,initial,list,collection,TopHelloWorld:166 TopHelloWorld:170 TopPhases:50
+ew-ultimate-the-omega-protocol,*,helloWorld.smellRot,initial,dict,index,TopHelloWorld:73 TopState:63 TopHelloWorld:80
+ew-ultimate-the-omega-protocol,*,markerOffset,initial,null,calibration,TopEncounter:19 TopEncounter:22 TopState:153
+ew-ultimate-the-omega-protocol,*,partySynergy.clones,initial,dict,index,TopPartySynergy:46 TopDynamis:134 TopPartySynergy:48
+ew-ultimate-the-omega-protocol,*,partySynergy.glitch,initial,null,value,TopPartySynergy:132 TopPartySynergy:32 TopPartySynergy:33
+ew-ultimate-the-omega-protocol,*,partySynergy.partners,initial,dict,index,TopPartySynergy:40 TopState:42 TopHelloWorld:174
+ew-ultimate-the-omega-protocol,*,partySynergy.stack,initial,list,collection,TopPartySynergy:125 TopHelloWorld:130 TopPartySynergy:126
+ew-ultimate-the-omega-protocol,*,phase,initial,str,progress,TopBeetle:37 TopState:125 TopDynamis:92
+ew-ultimate-the-omega-protocol,unlimited-wave-cannon-dodges,firstCaster,conditional,-,first,TopAlphaOmega:83
+ew-ultimate-the-omega-protocol,unlimited-wave-cannon-dodges,secondCaster,conditional,-,value,TopAlphaOmega:83
+summerford,*,pokeCount,initial,int,counter,SummerfordEncounter:181 SummerfordEncounter:68 SummerfordEncounter:182

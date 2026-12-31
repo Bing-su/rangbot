@@ -69,6 +69,27 @@ let issuedPreviews = (changes: array<SessionFrame.alertChange>) =>
   )
 )
 
+[false, true]->Array.forEach(hard =>
+  check(
+    "another-aloalo-island",
+    `waits from the first incomplete Bubble Net status in difficulty ${Bool.toString(hard)}`,
+    () => {
+      let run = createRun(hard)
+      let own = Input.gain("ECC", ketuduke, self, None, None)
+      equal(run.log(1000.0, own).alerts, [])
+      equal(run.log(1100.0, own).alerts, [])
+      equal(run.log(1200.0, Input.gain("ECC", ketuduke, healer, None, None)).alerts, [])
+      equal(run.log(1300.0, Input.gain("E9F", ketuduke, melee, None, None)).alerts, [])
+      equal(run.tick(1499.0).alerts, [])
+      partial(
+        run.tick(1500.0).alerts,
+        [{"messageKey": "bubbleWith", "dueMs": 1500.0, "values": {"player": "Healer"}}],
+      )
+      equal(run.tick(1800.0).alerts, [])
+    },
+  )
+)
+
 [(false, "8ABA"), (true, "8ADF")]->Array.forEach(((hard, followup)) =>
   check(
     "another-aloalo-island",
@@ -162,6 +183,7 @@ let issuedPreviews = (changes: array<SessionFrame.alertChange>) =>
           )
         },
       )
+      equal(run.log(1003.0, Input.gain("E8C", lala, self, Some("02"), None)).alerts, [])
       equal(run.log(1004.0, Input.gain("E8B", lala, healer, None, None)).alerts, [])
       partial(
         run.log(1005.0, Input.gain("E8B", lala, melee, None, None)).alerts,
@@ -174,6 +196,7 @@ let issuedPreviews = (changes: array<SessionFrame.alertChange>) =>
           },
         ],
       )
+      equal(run.log(1006.0, Input.gain("E8B", lala, melee, None, None)).alerts, [])
     },
   )
 )

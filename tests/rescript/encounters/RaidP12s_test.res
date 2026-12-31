@@ -178,6 +178,7 @@ check("p12s", "a delayed Glaukopis target cannot consume the next cast", () => {
   run.log(120010.0, old)->ignore
   equal(run.tick(120110.0).alerts, [])
   run.log(126000.0, secondCleave("B2", buddy, 1.0, 2.0))->ignore
+  run.log(126025.0, old)->ignore
   run.log(126050.0, secondCleave("B2", otherTank, 0.0, 2.0))->ignore
   partial(run.tick(126100.0).alerts, [{"messageKey": "global.tankSwap"}])
 })
@@ -534,3 +535,36 @@ check("p12s", "keeps a learned wing offset when a different marker precedes Gras
     [{"messageKey": "tankBusterCleavesOnYou"}],
   )
 })
+
+[(buddy, otherTank), (otherTank, buddy)]->Array.forEach(((first, second)) =>
+  [first, second]->Array.forEach(repeat =>
+    check(
+      "p12s",
+      `Glaukopis keeps the conflict after ${first.name}, ${second.name}, ${repeat.name}`,
+      () => {
+        let run = startGlaukopis()
+        [first, second, repeat]->Array.forEachWithIndex(
+          (target, i) =>
+            run.log(100000.0 +. Int.toFloat(i), secondCleave("A1", target, 0.0, 1.0))->ignore,
+        )
+        equal(run.tick(100100.0).alerts, [])
+        run.log(120000.0, Input.cast("82FC", athena, Some(player), None))->ignore
+        run.log(126000.0, secondCleave("A2", buddy, 0.0, 1.0))->ignore
+        partial(run.tick(126100.0).alerts, [{"messageKey": "global.tankSwap"}])
+        equal(run.failures, [])
+      },
+    )
+  )
+)
+
+[true, false]->Array.forEach(missingFirst =>
+  check("p12s", `incomplete Glaukopis index missing first=${Driver.text(missingFirst)}`, () => {
+    let run = startGlaukopis()
+    let unknown = secondCleave("A1", {id: "E0000000", name: ""}, 0.0, 2.0)
+    let known = secondCleave("A1", buddy, 1.0, 2.0)
+    let rows = missingFirst ? [unknown, known] : [known, unknown]
+    rows->Array.forEachWithIndex((row, i) => run.log(100000.0 +. Int.toFloat(i), row)->ignore)
+    equal(run.tick(100100.0).alerts, [])
+    equal(run.failures, [])
+  })
+)

@@ -40,15 +40,15 @@ let crushingCometCollect_updateState = rememberStardust(Fight.Stack)
 let localTarget = ({event, world}: context) => world.player.matches(event.targetId)
 let cometSpread_condition = localTarget
 
-let assaultEvolvedCount_condition = ({state}: context) =>
-  Option.isSome(state.voidStardust->Null.toOption)
-let assaultEvolvedCount_updateState = ({state}: context) => {
+let thirdAssault = ({state}: context) => state.assaultEvolvedCount == 3
+let awaitingAssault = (context: context) =>
+  Option.isSome(context.state.voidStardust->Null.toOption) && !thirdAssault(context)
+let countAssault = ({state}: context) => {
   ...state,
   assaultEvolvedCount: state.assaultEvolvedCount + 1,
 }
-let voidStardustEnd_condition = ({state}: context) => state.assaultEvolvedCount == 3
-let voidStardustEnd_delayMs = ({event}: context) => event.castTimeMs
-let voidStardustEnd_postRun = ({state}: context): decision<state> => {
+let waitForThirdHit = (context: context) => thirdAssault(context) ? context.event.castTimeMs : 0.0
+let warnOppositeComet = ({state}: context): decision<state> => {
   let key =
     state.voidStardust->Null.toOption == Some(Fight.Spread)
       ? "puddlesThenStack"
@@ -225,20 +225,14 @@ let rules =
     }),
     onCast("crushing-comet", {abilityId: One("B415"), source: "The Tyrant"}, stack()),
     bindAbility({
-      id: "assault-evolved-count",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["B418", "B419", "B41A"]), source: "The Tyrant"},
-      condition: assaultEvolvedCount_condition,
-      updateState: assaultEvolvedCount_updateState,
-    }),
-    bindAbility({
       id: "void-stardust-end",
       eventKind: StartsUsing,
       match: {abilityId: Many(["B418", "B419", "B41A"]), source: "The Tyrant"},
-      condition: voidStardustEnd_condition,
-      delayMs: Computed(voidStardustEnd_delayMs),
-      suppressMs: Fixed(1000.0),
-      postRun: voidStardustEnd_postRun,
+      condition: awaitingAssault,
+      updateState: countAssault,
+      delayMs: Computed(waitForThirdHit),
+      guard: thirdAssault,
+      postRun: warnOppositeComet,
     }),
     onCast(
       "dance-of-domination",

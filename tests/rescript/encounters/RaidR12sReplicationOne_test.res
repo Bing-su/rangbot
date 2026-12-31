@@ -333,3 +333,64 @@ check(
     },
   )
 )
+
+let startMarkCheck = () =>
+  Driver.runEncounter(
+    EncounterCompiler.unknown(registration.encounter),
+    [
+      Driver.wire(Input.zone(1.0, 0.0, "52F")),
+      Driver.wire(Input.log(2.0, 0.0, "ChangePrimaryPlayer 02:10000001:Player")),
+    ],
+    None,
+    None,
+  )
+let peer = id => Input.gain(id, boss, {id: "10000002", name: "Other"}, None, None)
+let mine = Input.gain("B79", boss, {id: "10000001", name: "Player"}, None, None)
+
+[true, false]->Array.forEach(personalFirst =>
+  [true, false]->Array.forEach(conflict =>
+    check(
+      "r12s-replication-one",
+      `personal first=${Driver.text(personalFirst)}, conflicting peer=${Driver.text(conflict)}`,
+      () => {
+        let run = startMarkCheck()
+        let marks = [peer("CFB"), peer(conflict ? "B79" : "CFB")]
+        let lines = personalFirst ? [mine, ...marks] : [...marks, mine]
+        lines->Array.forEachWithIndex(
+          (line, i) => {
+            let frame = run.log(100.0 +. 100.0 *. Int.toFloat(i), line)
+            if i == (personalFirst ? 0 : 2) {
+              partial(frame.alerts, [{"messageKey": "replicationDebuffFire"}])
+            } else {
+              equal(frame.alerts, [])
+            }
+          },
+        )
+        equal(run.tick(1399.0).alerts, [])
+        let due = run.tick(1400.0)
+        if conflict {
+          partial(due.alerts, [{"messageKey": "replicationDebuffUncertain", "dueMs": 1400.0}])
+          partial(due.ruleTrace, [{"reason": "insufficientEvidence"}])
+        } else {
+          equal(due.alerts, [])
+        }
+        equal(run.tick(1600.0).alerts, [])
+        equal(run.failures, [])
+      },
+    )
+  )
+)
+
+check(
+  "r12s-replication-one",
+  "a contradictory peer mark after the check cannot schedule another first check",
+  () => {
+    let run = startMarkCheck()
+    run.log(100.0, peer("CFB"))->ignore
+    run.log(200.0, mine)->ignore
+    equal(run.tick(1400.0).alerts, [])
+    equal(run.log(1401.0, peer("B79")).alerts, [])
+    equal(run.tick(2701.0).alerts, [])
+    equal(run.failures, [])
+  },
+)

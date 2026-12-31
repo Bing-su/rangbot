@@ -380,6 +380,21 @@ check("p8s", "a stale Fire III target cannot suppress a new tower assignment aft
   )
 })
 
+check("p8s", "a repeated second-wave hit still assigns only the second tower", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("75ED", boss, None, None))->ignore
+  run.log(200.0, waveTarget("75F0", "A001", 200.0, other, 0.0))->ignore
+  run.log(3200.0, waveTarget("75F0", "A002", 3200.0, other, 0.0))->ignore
+  let hit = waveTarget("75F0", "A002", 3200.0, player, 1.0)
+  partial(run.log(3201.0, hit).alerts, [{"messageKey": "number", "values": {"num": 2.0}}])
+  equal(run.log(3202.0, hit).alerts, [])
+  equal(run.log(8000.0, Input.cast("7A88", boss, None, None)).alerts, [])
+  partial(
+    run.log(11000.0, Input.cast("7A88", boss, None, None)).alerts,
+    [{"messageKey": "soakTower", "values": {"num": 2.0}}],
+  )
+})
+
 check("p8s", "requires complete Flare targets before advising the player to enter Protean", () => {
   let run = enter()
   let missed = waveTarget("72CE", "FA1", 100.0, other, 0.0)
@@ -414,4 +429,16 @@ check("p8s", "Flare decides once for all executions and resolves late player ide
   run.log(200.0, "ChangePrimaryPlayer 02:10000001:Player One")->ignore
   partial(run.tick(600.0).alerts, [{"messageKey": "flareAvoidProtean"}])
   equal(run.tick(650.0).alerts, [])
+})
+
+check("p8s", "the last personal claim supersedes an earlier hit on a different wave", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("75ED", boss, None, None))->ignore
+  run.log(200.0, waveTarget("75F0", "A001", 200.0, player, 0.0))->ignore
+  run.log(3200.0, waveTarget("75F0", "A002", 3200.0, player, 0.0))->ignore
+  equal(run.log(8000.0, Input.cast("7A88", boss, None, None)).alerts, [])
+  partial(
+    run.log(11000.0, Input.cast("7A88", boss, None, None)).alerts,
+    [{"messageKey": "soakTower", "values": {"num": 2.0}}],
+  )
 })

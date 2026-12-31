@@ -13,7 +13,7 @@ let shadows = ["A3E0", "A3E1"]
 let dashes = ["A3C2", "A3C3"]
 let moonlitShadow = Wolves.moonlitShadow
 
-let nextMoonlightCount = (count, observedPull) =>
+let nextDash = (count, observedPull) =>
   switch count->Null.toOption {
   | Some(previous) => Null.make(previous + 1)
   | None => observedPull ? Null.make(1) : Null.null
@@ -113,12 +113,15 @@ let warnStackSpread = ({state, world}: context): decision<state> => {
   }
 }
 
-let countShadow = ({state, world}: context) => {
+let shadowReady = ({state, world}: shadow) =>
+  switch state.shadowCount->Null.toOption {
+  | Some(count) => count < 4
+  | None => world.combatStart()->Option.isSome
+  }
+let countShadow = ({state}: shadow) => {
   ...state,
-  shadowCount: nextMoonlightCount(state.shadowCount, world.combatStart()->Option.isSome),
+  shadowCount: Null.make(state.shadowCount->Null.getOr(0) + 1),
 }
-let shadowReady = ({state}: shadow) =>
-  state.shadowCount->Null.toOption->Option.mapOr(false, count => count <= 4)
 let captureShadow = ({state, world, event}: shadow): shadowCapture => {
   slot: state.shadowCount,
   actor: world.actor(Some(event.sourceId)).reference,
@@ -168,7 +171,7 @@ let warnQuadrants = (context: shadow): decision<state> => {
 
 let countDash = ({state, world}: context) => {
   ...state,
-  dash: nextMoonlightCount(state.dash, world.combatStart()->Option.isSome),
+  dash: nextDash(state.dash, world.combatStart()->Option.isSome),
 }
 let dashIs = count => ({state}: context) => state.dash->Null.toOption == Some(count)
 let afterCast = ({event}: context) => event.castTimeMs +. 1000.0
@@ -259,17 +262,12 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: warnStackSpread,
   }),
-  bindExecution({
-    id: "moonlight-count",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(shadows), source: moonlitShadow},
-    updateState: countShadow,
-  }),
   bindPositionExecution({
     id: "moonlight-quadrants",
     eventKind: ActionExecution,
     match: {abilityId: Many(shadows), source: moonlitShadow},
     condition: shadowReady,
+    updateState: countShadow,
     delayMs: Fixed(100.0),
     task: {cancelOn: R8sPhases.cancelPhaseWork},
     capture: captureShadow,

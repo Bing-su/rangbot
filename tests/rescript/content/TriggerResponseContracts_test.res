@@ -183,6 +183,8 @@ test("resolves long message keys from the catalog without per-rule declarations"
   }),
   Replay.raw({"alerts": [{"messageKey": "warning", "values": dict{"": "empty key"}}]}),
   Replay.raw({"state": {"count": 99}}),
+  Replay.raw({"state": None}),
+  Replay.raw({"retract": ["owned"]}),
   Replay.raw({"alerts": [{"messageKey": "warning", "durationMs": 0}]}),
   Replay.raw({
     "alerts": [{"id": "same", "messageKey": "warning"}, {"id": "same", "messageKey": "warning"}],

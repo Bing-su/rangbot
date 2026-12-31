@@ -122,6 +122,16 @@ check("r5s", "uses actor identity for paired Deep Cuts and clears a half-pair on
   )
 )
 
+check("r5s", "a second Flip with the same formation applies to a new Twist", () => {
+  let run = driver()
+  run.log(100.0, cast("A780"))->ignore
+  partial(run.log(200.0, cast("A728")).alerts, [{"messageKey": "twist.roleGroup"}])
+  partial(run.log(300.0, cast("A735")).alerts, [{"messageKey": "twist.unknown"}])
+  run.log(400.0, cast("A780"))->ignore
+  partial(run.log(500.0, cast("A735")).alerts, [{"messageKey": "twist.roleGroup"}])
+  partial(run.log(600.0, cast("A728")).alerts, [{"messageKey": "twist.unknown"}])
+})
+
 [
   ("A728", "W", 2.0),
   ("A4DC", "E", 2.0),

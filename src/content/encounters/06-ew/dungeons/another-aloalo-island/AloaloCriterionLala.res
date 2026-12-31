@@ -150,15 +150,15 @@ let targetedLight_postRun = ({state}: context): decision<state> => {
     alerts,
   }
 }
+let planarComplete = statuses => statuses->Array.length == 6
 let planarTactics_condition = ({state, event}: context) =>
-  !state.lala.planarResolved &&
+  !planarComplete(state.lala.planar) &&
   (event.effectId != "E8C" || Option.isSome(tacticNumber(event.count)))
 let planarTactics_postRun = ({state, event, world}: context): decision<state> => {
   let planar = Evidence.addStatus(state.lala.planar, event)
-  let planarResolved = planar->Array.length == 6
   {
-    state: {...state, lala: {...state.lala, planar, planarResolved}},
-    alerts: planarResolved ? planarWarnings(planar, world) : [],
+    state: {...state, lala: {...state.lala, planar}},
+    alerts: planarComplete(planar) ? planarWarnings(planar, world) : [],
   }
 }
 let guideForwardMarch = ({state}: EffectReminder.context<state>): decision<state> => {

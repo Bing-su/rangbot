@@ -143,6 +143,19 @@ verify("recognizes the player phase even when the first Electrope Edge cast was 
     )
   })
 )
+verify("Spark uses the player's refreshed 30-second condenser even without Witchgleam hits", () => {
+  let result = run([
+    line(100.0, condenser(40.0)),
+    line(1200.0, condenser(30.0)),
+    line(1300.0, condenser(~target=actor("10000002", "Other"), 40.0)),
+    line(2200.0, cast("95EC")),
+    pause(2400.0),
+  ])
+  partial(
+    result.session.alerts,
+    [{"messageKey": "electropePlayer", "values": {"dir": "W", "stacks": 0}}],
+  )
+})
 verify("keeps available player-side guidance when the condenser observation is missing", () => {
   let result = run([line(1000.0, hit()), line(2000.0, cast("95EC")), pause(2200.0)])
   partial(
@@ -283,4 +296,39 @@ verify("preserves Witchgleam hits across a refresh and counts the next hit at 10
     pause(6000.0),
   ])
   partial(result.session.alerts, [{"messageKey": "condenserReminder", "values": {"stacks": 3}}])
+})
+
+verify("Spark can use a recorded condenser when player identity arrives after the gain", () => {
+  let result = withInputs(
+    Raid.raid,
+    [
+      zone(1.0, "4D0"),
+      F.log(2.0, 100.0, condenser(40.0)),
+      player(3.0, 900.0, Raid.player.id, Raid.player.name),
+      F.log(4.0, 2000.0, cast("95EC")),
+      tick(5.0, 2200.0),
+    ],
+    (),
+  )
+  partial(
+    result.session.alerts,
+    [{"messageKey": "electropePlayerLong", "values": {"dir": "W", "stacks": 1}}],
+  )
+})
+
+verify("replacing an established player discards the previous condenser roster", () => {
+  let other = actor("10000002", "Other")
+  let result = withInputs(
+    Raid.raid,
+    [
+      zone(1.0, "4D0"),
+      player(2.0, 0.0, Raid.player.id, Raid.player.name),
+      F.log(3.0, 100.0, condenser(~target=other, 40.0)),
+      player(4.0, 900.0, other.id, other.name),
+      F.log(5.0, 2000.0, cast("95EC")),
+      tick(6.0, 2200.0),
+    ],
+    (),
+  )
+  equal(result.session.alerts, [])
 })

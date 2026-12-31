@@ -1,0 +1,1122 @@
+encounter,owner,path,origin,context,role,concept,reading,review,source_candidates_fc69b8d1
+dt-alliance-cloud-of-darkness-chaotic,*,arts,initial,top,fact,Marked arts in target order,mapped,,CloudOfDarknessTiles:89 CloudOfDarknessState:25 CloudOfDarknessTiles:92
+dt-alliance-cloud-of-darkness-chaotic,*,embrace,initial,top,fact,Embrace direction,mapped,,CloudOfDarknessChaoticEncounter:57 CloudOfDarknessChaoticEncounter:100 CloudOfDarknessChaoticEncounter:50
+dt-alliance-cloud-of-darkness-chaotic,*,outerDarkness,initial,top,fact,Darkness and player side,mapped,,CloudOfDarknessTiles:66 CloudOfDarknessState:22 CloudOfDarknessTiles:113
+dt-alliance-cloud-of-darkness-chaotic,*,playerSide,initial,top,fact,Darkness and player side,mapped,,CloudOfDarknessTiles:65 CloudOfDarknessState:23 CloudOfDarknessTiles:268
+dt-alliance-cloud-of-darkness-chaotic,*,sideInvalidatedAt,initial,top,time,Side observation validity,support,,CloudOfDarknessTiles:75 CloudOfDarknessState:24 CloudOfDarknessTiles:269
+dt-alliance-jeuno-first-walk,*,breath,initial,top,solution,Breath direction,mapped,,JeunoFafnir:25 JeunoFafnir:13 JeunoFafnir:17
+dt-alliance-jeuno-first-walk,*,burningBattlements,initial,top,fact,Burning tell accompanying the attack,trace,Two burning tells feed one delayed choice. Battlements currently takes priority. Verify simultaneous tells before introducing an exclusive variant.,JeunoShadowLord:16 JeunoShadowLord:62 JeunoShadowLord:24
+dt-alliance-jeuno-first-walk,*,burningKeep,initial,top,fact,Burning tell accompanying the attack,trace,Two burning tells feed one delayed choice. Battlements currently takes priority. Verify simultaneous tells before introducing an exclusive variant.,JeunoShadowLord:18 JeunoShadowLord:68 JeunoShadowLord:24
+dt-alliance-jeuno-first-walk,*,pastFirstNebula,initial,top,progress,Opening Nebula passed,mapped,,JeunoShadowLord:102 JeunoShadowLord:35 JeunoShadowLord:31
+dt-alliance-jeuno-first-walk,*,rage.pending,initial,nested,delivery,Cleave call pending,support,Pending protects a delayed cleave read from execution cleanup. It does not mean the attack hit.,JeunoCleave:53 JeunoCleave:39 JeunoState:4
+dt-alliance-jeuno-first-walk,*,rage.targets,initial,nested,fact,Cleave targets,mapped,,JeunoCleave:25 JeunoState:4 JeunoCleave:41
+dt-alliance-jeuno-first-walk,*,spike.pending,initial,nested,delivery,Cleave call pending,support,Pending protects a delayed cleave read from execution cleanup. It does not mean the attack hit.,JeunoCleave:53 JeunoCleave:39 JeunoState:4
+dt-alliance-jeuno-first-walk,*,spike.targets,initial,nested,fact,Cleave targets,mapped,,JeunoCleave:25 JeunoState:4 JeunoCleave:41
+dt-alliance-jeuno-first-walk,*,splitter.pending,initial,nested,delivery,Cleave call pending,support,Pending protects a delayed cleave read from execution cleanup. It does not mean the attack hit.,JeunoCleave:53 JeunoCleave:39 JeunoState:4
+dt-alliance-jeuno-first-walk,*,splitter.targets,initial,nested,fact,Cleave targets,mapped,,JeunoCleave:25 JeunoState:4 JeunoCleave:41
+dt-alliance-windurst-third-walk,*,aspect,initial,top,fact,Elemental aspect,mapped,,WindurstEncounter:49 WindurstEncounter:43 WindurstState:48
+dt-alliance-windurst-third-walk,*,blessingSafe,initial,top,solution,Blessing safe position,mapped,,WindurstAlexanderPromathia:141 WindurstAlexanderPromathia:133 WindurstAlexanderPromathia:187
+dt-alliance-windurst-third-walk,*,earthbound,initial,top,fact,Earthbound,mapped,,WindurstAlexanderPromathia:260 WindurstAlexanderPromathia:247 WindurstAlexanderPromathia:279
+dt-alliance-windurst-third-walk,*,explosionWave,initial,top,progress,Explosion wave and fire sequence progress,mapped,,WindurstAlexanderPromathia:270 WindurstState:46 WindurstAlexanderPromathia:263
+dt-alliance-windurst-third-walk,*,fireCount,initial,top,progress,Explosion wave and fire sequence progress,trace,"Separate the current fire step, stored directions and original length before changing how the sequence advances.",WindurstFirePlatforms:103 WindurstFirePlatforms:105 WindurstFirePlatforms:111
+dt-alliance-windurst-third-walk,*,fireDirections,initial,top,fact,Fire directions in order,trace,"Separate the current fire step, stored directions and original length before changing how the sequence advances.",WindurstFirePlatforms:91 WindurstFirePlatforms:135 WindurstFirePlatforms:128
+dt-alliance-windurst-third-walk,*,fireSequenceLength,initial,top,progress,Explosion wave and fire sequence progress,trace,"Separate the current fire step, stored directions and original length before changing how the sequence advances.",WindurstFirePlatforms:111 WindurstFirePlatforms:39 WindurstFirePlatforms:119
+dt-alliance-windurst-third-walk,*,leyLineActive,initial,top,fact,Active effects and platform,mapped,,WindurstFirePlatforms:171 WindurstFirePlatforms:162 WindurstFirePlatforms:40
+dt-alliance-windurst-third-walk,*,penanceActive,initial,top,fact,Active effects and platform,mapped,,WindurstAlexanderPromathia:138 WindurstAlexanderPromathia:195 WindurstAlexanderPromathia:204
+dt-alliance-windurst-third-walk,*,platform,initial,top,fact,Active effects and platform,mapped,,WindurstFirePlatforms:74 WindurstFirePlatforms:69 WindurstFirePlatforms:75
+dt-alliance-windurst-third-walk,*,platformChangedAtMs,initial,top,time,Platform change time,support,,WindurstFirePlatforms:51 WindurstFirePlatforms:222 WindurstFirePlatforms:66
+dt-alliance-windurst-third-walk,*,puddles,initial,top,fact,Puddle positions,mapped,,WindurstAlexanderPromathia:123 WindurstAlexanderPromathia:269 WindurstAlexanderPromathia:272
+dt-alliance-windurst-third-walk,*,seenIntermission,initial,top,progress,Intermission reached,mapped,,WindurstAlexanderPromathia:270 WindurstAlexanderPromathia:150 WindurstAlexanderPromathia:263
+dt-alliance-windurst-third-walk,*,spears,initial,top,fact,Spear observations,mapped,,WindurstAlexanderPromathia:112 WindurstAlexanderPromathia:31 WindurstAlexanderPromathia:103
+dt-alliance-windurst-third-walk,*,tookTrailTower,initial,top,progress,Earlier trail tower soak,mapped,,WindurstEncounter:98 WindurstEncounter:92 WindurstState:49
+dt-alliance-windurst-third-walk,*,wheelBastionActive,initial,top,fact,Wheel Bastion activity,mapped,,WindurstAlexanderPromathia:128 WindurstAlexanderPromathia:178 WindurstAlexanderPromathia:186
+dt-alliance-windurst-third-walk,comet-call,assignment,conditional,local,fact,Comet target assignment,mapped,,PersonalTargetWindow:6
+dt-deep-dungeon-pilgrims-traverse-01-10,hedge-mazing,shrubDirections,initial,local,fact,Shrub directions,mapped,,Traverse0110Encounter:31 Traverse0110Encounter:9 Traverse0110Encounter:32
+dt-deep-dungeon-pilgrims-traverse-11-20,touchdown,footOrder,initial,local,fact,Foot landings in order,mapped,,Traverse1120Encounter:13 Traverse1120Encounter:9 Traverse1120Encounter:14
+dt-deep-dungeon-pilgrims-traverse-61-70,octuple-swipe,swipes,initial,local,fact,Swipe sequence,mapped,,Traverse6170Encounter:47 Traverse6170Encounter:18 Traverse6170Encounter:53
+dt-deep-dungeon-the-final-verse,abyssal,abyssalFrontBack,initial,local,fact,Abyssal orientation and origins,mapped,,FinalVerseEncounter:56 FinalVerseEncounter:9 FinalVerseEncounter:136
+dt-deep-dungeon-the-final-verse,abyssal,origins,initial,local,fact,Abyssal orientation and origins,mapped,,FinalVerseEncounter:37 FinalVerseEncounter:9 FinalVerseEncounter:47
+dt-deep-dungeon-the-final-verse,blade-and-followup,blade,initial,local,fact,Blade and follow-up,mapped,,FinalVerseMechanics:53 FinalVerseEncounter:14 FinalVerseMechanics:63
+dt-deep-dungeon-the-final-verse,blade-and-followup,followup,initial,local,fact,Blade and follow-up,mapped,,FinalVerseMechanics:53 FinalVerseEncounter:15 FinalVerseMechanics:68
+dt-deep-dungeon-the-final-verse,bounds,walls,initial,local,fact,Wall layout,mapped,,FinalVerseEncounter:71 FinalVerseEncounter:73 FinalVerseEncounter:162
+dt-deep-dungeon-the-final-verse-quantum,*,offerings,initial,top,fact,Offering contributions,mapped,,QuantumVerseEncounter:37 QuantumVerseEncounter:70 QuantumVerseEncounter:68
+dt-deep-dungeon-the-final-verse-quantum,blade-and-followup,blade,initial,local,fact,Blade and follow-up,mapped,,FinalVerseMechanics:53 FinalVerseMechanics:38 FinalVerseMechanics:63
+dt-deep-dungeon-the-final-verse-quantum,blade-and-followup,followup,initial,local,fact,Blade and follow-up,mapped,,FinalVerseMechanics:53 FinalVerseMechanics:38 FinalVerseMechanics:68
+dt-deep-dungeon-the-final-verse-quantum,blaze,blaze,initial,local,fact,Blaze,mapped,,QuantumVersePositions:67 QuantumVersePositions:10 QuantumVersePositions:73
+dt-deep-dungeon-the-final-verse-quantum,bounds,boundsCasts,initial,local,progress,Bounds and eruption count,mapped,,QuantumVersePositions:168 QuantumVersePositions:162 QuantumVersePositions:101
+dt-deep-dungeon-the-final-verse-quantum,bounds,walls,initial,local,fact,Wall layout,mapped,,QuantumVersePositions:102 QuantumVersePositions:162 QuantumVersePositions:109
+dt-deep-dungeon-the-final-verse-quantum,hellish-earth,eruptions,initial,local,progress,Bounds and eruption count,mapped,,QuantumVerseEncounter:182 QuantumVerseEncounter:169 QuantumVerseEncounter:183
+dt-deep-dungeon-the-final-verse-quantum,hellish-earth,hellishEarth,initial,local,fact,Hellish Earth,mapped,,QuantumVerseEncounter:183 QuantumVerseEncounter:175 QuantumVerseEncounter:169
+dt-deep-dungeon-the-final-verse-quantum,sin-bearer,sinBearer,initial,local,fact,Sin Bearer,mapped,,QuantumVerseEncounter:236 QuantumVerseEncounter:219 QuantumVerseEncounter:212
+dt-dungeon-alexandria,*,interferons,initial,top,fact,Interferon actors and instructions,mapped,,AlexandriaEncounter:54 AlexandriaEncounter:21 AlexandriaEncounter:59
+dt-dungeon-alexandria,*,markedForDisinfection,initial,top,fact,Disinfection target,mapped,,AlexandriaEncounter:128 AlexandriaEncounter:22 AlexandriaEncounter:117
+dt-dungeon-alexandria,*,marker00DA,initial,top,evidence,Which attack uses marker 00DA,decode,The packet number names the field. Its value tells whether the current boss uses a tankbuster or spread.,AlexandriaEncounter:46 AlexandriaEncounter:23 AlexandriaEncounter:150
+dt-dungeon-meso-terminal,*,bombardment,initial,top,progress,Bombardment stage,mapped,,ImmortalRemains:36 ImmortalRemains:81 ImmortalRemains:32
+dt-dungeon-meso-terminal,*,bombardmentSide,initial,top,fact,Bombardment and attack geometry,mapped,,ImmortalRemains:117 ImmortalRemains:37 ImmortalRemains:104
+dt-dungeon-meso-terminal,*,diagonal,initial,top,fact,Bombardment and attack geometry,mapped,,ImmortalRemains:58 ImmortalRemains:42 ImmortalRemains:49
+dt-dungeon-meso-terminal,*,executionerId,initial,top,fact,Executioner identity,mapped,,MesoTerminalEncounter:21 MesoTerminalEncounter:110 MesoTerminalState:14
+dt-dungeon-meso-terminal,*,orthogonal,initial,top,fact,Bombardment and attack geometry,mapped,,ImmortalRemains:58 ImmortalRemains:43 ImmortalRemains:51
+dt-dungeon-meso-terminal,*,spheres,initial,top,fact,Sphere observations,mapped,,MesoTerminalEncounter:30 MesoTerminalEncounter:35 MesoTerminalEncounter:27
+dt-dungeon-origenics,*,blockedCages,initial,top,fact,Blocked cages,mapped,,OrigenicsEncounter:21 OrigenicsEncounter:66 OrigenicsEncounter:24
+dt-dungeon-origenics,*,sawCages,initial,top,progress,"Cages, charge and droids already observed",mapped,Keep independent observations. A lack of evidence for droids is different from observing cages.,OrigenicsEncounter:31 OrigenicsEncounter:37 OrigenicsEncounter:66
+dt-dungeon-origenics,*,sawCharge,initial,top,progress,"Cages, charge and droids already observed",mapped,Keep independent observations. A lack of evidence for droids is different from observing cages.,OrigenicsEncounter:79 OrigenicsEncounter:80 OrigenicsState:15
+dt-dungeon-origenics,*,sawDroids,initial,top,progress,"Cages, charge and droids already observed",mapped,Keep independent observations. A lack of evidence for droids is different from observing cages.,OrigenicsDeceiver:64 OrigenicsDeceiver:76 OrigenicsDeceiver:75
+dt-dungeon-origenics,*,turrets,initial,top,fact,Turrets,mapped,,OrigenicsDeceiver:27 OrigenicsDeceiver:101 OrigenicsDeceiver:24
+dt-dungeon-origenics,sweeps,directions,initial,local,fact,Sweep sequence,mapped,,OrigenicsHerpekaris:12 OrigenicsHerpekaris:7 OrigenicsHerpekaris:17
+dt-dungeon-skydeep-cenote,*,bubbles,initial,top,fact,Bubbles and mirror,mapped,,SkydeepCenoteEncounter:41 SkydeepCenoteEncounter:32 SkydeepCenoteEncounter:53
+dt-dungeon-skydeep-cenote,*,mirror,initial,top,fact,Bubbles and mirror,mapped,,SkydeepCenoteEncounter:159 SkydeepCenoteEncounter:33 SkydeepCenoteEncounter:76
+dt-dungeon-skydeep-cenote,*,seenShatter,initial,top,progress,Shatter observed,mapped,,SkydeepCenoteEncounter:227 SkydeepCenoteEncounter:212 SkydeepCenoteEncounter:234
+dt-dungeon-skydeep-cenote,*,thunder,initial,top,fact,Thunder seal,mapped,,SkydeepCenoteEncounter:161 SkydeepCenoteEncounter:34 SkydeepCenoteEncounter:88
+dt-dungeon-strayborough-deadwalk,*,playerIsGhost,initial,top,fact,Player ghost status,mapped,,StrayboroughEncounter:56 StrayboroughEncounter:15 StrayboroughEncounter:64
+dt-dungeon-strayborough-deadwalk,*,solidLinesNext,initial,top,progress,Next line pattern,mapped,,StrayboroughEncounter:98 StrayboroughEncounter:92 StrayboroughEncounter:105
+dt-dungeon-the-underkeep,*,moveAfter,initial,top,solution,Movement after the attack,mapped,,UnderkeepEncounter:137 UnderkeepEncounter:62 UnderkeepEncounter:166
+dt-dungeon-the-underkeep,*,orbs,initial,top,fact,"Orb, tether and turret evidence",mapped,,UnderkeepEncounter:255 UnderkeepEncounter:73 UnderkeepEncounter:133
+dt-dungeon-the-underkeep,*,tethers,initial,top,fact,"Orb, tether and turret evidence",mapped,,UnderkeepEncounter:105 UnderkeepEncounter:73 UnderkeepEncounter:217
+dt-dungeon-the-underkeep,*,turrets,initial,top,fact,"Orb, tether and turret evidence",mapped,,UnderkeepEncounter:201 UnderkeepEncounter:73 UnderkeepEncounter:118
+dt-dungeon-vanguard,rush,seenFirstRush,initial,local,progress,Opening Rush handled,mapped,Track completion of the opening Rush with its arena reset.,VanguardEncounter:40 VanguardEncounter:42 VanguardEncounter:10
+dt-dungeon-worqor-zormor,*,coldFeat.cleaves,initial,nested,fact,Cold Feat sequence,mapped,,ColdFeat:118 WorqorState:6 ColdFeat:62
+dt-dungeon-worqor-zormor,*,coldFeat.followup,initial,nested,fact,Cold Feat sequence,mapped,,ColdFeat:198 ColdFeat:185 WorqorState:6
+dt-dungeon-worqor-zormor,*,coldFeat.tethers,initial,nested,fact,Cold Feat sequence,mapped,,ColdFeat:174 WorqorState:6 ColdFeat:169
+dt-dungeon-worqor-zormor,*,fluffleCount,initial,top,progress,"Fluffle, tile and elemental progress",mapped,,ColdFeat:132 WorqorZormorEncounter:57 ColdFeat:65
+dt-dungeon-worqor-zormor,*,pastFirstTiles,initial,top,progress,"Fluffle, tile and elemental progress",mapped,,WorqorZormorEncounter:117 WorqorZormorEncounter:104 WorqorZormorEncounter:111
+dt-dungeon-worqor-zormor,*,seenFire,initial,top,progress,"Fluffle, tile and elemental progress",mapped,,WorqorZormorEncounter:127 WorqorZormorEncounter:128 WorqorState:21
+dt-dungeon-worqor-zormor,*,seenWater,initial,top,progress,"Fluffle, tile and elemental progress",mapped,,WorqorZormorEncounter:117 WorqorZormorEncounter:118 WorqorState:22
+dt-dungeon-worqor-zormor,*,storm,initial,top,fact,Storm state,mapped,,WorqorZormorEncounter:58 WorqorState:20 WorqorZormorEncounter:18
+dt-eureka-occult-crescent-north-horn,*,criticalEncounter,initial,top,fact,Current critical encounter,mapped,,NorthHornEncounter:39 NorthHornEncounter:47
+dt-eureka-occult-crescent-south-horn,*,bridgeIdols.north,initial,nested,fact,Idols casting on each bridge,mapped,Each bridge has its own distinct casters. The sixth on the player's bridge authorizes the call.,SouthBridge:85 SouthBridge:90 SouthHornState:131
+dt-eureka-occult-crescent-south-horn,*,bridgeIdols.south,initial,nested,fact,Idols casting on each bridge,mapped,Each bridge has its own distinct casters. The sixth on the player's bridge authorizes the call.,SouthBridge:85 SouthBridge:90 SouthHornState:131
+dt-eureka-occult-crescent-south-horn,*,lancelight.holyIvHits,initial,nested,progress,Holy IV hits and pulses,mapped,,SouthMagitaur:75 SouthHornState:127 SouthMagitaur:73
+dt-eureka-occult-crescent-south-horn,*,lancelight.pulses,initial,nested,progress,Holy IV hits and pulses,mapped,,SouthMagitaur:83 SouthHornState:127 SouthMagitaur:77
+dt-eureka-occult-crescent-south-horn,*,marble.blizzards,initial,nested,progress,Blizzard count,mapped,,SouthMarbleRain:243 SouthHornState:67 SouthMarbleRain:143
+dt-eureka-occult-crescent-south-horn,*,marble.clock,initial,nested,fact,Marble Dragon casts and geometry,mapped,,SouthMarble:191 SouthMarblePatterns:138 SouthMarble:199
+dt-eureka-occult-crescent-south-horn,*,marble.crossAxis,initial,nested,fact,Marble Dragon casts and geometry,mapped,,SouthMarbleRain:119 SouthHornState:69 SouthMarblePatterns:81
+dt-eureka-occult-crescent-south-horn,*,marble.crossSpawns,initial,nested,fact,Marble Dragon casts and geometry,mapped,,SouthMarbleRain:188 SouthHornState:71 SouthMarbleRain:190
+dt-eureka-occult-crescent-south-horn,*,marble.delugeTargets,initial,nested,fact,Marble Dragon casts and geometry,mapped,,SouthMarble:151 SouthHornState:76 SouthMarble:153
+dt-eureka-occult-crescent-south-horn,*,marble.dive,initial,nested,fact,Marble Dragon casts and geometry,mapped,,SouthMarble:7 SouthHornState:73 SouthMarble:70
+dt-eureka-occult-crescent-south-horn,*,marble.queriedCrosses,initial,nested,evidence,Cross positions from actor queries,support,These positions supplement direct observations. Keep their collection origin visible.,SouthMarbleRain:208 SouthHornState:72 SouthMarbleRain:53
+dt-eureka-occult-crescent-south-horn,*,marble.rain,initial,nested,progress,Rain volley,mapped,,SouthMarbleRain:171 SouthMarbleRain:31 SouthMarbleRain:88
+dt-eureka-occult-crescent-south-horn,*,marble.side,initial,nested,fact,Marble Dragon side and active attacks,mapped,,SouthMarbleRain:117 SouthHornState:68 SouthMarbleRain:144
+dt-eureka-occult-crescent-south-horn,*,marble.tankbusterActive,initial,nested,fact,Marble Dragon side and active attacks,mapped,,SouthMarble:151 SouthMarble:139 SouthMarble:143
+dt-eureka-occult-crescent-south-horn,*,marble.wickedWater,initial,nested,fact,Marble Dragon side and active attacks,mapped,,SouthMarble:188 SouthMarble:186 SouthMarbleRain:218
+dt-eureka-occult-crescent-south-horn,*,ooze.damage,initial,nested,fact,Ooze damage observation,mapped,,SouthStarsOoze:199 SouthHornState:102 SouthStarsOoze:213
+dt-eureka-occult-crescent-south-horn,*,ooze.initial,initial,nested,progress,Opening Ooze window,trace,Damage closes the opening window. Jump progress can advance independently.,SouthStarsOoze:172 SouthHornState:97 SouthStarsOoze:196
+dt-eureka-occult-crescent-south-horn,*,ooze.patterns.blue,initial,nested,fact,Color patterns in order,mapped,,SouthStarsOoze:29 SouthHornState:99 SouthStarsOoze:72
+dt-eureka-occult-crescent-south-horn,*,ooze.patterns.red,initial,nested,fact,Color patterns in order,mapped,,SouthStarsOoze:29 SouthHornState:99 SouthStarsOoze:71
+dt-eureka-occult-crescent-south-horn,*,ooze.round,initial,nested,progress,Ooze round,trace,Damage closes the opening window. Jump progress can advance independently.,SouthStarsOoze:195 SouthHornState:101 SouthStarsOoze:105
+dt-eureka-occult-crescent-south-horn,*,ooze.status,initial,nested,fact,Ooze status,mapped,,SouthStarsOoze:162 SouthHornState:98 SouthStarsOoze:172
+dt-eureka-occult-crescent-south-horn,*,ooze.tellActions,initial,nested,evidence,Unique tell executions,support,Keys reject repeated executions before the color patterns advance.,SouthStarsOoze:151 SouthHornState:100 SouthStarsOoze:137
+dt-eureka-occult-crescent-south-horn,*,rune,initial,top,fact,Rune and wedge,mapped,,SouthMagitaur:43 SouthHornState:149 SouthMagitaur:46
+dt-eureka-occult-crescent-south-horn,*,sisyphusWedge,initial,top,fact,Rune and wedge,mapped,,SouthFieldMechanics:43 SouthFieldMechanics:36 SouthFieldMechanics:46
+dt-eureka-occult-crescent-south-horn,*,starTargets.fire,initial,nested,fact,Fire and slice targets,mapped,,SouthStarsTargets:52 SouthHornState:110 SouthStarsTargets:60
+dt-eureka-occult-crescent-south-horn,*,starTargets.slice,initial,nested,fact,Fire and slice targets,mapped,,SouthStarsTargets:27 SouthHornState:110 SouthStarsTargets:28
+dt-eureka-occult-crescent-south-horn,*,starTargets.volley,initial,nested,progress,Star volley stage,mapped,,SouthStarsTargets:19 SouthHornState:110 SouthStarsTargets:46
+dt-eureka-occult-crescent-south-horn,*,starsSnowballs,initial,top,fact,Snowball sources and targets,mapped,,SouthStarsSnowball:29 SouthHornState:153 SouthStarsSnowball:25
+dt-eureka-occult-crescent-south-horn,*,tablet.chisel,initial,nested,fact,Chisel assignments,mapped,,SouthTablet:17 SouthHornState:27 SouthTablet:18
+dt-eureka-occult-crescent-south-horn,*,tablet.cometTargets,initial,nested,fact,Chisel and meteor observations,mapped,,SouthTabletCometeor:57 SouthHornState:32 SouthTabletCometeor:111
+dt-eureka-occult-crescent-south-horn,*,tablet.cometeor,initial,nested,fact,Chisel and meteor observations,mapped,,SouthTabletCometeor:95 SouthHornState:31 SouthTabletCometeor:109
+dt-eureka-occult-crescent-south-horn,*,tablet.cometeorAt,initial,nested,time,Cometeor observation time,support,,SouthTabletCometeor:79 SouthHornState:30 SouthTabletPositions:91
+dt-eureka-occult-crescent-south-horn,*,tablet.frontAtRotation,initial,nested,solution,Player facing at rotation,mapped,Keep the facing chosen at the earlier player position.,SouthTabletRotation:90 SouthHornState:29 SouthTabletRotation:107
+dt-eureka-occult-crescent-south-horn,*,tablet.meteorApplication,initial,nested,evidence,Meteor application identity,support,The timestamp identifies the application that a delayed reset may clear.,SouthTabletCometeor:25 SouthHornState:33 SouthTabletCometeor:27
+dt-eureka-occult-crescent-south-horn,*,tablet.meteorSide,initial,nested,fact,Tablet actors and geometry,mapped,,SouthTabletPositions:62 SouthHornState:34 SouthTabletCometeor:114
+dt-eureka-occult-crescent-south-horn,*,tablet.npcs,initial,nested,fact,Tablet actors and geometry,mapped,,SouthTabletPositions:139 SouthHornState:38 SouthTabletPositions:144
+dt-eureka-occult-crescent-south-horn,*,tablet.rotation,initial,nested,fact,Tablet actors and geometry,mapped,,SouthTabletRotation:63 SouthHornState:28 SouthTabletRotation:66
+dt-eureka-occult-crescent-south-horn,*,tablet.statueCorner,initial,nested,fact,Tablet actors and geometry,mapped,,SouthTablet:68 SouthHornState:36 SouthTablet:78
+dt-eureka-occult-crescent-south-horn,*,tablet.statueSummonAt,initial,nested,time,Statue summon time,support,,SouthTabletPositions:121 SouthHornState:35 SouthTabletPositions:109
+dt-eureka-occult-crescent-south-horn,*,tablet.towers,initial,nested,fact,Tower observations,mapped,,SouthTablet:49 SouthHornState:37 SouthTabletPositions:111
+dt-eureka-occult-crescent-south-horn,*,vengeful,initial,top,fact,Vengeful pattern,mapped,,SouthDeadStars:51 SouthDeadStars:41 SouthDeadStars:43
+dt-fate-mica,*,cards,initial,top,fact,Drawn cards,mapped,,MicaEncounter:80 MicaEncounter:44 MicaEncounter:86
+dt-fate-mica,*,conflicting,initial,top,evidence,Inconsistent card observations,support,,MicaEncounter:114 MicaEncounter:88 MicaEncounter:141
+dt-fate-mica,*,draw,initial,top,progress,Draw progress,mapped,AwaitingFirst and AwaitingSecond name the draw steps and carry the first direction when needed.,MicaEncounter:138 MicaEncounter:46 MicaEncounter:156
+dt-hunt-atticus,*,collectFromMs,initial,top,time,Yell collection start,support,,AtticusEncounter:112 AtticusEncounter:143 AtticusEncounter:15
+dt-hunt-atticus,*,yells,initial,top,fact,Yell sequence,mapped,,AtticusEncounter:115 AtticusEncounter:15 AtticusEncounter:112
+dt-hunt-forecaster,*,safe,initial,top,solution,Safe positions in order,mapped,,ForecasterEncounter:50 ForecasterEncounter:9 ForecasterEncounter:60
+dt-hunt-ihnuxokiy,march,side,conditional,local,fact,March side,mapped,,IhnuxokiyEncounter:25
+dt-hunt-nechuciho,*,order,initial,top,fact,Stored attack order,mapped,,NechucihoEncounter:23 NechucihoEncounter:9 NechucihoEncounter:34
+dt-hunt-raintriller,*,safe,initial,top,solution,Safe positions in order,mapped,,RaintrillerEncounter:52 RaintrillerEncounter:9 RaintrillerEncounter:33
+dt-hunt-rrax,*,safe,initial,top,solution,Safe positions in order,mapped,,RraxEncounter:14 RraxEncounter:22 RraxEncounter:12
+dt-hunt-ttokrrone,*,nextPattern,initial,top,progress,Next pattern index,mapped,,TtokrroneEncounter:84 TtokrroneEncounter:127 TtokrroneEncounter:81
+dt-hunt-ttokrrone,*,patterns,initial,top,fact,Wave patterns and rotation,mapped,,TtokrroneSpheres:104 TtokrroneSpheres:54 TtokrroneEncounter:81
+dt-hunt-ttokrrone,*,rotated,initial,top,fact,Wave patterns and rotation,mapped,,TtokrroneEncounter:80 TtokrroneEncounter:27 TtokrroneEncounter:28
+dt-hunt-ttokrrone,*,tempestExtra,initial,top,evidence,Tempest event detail,support,,TtokrroneEncounter:101 TtokrroneEncounter:127 TtokrroneEncounter:106
+dt-hunt-ttokrrone,*,wave,initial,top,progress,Wave ordinal,mapped,,TtokrroneSpheres:85 TtokrroneSpheres:53 TtokrroneSpheres:91
+dt-hunt-yehehetoauapyo,*,followup,initial,top,fact,Windup and follow-up attacks,mapped,,YehehetoauapyoEncounter:37 YehehetoauapyoEncounter:13 YehehetoauapyoEncounter:42
+dt-hunt-yehehetoauapyo,*,windups,initial,top,fact,Windup and follow-up attacks,mapped,,YehehetoauapyoEncounter:59 YehehetoauapyoEncounter:79 YehehetoauapyoEncounter:50
+dt-raid-r10n,*,snakeMid,initial,top,fact,Snake location,mapped,,R10nEncounter:191 R10nEncounter:35 R10nEncounter:181
+dt-raid-r10n,*,snaking,initial,top,progress,"Snake, wave and Dare progress",mapped,,R10nEncounter:76 R10nEncounter:34 R10nEncounter:82
+dt-raid-r10n,*,wave,initial,top,progress,"Snake, wave and Dare progress",mapped,,R10nEncounter:53 R10nEncounter:33 R10nEncounter:58
+dt-raid-r10s,*,dare,initial,top,progress,"Snake, wave and Dare progress",mapped,,R10sEncounter:42 R10sEncounter:27 R10sEncounter:35
+dt-raid-r10s,*,pendingSnake,initial,top,fact,Pending snake pattern,mapped,Snaking progress and the first snake waiting for its counterpart answer different questions.,R10sSnaking:70 R10sSnaking:71 R10sSnaking:73
+dt-raid-r10s,*,phase,initial,top,progress,Fight and Snaking progress,mapped,,R10sEncounter:9 R10sState:23 R10sEncounter:20
+dt-raid-r10s,*,progress,initial,top,progress,Fight and Snaking progress,mapped,Snaking progress and the first snake waiting for its counterpart answer different questions.,R10sSnaking:46 R10sSnaking:43 R10sSnaking:16
+dt-raid-r10s,*,snakingDebuff,initial,top,fact,Snaking status and wave direction,mapped,,R10sEncounter:86 R10sSnaking:90 R10sEncounter:117
+dt-raid-r10s,*,waveDirection,initial,top,fact,Snaking status and wave direction,mapped,,R10sWaves:14 R10sState:25 R10sWaves:36
+dt-raid-r11n,*,links,initial,top,fact,"Links, models and trophy activity",mapped,,R11nEncounter:43 R11nEncounter:33 R11nEncounter:69
+dt-raid-r11n,*,models,initial,top,fact,"Links, models and trophy activity",mapped,,R11nEncounter:37 R11nEncounter:32 R11nEncounter:68
+dt-raid-r11n,*,trophyActive,initial,top,fact,Trophy active,mapped,,R11nEncounter:94 R11nEncounter:100
+dt-raid-r11n,domination,horizontal,initial,local,progress,Domination heading counts by axis,mapped,Axis counts express multiplicity. Savage additionally eliminates unsafe directions.,R11nEncounter:146 R11nEncounter:141 R11nEncounter:153
+dt-raid-r11n,domination,vertical,initial,local,progress,Domination heading counts by axis,mapped,Axis counts express multiplicity. Savage additionally eliminates unsafe directions.,R11nEncounter:145 R11nEncounter:141 R11nEncounter:151
+dt-raid-r11s,*,assaultEvolvedCount,initial,top,progress,Attack occurrence,mapped,,R11sEncounter:47 R11sState:46 R11sEncounter:49
+dt-raid-r11s,*,calledBait,initial,top,delivery,Bait and tether advice already issued,support,"These bits track advice already delivered, not receipt of a tether.",R11sArena:88 R11sArena:91 R11sArena:234
+dt-raid-r11s,*,calledTether,initial,top,delivery,Bait and tether advice already issued,support,"These bits track advice already delivered, not receipt of a tether.",R11sArena:62 R11sArena:63 R11sArena:233
+dt-raid-r11s,*,fireballCount,initial,top,progress,Attack occurrence,mapped,,R11sEncounter:122 R11sState:49 R11sEncounter:131
+dt-raid-r11s,*,hasAtomic,initial,top,fact,"Atomic, meteor and Heartbreaker observations",mapped,,R11sEncounter:145 R11sEncounter:143 R11sEncounter:155
+dt-raid-r11s,*,hasMeteor,initial,top,fact,"Atomic, meteor and Heartbreaker observations",mapped,,R11sEncounter:124 R11sEncounter:117 R11sEncounter:118
+dt-raid-r11s,*,heartbreaker,initial,top,fact,"Atomic, meteor and Heartbreaker observations",mapped,,R11sEncounter:190 R11sEncounter:185 R11sEncounter:193
+dt-raid-r11s,*,maelstromCount,initial,top,progress,Attack occurrence,mapped,,R11sEncounter:112 R11sState:47 R11sEncounter:115
+dt-raid-r11s,*,meteorain,initial,top,fact,"Atomic, meteor and Heartbreaker observations",mapped,,R11sArena:26 R11sArena:43 R11sArena:186
+dt-raid-r11s,*,phase,initial,top,progress,Fight phase,mapped,,R11sArena:38 R11sState:42 R11sArena:46
+dt-raid-r11s,*,stretch,initial,top,fact,Arena tethers and Stardust pattern,mapped,,R11sArena:121 R11sArena:75 R11sArena:130
+dt-raid-r11s,*,tethers,initial,top,fact,Arena tethers and Stardust pattern,mapped,,R11sArena:52 R11sArena:9 R11sArena:46
+dt-raid-r11s,*,voidStardust,initial,top,fact,Arena tethers and Stardust pattern,mapped,,R11sEncounter:34 R11sEncounter:35 R11sEncounter:44
+dt-raid-r11s,*,weaponMechCount,initial,top,progress,Attack occurrence,mapped,,R11sWeapons:95 R11sWeapons:153 R11sWeapons:57
+dt-raid-r11s,*,weapons,initial,top,fact,Weapon positions and facing,mapped,,R11sWeapons:91 R11sWeapons:95 R11sState:43
+dt-raid-r11s,dance-safe-spots,horizontal,initial,local,progress,Domination heading counts by axis,mapped,Axis counts express multiplicity. Savage additionally eliminates unsafe directions.,R11sEncounter:85 R11sEncounter:251 R11sEncounter:93
+dt-raid-r11s,dance-safe-spots,safe,initial,local,solution,Remaining safe directions,mapped,Axis counts express multiplicity. Savage additionally eliminates unsafe directions.,R11sEncounter:77 R11sEncounter:90 R11sEncounter:82
+dt-raid-r11s,dance-safe-spots,vertical,initial,local,progress,Domination heading counts by axis,mapped,Axis counts express multiplicity. Savage additionally eliminates unsafe directions.,R11sEncounter:84 R11sEncounter:251 R11sEncounter:91
+dt-raid-r12n,*,blobs,initial,top,progress,Blob count,mapped,,R12nEncounter:122 R12nEncounter:24 R12nEncounter:133
+dt-raid-r12n,*,firstHead,initial,top,fact,Blobs and first head,mapped,,R12nEncounter:56 R12nEncounter:24 R12nEncounter:57
+dt-raid-r12s,*,doorboss.act1Corner,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sDoorbossModel:95 R12sDoorbossModel:30 R12sDoorbossModel:152
+dt-raid-r12s,*,doorboss.cleave,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sDoorboss:43 R12sDoorboss:69 R12sDoorboss:24
+dt-raid-r12s,*,doorboss.conflictingOrbs,initial,nested,evidence,Contradictory orb observations,support,,R12sDoorboss:104 R12sDoorbossModel:119 R12sDoorbossModel:145
+dt-raid-r12s,*,doorboss.curtainCorner,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sDoorboss:183 R12sDoorbossModel:31 R12sDoorboss:228
+dt-raid-r12s,*,doorboss.orbs,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sDoorbossModel:117 R12sDoorboss:123 R12sDoorbossModel:121
+dt-raid-r12s,*,doorboss.purpleSide,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sDoorboss:102 R12sDoorboss:124 R12sDoorbossModel:135
+dt-raid-r12s,*,doorboss.reach,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sDoorbossModel:157 R12sDoorboss:150 R12sDoorbossModel:34
+dt-raid-r12s,*,doorboss.stackCorner,initial,nested,fact,Opening boss attacks and corners,mapped,,R12sSlaughtershed:92 R12sDoorbossModel:32 R12sSlaughtershed:106
+dt-raid-r12s,*,flesh.bond,initial,nested,fact,"Bond, distinct chain links, start and personal orders",mapped,,R12sFlesh:41 R12sFlesh:20 R12sFlesh:80
+dt-raid-r12s,*,flesh.chainLinks,initial,nested,fact,"Bond, distinct chain links, start and personal orders",mapped,Endpoint pairs distinguish links before their count is compared with the player's order.,R12sFleshModel:84 R12sFleshModel:49 R12sFleshModel:31
+dt-raid-r12s,*,flesh.coilStart,initial,nested,fact,"Bond, distinct chain links, start and personal orders",mapped,,R12sFleshModel:71 R12sFlesh:109 R12sFleshModel:47
+dt-raid-r12s,*,flesh.orders,initial,nested,fact,"Bond, distinct chain links, start and personal orders",mapped,,R12sFlesh:59 R12sFleshModel:44 R12sFleshModel:27
+dt-raid-r12s,*,flesh.splits,initial,nested,progress,Split count,mapped,,R12sFlesh:113 R12sFleshModel:48 R12sFlesh:116
+dt-raid-r12s,*,flesh.towers,initial,nested,fact,Tower observations,mapped,,R12sFlesh:28 R12sFleshModel:46 R12sFlesh:15
+dt-raid-r12s,*,hasRot,initial,top,fact,Personal rot,mapped,Distinguish an unknown rot state from a known negative.,R12sEncounter:91 R12sEncounter:87 R12sEncounter:96
+dt-raid-r12s,*,idyllic.actors.ew,initial,nested,fact,Cleave actors and origin,mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllic:300 R12sIdyllic:258 R12sIdyllic:305
+dt-raid-r12s,*,idyllic.actors.ns,initial,nested,fact,Cleave actors and origin,mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllic:301 R12sIdyllic:259 R12sIdyllic:319
+dt-raid-r12s,*,idyllic.actors.snaking,initial,nested,fact,Cleave actors and origin,mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllic:326 R12sIdyllic:260 R12sIdyllicModel:35
+dt-raid-r12s,*,idyllic.cleaveOrigin,initial,nested,fact,Cleave actors and origin,mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllic:239 R12sIdyllic:267 R12sIdyllic:270
+dt-raid-r12s,*,idyllic.collection.abilities,initial,nested,fact,"Clone ownership, ability and lock evidence",mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllicModel:42 R12sIdyllicModel:68
+dt-raid-r12s,*,idyllic.collection.clones,initial,nested,fact,"Clone ownership, ability and lock evidence",mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllicModel:51 R12sIdyllicModel:66
+dt-raid-r12s,*,idyllic.collection.conflicting,initial,nested,evidence,Conflicting clone assignment evidence,support,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllic:71 R12sIdyllicModel:65
+dt-raid-r12s,*,idyllic.collection.locks,initial,nested,fact,"Clone ownership, ability and lock evidence",mapped,Clone actors and ownership evidence must remain distinct from the solved assignment.,R12sIdyllicModel:53 R12sIdyllicModel:67
+dt-raid-r12s,*,idyllic.pair,initial,nested,progress,Pair and vision progress,mapped,,R12sIdyllic:287 R12sIdyllicModel:33 R12sIdyllic:15
+dt-raid-r12s,*,idyllic.plan,initial,nested,solution,Eight resolved clone assignments,mapped,"Preserve all eight owners, directions and abilities as a single resolved assignment.",R12sIdyllic:57 R12sIdyllicModel:34 R12sIdyllicModel:80
+dt-raid-r12s,*,idyllic.spawned,initial,nested,fact,Positioned clones in arrival order,mapped,The first positioned clone determines opening order. This arrival list is separate from the eight assignments.,R12sIdyllic:22 R12sIdyllicModel:31 R12sIdyllic:163
+dt-raid-r12s,*,idyllic.vision,initial,nested,progress,Pair and vision progress,mapped,,R12sIdyllic:52 R12sIdyllic:105 R12sIdyllic:121
+dt-raid-r12s,*,idyllic.visionEight,initial,nested,fact,Later vision dodge and platform,mapped,,R12sIdyllic:311 R12sIdyllic:308 R12sIdyllic:348
+dt-raid-r12s,*,idyllic.visionSeven.announced,initial,nested,delivery,Temporal Curtain answer already announced,trace,Check the first transition to both answers being present. Seeing a platform alone is insufficient.,R12sIdyllic:335 R12sIdyllic:336
+dt-raid-r12s,*,idyllic.visionSeven.platform,initial,nested,fact,Later vision dodge and platform,trace,Check the first transition to both answers being present. Seeing a platform alone is insufficient.,R12sIdyllic:141 R12sIdyllicModel:37 R12sIdyllic:328
+dt-raid-r12s,*,idyllic.visionSeven.sides,initial,nested,fact,Later vision dodge and platform,trace,Check the first transition to both answers being present. Seeing a platform alone is insufficient.,R12sIdyllic:141 R12sIdyllic:305 R12sIdyllic:324
+dt-raid-r12s,*,mana.plan,initial,nested,solution,First complete sphere solution,mapped,Preserve the solved side after sphere removal.,R12sMana:72 R12sIdyllicModel:34 R12sMana:88
+dt-raid-r12s,*,mana.spheres,initial,nested,fact,Live spheres with elements and positions,mapped,Live spheres can disappear before the answer is used.,R12sMana:20 R12sManaModel:32 R12sMana:45
+dt-raid-r12s,*,meteor.dooms,initial,nested,fact,Meteor effects and player assignments,mapped,,R12sMeteor:81 R12sMeteor:20 R12sMeteor:116
+dt-raid-r12s,*,meteor.lightPlayers,initial,nested,fact,Meteor effects and player assignments,trace,The personal effect can be recorded at receipt. A later lookup requires a player ID at the intended time.,R12sMeteor:72 R12sMeteor:19 R12sMeteor:73
+dt-raid-r12s,*,meteor.lightResistanceDown,initial,nested,fact,Meteor effects and player assignments,trace,The personal effect can be recorded at receipt. A later lookup requires a player ID at the intended time.,R12sMeteorRules:54 R12sMeteor:75 R12sMeteorRules:151
+dt-raid-r12s,*,meteor.pattern,initial,nested,fact,Meteor effects and player assignments,mapped,,R12sMeteorRules:67 R12sEncounter:69 R12sIdyllic:336
+dt-raid-r12s,*,meteor.pyretic,initial,nested,fact,Meteor effects and player assignments,mapped,,R12sMeteorRules:108 R12sMeteor:85 R12sMeteorRules:122
+dt-raid-r12s,*,mutation,initial,top,fact,Player mutation,mapped,,R12sMana:71 R12sEncounter:108 R12sMana:99
+dt-raid-r12s,*,phase,initial,top,progress,Fight phase,mapped,,R12sDoorboss:44 R12sReplication:87 R12sDoorboss:196
+dt-raid-r12s,*,replication2.assignmentAnnounced,initial,nested,delivery,Replication advice already issued,support,Assignment and opening advice have separate delivery records.,R12sReplication:58 R12sReplication:74
+dt-raid-r12s,*,replication2.bossId,initial,nested,fact,Boss identity,mapped,,R12sReplication:169 R12sReplication:104 R12sReplication:102
+dt-raid-r12s,*,replication2.collection.abilities,initial,nested,fact,"Second replication abilities, clones and locks",mapped,,R12sReplicationModel:101 R12sReplicationModel:74 R12sReplicationModel:55
+dt-raid-r12s,*,replication2.collection.clones,initial,nested,fact,"Second replication abilities, clones and locks",mapped,,R12sReplicationModel:88 R12sReplicationModel:74 R12sReplicationModel:52
+dt-raid-r12s,*,replication2.collection.conflicting,initial,nested,evidence,Inconsistent replication evidence,support,,R12sReplication:60 R12sReplicationModel:87 R12sReplicationModel:100
+dt-raid-r12s,*,replication2.collection.locks,initial,nested,fact,"Second replication abilities, clones and locks",mapped,,R12sReplicationModel:115 R12sReplicationModel:74 R12sReplicationModel:64
+dt-raid-r12s,*,replication2.followupStarted,initial,nested,progress,Second replication follow-up,mapped,,R12sReplication:319 R12sReplication:322
+dt-raid-r12s,*,replication2.initialAnnounced,initial,nested,delivery,Replication advice already issued,support,Assignment and opening advice have separate delivery records.,R12sReplication:217 R12sReplication:220
+dt-raid-r12s,*,replication2.plan,initial,nested,solution,Resolved strategy and clone assignments,mapped,,R12sReplication:159 R12sReplicationModel:68 R12sReplication:256
+dt-raid-r12s,*,replicationCounter,initial,top,progress,Replication occurrence,mapped,,R12sReplication:164 R12sReplication:94 R12sReplication:208
+dt-raid-r12s,*,slaughterDodge,initial,top,solution,Slaughtershed dodge and tower assignment,mapped,,R12sState:74 R12sSlaughtershed:55 R12sSlaughtershed:41
+dt-raid-r12s,*,towerAssignment,initial,top,solution,Slaughtershed dodge and tower assignment,mapped,,R12sEncounter:56 R12sEncounter:57 R12sEncounter:76
+dt-raid-r12s,idyllic-spawn-order,announced,initial,local,delivery,Personal call delivery or suppression,decode,A numeric 0 or 1 records whether the first positioned clone produced a call. Test the first insertion instead.,R12sIdyllic:171 R12sIdyllic:157 R12sIdyllic:176
+dt-raid-r12s,light-tower-guidance,announced,initial,local,delivery,Personal call delivery or suppression,decode,A numeric 0 or 1 records successful guidance. A missing assignment can retry. Keep that delivery decision.,R12sMeteorRules:54 R12sMeteorRules:50 R12sMeteorRules:61
+dt-raid-r12s,mortal-slayer,notifiedAtMs,initial,local,delivery,Personal call delivery or suppression,support,,R12sDoorboss:105 R12sDoorboss:100 R12sDoorboss:109
+dt-raid-r12s,replication-one,announced,initial,local,delivery,Personal call delivery or suppression,trace,"Mark collection, follow-up eligibility and successful layout resolution span several transitions. A failed layout can retry.",R12sFirstReplication:81 R12sFirstReplication:82 R12sReplicationOneModel:22
+dt-raid-r12s,replication-one,conflicting,initial,local,evidence,Inconsistent first replication observations,trace,"Mark collection, follow-up eligibility and successful layout resolution span several transitions. A failed layout can retry.",R12sReplicationOneModel:34 R12sReplicationOneModel:20 R12sReplicationOneModel:42
+dt-raid-r12s,replication-one,debuffs,initial,local,fact,First replication debuffs,trace,"Mark collection, follow-up eligibility and successful layout resolution span several transitions. A failed layout can retry.",R12sReplicationOneModel:28 R12sReplicationOneModel:19 R12sReplicationOneModel:32
+dt-raid-r12s,replication-one,finished,initial,local,progress,First replication completed,trace,"Mark collection, follow-up eligibility and successful layout resolution span several transitions. A failed layout can retry.",R12sFirstReplication:149 R12sFirstReplication:64 R12sReplicationOneModel:23
+dt-raid-r12s,replication-one,fireActor,initial,local,fact,Fire actor,trace,"Mark collection, follow-up eligibility and successful layout resolution span several transitions. A failed layout can retry.",R12sFirstReplication:36 R12sReplicationOneModel:24 R12sFirstReplication:108
+dt-raid-r12s,replication-one,followup,initial,local,progress,First replication follow-up stage,trace,"Mark collection, follow-up eligibility and successful layout resolution span several transitions. A failed layout can retry.",R12sFirstReplication:95 R12sFirstReplication:93 R12sFirstReplication:130
+dt-raid-r1n,mouser,tile,conditional,local,fact,Mouser tile,mapped,,R1nMouser:9
+dt-raid-r1s,*,crossing,initial,top,fact,"Crossing, paw and placement observations",mapped,,R1sLeaps:69 R1sLeaps:80 R1sLeaps:44
+dt-raid-r1s,*,paw,initial,top,fact,"Crossing, paw and placement observations",mapped,,R1sLeaps:27 R1sLeaps:66 R1sLeaps:75
+dt-raid-r1s,*,pawprint,initial,top,fact,"Crossing, paw and placement observations",mapped,,R1sEncounter:55 R1sEncounter:51 R1sState:15
+dt-raid-r1s,*,placements,initial,top,fact,"Crossing, paw and placement observations",mapped,,R1sPlacements:10 R1sPlacements:15 R1sEncounter:35
+dt-raid-r2s,*,beat,initial,top,progress,Beat number,mapped,,R2sHearts:7 R2sHearts:13 R2sState:18
+dt-raid-r2s,*,oneHeartStart,initial,top,fact,One-heart opening,mapped,,R2sHearts:43 R2sHearts:26 R2sHearts:14
+dt-raid-r2s,*,venom,initial,top,fact,Venom recipients,mapped,,R2sVenom:56 R2sState:20 R2sVenom:68
+dt-raid-r2s,poison,group,initial,local,fact,Poison group,mapped,,R2sVenom:18 R2sVenom:30 R2sVenom:26
+dt-raid-r3s,*,clones,initial,top,fact,Tag Team clones,mapped,,R3sTagTeam:81 R3sTagTeam:27 R3sTagTeam:82
+dt-raid-r3s,*,resolved,initial,top,progress,Tag Team resolution,mapped,,R3sTagTeam:78 R3sTagTeam:109 R3sTagTeam:27
+dt-raid-r3s,*,tetherId,initial,top,fact,Player's tethered clone,mapped,,R3sTagTeam:81 R3sTagTeam:27 R3sTagTeam:82
+dt-raid-r4n,*,cleaves,initial,top,fact,Cleaves and Spark,mapped,,R4nCleaves:91 R4nCleaves:199 R4nCleaves:218
+dt-raid-r4n,*,spark,initial,top,fact,Cleaves and Spark,mapped,,R4nCleaves:36 R4nCleaves:149 R4nCleaves:147
+dt-raid-r4n,*,witch,initial,top,progress,Witch sequence,mapped,"Idle, Waiting and CalledUntil distinguish a pending observation from an issued call.",R4nEncounter:14 R4nEncounter:22 R4nEncounter:28
+dt-raid-r4n,blast-sequence,blasts,initial,local,fact,Remaining blasts,mapped,,R4nBlasts:57 R4nBlasts:7 R4nBlasts:33
+dt-raid-r4n,blast-sequence,collecting,initial,local,progress,Blast collection open,mapped,,R4nBlasts:30 R4nBlasts:7 R4nBlasts:24
+dt-raid-r4s,*,aetherial,initial,top,fact,Aetherial and bait observations,mapped,,R4sWallBoss:143 R4sState:84 R4sWallBoss:155
+dt-raid-r4s,*,bait,initial,top,fact,Aetherial and bait observations,trace,Basic bait collection switches at the delayed decision. The alternating sequence snapshots its starting bait.,R4sWitchHunt:48 R4sState:101 R4sWitchHunt:81
+dt-raid-r4s,*,burstSafe,initial,top,solution,Burst safe position,mapped,,R4sWitchHunt:65 R4sState:98 R4sWitchHunt:81
+dt-raid-r4s,*,condenserPlayers,initial,top,fact,Condenser roster with durations,mapped,Spark and the reminder use one roster. Only the reminder requires an active effect.,R4sElectrope:89 R4sState:96 R4sElectrope:126
+dt-raid-r4s,*,conduction,initial,top,fact,Conduction targets,mapped,,R4sFulminousField:20 R4sFulminousField:26 R4sFulminousField:31
+dt-raid-r4s,*,electropeUses,initial,top,progress,Attack and hit counts,mapped,,R4sElectrope:40 R4sElectrope:107 R4sElectrope:39
+dt-raid-r4s,*,fieldHits,initial,top,progress,Attack and hit counts,mapped,,R4sFulminousField:11 R4sState:91 R4sFulminousField:8
+dt-raid-r4s,*,forkedLightning,initial,top,fact,Forked Lightning,mapped,,R4sWitchHunt:83 R4sWitchHunt:77 R4sState:99
+dt-raid-r4s,*,kindlingHits,initial,top,progress,Attack and hit counts,mapped,,R4sWallBoss:57 R4sWallBoss:66 R4sWallBoss:90
+dt-raid-r4s,*,midnightFirst,initial,top,fact,Midnight sequence and mines,mapped,,R4sSabbaths:170 R4sSabbaths:153 R4sSabbaths:174
+dt-raid-r4s,*,midnightSecond,initial,top,fact,Midnight sequence and mines,mapped,,R4sSabbaths:174 R4sSabbaths:165 R4sState:87
+dt-raid-r4s,*,mines,initial,top,fact,Midnight sequence and mines,mapped,,R4sElectrope:39 R4sElectrope:21 R4sElectrope:54
+dt-raid-r4s,*,mustardHits,initial,top,progress,Attack and hit counts,mapped,,R4sWallBoss:55 R4sWallBoss:64 R4sWallBoss:89
+dt-raid-r4s,*,phase,initial,top,progress,Fight phase,mapped,,R4sWallBoss:31 R4sState:80 R4sElectronStream:9
+dt-raid-r4s,*,sabbathSequence,initial,top,evidence,Phase generation for delayed checks,support,Versions invalidate earlier delayed work. They do not number attacks for the player.,R4sWallBoss:33 R4sState:81 R4sSabbaths:56
+dt-raid-r4s,*,seenBasicWitchHunt,initial,top,progress,Opening Witch Hunt and Conductor milestones,trace,Basic bait collection switches at the delayed decision. The alternating sequence snapshots its starting bait.,R4sWitchHunt:71 R4sWitchHunt:80 R4sWitchHunt:72
+dt-raid-r4s,*,seenConductor,initial,top,progress,Opening Witch Hunt and Conductor milestones,mapped,,R4sElectronStream:26 R4sElectronStream:43 R4sState:90
+dt-raid-r4s,*,sequenceBait,initial,top,fact,"Bait, star and stream pattern",trace,Basic bait collection switches at the delayed decision. The alternating sequence snapshots its starting bait.,R4sWitchHunt:38 R4sState:102 R4sWitchHunt:103
+dt-raid-r4s,*,star,initial,top,fact,"Bait, star and stream pattern",mapped,,R4sElectrope:93 R4sElectrope:40 R4sElectrope:84
+dt-raid-r4s,*,streamColor,initial,top,fact,"Bait, star and stream pattern",mapped,,R4sElectronStream:16 R4sElectronStream:12 R4sState:88
+dt-raid-r4s,*,streamSide,initial,top,fact,"Bait, star and stream pattern",mapped,,R4sElectronStream:25 R4sElectronStream:20 R4sState:89
+dt-raid-r4s,*,sunrise.cannons,initial,nested,fact,"Sunrise cannons, clone, effect and tower axis",mapped,,R4sSunrise:187 R4sState:22 R4sSunrise:181
+dt-raid-r4s,*,sunrise.clone,initial,nested,fact,"Sunrise cannons, clone, effect and tower axis",mapped,,R4sSunrise:141 R4sState:20 R4sSunrise:154
+dt-raid-r4s,*,sunrise.debuff,initial,nested,fact,"Sunrise cannons, clone, effect and tower axis",mapped,,R4sSunrise:126 R4sState:18 R4sSunrise:89
+dt-raid-r4s,*,sunrise.resolvedAtMs,initial,nested,time,Last Sunrise resolution,support,,R4sSunrise:174 R4sState:23 R4sSunrise:237
+dt-raid-r4s,*,sunrise.round,initial,nested,progress,Sunrise round,mapped,,R4sSunrise:234 R4sSunrise:194 R4sSunrise:141
+dt-raid-r4s,*,sunrise.towerAxis,initial,nested,fact,"Sunrise cannons, clone, effect and tower axis",mapped,,R4sSunrise:245 R4sState:21 R4sSunrise:168
+dt-raid-r4s,*,swords.active,initial,nested,progress,Sword round open,mapped,,R4sRainingSwords:136 R4sRainingSwords:189 R4sRainingSwords:152
+dt-raid-r4s,*,swords.bossId,initial,nested,fact,Boss and first sword identities,mapped,,R4sRainingSwords:64 R4sRainingSwords:9
+dt-raid-r4s,*,swords.firstId,initial,nested,fact,Boss and first sword identities,mapped,,R4sRainingSwords:61 R4sRainingSwords:147 R4sRainingSwords:78
+dt-raid-r4s,*,swords.pendingAtMs,initial,nested,time,Sword discovery window,support,,R4sRainingSwords:92 R4sRainingSwords:110 R4sRainingSwords:182
+dt-raid-r4s,*,swords.sequence,initial,nested,evidence,Sword round generation,support,Versions invalidate earlier delayed work. They do not number attacks for the player.,R4sRainingSwords:124 R4sRainingSwords:130 R4sRainingSwords:136
+dt-raid-r4s,*,swords.side,initial,nested,fact,Sword side and tether graph,mapped,,R4sRainingSwords:61 R4sSabbaths:88 R4sRainingSwords:96
+dt-raid-r4s,*,swords.tethers,initial,nested,fact,Sword side and tether graph,mapped,,R4sRainingSwords:161 R4sRainingSwords:9 R4sRainingSwords:62
+dt-raid-r4s,*,twilight,initial,top,progress,Twilight sequence,mapped,The Twilight alternatives distinguish collection from waiting for the special attack.,R4sSabbaths:32 R4sSabbaths:51 R4sSabbaths:37
+dt-raid-r4s,*,witchgleamHits,initial,top,progress,Attack and hit counts,mapped,,R4sElectrope:159 R4sState:97 R4sElectrope:95
+dt-raid-r5n,deep-cut,firstTarget,initial,local,fact,First cleave target,mapped,,PairedTargetCleave:10 PairedTargetCleave:4 PairedTargetCleave:11
+dt-raid-r5s,deep-cut,firstTarget,initial,local,fact,First cleave target,mapped,,PairedTargetCleave:10 PairedTargetCleave:4 PairedTargetCleave:11
+dt-raid-r5s,hustle,cleaves,initial,local,fact,Cleaves and ordered dance directions,mapped,,R5sDances:112 R5sDances:116 R5sDances:7
+dt-raid-r5s,hustle,wave,initial,local,progress,Hustle wave,mapped,,R5sDances:19 R5sDances:116 R5sDances:94
+dt-raid-r5s,lets-dance,directions,initial,local,fact,Cleaves and ordered dance directions,mapped,,R5sDances:70 R5sDances:67 R5sDances:75
+dt-raid-r5s,wavelength-alpha-order,next,initial,local,progress,Next Wavelength assignment,mapped,The local owner gives next its Wavelength meaning.,R5sDebuffs:86 R5sDances:116 R5sDebuffs:82
+dt-raid-r6n,color-riot,firstTarget,initial,local,fact,First cleave target,mapped,,PairedTargetCleave:10 PairedTargetCleave:4 PairedTargetCleave:11
+dt-raid-r6s,*,cloud,initial,top,fact,"Cloud, paint and tower evidence",mapped,,R6sRiver:37 R6sRiver:70 R6sRiver:82
+dt-raid-r6s,*,drawingPlacements,initial,top,fact,"Cloud, paint and tower evidence",mapped,,R6sCanvas:70 R6sCanvas:85 R6sCanvas:65
+dt-raid-r6s,*,painting,initial,top,fact,"Cloud, paint and tower evidence",mapped,,R6sCanvas:71 R6sCanvas:91 R6sCanvas:63
+dt-raid-r6s,*,tint,initial,top,fact,"Cloud, paint and tower evidence",mapped,,R6sEncounter:14 R6sEncounter:10 R6sState:33
+dt-raid-r6s,*,towers,initial,top,fact,"Cloud, paint and tower evidence",mapped,,R6sRiver:90 R6sRiver:91 R6sRiver:93
+dt-raid-r7s,*,hits,initial,top,progress,Expected Brutal hit count,mapped,,R7sEncounter:64 R7sEncounter:79 R7sEncounter:69
+dt-raid-r7s,*,pairedPhase,initial,top,progress,Paired weapon phase,mapped,,R7sEncounter:65 R7sEncounter:187 R7sEncounter:164
+dt-raid-r7s,*,pairedWeapons,initial,top,fact,"Weapons, seeds and stone",mapped,,R7sEncounter:161 R7sEncounter:35 R7sEncounter:181
+dt-raid-r7s,*,seeds,initial,top,fact,"Weapons, seeds and stone",mapped,,R7sEncounter:127 R7sEncounter:32 R7sEncounter:143
+dt-raid-r7s,*,stone,initial,top,fact,"Weapons, seeds and stone",mapped,,R7sEncounter:100 R7sEncounter:33 R7sEncounter:92
+dt-raid-r8n,*,cleaves,initial,top,fact,Moonlight cleaves by receipt slot,order,Moonlight capture reads the newly advanced slot. Move checks the newly advanced dash. Preserve the unknown opening and cancellation on reset.,R8nEncounter:84 MoonlightWolves:43 R8nEncounter:171
+dt-raid-r8n,*,dash,initial,top,progress,Moonlight dash number,order,Moonlight capture reads the newly advanced slot. Move checks the newly advanced dash. Preserve the unknown opening and cancellation on reset.,R8nEncounter:161 R8nEncounter:32 R8nEncounter:167
+dt-raid-r8n,*,moonlightOrderKnown,initial,top,evidence,Is the opening order known,trace,A known opening determines whether receipt order has meaning.,R8nEncounter:134 R8nEncounter:135 R8nEncounter:123
+dt-raid-r8n,*,received,initial,top,progress,Moonlit Shadow execution count,order,Moonlight capture reads the newly advanced slot. Move checks the newly advanced dash. Preserve the unknown opening and cancellation on reset.,R8nEncounter:135 R8nEncounter:32 R8nEncounter:143
+dt-raid-r8s,*,assignment,initial,top,fact,"Wolf assignment, platform attacks and opening layout",mapped,,R8sWolves:81 R8sWolves:94 R8sWolves:95
+dt-raid-r8s,*,barrage,initial,top,fact,"Wolf assignment, platform attacks and opening layout",mapped,,R8sPlatforms:308 R8sPhases:38 R8sPlatforms:304
+dt-raid-r8s,*,beams,initial,top,fact,"Wolf assignment, platform attacks and opening layout",mapped,,R8sPlatforms:130 R8sPhases:51 R8sPlatforms:127
+dt-raid-r8s,*,circuit,initial,top,fact,"Wolf assignment, platform attacks and opening layout",mapped,,R8sPlatforms:325 R8sPhases:20 R8sPlatforms:332
+dt-raid-r8s,*,circuitClock,initial,top,fact,Circuit rotation direction,mapped,,R8sPlatforms:282 R8sPlatforms:274 R8sPlatforms:337
+dt-raid-r8s,*,cleaves,initial,top,fact,Moonlight cleaves by receipt slot,order,Capture needs the slot just advanced by the same execution. The reply can arrive later.,R8sWolves:141 MoonlightWolves:43 R8sWolves:177
+dt-raid-r8s,*,crossing,initial,top,fact,"Wolf assignment, platform attacks and opening layout",mapped,,R8sOpening:188 R8sState:83 R8sOpening:184
+dt-raid-r8s,*,dash,initial,top,progress,Moonlight dash number,trace,The second and fourth dash checks read this count. Moving the second check earlier survived the focused suite.,R8sWolves:171 R8sPhases:37 R8sWolves:173
+dt-raid-r8s,*,decayCount,initial,top,progress,Decay count,mapped,,R8sOpening:96 R8sState:80 R8sOpening:98
+dt-raid-r8s,*,diagonal,initial,top,fact,"Diagonal, element and first target",mapped,,R8sOpening:30 R8sOpening:165 R8sState:82
+dt-raid-r8s,*,element,initial,top,fact,"Diagonal, element and first target",mapped,The same gain supplies element by effect and group by duration.,R8sWolves:72 R8sPhases:29 R8sState:69
+dt-raid-r8s,*,firstTarget,initial,top,fact,"Diagonal, element and first target",mapped,,R8sWolves:54 R8sWolves:57 R8sPhases:32
+dt-raid-r8s,*,galeCount,initial,top,progress,Gale count,mapped,,R8sOpening:113 R8sState:78 R8sOpening:152
+dt-raid-r8s,*,galePersonal,initial,top,fact,"Gale target, group and hero movement",mapped,,R8sOpening:114 R8sState:79 R8sOpening:152
+dt-raid-r8s,*,group,initial,top,fact,"Gale target, group and hero movement",mapped,The same gain supplies element by effect and group by duration.,R8sWolves:73 R8sPhases:28 R8sWolves:74
+dt-raid-r8s,*,hero,initial,top,fact,"Gale target, group and hero movement",mapped,,R8sPlatforms:215 R8sPlatforms:152 R8sState:86
+dt-raid-r8s,*,markerWave,initial,top,progress,Marker wave and phase,mapped,,R8sWolves:94 R8sPhases:33 R8sWolves:92
+dt-raid-r8s,*,phase,initial,top,progress,Marker wave and phase,mapped,,R8sEncounter:45 R8sState:66 R8sOpening:183
+dt-raid-r8s,*,platforms,initial,top,fact,Platforms,mapped,,R8sEncounter:71 R8sPhases:45 R8sEncounter:67
+dt-raid-r8s,*,predation,initial,top,progress,Predation and shadow occurrences,mapped,,R8sWolves:57 R8sPhases:30 R8sWolves:73
+dt-raid-r8s,*,purgeTarget,initial,top,fact,Purge target,mapped,,R8sEncounter:48 R8sEncounter:49 R8sEncounter:51
+dt-raid-r8s,*,shadowCount,initial,top,progress,Moonlit Shadow execution count,order,Capture needs the slot just advanced by the same execution. The reply can arrive later.,R8sWolves:118 R8sPhases:35 R8sWolves:121
+dt-raid-r8s,*,surges,initial,top,progress,Surge count,mapped,,R8sWolves:69 R8sPhases:31 R8sWolves:241
+dt-raid-r8s,*,towerAxis,initial,top,fact,"Surge, tower, Twofold and UV observations",mapped,,R8sOpening:33 R8sState:81 R8sOpening:163
+dt-raid-r8s,*,twofold.side,initial,nested,fact,"Surge, tower, Twofold and UV observations",mapped,,R8sPlatforms:258 R8sPlatforms:249 R8sState:6
+dt-raid-r8s,*,twofold.wave,initial,nested,progress,Twofold wave,mapped,,R8sPlatforms:256 R8sPlatforms:328 R8sPlatforms:235
+dt-raid-r8s,*,twofold.you,initial,nested,fact,"Surge, tower, Twofold and UV observations",mapped,,R8sPlatforms:230 R8sPlatforms:224 R8sPlatforms:234
+dt-raid-r8s,*,uv,initial,top,fact,"Surge, tower, Twofold and UV observations",decode,UV selects a beam delay. Read the target rule and reset to tell which interval it covers.,R8sPlatforms:135 R8sPlatforms:122 R8sPhases:53
+dt-raid-r9n,*,bats.inner,initial,nested,fact,Bats tracked by ring,mapped,,BlastBeat:33 BlastBeat:5 BlastBeat:53
+dt-raid-r9n,*,bats.middle,initial,nested,fact,Bats tracked by ring,mapped,,BlastBeat:33 BlastBeat:5 BlastBeat:37
+dt-raid-r9n,plummet,first,initial,local,fact,First Plummet,mapped,,R9Plummet:11 R9Plummet:6 R9Plummet:12
+dt-raid-r9s,*,bats.inner,initial,nested,fact,Bats tracked by ring,mapped,,BlastBeat:33 BlastBeat:5 BlastBeat:53
+dt-raid-r9s,*,bats.middle,initial,nested,fact,Bats tracked by ring,mapped,,BlastBeat:33 BlastBeat:5 BlastBeat:37
+dt-raid-r9s,*,coffins,initial,top,fact,Coffin observations,mapped,,R9sCoffins:63 R9sCoffins:33 R9sCoffins:51
+dt-raid-r9s,*,hellAwaitsAvoidUntilMs,initial,top,time,Hell Awaits avoidance window,support,,R9sEncounter:48 R9sEncounter:44 R9sState:17
+dt-raid-r9s,*,satisfiedCount,initial,top,fact,Satisfied effect count,mapped,,R9sEncounter:17 R9sEncounter:14 R9sState:16
+dt-raid-r9s,plummet,first,initial,local,fact,First Plummet,mapped,,R9Plummet:11 R9Plummet:6 R9Plummet:12
+dt-trial-byakko-un,*,personalFlare,initial,top,fact,Personal flare,mapped,,ByakkoUnrealEncounter:46 ByakkoUnrealEncounter:87 ByakkoUnrealEncounter:29
+dt-trial-byakko-un,*,roarCount,initial,top,progress,Roar and stake ordinals,mapped,,ByakkoUnrealEncounter:63 ByakkoUnrealEncounter:29 ByakkoUnrealEncounter:66
+dt-trial-byakko-un,*,stakeCount,initial,top,progress,Roar and stake ordinals,mapped,,ByakkoUnrealEncounter:107 ByakkoUnrealEncounter:29 ByakkoUnrealEncounter:108
+dt-trial-doomtrain,*,addTrainId,initial,top,fact,Train and hail actor identities,mapped,,DoomtrainEncounter:19 DoomtrainEncounter:69 DoomtrainState:12
+dt-trial-doomtrain,*,findingHailActor,initial,top,evidence,Hail actor search,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainHail:89 DoomtrainHail:64 DoomtrainHail:95
+dt-trial-doomtrain,*,hailActorId,initial,top,fact,Train and hail actor identities,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainHail:110 DoomtrainHail:63 DoomtrainHail:94
+dt-trial-doomtrain,*,hailArmed,initial,top,progress,Hail tracking armed,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainHail:109 DoomtrainHail:103 DoomtrainState:18
+dt-trial-doomtrain,*,hailCar,initial,top,fact,Hail car and landing,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainHail:26 DoomtrainHail:50 DoomtrainState:13
+dt-trial-doomtrain,*,hailLandingSide,initial,top,fact,Hail car and landing,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainHail:28 DoomtrainHail:34 DoomtrainHail:65
+dt-trial-doomtrain,*,hailMoveCount,initial,top,fact,Hail moves decoded from the attack,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainHail:27 DoomtrainHail:66 DoomtrainHail:111
+dt-trial-doomtrain-ex,*,assignment.cleaveOnMe,initial,nested,fact,Personal cleave and direction,mapped,,DoomtrainExtremeAdds:82 DoomtrainExtremeState:16
+dt-trial-doomtrain-ex,*,assignment.direction,initial,nested,fact,Personal cleave and direction,mapped,,DoomtrainExtremeAdds:61 DoomtrainExtremeAdds:32 DoomtrainExtremeState:16
+dt-trial-doomtrain-ex,*,car2Count,initial,top,progress,Car attacks and fight progress,mapped,,DoomtrainExtremeCars:96 DoomtrainExtremeCars:19 DoomtrainExtremeCars:94
+dt-trial-doomtrain-ex,*,car6Count,initial,top,progress,Car attacks and fight progress,mapped,,DoomtrainExtremeCars:47 DoomtrainExtremeCars:20 DoomtrainExtremeCars:11
+dt-trial-doomtrain-ex,*,findingHailActor,initial,top,evidence,Hail actor search,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainExtremeHail:65 DoomtrainExtremeHail:47 DoomtrainExtremeEncounter:88
+dt-trial-doomtrain-ex,*,hailActorId,initial,top,fact,Train and hail actor identities,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainExtremeHail:85 DoomtrainExtremeEncounter:87 DoomtrainExtremeHail:46
+dt-trial-doomtrain-ex,*,hailArmed,initial,top,progress,Hail tracking armed,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainExtremeHail:84 DoomtrainExtremeHail:78 DoomtrainExtremeState:55
+dt-trial-doomtrain-ex,*,hailLanding,initial,top,fact,Hail car and landing,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainExtremeHail:18 DoomtrainExtremeHail:24 DoomtrainExtremeHail:48
+dt-trial-doomtrain-ex,*,hailMoves,initial,top,fact,Hail moves decoded from the attack,trace,Actor acquisition and permission to process a move have different triggers. Preserve both when naming the Hail step.,DoomtrainExtremeHail:18 DoomtrainExtremeHail:57 DoomtrainExtremeHail:21
+dt-trial-doomtrain-ex,*,phase,initial,top,progress,Car attacks and fight progress,mapped,,DoomtrainExtremeCars:19 DoomtrainExtremeEncounter:64 DoomtrainExtremeCars:20
+dt-trial-doomtrain-ex,*,psychokinesisCount,initial,top,progress,Car attacks and fight progress,mapped,,DoomtrainExtremeCars:133 DoomtrainExtremeState:48 DoomtrainExtremeCars:134
+dt-trial-doomtrain-ex,*,stored,initial,top,fact,"Stored attack, train and turret side",mapped,,DoomtrainExtremeCars:30 DoomtrainExtremeCars:69 DoomtrainExtremeCars:73
+dt-trial-doomtrain-ex,*,train,initial,top,fact,"Stored attack, train and turret side",mapped,,DoomtrainExtremeAdds:18 DoomtrainExtremeAdds:65 DoomtrainExtremeAdds:62
+dt-trial-doomtrain-ex,*,turretSide,initial,top,fact,"Stored attack, train and turret side",mapped,,DoomtrainExtremeCars:5 DoomtrainExtremeCars:87 DoomtrainExtremeCars:40
+dt-trial-enuo,*,portals,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoPositions:69 EnuoPositions:14 EnuoPositions:63
+dt-trial-enuo,*,rotation,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoPositions:111 EnuoPositions:14 EnuoPositions:122
+dt-trial-enuo-ex,*,cones,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremeAdds:67 EnuoExtremeAdds:16 EnuoExtremeAdds:17
+dt-trial-enuo-ex,*,darkOrbs,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremeGaze:73 EnuoExtremeGaze:49 EnuoExtremeGaze:83
+dt-trial-enuo-ex,*,gazeCone,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremeGaze:73 EnuoExtremeGaze:48 EnuoExtremeGaze:78
+dt-trial-enuo-ex,*,passages,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremePositions:98 EnuoExtremePositions:108 EnuoExtremePositions:99
+dt-trial-enuo-ex,*,portals,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremePositions:134 EnuoExtremePositions:11 EnuoExtremePositions:12
+dt-trial-enuo-ex,*,rotation,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremeGaze:53 EnuoExtremeGaze:43 EnuoExtremeGaze:64
+dt-trial-enuo-ex,*,stack,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremePositions:22 EnuoExtremePositions:119 EnuoExtremePositions:40
+dt-trial-enuo-ex,*,towers,initial,top,fact,"Portals, rotation and attack layout",mapped,,EnuoExtremeAdds:58 EnuoExtremeAdds:16 EnuoExtremeAdds:22
+dt-trial-necron-ex,*,circleCasts,initial,top,progress,Specter and attack counts,mapped,,NecronExtremeSpecters:103 NecronExtremeSpecters:78 NecronExtremeSpecters:44
+dt-trial-necron-ex,*,cropActors,initial,top,fact,"Crop, Grand Cross and specter observations",mapped,,NecronExtremeReaping:39 NecronExtremeReaping:115 NecronExtremeReaping:40
+dt-trial-necron-ex,*,cropOrder,initial,top,fact,"Crop, Grand Cross and specter observations",mapped,,NecronExtremeReaping:116 NecronExtremeReaping:68 NecronExtremeReaping:115
+dt-trial-necron-ex,*,grandCrossTargets,initial,top,fact,"Crop, Grand Cross and specter observations",mapped,,NecronExtremeEncounter:31 NecronExtremeEncounter:33 NecronExtremeEncounter:35
+dt-trial-necron-ex,*,macabreReminderHits,initial,top,evidence,Distinct Macabre hits,support,,NecronExtremeEncounter:58 NecronExtremeState:27 NecronExtremeEncounter:53
+dt-trial-necron-ex,*,mementoCasts,initial,top,progress,Specter and attack counts,mapped,,NecronExtremeEncounter:20 NecronExtremeEncounter:21 NecronExtremeState:18
+dt-trial-necron-ex,*,reapingCasts,initial,top,progress,Specter and attack counts,mapped,,NecronExtremeReaping:73 NecronExtremeState:19 NecronExtremeReaping:82
+dt-trial-necron-ex,*,reapingDirections,initial,top,fact,"Crop, Grand Cross and specter observations",mapped,,NecronExtremeReaping:52 NecronExtremeReaping:94 NecronExtremeReaping:67
+dt-trial-necron-ex,*,specterCasts,initial,top,progress,Specter and attack counts,mapped,,NecronExtremeSpecters:89 NecronExtremeSpecters:77 NecronExtremeSpecters:90
+dt-trial-necron-ex,*,specterRows,initial,top,fact,"Crop, Grand Cross and specter observations",mapped,,NecronExtremeSpecters:85 NecronExtremeSpecters:62 NecronExtremeSpecters:41
+dt-trial-queen-eternal,*,floating,initial,top,fact,Floating and gaze targets,mapped,,QueenEternalEncounter:126 QueenEternalEncounter:116 QueenEternalEncounter:15
+dt-trial-queen-eternal,*,gazeTargets,initial,top,fact,Floating and gaze targets,mapped,,QueenEternalEncounter:59 QueenEternalEncounter:15 QueenEternalEncounter:54
+dt-trial-queen-eternal,*,seenFirstCastellation,initial,top,progress,Opening Castellation,mapped,,QueenEternalEncounter:47 QueenEternalEncounter:127 QueenEternalEncounter:115
+dt-trial-queen-eternal-ex,*,authoritySpread,initial,top,fact,"Authority, rotation, gravity and knockback",mapped,,QueenEternalExtremeEncounter:100 QueenEternalExtremeEncounter:98 QueenEternalExtremeEncounter:97
+dt-trial-queen-eternal-ex,*,clockwise,initial,top,fact,"Authority, rotation, gravity and knockback",mapped,,QueenEternalExtremeEncounter:111 QueenEternalExtremeEncounter:106 QueenEternalExtremeState:32
+dt-trial-queen-eternal-ex,*,coronation.announced,initial,nested,delivery,Coronation delivery,trace,"Link collection, position sampling, scan completion and an issued Coronation call are distinct.",QueenEternalExtremePositions:64 QueenEternalExtremePositions:80 QueenEternalExtremeState:26
+dt-trial-queen-eternal-ex,*,coronation.links,initial,nested,fact,Coronation links,trace,"Link collection, position sampling, scan completion and an issued Coronation call are distinct.",QueenEternalExtremePositions:133 QueenEternalExtremeState:26 QueenEternalExtremePositions:50
+dt-trial-queen-eternal-ex,*,coronation.samples,initial,nested,evidence,Coronation position scan,trace,"Link collection, position sampling, scan completion and an issued Coronation call are distinct.",QueenEternalExtremePositions:40 QueenEternalExtremeState:26 QueenEternalExtremePositions:107
+dt-trial-queen-eternal-ex,*,coronation.scanning,initial,nested,evidence,Coronation position scan,trace,"Link collection, position sampling, scan completion and an issued Coronation call are distinct.",QueenEternalExtremePositions:77 QueenEternalExtremePositions:116 QueenEternalExtremeState:26
+dt-trial-queen-eternal-ex,*,counterclockwise,initial,top,fact,"Authority, rotation, gravity and knockback",mapped,,QueenEternalExtremeEncounter:111 QueenEternalExtremeEncounter:107 QueenEternalExtremeState:33
+dt-trial-queen-eternal-ex,*,gravity,initial,top,fact,"Authority, rotation, gravity and knockback",mapped,,QueenEternalExtremeEncounter:95 QueenEternalExtremeEncounter:34 QueenEternalExtremeEncounter:91
+dt-trial-queen-eternal-ex,*,phase,initial,top,progress,Fight phase,mapped,,QueenEternalExtremeEncounter:31 QueenEternalExtremeState:28 QueenEternalExtremeEncounter:61
+dt-trial-queen-eternal-ex,*,windKnockback,initial,top,fact,"Authority, rotation, gravity and knockback",mapped,,QueenEternalExtremeEncounter:75 QueenEternalExtremeEncounter:33 QueenEternalExtremeEncounter:70
+dt-trial-seiryu-un,*,blazing,initial,top,fact,"Mark, attack and first shaker observations",mapped,,SeiryuUnrealEncounter:37 SeiryuUnrealEncounter:94 SeiryuUnrealEncounter:99
+dt-trial-seiryu-un,*,marked,initial,top,fact,"Mark, attack and first shaker observations",mapped,,SeiryuUnrealEncounter:37 SeiryuUnrealEncounter:99 SeiryuUnrealEncounter:39
+dt-trial-seiryu-un,*,withForce,initial,top,fact,"Mark, attack and first shaker observations",mapped,,SeiryuUnrealEncounter:73 SeiryuUnrealEncounter:79 SeiryuUnrealEncounter:76
+dt-trial-shinryu-un,*,firstShaker,initial,top,fact,"Mark, attack and first shaker observations",mapped,,ShinryuUnrealEncounter:59 ShinryuUnrealEncounter:28 ShinryuUnrealEncounter:60
+dt-trial-shinryu-un,*,phase,initial,top,progress,Shinryu attack phase,decode,Phase zero has a fallback. Later numeric phases gate different calls. Preserve unknown progress.,ShinryuUnrealEncounter:28 ShinryuUnrealEncounter:86 ShinryuUnrealEncounter:71
+dt-trial-shinryu-un,*,wingCalled,initial,top,delivery,Wing call issued,support,,ShinryuUnrealEncounter:78 ShinryuUnrealEncounter:79 ShinryuUnrealEncounter:86
+dt-trial-tsukuyomi-un,*,moon,initial,top,fact,"Moonlight, talon and occupied positions",mapped,,TsukuyomiUnrealEncounter:36 TsukuyomiUnrealEncounter:67 TsukuyomiUnrealEncounter:84
+dt-trial-tsukuyomi-un,*,moonlight.lit,initial,nested,fact,"Moonlight, talon and occupied positions",mapped,,TsukuyomiUnrealEncounter:49 TsukuyomiUnrealEncounter:18 TsukuyomiUnrealEncounter:53
+dt-trial-tsukuyomi-un,*,moonlight.shadowed,initial,nested,fact,"Moonlight, talon and occupied positions",mapped,,TsukuyomiUnrealEncounter:49 TsukuyomiUnrealEncounter:18 TsukuyomiUnrealEncounter:54
+dt-trial-valigarmanda,*,iceTalonOnYou,initial,top,fact,"Moonlight, talon and occupied positions",mapped,,ValigarmandaEncounter:74 ValigarmandaEncounter:66 ValigarmandaEncounter:20
+dt-trial-valigarmanda,*,occupiedLanes,initial,top,fact,"Moonlight, talon and occupied positions",mapped,,ValigarmandaEncounter:32 ValigarmandaEncounter:20 ValigarmandaEncounter:114
+dt-trial-valigarmanda,*,phase,initial,top,progress,Fight phase,mapped,,ValigarmandaEncounter:24 ValigarmandaEncounter:20 ValigarmandaEncounter:28
+dt-trial-valigarmanda-ex,*,avalanche,initial,top,fact,"Avalanche, storm and ice placements",mapped,,ValigarmandaExtremeEncounter:87 ValigarmandaExtremeEncounter:56 ValigarmandaExtremeEncounter:96
+dt-trial-valigarmanda-ex,*,firstStormDebuff,initial,top,fact,"Avalanche, storm and ice placements",mapped,,ValigarmandaExtremeEncounter:267 ValigarmandaExtremeEncounter:245 ValigarmandaExtremeEncounter:302
+dt-trial-valigarmanda-ex,*,iceNorthSpheres,initial,top,fact,"Avalanche, storm and ice placements",mapped,,ValigarmandaExtremeEncounter:125 ValigarmandaExtremeEncounter:57 ValigarmandaExtremeEncounter:124
+dt-trial-valigarmanda-ex,*,occupiedLanes,initial,top,fact,"Avalanche, storm and ice placements",mapped,,ValigarmandaExtremeEncounter:115 ValigarmandaExtremeEncounter:55 ValigarmandaExtremeEncounter:282
+dt-trial-valigarmanda-ex,*,phase,initial,top,progress,Fight phase,mapped,,ValigarmandaExtremeEncounter:52 ValigarmandaExtremeEncounter:391 ValigarmandaExtremeEncounter:61
+dt-trial-zelenia-ex,*,bloom4Half,initial,top,fact,Bloom patterns and chakram,mapped,,ZeleniaExtremeBlooms:147 ZeleniaExtremeBlooms:134 ZeleniaExtremeEncounter:36
+dt-trial-zelenia-ex,*,bloom5Directions,initial,top,fact,Bloom patterns and chakram,mapped,,ZeleniaExtremeBlooms:84 ZeleniaExtremeBlooms:87 ZeleniaExtremeBlooms:175
+dt-trial-zelenia-ex,*,bloom6Rose,initial,top,fact,Bloom patterns and chakram,mapped,,ZeleniaExtremeBlooms:195 ZeleniaExtremeBlooms:187 ZeleniaExtremeEncounter:39
+dt-trial-zelenia-ex,*,chakram,initial,top,fact,Bloom patterns and chakram,mapped,,ZeleniaExtremeBlooms:83 ZeleniaExtremeBlooms:170 ZeleniaExtremeBlooms:162
+dt-trial-zelenia-ex,*,escelon,initial,top,progress,Escelon and phase progress,mapped,,ZeleniaExtremeEncounter:62 ZeleniaExtremeEncounter:78 ZeleniaExtremeEncounter:68
+dt-trial-zelenia-ex,*,phase,initial,top,progress,Escelon and phase progress,mapped,,ZeleniaExtremeBlooms:83 ZeleniaExtremeState:35 ZeleniaExtremeBlooms:111
+dt-trial-zelenia-ex,*,tiles,initial,top,fact,Tile layout,mapped,,ZeleniaExtremeBlooms:83 ZeleniaExtremeBlooms:41 ZeleniaExtremeBlooms:100
+dt-trial-zoraal-ja,reaping,targets,initial,local,fact,Reaping targets and Track tiles,mapped,,ZoraalJaEncounter:141 ZoraalJaEncounter:23 ZoraalJaEncounter:29
+dt-trial-zoraal-ja,track,tiles,initial,local,fact,Reaping targets and Track tiles,mapped,,ZoraalJaEncounter:77 ZoraalJaEncounter:24 ZoraalJaEncounter:76
+dt-trial-zoraal-ja,vollok,seenSync,initial,local,progress,Vollok sync seen,mapped,,ZoraalJaEncounter:153 ZoraalJaEncounter:59 ZoraalJaEncounter:148
+dt-trial-zoraal-ja,vollok,unsafe,initial,local,solution,Unsafe positions,mapped,,ZoraalJaEncounter:61 ZoraalJaEncounter:64 ZoraalJaEncounter:60
+dt-trial-zoraal-ja-ex,*,cantTakeTornadoJump,initial,top,fact,"Jump eligibility, drum and knockback pattern",mapped,,ZoraalJaExtremeEncounter:226 ZoraalJaExtremeEncounter:220 ZoraalJaExtremeEncounter:223
+dt-trial-zoraal-ja-ex,*,drumFar,initial,top,fact,"Jump eligibility, drum and knockback pattern",mapped,,ZoraalJaExtremeEncounter:58 ZoraalJaExtremeEncounter:189 ZoraalJaExtremeEncounter:214
+dt-trial-zoraal-ja-ex,*,halfCircuitSide,initial,top,fact,"Jump eligibility, drum and knockback pattern",mapped,,ZoraalJaExtremeEncounter:240 ZoraalJaExtremeEncounter:234 ZoraalJaExtremeEncounter:364
+dt-trial-zoraal-ja-ex,*,knockPlatform,initial,top,fact,"Jump eligibility, drum and knockback pattern",mapped,,ZoraalJaExtremeEncounter:208 ZoraalJaExtremeEncounter:215 ZoraalJaExtremeEncounter:214
+dt-trial-zoraal-ja-ex,*,phase,initial,top,progress,Fight phase and Half Circuit milestone,mapped,,ZoraalJaExtremeEncounter:36 ZoraalJaExtremeEncounter:250 ZoraalJaExtremeEncounter:58
+dt-trial-zoraal-ja-ex,*,seenHalfCircuit,initial,top,progress,Fight phase and Half Circuit milestone,mapped,,ZoraalJaExtremeEncounter:127 ZoraalJaExtremeEncounter:233 ZoraalJaExtremeEncounter:128
+dt-trial-zoraal-ja-ex,*,trackLayout.cross,initial,nested,fact,Track layout and swords,mapped,,ZoraalJaExtremeTrack:119 ZoraalJaExtremeTrack:9 ZoraalJaExtremeTrack:107
+dt-trial-zoraal-ja-ex,*,trackLayout.fireWind,initial,nested,fact,Track layout and swords,mapped,,ZoraalJaExtremeTrack:119 ZoraalJaExtremeTrack:9 ZoraalJaExtremeTrack:105
+dt-trial-zoraal-ja-ex,*,trackSwords,initial,top,fact,Track layout and swords,mapped,,ZoraalJaExtremeEncounter:161 ZoraalJaExtremeEncounter:182 ZoraalJaExtremeEncounter:167
+dt-trial-zoraal-ja-ex,*,unsafeQuadrants,initial,top,solution,Unsafe quadrants and Vollok positions,mapped,,ZoraalJaExtremeEncounter:203 ZoraalJaExtremeEncounter:209 ZoraalJaExtremeEncounter:204
+dt-trial-zoraal-ja-ex,*,vollokUnsafe,initial,top,solution,Unsafe quadrants and Vollok positions,mapped,,ZoraalJaExtremeEncounter:86 ZoraalJaExtremeEncounter:132 ZoraalJaExtremeEncounter:84
+dt-ultimate-dancing-mad,*,accretion.active,initial,nested,progress,Accretion active,mapped,,MadAccretion:118 MadState:165 MadAccretion:106
+dt-ultimate-dancing-mad,*,accretion.lines,initial,nested,fact,Line numbers and observed recipients,mapped,,MadAccretion:98 MadState:165 MadBlackHoleAssignments:107
+dt-ultimate-dancing-mad,*,accretion.observedTargets,initial,nested,fact,Line numbers and observed recipients,mapped,,MadAccretion:107 MadState:165 MadBlackHoleAssignments:109
+dt-ultimate-dancing-mad,*,blackHoles.announced,initial,nested,delivery,Black and white hole warnings,decode,This number identifies the last round announced. It is not a yes/no delivery bit.,MadBlackHoles:124 MadBlackHoles:95 MadBlackHoles:35
+dt-ultimate-dancing-mad,*,blackHoles.kefka,initial,nested,fact,Kefka position and black hole tethers,mapped,,MadBlackHoles:200 MadBlackHoles:102 MadBlackHoles:199
+dt-ultimate-dancing-mad,*,blackHoles.kefkaSide,initial,nested,fact,Kefka position and black hole tethers,mapped,,MadBlackHoleAssignments:127 MadBlackHoleAssignments:8 MadBlackHoles:55
+dt-ultimate-dancing-mad,*,blackHoles.nextRound,initial,nested,progress,Black hole round and opener,mapped,,MadBlackHoles:104 MadPathOfLight:141 MadBlackHoles:117
+dt-ultimate-dancing-mad,*,blackHoles.openingCastSeen,initial,nested,progress,Black hole round and opener,mapped,,MadBlackHoles:115 MadBlackHoles:118 MadBlackHoles:123
+dt-ultimate-dancing-mad,*,blackHoles.positions,initial,nested,fact,Kefka position and black hole tethers,mapped,,MadBlackHoles:23 MadState:177 MadBlackHoles:46
+dt-ultimate-dancing-mad,*,blackHoles.tethers,initial,nested,fact,Kefka position and black hole tethers,mapped,,MadBlackHoles:37 MadState:178 MadBlackHoles:36
+dt-ultimate-dancing-mad,*,blackHoles.whiteHoleAnnounced,initial,nested,delivery,Black and white hole warnings,support,,MadBlackHoles:223 MadBlackHoles:246 MadBlackHoles:217
+dt-ultimate-dancing-mad,*,blaster.first,initial,nested,fact,First Blaster and rotation,mapped,,MadUltimaBlaster:16 MadKefkaWings:56 MadUltimaBlaster:23
+dt-ultimate-dancing-mad,*,blaster.jumpSeen,initial,nested,progress,Jump and shockwave milestones,mapped,,MadUltimaBlaster:8 MadUltimaBlaster:11 MadUltimaBlaster:15
+dt-ultimate-dancing-mad,*,blaster.rotation,initial,nested,fact,First Blaster and rotation,mapped,,MadUltimaBlaster:17 MadState:166 MadUltimaBlaster:57
+dt-ultimate-dancing-mad,*,bowels.afterShockwave,initial,nested,progress,Jump and shockwave milestones,mapped,,MadBowelsOfAgony:92 MadBowelsOfAgony:104 MadBowelsOfAgony:106
+dt-ultimate-dancing-mad,*,bowels.directions,initial,nested,fact,"Crystal directions, players, roles and durations",mapped,,MadBowelsOfAgony:71 MadState:189 MadBowelsOfAgony:111
+dt-ultimate-dancing-mad,*,bowels.durations,initial,nested,fact,"Crystal directions, players, roles and durations",mapped,,MadState:188 MadBowelsOfAgony:28
+dt-ultimate-dancing-mad,*,bowels.hero,initial,nested,fact,"Crystal directions, players, roles and durations",mapped,,MadCrystalPlan:107 MadBowelsOfAgony:18 MadCrystalPlan:120
+dt-ultimate-dancing-mad,*,bowels.players,initial,nested,fact,"Crystal directions, players, roles and durations",mapped,,MadCrystalPlan:18 MadState:187 MadCrystalPlan:20
+dt-ultimate-dancing-mad,*,bowels.wind,initial,nested,fact,"Crystal directions, players, roles and durations",mapped,,MadBowelsOfAgony:119 MadBowelsOfAgony:37 MadBowelsOfAgony:147
+dt-ultimate-dancing-mad,*,grandCross.deathOrField,initial,nested,fact,Grand Cross effects and ordered assignments,trace,Wound and death or field are evidence. The delayed call can be cancelled independently.,MadGrandCross:162 MadGrandCross:254 MadGrandCross:260
+dt-ultimate-dancing-mad,*,grandCross.elements,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadGrandCrossElements:92 MadGrandCrossElements:72 MadGrandCrossElements:59
+dt-ultimate-dancing-mad,*,grandCross.mana.charged,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadGrandCrossElements:110 MadState:163 MadGrandCrossElements:111
+dt-ultimate-dancing-mad,*,grandCross.mana.releasedAfterMs,initial,nested,time,Grand Cross and mana windows,support,,MadGrandCrossElements:128 MadState:163
+dt-ultimate-dancing-mad,*,grandCross.mana.started,initial,nested,progress,Mana sequence started,mapped,,MadGrandCrossElements:99 MadGrandCrossElements:101 MadGrandCrossElements:105
+dt-ultimate-dancing-mad,*,grandCross.openedAtMs,initial,nested,time,Grand Cross and mana windows,support,,MadGrandCross:208 MadGrandCross:210 MadPhase:94
+dt-ultimate-dancing-mad,*,grandCross.personal.first,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadKefkaWings:56 MadGrandCross:73 MadGrandCross:62
+dt-ultimate-dancing-mad,*,grandCross.personal.third,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadGrandCross:62 MadGrandCross:73 MadGrandCross:64
+dt-ultimate-dancing-mad,*,grandCross.recentChaos,initial,nested,evidence,Recent Grand Cross evidence by source,support,,MadGrandCross:229 MadGrandCross:225 MadGrandCrossElements:10
+dt-ultimate-dancing-mad,*,grandCross.recentNeo,initial,nested,evidence,Recent Grand Cross evidence by source,support,,MadGrandCross:51 MadGrandCross:224 MadState:155
+dt-ultimate-dancing-mad,*,grandCross.shrieks.first,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadKefkaWings:56 MadGrandCross:73 MadGrandCross:62
+dt-ultimate-dancing-mad,*,grandCross.shrieks.third,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadGrandCross:62 MadGrandCross:73 MadGrandCross:64
+dt-ultimate-dancing-mad,*,grandCross.truth,initial,nested,fact,Grand Cross effects and ordered assignments,mapped,,MadGrandCross:286 MadState:154 MadGrandCross:54
+dt-ultimate-dancing-mad,*,grandCross.wound,initial,nested,fact,Grand Cross effects and ordered assignments,trace,Wound and death or field are evidence. The delayed call can be cancelled independently.,MadGrandCross:162 MadGrandCross:252 MadGrandCross:260
+dt-ultimate-dancing-mad,*,grandCross.woundAnnounced,initial,nested,delivery,Wound warning,trace,Wound and death or field are evidence. The delayed call can be cancelled independently.,MadGrandCross:261 MadGrandCross:267 MadState:161
+dt-ultimate-dancing-mad,*,image.cannonTargets,initial,nested,fact,Image targets and placements,mapped,,MadGravenImage:122 MadState:150 MadGravenImage:120
+dt-ultimate-dancing-mad,*,image.count,initial,nested,progress,Image ordinal,mapped,,MadGravenImage:93 MadGravenImage:99 MadGravenImage:49
+dt-ultimate-dancing-mad,*,image.placements,initial,nested,fact,Image targets and placements,mapped,,MadGravenImage:30 MadState:150 MadGravenImage:106
+dt-ultimate-dancing-mad,*,image.tether,initial,nested,fact,Image targets and placements,mapped,,MadGravenImage:111 MadGravenImage:63 MadGravenImage:142
+dt-ultimate-dancing-mad,*,knockDown.blizzardStarted,initial,nested,progress,Blizzard and puddle progress,mapped,,MadKnockDown:68 MadKnockDown:64 MadState:171
+dt-ultimate-dancing-mad,*,knockDown.firstPuddleSeen,initial,nested,progress,Blizzard and puddle progress,mapped,,MadKnockDown:45 MadKnockDown:46 MadState:169
+dt-ultimate-dancing-mad,*,knockDown.secondStack,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadKnockDown:24 MadKnockDown:57 MadKnockDown:54
+dt-ultimate-dancing-mad,*,knockDown.target,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadKnockDown:48 MadGrandCrossElements:205 MadKnockDown:61
+dt-ultimate-dancing-mad,*,magic.fireMarker,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadMysteryMagic:40 MadState:97
+dt-ultimate-dancing-mad,*,magic.tells,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadGrandCrossElements:41 MadState:97 MadGrandCrossElements:109
+dt-ultimate-dancing-mad,*,path.firstMarks,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadPathOfLight:148 MadPathOfLight:25 MadForsakenStrategy:14
+dt-ultimate-dancing-mad,*,path.marks,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadPathOfLight:159 MadPathOfLight:153 MadPathOfLight:158
+dt-ultimate-dancing-mad,*,path.nextRound,initial,nested,progress,Next path round and fight phase,mapped,,MadPathOfLight:136 MadPathOfLight:141 MadPathOfLight:140
+dt-ultimate-dancing-mad,*,path.secondMarks,initial,nested,fact,"Stack, marker and tell observations",mapped,,MadPathOfLight:26 MadState:191 MadForsakenStrategy:16
+dt-ultimate-dancing-mad,*,phase,initial,top,progress,Next path round and fight phase,mapped,,MadPhase:82 MadPhase:101 MadBlackHoles:199
+dt-ultimate-dancing-mad,*,portents,initial,top,fact,"Portents, tower actors and gaze",mapped,,MadPortents:56 MadPortents:70 MadPortents:59
+dt-ultimate-dancing-mad,*,towers.actors,initial,nested,fact,"Portents, tower actors and gaze",mapped,,MadTowers:33 MadState:194 MadTowers:31
+dt-ultimate-dancing-mad,*,towers.cannonWarningDone,initial,nested,delivery,Cannon warning,support,,MadTowers:43 MadTowers:46 MadTowers:67
+dt-ultimate-dancing-mad,*,towers.gaze,initial,nested,fact,"Portents, tower actors and gaze",mapped,,MadMysteryMagic:77 MadState:198 MadTowers:87
+dt-ultimate-dancing-mad,*,towers.highestId,initial,nested,evidence,Actor ID used to infer tower order,support,Actor numbering supports inferred order. It is not the player's tower number.,MadState:195 MadTowers:66
+dt-ultimate-dancing-mad,*,towers.pulseAtMs,initial,nested,time,Tower pulse and Trine start,support,,MadState:196 MadTowers:40
+dt-ultimate-dancing-mad,*,traps,initial,top,fact,Traps and Trine bearings,mapped,,MadTraps:59 MadState:200 MadTraps:22
+dt-ultimate-dancing-mad,*,trines.facing,initial,nested,fact,Traps and Trine bearings,mapped,,MadKefkaWings:73 MadState:192 MadCrystalPlan:143
+dt-ultimate-dancing-mad,*,trines.first,initial,nested,fact,Traps and Trine bearings,mapped,,MadKefkaWings:56 MadGrandCross:73 MadKefkaWings:54
+dt-ultimate-dancing-mad,*,trines.startedAtMs,initial,nested,time,Tower pulse and Trine start,support,,MadKefkaWings:36 MadKefkaWings:39 MadKefkaWings:51
+dt-ultimate-futures-rewritten,*,apocalypse.debuffs,initial,nested,fact,Apocalypse debuffs,mapped,,FruApocalypse:146 FruState:46 FruApocalypse:147
+dt-ultimate-futures-rewritten,*,apocalypse.firstStackMs,initial,nested,time,First stack deadline,support,The absolute deadline includes observation time. A duration class cannot replace it.,FruApocalypse:178 FruState:49 FruApocalypse:153
+dt-ultimate-futures-rewritten,*,apocalypse.firstStackSide,initial,nested,fact,Apocalypse sides and rotation,mapped,,FruApocalypse:179 FruApocalypse:185 FruApocalypse:29
+dt-ultimate-futures-rewritten,*,apocalypse.originalSide,initial,nested,fact,Apocalypse sides and rotation,mapped,,FruApocalypse:125 FruApocalypse:134 FruApocalypse:29
+dt-ultimate-futures-rewritten,*,apocalypse.rotation,initial,nested,fact,Apocalypse sides and rotation,mapped,,FruApocalypse:206 FruApocalypse:96 FruApocalypse:74
+dt-ultimate-futures-rewritten,*,apocalypse.start,initial,nested,fact,Apocalypse sides and rotation,mapped,,FruApocalypse:83 FruState:52 FruApocalypse:74
+dt-ultimate-futures-rewritten,*,concealSafe,initial,top,solution,Concealment safe position,mapped,,FruFatebreaker:47 FruState:115 FruFatebreaker:36
+dt-ultimate-futures-rewritten,*,crystallize.effects,initial,nested,fact,"Crystallize effects, hourglasses and tidal pattern",mapped,,FruCrystallize:131 FruCrystallize:7 FruCrystallize:135
+dt-ultimate-futures-rewritten,*,crystallize.hourglasses,initial,nested,fact,"Crystallize effects, hourglasses and tidal pattern",mapped,,FruCrystallize:159 FruState:113 FruCrystallize:91
+dt-ultimate-futures-rewritten,*,crystallize.purple,initial,nested,fact,"Crystallize effects, hourglasses and tidal pattern",mapped,,FruCrystallize:164 FruState:113 FruCrystallize:165
+dt-ultimate-futures-rewritten,*,crystallize.startShown,initial,nested,delivery,Opening warning,support,,FruCrystallize:87 FruCrystallize:113 FruState:113
+dt-ultimate-futures-rewritten,*,crystallize.tidal,initial,nested,fact,"Crystallize effects, hourglasses and tidal pattern",mapped,,FruCrystallize:196 FruState:113 FruCrystallize:189
+dt-ultimate-futures-rewritten,*,darklit.chains,initial,nested,fact,Darklit and Faith links and stack targets,mapped,The fourth distinct chain can schedule a stack check even if immediate advice is silent.,FruDarklit:16 FruDarklit:7 FruDarklit:17
+dt-ultimate-futures-rewritten,*,darklit.stacks,initial,nested,fact,Darklit and Faith links and stack targets,mapped,The fourth distinct chain can schedule a stack check even if immediate advice is silent.,FruDarklit:206 FruState:112 FruDarklit:203
+dt-ultimate-futures-rewritten,*,faithTethers,initial,top,fact,Darklit and Faith links and stack targets,mapped,,FruFatebreaker:63 FruFatebreaker:75 FruFatebreaker:67
+dt-ultimate-futures-rewritten,*,frost.firstHolyLight,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:227 FruFrost:231 FruState:80
+dt-ultimate-futures-rewritten,*,frost.firstSlap,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:112 FruFrost:99 FruState:74
+dt-ultimate-futures-rewritten,*,frost.frigidTargets,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:142 FruState:77
+dt-ultimate-futures-rewritten,*,frost.holyDirection,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:181 FruFrost:176 FruState:78
+dt-ultimate-futures-rewritten,*,frost.icicles,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:121 FruState:76 FruFrost:123
+dt-ultimate-futures-rewritten,*,frost.kick,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:120 FruState:75
+dt-ultimate-futures-rewritten,*,frost.mechanic,initial,nested,progress,Frost mechanic in progress,mapped,,FruFrost:58 FruFrost:66 FruFrost:81
+dt-ultimate-futures-rewritten,*,frost.puddles,initial,nested,fact,Frost attacks and placements,mapped,,FruFrost:202 FruFrost:207 FruState:79
+dt-ultimate-futures-rewritten,*,oracle,initial,top,fact,"Oracle, Fatebreaker and Relativity observations",mapped,,FruOraclePhase:25 FruOraclePhase:41 FruState:109
+dt-ultimate-futures-rewritten,*,placements,initial,top,fact,"Oracle, Fatebreaker and Relativity observations",mapped,,FruFatebreaker:22 FruFatebreaker:32 FruFatebreaker:25
+dt-ultimate-futures-rewritten,*,relativity.debuffs,initial,nested,fact,"Oracle, Fatebreaker and Relativity observations",mapped,,FruRelativity:112 FruState:46 FruRelativity:131
+dt-ultimate-futures-rewritten,*,relativity.lights,initial,nested,fact,"Oracle, Fatebreaker and Relativity observations",mapped,,FruRelativity:180 FruState:46 FruRelativity:36
+dt-ultimate-futures-rewritten,*,relativity.yellow,initial,nested,fact,"Oracle, Fatebreaker and Relativity observations",mapped,,FruRelativity:191 FruState:46 FruRelativity:185
+dt-ultimate-futures-rewritten,*,utopian,initial,top,fact,"Oracle, Fatebreaker and Relativity observations",mapped,,FruFatebreaker:43 FruFatebreaker:19 FruState:114
+ew-alliance-aglaia,*,arrow,initial,top,fact,"Arrow, line and stack observations",mapped,,AglaiaEncounter:88 AglaiaEncounter:228 AglaiaEncounter:99
+ew-alliance-aglaia,*,line,initial,top,fact,"Arrow, line and stack observations",mapped,,AglaiaEncounter:115 AglaiaEncounter:39 AglaiaEncounter:110
+ew-alliance-aglaia,*,smelting,initial,top,fact,"Arrow, line and stack observations",mapped,,AglaiaEncounter:68 AglaiaEncounter:213 AglaiaEncounter:36
+ew-alliance-aglaia,*,stackColor,initial,top,fact,"Arrow, line and stack observations",mapped,,AglaiaEncounter:123 AglaiaEncounter:38 AglaiaEncounter:83
+ew-alliance-aglaia,broken-world,untilMs,initial,local,time,Broken World window,support,,AglaiaEncounter:186 AglaiaEncounter:181 AglaiaEncounter:177
+ew-alliance-aglaia,destructive-bolt,assignment,conditional,local,fact,Personal target assignment,mapped,,PersonalTargetWindow:6
+ew-alliance-aglaia,rhalgr-beacon,nextCall,initial,local,delivery,Next Beacon message,decode,A catalog key stores the next instruction. Changing advice requires finding both initialization and delivery.,AglaiaEncounter:164 AglaiaEncounter:157 AglaiaEncounter:163
+ew-alliance-aglaia,stygian-tenet,assignment,conditional,local,fact,Personal target assignment,mapped,,PersonalTargetWindow:6
+ew-alliance-aglaia,wardens-warmth,assignment,conditional,local,fact,Personal target assignment,mapped,,PersonalTargetWindow:6
+ew-alliance-euphrosyne,*,claw,initial,top,fact,"Claw, water, march and spinner patterns",mapped,,EuphrosyneFrostAndMarch:168 EuphrosyneFrostAndMarch:171 EuphrosyneFrostAndMarch:170
+ew-alliance-euphrosyne,*,hydro,initial,top,fact,"Claw, water, march and spinner patterns",mapped,,EuphrosyneNymeia:160 EuphrosyneNymeia:86 EuphrosyneNymeia:85
+ew-alliance-euphrosyne,*,hydroRepeatKnown,initial,top,evidence,Hydro repetition known,support,,EuphrosyneNymeia:97 EuphrosyneNymeia:102 EuphrosyneNymeia:185
+ew-alliance-euphrosyne,*,iceDartUntil,initial,top,time,Ice Dart window,support,,EuphrosyneFrostAndMarch:116 EuphrosyneFrostAndMarch:147 EuphrosyneState:43
+ew-alliance-euphrosyne,*,march,initial,top,fact,"Claw, water, march and spinner patterns",mapped,,EuphrosyneFrostAndMarch:53 EuphrosyneFrostAndMarch:54 EuphrosyneFrostAndMarch:35
+ew-alliance-euphrosyne,*,pendingHydro,initial,top,fact,"Claw, water, march and spinner patterns",mapped,,EuphrosyneNymeia:99 EuphrosyneNymeia:86 EuphrosyneNymeia:186
+ew-alliance-euphrosyne,*,spinner,initial,top,fact,"Claw, water, march and spinner patterns",mapped,,EuphrosyneNymeia:32 EuphrosyneNymeia:35 EuphrosyneNymeia:131
+ew-alliance-euphrosyne,*,tetra,initial,top,fact,Remaining Tetrapagos route,trace,Impact consumes route entries after the preview closes. Remaining length cannot express closure.,EuphrosyneFrostAndMarch:105 EuphrosyneFrostAndMarch:125 EuphrosyneFrostAndMarch:80
+ew-alliance-euphrosyne,*,tetraResolved,initial,top,progress,Tetrapagos preview closed,trace,Impact consumes route entries after the preview closes. Remaining length cannot express closure.,EuphrosyneFrostAndMarch:78 EuphrosyneFrostAndMarch:94 EuphrosyneFrostAndMarch:139
+ew-alliance-euphrosyne,heavens-earth,assignment,conditional,local,fact,Personal target assignment,mapped,,PersonalTargetWindow:6
+ew-alliance-euphrosyne,lunar-kiss,assignment,conditional,local,fact,Personal target assignment,mapped,,PersonalTargetWindow:6
+ew-alliance-euphrosyne,spears-three,assignment,conditional,local,fact,Personal target assignment,mapped,,PersonalTargetWindow:6
+ew-alliance-thaleia,*,busterTargets,initial,top,fact,Buster recipients,mapped,,ThaleiaEncounter:65 ThaleiaEncounter:82 ThaleiaEncounter:72
+ew-alliance-thaleia,*,route,initial,top,progress,Route,mapped,,ThaleiaEncounter:96 ThaleiaEncounter:94 ThaleiaEncounter:102
+ew-alliance-thaleia,*,soaringMinuet,initial,top,fact,Soaring Minuet,mapped,,ThaleiaEncounter:182 ThaleiaEncounter:200 ThaleiaEncounter:117
+ew-deep-dungeon-eureka-orthos-51-60,octuple-swipe,octuple,initial,local,fact,Octuple swipe order,mapped,,Orthos5160Encounter:81 Orthos5160Encounter:20 Orthos5160Encounter:103
+ew-deep-dungeon-eureka-orthos-51-60,octuple-swipe,swipeWarning,initial,local,delivery,Retractable swipe warning,support,The retractable warning is an output handle.,Orthos5160Encounter:33 Orthos5160Encounter:38 Orthos5160Encounter:84
+ew-deep-dungeon-eureka-orthos-71-80,*,droneCharges,initial,top,fact,"Drone and player charge, tether pair",mapped,,Orthos7180Encounter:69 Orthos7180Encounter:28 Orthos7180Encounter:88
+ew-deep-dungeon-eureka-orthos-71-80,*,playerCharge,initial,top,fact,"Drone and player charge, tether pair",mapped,,Orthos7180Encounter:90 Orthos7180Encounter:27 Orthos7180Encounter:177
+ew-deep-dungeon-eureka-orthos-71-80,*,tetheredPair,initial,top,fact,"Drone and player charge, tether pair",mapped,,Orthos7180Encounter:74 Orthos7180Encounter:29 Orthos7180Encounter:49
+ew-deep-dungeon-eureka-orthos-81-90,*,mechanic,initial,top,fact,Current attack,mapped,Interception and Salvo alternatives carry different evidence despite the generic field name.,Orthos8190Encounter:66 Orthos8190Encounter:32 Orthos8190Encounter:81
+ew-deep-dungeon-eureka-orthos-91-100,*,temperature,initial,top,fact,Temperature,mapped,,Orthos91100Encounter:21 Orthos91100Encounter:17 Orthos91100Encounter:114
+ew-dungeon-aloalo-island,*,armaments,initial,top,progress,Armaments occurrence,mapped,,AloaloVariantEncounter:52 AloaloVariantState:19 AloaloVariantEncounter:50
+ew-dungeon-aloalo-island,*,blightSafe,initial,top,solution,Blight safe position,mapped,,AloaloVariantLala:52 AloaloVariantLala:51 AloaloVariantLala:84
+ew-dungeon-aloalo-island,*,bossTurn,initial,top,fact,Boss and player turns and reload,mapped,,AloaloVariantLala:55 AloaloVariantLala:51 AloaloVariantLala:67
+ew-dungeon-aloalo-island,*,ketudukeActive,initial,top,progress,Ketuduke active,mapped,,AloaloVariantEncounter:16 AloaloVariantEncounter:72 AloaloVariantState:20
+ew-dungeon-aloalo-island,*,playerTurn,initial,top,fact,Boss and player turns and reload,mapped,,AloaloVariantLala:43 AloaloVariantLala:45 AloaloVariantLala:78
+ew-dungeon-aloalo-island,*,reload,initial,top,fact,Boss and player turns and reload,mapped,,AloaloVariantEncounter:19 AloaloVariantEncounter:24 AloaloVariantEncounter:23
+ew-dungeon-alzadaals-legacy,*,effects,initial,top,fact,Active effects,mapped,,AlzadaalsLegacyEncounter:98 AlzadaalsLegacyEncounter:31 AlzadaalsLegacyEncounter:109
+ew-dungeon-another-aloalo-island,*,ketuduke.assignment,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:35 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:80
+ew-dungeon-another-aloalo-island,*,ketuduke.crystalRound,initial,nested,progress,Crystal and Hydro rounds,mapped,,AloaloCriterionKetuduke:128 AloaloCriterionState:52 AloaloCriterionKetuduke:152
+ew-dungeon-another-aloalo-island,*,ketuduke.crystals,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:146 AloaloCriterionKetuduke:16 AloaloCriterionKetuduke:137
+ew-dungeon-another-aloalo-island,*,ketuduke.first,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:222 AloaloCriterionKetuduke:112 AloaloCriterionKetuduke:227
+ew-dungeon-another-aloalo-island,*,ketuduke.hydroCast,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:198 AloaloCriterionKetuduke:192 AloaloCriterionKetuduke:187
+ew-dungeon-another-aloalo-island,*,ketuduke.hydroRound,initial,nested,progress,Crystal and Hydro rounds,mapped,,AloaloCriterionKetuduke:106 AloaloCriterionState:56 AloaloCriterionKetuduke:211
+ew-dungeon-another-aloalo-island,*,ketuduke.net,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:173 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:176
+ew-dungeon-another-aloalo-island,*,ketuduke.roleStacks,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:226 AloaloCriterionKetuduke:98 AloaloCriterionKetuduke:245
+ew-dungeon-another-aloalo-island,*,ketuduke.stackTargets,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:232 AloaloCriterionKetuduke:87 AloaloCriterionKetuduke:236
+ew-dungeon-another-aloalo-island,*,ketuduke.twintide,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:262 AloaloCriterionKetuduke:257 AloaloCriterionKetuduke:267
+ew-dungeon-another-aloalo-island,*,lala.boss.count,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.boss.direction,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.planar,initial,nested,fact,Lala rotations and Planar statuses,mapped,Six distinct target and effect pairs close the batch and determine personal advice.,AloaloCriterionLala:155 AloaloCriterionState:67 AloaloCriterionLala:158
+ew-dungeon-another-aloalo-island,*,lala.player.count,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.player.direction,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island,*,lala.spatialResolved,initial,nested,delivery,Spatial assignment already announced,support,Spatial advice has its own gate. Do not infer it from Planar completion.,AloaloCriterionLala:174 AloaloCriterionLala:179 AloaloCriterionState:68
+ew-dungeon-another-aloalo-island,*,lala.unseen,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionLala:104 AloaloCriterionLala:131 AloaloCriterionLala:148
+ew-dungeon-another-aloalo-island,*,statice.bullets,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionReload:69 AloaloCriterionReload:25 AloaloCriterionReload:22
+ew-dungeon-another-aloalo-island,*,statice.chamber,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,The chamber is a game resource used across Balloon and Pop.,AloaloCriterionReload:116 AloaloCriterionReload:48 AloaloCriterionReload:15
+ew-dungeon-another-aloalo-island,*,statice.claws,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:100 AloaloCriterionState:76 AloaloCriterionStatice:14
+ew-dungeon-another-aloalo-island,*,statice.darts,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:66 AloaloCriterionState:74 AloaloCriterionStatice:70
+ew-dungeon-another-aloalo-island,*,statice.missiles,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:98 AloaloCriterionState:75 AloaloCriterionStatice:13
+ew-dungeon-another-aloalo-island,*,statice.pinwheeling,initial,nested,progress,Pinwheeling active,mapped,,AloaloCriterionStatice:69 AloaloCriterionStatice:111 AloaloCriterionStatice:129
+ew-dungeon-another-aloalo-island,*,statice.tethers,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:134 AloaloCriterionState:78 AloaloCriterionStatice:139
+ew-dungeon-another-aloalo-island,*,statice.trapshooting,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,The remaining grouping order survives bullet cleanup.,AloaloCriterionReload:94 AloaloCriterionReload:47 AloaloCriterionReload:87
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.assignment,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:35 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:80
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.crystalRound,initial,nested,progress,Crystal and Hydro rounds,mapped,,AloaloCriterionKetuduke:128 AloaloCriterionState:52 AloaloCriterionKetuduke:152
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.crystals,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:146 AloaloCriterionKetuduke:16 AloaloCriterionKetuduke:137
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.first,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:222 AloaloCriterionKetuduke:112 AloaloCriterionKetuduke:227
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.hydroCast,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:198 AloaloCriterionKetuduke:192 AloaloCriterionKetuduke:187
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.hydroRound,initial,nested,progress,Crystal and Hydro rounds,mapped,,AloaloCriterionKetuduke:106 AloaloCriterionState:56 AloaloCriterionKetuduke:211
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.net,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:173 AloaloCriterionKetuduke:57 AloaloCriterionKetuduke:176
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.roleStacks,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:226 AloaloCriterionKetuduke:98 AloaloCriterionKetuduke:245
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.stackTargets,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:232 AloaloCriterionKetuduke:87 AloaloCriterionKetuduke:236
+ew-dungeon-another-aloalo-island-savage,*,ketuduke.twintide,initial,nested,fact,"Ketuduke assignments, crystals and stacks",mapped,,AloaloCriterionKetuduke:262 AloaloCriterionKetuduke:257 AloaloCriterionKetuduke:267
+ew-dungeon-another-aloalo-island-savage,*,lala.boss.count,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.boss.direction,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.planar,initial,nested,fact,Lala rotations and Planar statuses,mapped,Six distinct target and effect pairs close the batch and determine personal advice.,AloaloCriterionLala:155 AloaloCriterionState:67 AloaloCriterionLala:158
+ew-dungeon-another-aloalo-island-savage,*,lala.player.count,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionEvidence:13 AloaloCriterionLala:117 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.player.direction,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionLala:111 AloaloCriterionLala:138 AloaloCriterionLala:20
+ew-dungeon-another-aloalo-island-savage,*,lala.spatialResolved,initial,nested,delivery,Spatial assignment already announced,support,Spatial advice has its own gate. Do not infer it from Planar completion.,AloaloCriterionLala:174 AloaloCriterionLala:179 AloaloCriterionState:68
+ew-dungeon-another-aloalo-island-savage,*,lala.unseen,initial,nested,fact,Lala rotations and Planar statuses,mapped,,AloaloCriterionLala:104 AloaloCriterionLala:131 AloaloCriterionLala:148
+ew-dungeon-another-aloalo-island-savage,*,statice.bullets,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionReload:69 AloaloCriterionReload:25 AloaloCriterionReload:22
+ew-dungeon-another-aloalo-island-savage,*,statice.chamber,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,The chamber is a game resource used across Balloon and Pop.,AloaloCriterionReload:116 AloaloCriterionReload:48 AloaloCriterionReload:15
+ew-dungeon-another-aloalo-island-savage,*,statice.claws,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:100 AloaloCriterionState:76 AloaloCriterionStatice:14
+ew-dungeon-another-aloalo-island-savage,*,statice.darts,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:66 AloaloCriterionState:74 AloaloCriterionStatice:70
+ew-dungeon-another-aloalo-island-savage,*,statice.missiles,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:98 AloaloCriterionState:75 AloaloCriterionStatice:13
+ew-dungeon-another-aloalo-island-savage,*,statice.pinwheeling,initial,nested,progress,Pinwheeling active,mapped,,AloaloCriterionStatice:69 AloaloCriterionStatice:111 AloaloCriterionStatice:129
+ew-dungeon-another-aloalo-island-savage,*,statice.tethers,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,,AloaloCriterionStatice:134 AloaloCriterionState:78 AloaloCriterionStatice:139
+ew-dungeon-another-aloalo-island-savage,*,statice.trapshooting,initial,nested,fact,"Reload, chamber, tether and grouping evidence",mapped,The remaining grouping order survives bullet cleanup.,AloaloCriterionReload:94 AloaloCriterionReload:47 AloaloCriterionReload:87
+ew-dungeon-another-mount-rokkon,*,fireLines,initial,top,fact,Fire line positions,mapped,,RokkonMoko:106 RokkonState:94 RokkonMoko:109
+ew-dungeon-another-mount-rokkon,*,ghostTask,initial,top,solution,Personal ghost task,mapped,,RokkonShishio:211 RokkonShishio:242 RokkonShishio:226
+ew-dungeon-another-mount-rokkon,*,ghosts,initial,top,fact,Ghost targets and Invocation statuses,mapped,,RokkonShishio:218 RokkonState:84 RokkonShishio:222
+ew-dungeon-another-mount-rokkon,*,invocation,initial,top,fact,Ghost targets and Invocation statuses,trace,"Distinguish collected effects, successful initial advice and the pending second instruction.",RokkonMoko:132 RokkonState:95 RokkonMoko:136
+ew-dungeon-another-mount-rokkon,*,invocationAnnounced,initial,top,delivery,Invocation warning,trace,"Distinguish collected effects, successful initial advice and the pending second instruction.",RokkonMoko:134 RokkonMoko:139 RokkonState:96
+ew-dungeon-another-mount-rokkon,*,invocationFollowup,initial,top,solution,Invocation follow-up,trace,"Distinguish collected effects, successful initial advice and the pending second instruction.",RokkonMoko:144 RokkonMoko:139 RokkonMoko:147
+ew-dungeon-another-mount-rokkon,*,kasumi,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonMoko:71 RokkonMoko:102 RokkonMoko:72
+ew-dungeon-another-mount-rokkon,*,kasumiFollowups,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonMoko:85 RokkonMoko:73 RokkonMoko:102
+ew-dungeon-another-mount-rokkon,*,malformed,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonGorai:272 RokkonState:90 RokkonGorai:103
+ew-dungeon-another-mount-rokkon,*,personalTowers,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonGorai:156 RokkonGorai:129 RokkonGorai:144
+ew-dungeon-another-mount-rokkon,*,rairin,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonShishio:51 RokkonState:80 RokkonShishio:52
+ew-dungeon-another-mount-rokkon,*,reisho,initial,top,progress,Reisho ordinal,mapped,,RokkonShishio:203 RokkonShishio:214 RokkonState:83
+ew-dungeon-another-mount-rokkon,*,rousingCastEndsMs,initial,top,time,Rousing cast deadline,support,,RokkonGorai:78 RokkonGorai:236 RokkonState:89
+ew-dungeon-another-mount-rokkon,*,shadow.accursedEdge,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:68 RokkonShadow:140 RokkonShadow:171
+ew-dungeon-another-mount-rokkon,*,shadow.axis,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:68 RokkonShadow:141 RokkonState:103
+ew-dungeon-another-mount-rokkon,*,shadow.directions,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:164 RokkonShadow:139 RokkonShadow:181
+ew-dungeon-another-mount-rokkon,*,shadow.opening,initial,nested,progress,Opening and Smokeater progress,mapped,,RokkonShadow:176 RokkonShadow:129 RokkonMoko:35
+ew-dungeon-another-mount-rokkon,*,shadow.soldiers,initial,nested,fact,Shadow soldiers,mapped,,RokkonShadow:203 RokkonShadow:288 RokkonShadow:256
+ew-dungeon-another-mount-rokkon,*,shadow.tethers,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:152 RokkonShadow:138 RokkonShadow:181
+ew-dungeon-another-mount-rokkon,*,smokeaters,initial,top,progress,Opening and Smokeater progress,mapped,,RokkonShishio:36 RokkonState:79 RokkonShishio:38
+ew-dungeon-another-mount-rokkon,*,sparks.effects,initial,nested,fact,Spark effects and second pattern,mapped,,RokkonGorai:171 RokkonShishio:75 RokkonGorai:176
+ew-dungeon-another-mount-rokkon,*,sparks.round,initial,nested,progress,"Spark round, tower step and Wailing round",mapped,,RokkonGorai:167 RokkonMoko:48 RokkonShishio:66
+ew-dungeon-another-mount-rokkon,*,sparks.second,initial,nested,fact,Spark effects and second pattern,mapped,,RokkonGorai:195 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon,*,thralls,initial,top,fact,"Thralls, towers, Wailing groups and vortex",mapped,,RokkonShishio:172 RokkonShishio:179 RokkonShishio:169
+ew-dungeon-another-mount-rokkon,*,towerStep,initial,top,progress,"Spark round, tower step and Wailing round",mapped,,RokkonGorai:77 RokkonGorai:49 RokkonGorai:215
+ew-dungeon-another-mount-rokkon,*,towers,initial,top,fact,"Thralls, towers, Wailing groups and vortex",mapped,,RokkonGorai:52 RokkonState:87 RokkonGorai:53
+ew-dungeon-another-mount-rokkon,*,wailing.effects,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,,RokkonShishio:75 RokkonGorai:171 RokkonShishio:79
+ew-dungeon-another-mount-rokkon,*,wailing.first,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,The first group can be consumed while the second remains.,RokkonShishio:91 RokkonShishio:122 RokkonShishio:109
+ew-dungeon-another-mount-rokkon,*,wailing.round,initial,nested,progress,"Spark round, tower step and Wailing round",mapped,,RokkonShishio:66 RokkonGorai:167 RokkonShishio:68
+ew-dungeon-another-mount-rokkon,*,wailing.second,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,The first group can be consumed while the second remains.,RokkonShishio:136 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon,*,wailing.vortex,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,The first group can be consumed while the second remains.,RokkonShishio:136 RokkonShishio:107 RokkonShishio:124
+ew-dungeon-another-mount-rokkon,*,yukiAttacked,initial,top,progress,Yuki attack seen,mapped,,RokkonShishio:25 RokkonShishio:21 RokkonState:78
+ew-dungeon-another-mount-rokkon-savage,*,fireLines,initial,top,fact,Fire line positions,mapped,,RokkonMoko:106 RokkonState:94 RokkonMoko:109
+ew-dungeon-another-mount-rokkon-savage,*,ghostTask,initial,top,solution,Personal ghost task,mapped,,RokkonShishio:211 RokkonShishio:242 RokkonShishio:226
+ew-dungeon-another-mount-rokkon-savage,*,ghosts,initial,top,fact,Ghost targets and Invocation statuses,mapped,,RokkonShishio:218 RokkonState:84 RokkonShishio:222
+ew-dungeon-another-mount-rokkon-savage,*,invocation,initial,top,fact,Ghost targets and Invocation statuses,trace,"Distinguish collected effects, successful initial advice and the pending second instruction.",RokkonMoko:132 RokkonState:95 RokkonMoko:136
+ew-dungeon-another-mount-rokkon-savage,*,invocationAnnounced,initial,top,delivery,Invocation warning,trace,"Distinguish collected effects, successful initial advice and the pending second instruction.",RokkonMoko:134 RokkonMoko:139 RokkonState:96
+ew-dungeon-another-mount-rokkon-savage,*,invocationFollowup,initial,top,solution,Invocation follow-up,trace,"Distinguish collected effects, successful initial advice and the pending second instruction.",RokkonMoko:144 RokkonMoko:139 RokkonMoko:147
+ew-dungeon-another-mount-rokkon-savage,*,kasumi,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonMoko:71 RokkonMoko:102 RokkonMoko:72
+ew-dungeon-another-mount-rokkon-savage,*,kasumiFollowups,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonMoko:85 RokkonMoko:73 RokkonMoko:102
+ew-dungeon-another-mount-rokkon-savage,*,malformed,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonGorai:272 RokkonState:90 RokkonGorai:103
+ew-dungeon-another-mount-rokkon-savage,*,personalTowers,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonGorai:156 RokkonGorai:129 RokkonGorai:144
+ew-dungeon-another-mount-rokkon-savage,*,rairin,initial,top,fact,"Kasumi, statuses, personal towers and actors",mapped,,RokkonShishio:51 RokkonState:80 RokkonShishio:52
+ew-dungeon-another-mount-rokkon-savage,*,reisho,initial,top,progress,Reisho ordinal,mapped,,RokkonShishio:203 RokkonShishio:214 RokkonState:83
+ew-dungeon-another-mount-rokkon-savage,*,rousingCastEndsMs,initial,top,time,Rousing cast deadline,support,,RokkonGorai:78 RokkonGorai:236 RokkonState:89
+ew-dungeon-another-mount-rokkon-savage,*,shadow.accursedEdge,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:68 RokkonShadow:140 RokkonShadow:171
+ew-dungeon-another-mount-rokkon-savage,*,shadow.axis,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:68 RokkonShadow:141 RokkonState:103
+ew-dungeon-another-mount-rokkon-savage,*,shadow.directions,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:164 RokkonShadow:139 RokkonShadow:181
+ew-dungeon-another-mount-rokkon-savage,*,shadow.opening,initial,nested,progress,Opening and Smokeater progress,mapped,,RokkonShadow:176 RokkonShadow:129 RokkonMoko:35
+ew-dungeon-another-mount-rokkon-savage,*,shadow.soldiers,initial,nested,fact,Shadow soldiers,mapped,,RokkonShadow:203 RokkonShadow:288 RokkonShadow:256
+ew-dungeon-another-mount-rokkon-savage,*,shadow.tethers,initial,nested,fact,"Shadow attacks, directions and links",mapped,,RokkonShadow:152 RokkonShadow:138 RokkonShadow:181
+ew-dungeon-another-mount-rokkon-savage,*,smokeaters,initial,top,progress,Opening and Smokeater progress,mapped,,RokkonShishio:36 RokkonState:79 RokkonShishio:38
+ew-dungeon-another-mount-rokkon-savage,*,sparks.effects,initial,nested,fact,Spark effects and second pattern,mapped,,RokkonGorai:171 RokkonShishio:75 RokkonGorai:176
+ew-dungeon-another-mount-rokkon-savage,*,sparks.round,initial,nested,progress,"Spark round, tower step and Wailing round",mapped,,RokkonGorai:167 RokkonMoko:48 RokkonShishio:66
+ew-dungeon-another-mount-rokkon-savage,*,sparks.second,initial,nested,fact,Spark effects and second pattern,mapped,,RokkonGorai:195 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon-savage,*,thralls,initial,top,fact,"Thralls, towers, Wailing groups and vortex",mapped,,RokkonShishio:172 RokkonShishio:179 RokkonShishio:169
+ew-dungeon-another-mount-rokkon-savage,*,towerStep,initial,top,progress,"Spark round, tower step and Wailing round",mapped,,RokkonGorai:77 RokkonGorai:49 RokkonGorai:215
+ew-dungeon-another-mount-rokkon-savage,*,towers,initial,top,fact,"Thralls, towers, Wailing groups and vortex",mapped,,RokkonGorai:52 RokkonState:87 RokkonGorai:53
+ew-dungeon-another-mount-rokkon-savage,*,wailing.effects,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,,RokkonShishio:75 RokkonGorai:171 RokkonShishio:79
+ew-dungeon-another-mount-rokkon-savage,*,wailing.first,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,The first group can be consumed while the second remains.,RokkonShishio:91 RokkonShishio:122 RokkonShishio:109
+ew-dungeon-another-mount-rokkon-savage,*,wailing.round,initial,nested,progress,"Spark round, tower step and Wailing round",mapped,,RokkonShishio:66 RokkonGorai:167 RokkonShishio:68
+ew-dungeon-another-mount-rokkon-savage,*,wailing.second,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,The first group can be consumed while the second remains.,RokkonShishio:136 RokkonGorai:188 RokkonShishio:92
+ew-dungeon-another-mount-rokkon-savage,*,wailing.vortex,initial,nested,fact,"Thralls, towers, Wailing groups and vortex",mapped,The first group can be consumed while the second remains.,RokkonShishio:136 RokkonShishio:107 RokkonShishio:124
+ew-dungeon-another-mount-rokkon-savage,*,yukiAttacked,initial,top,progress,Yuki attack seen,mapped,,RokkonShishio:25 RokkonShishio:21 RokkonState:78
+ew-dungeon-another-sildihn-subterrane,*,gladiator.accursedVisage,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:193 SildihnGladiator:196 SildihnGladiator:224
+ew-dungeon-another-sildihn-subterrane,*,gladiator.beams,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:209 SildihnGladiator:71 SildihnGladiator:210
+ew-dungeon-another-sildihn-subterrane,*,gladiator.echo,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:135 SildihnGladiator:136 SildihnGladiator:95
+ew-dungeon-another-sildihn-subterrane,*,gladiator.fate.gold,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,Gold and silver are separate contributions even where a reader sums them.,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane,*,gladiator.fate.silver,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,Gold and silver are separate contributions even where a reader sums them.,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane,*,gladiator.lingering,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:95 SildihnGladiator:333 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane,*,gladiator.mirage,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:116 SildihnGladiator:115 SildihnGladiator:29
+ew-dungeon-another-sildihn-subterrane,*,gladiator.scream,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:257 SildihnState:64 SildihnGladiator:264
+ew-dungeon-another-sildihn-subterrane,*,gladiator.spreadFirst,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:141 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane,*,shadow.brand,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:93 SildihnShadowcaster:132 SildihnShadowcaster:150
+ew-dungeon-another-sildihn-subterrane,*,shadow.brands,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:113 SildihnShadowcaster:132 SildihnShadowcaster:123
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthColor,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:218 SildihnShadowcaster:225 SildihnState:73
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthCuts,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:217 SildihnState:74 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane,*,shadow.fifthWaves,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:202 SildihnState:75 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane,*,shadow.fonts,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:96 SildihnState:68 SildihnShadowcaster:122
+ew-dungeon-another-sildihn-subterrane,*,shadow.lastPersonalCut,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:155 SildihnShadowcaster:182 SildihnState:72
+ew-dungeon-another-sildihn-subterrane,*,shadow.nextSecondColor,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:161 SildihnState:71 SildihnShadowcaster:139
+ew-dungeon-another-sildihn-subterrane,*,shadow.round,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:88 SildihnSilkie:39 SildihnShadowcaster:90
+ew-dungeon-another-sildihn-subterrane,*,silkie.beaterRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:175 SildihnState:51 SildihnSilkie:176
+ew-dungeon-another-sildihn-subterrane,*,silkie.pendingPuffs,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:35 SildihnSilkie:22 SildihnSilkie:44
+ew-dungeon-another-sildihn-subterrane,*,silkie.pendingSoap,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:136 SildihnSilkie:132 SildihnSilkie:139
+ew-dungeon-another-sildihn-subterrane,*,silkie.puffRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:20 SildihnState:46 SildihnSilkie:29
+ew-dungeon-another-sildihn-subterrane,*,silkie.puffs,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:70 SildihnSilkie:21 SildihnSilkie:224
+ew-dungeon-another-sildihn-subterrane,*,silkie.safeAfterBait,initial,nested,solution,Safe position after bait,mapped,,SildihnSilkie:241 SildihnSilkie:23 SildihnSilkie:244
+ew-dungeon-another-sildihn-subterrane,*,silkie.soapRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:131 SildihnState:49 SildihnSilkie:148
+ew-dungeon-another-sildihn-subterrane,*,silkie.spreeRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:198 SildihnState:52 SildihnSilkie:199
+ew-dungeon-another-sildihn-subterrane,*,silkie.suds,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:100 SildihnSilkie:97 SildihnSilkie:140
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.accursedVisage,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:193 SildihnGladiator:196 SildihnGladiator:224
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.beams,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:209 SildihnGladiator:71 SildihnGladiator:210
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.echo,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:135 SildihnGladiator:136 SildihnGladiator:95
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.fate.gold,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,Gold and silver are separate contributions even where a reader sums them.,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.fate.silver,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,Gold and silver are separate contributions even where a reader sums them.,SildihnGladiator:223 SildihnGladiator:175 SildihnGladiator:77
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.lingering,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:95 SildihnGladiator:333 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.mirage,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:116 SildihnGladiator:115 SildihnGladiator:29
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.scream,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:257 SildihnState:64 SildihnGladiator:264
+ew-dungeon-another-sildihn-subterrane-savage,*,gladiator.spreadFirst,initial,nested,fact,"Gladiator attacks, fate colors and ordering",mapped,,SildihnGladiator:141 SildihnGladiator:156
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.brand,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:93 SildihnShadowcaster:132 SildihnShadowcaster:150
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.brands,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:113 SildihnShadowcaster:132 SildihnShadowcaster:123
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthColor,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:218 SildihnShadowcaster:225 SildihnState:73
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthCuts,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:217 SildihnState:74 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fifthWaves,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:202 SildihnState:75 SildihnShadowcaster:62
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.fonts,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:96 SildihnState:68 SildihnShadowcaster:122
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.lastPersonalCut,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:155 SildihnShadowcaster:182 SildihnState:72
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.nextSecondColor,initial,nested,fact,"Brands, cuts and color sequence",mapped,,SildihnShadowcaster:161 SildihnState:71 SildihnShadowcaster:139
+ew-dungeon-another-sildihn-subterrane-savage,*,shadow.round,initial,nested,progress,"Shadow cuts, waves, fonts and round",mapped,,SildihnShadowcaster:88 SildihnSilkie:39 SildihnShadowcaster:90
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.beaterRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:175 SildihnState:51 SildihnSilkie:176
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.pendingPuffs,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:35 SildihnSilkie:22 SildihnSilkie:44
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.pendingSoap,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:136 SildihnSilkie:132 SildihnSilkie:139
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.puffRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:20 SildihnState:46 SildihnSilkie:29
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.puffs,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:70 SildihnSilkie:21 SildihnSilkie:224
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.safeAfterBait,initial,nested,solution,Safe position after bait,mapped,,SildihnSilkie:241 SildihnSilkie:23 SildihnSilkie:244
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.soapRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:131 SildihnState:49 SildihnSilkie:148
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.spreeRound,initial,nested,progress,Silkie attack rounds,mapped,,SildihnSilkie:198 SildihnState:52 SildihnSilkie:199
+ew-dungeon-another-sildihn-subterrane-savage,*,silkie.suds,initial,nested,fact,"Puffs, soap and suds",mapped,,SildihnSilkie:100 SildihnSilkie:97 SildihnSilkie:140
+ew-dungeon-ktisis-hyperboreia,*,breath.heads,initial,nested,fact,Breath heads,mapped,,KtisisHyperboreiaEncounter:29 KtisisHyperboreiaEncounter:18 KtisisHyperboreiaEncounter:70
+ew-dungeon-ktisis-hyperboreia,*,breath.openingCenterAtMs,initial,nested,time,Opening center time,support,,KtisisHyperboreiaEncounter:40 KtisisHyperboreiaEncounter:18 KtisisHyperboreiaEncounter:81
+ew-dungeon-ktisis-hyperboreia,*,isHermes,initial,top,fact,Hermes identity,mapped,,KtisisHyperboreiaEncounter:109 KtisisHyperboreiaEncounter:52 KtisisHyperboreiaEncounter:57
+ew-dungeon-mount-rokkon,*,kasumi,initial,top,fact,"Kasumi, seals, floor and thralls",mapped,,RokkonVariantEncounter:36 RokkonVariantEncounter:44 RokkonVariantEncounter:53
+ew-dungeon-mount-rokkon,*,piped,initial,top,fact,"Kasumi, seals, floor and thralls",mapped,,RokkonVariantEncounter:120 RokkonVariantEncounter:112 RokkonVariantEncounter:119
+ew-dungeon-mount-rokkon,*,seals,initial,top,fact,"Kasumi, seals, floor and thralls",mapped,,RokkonVariantYozakura:53 RokkonVariantYozakura:74 RokkonVariantYozakura:51
+ew-dungeon-mount-rokkon,*,tatami,initial,top,fact,"Kasumi, seals, floor and thralls",mapped,,RokkonVariantYozakura:100 RokkonVariantState:13 RokkonVariantYozakura:98
+ew-dungeon-mount-rokkon,*,thralls,initial,top,fact,"Kasumi, seals, floor and thralls",mapped,,RokkonVariantShishio:34 RokkonVariantShishio:48 RokkonVariantShishio:29
+ew-dungeon-smileton,*,color,initial,top,fact,Player color,mapped,,SmiletonEncounter:73 SmiletonEncounter:143 SmiletonEncounter:46
+ew-dungeon-smileton,*,firstMixUntilMs,initial,top,time,Mix windows,support,,SmiletonEncounter:49 SmiletonEncounter:89 SmiletonEncounter:35
+ew-dungeon-smileton,*,pendingMixUntilMs,initial,top,time,Mix windows,support,,SmiletonEncounter:143 SmiletonEncounter:56 SmiletonEncounter:35
+ew-dungeon-the-dead-ends,*,embrace,initial,top,fact,Embrace,mapped,,DeadEndsEncounter:23 DeadEndsEncounter:25 DeadEndsEncounter:50
+ew-dungeon-the-lunar-subterrane,*,duranteSealMs,initial,top,time,"Seal, Fount and explosion times",support,,LunarSubterraneEncounter:91 LunarSubterraneEncounter:36
+ew-dungeon-the-lunar-subterrane,*,fountAtMs,initial,top,time,"Seal, Fount and explosion times",support,,LunarSubterraneEncounter:69 LunarSubterraneEncounter:200 LunarSubterraneEncounter:82
+ew-dungeon-the-lunar-subterrane,*,laterFounts,initial,top,progress,Later Founts,mapped,,LunarSubterraneEncounter:83 LunarSubterraneEncounter:190 LunarSubterraneEncounter:216
+ew-dungeon-the-lunar-subterrane,*,orbs,initial,top,fact,Orbs and staff,mapped,,LunarSubterraneEncounter:59 LunarSubterraneEncounter:42 LunarSubterraneEncounter:69
+ew-dungeon-the-lunar-subterrane,*,staff,initial,top,fact,Orbs and staff,mapped,,LunarSubterraneEncounter:47 LunarSubterraneEncounter:37 LunarSubterraneEncounter:134
+ew-dungeon-the-lunar-subterrane,*,unsplitExplosionMs,initial,top,time,"Seal, Fount and explosion times",support,,LunarSubterraneEncounter:84 LunarSubterraneEncounter:39 LunarSubterraneEncounter:180
+ew-dungeon-the-sildihn-subterrane,*,barrelsUntilMs,initial,top,time,Barrel window,support,,SildihnGeryon:144 SildihnGeryon:71 SildihnGeryon:155
+ew-dungeon-the-sildihn-subterrane,*,catapultCastPending,initial,top,progress,Catapult cast in progress,mapped,,SildihnGeryon:144 SildihnGeryon:72 SildihnGeryon:42
+ew-dungeon-the-sildihn-subterrane,*,catapults,initial,top,progress,"Catapult count, route and seal generation",mapped,,SildihnGeryon:70 SildihnGeryon:147 SildihnGeryon:75
+ew-dungeon-the-sildihn-subterrane,*,route,initial,top,progress,"Catapult count, route and seal generation",mapped,,SildihnGeryon:76 SildihnGeryon:39 SildihnGeryon:120
+ew-dungeon-the-sildihn-subterrane,*,seal,initial,top,progress,"Catapult count, route and seal generation",mapped,,SildihnGeryon:89 SildihnGeryon:75 SildihnGeryon:134
+ew-dungeon-the-stigma-dreamscape,*,stigmaActorId,initial,top,fact,Stigma actor,mapped,,StigmaDreamscapeEncounter:53 StigmaDreamscapeEncounter:39 StigmaDreamscapeEncounter:133
+ew-dungeon-the-tower-of-babil,*,barnabasMark,initial,top,fact,Barnabas and player marks,mapped,,TowerOfBabilEncounter:38 TowerOfBabilEncounter:15 TowerOfBabilEncounter:72
+ew-dungeon-the-tower-of-babil,*,playerMark,initial,top,fact,Barnabas and player marks,mapped,,TowerOfBabilEncounter:40 TowerOfBabilEncounter:15 TowerOfBabilEncounter:63
+ew-dungeon-the-tower-of-zot,*,bioOrb,initial,top,fact,Bio and fire orbs,mapped,,TowerOfZotEncounter:41 TowerOfZotEncounter:7 TowerOfZotEncounter:19
+ew-dungeon-the-tower-of-zot,*,fireOrb,initial,top,fact,Bio and fire orbs,mapped,,TowerOfZotEncounter:40 TowerOfZotEncounter:7 TowerOfZotEncounter:18
+ew-dungeon-the-tower-of-zot,*,orbCount,initial,top,progress,Orb ordinal,mapped,,TowerOfZotEncounter:37 TowerOfZotEncounter:7 TowerOfZotEncounter:39
+ew-hunt-ruminator,*,sequence,initial,top,progress,Attack sequence,mapped,,RuminatorEncounter:58 RuminatorEncounter:47 RuminatorEncounter:102
+ew-hunt-sphatika,*,bearing,initial,top,fact,Bearing and remaining directions,mapped,,SphatikaEncounter:39 SphatikaEncounter:12 SphatikaEncounter:74
+ew-hunt-sphatika,*,remaining,initial,top,fact,Bearing and remaining directions,mapped,,SphatikaEncounter:71 SphatikaEncounter:12 SphatikaEncounter:76
+ew-map-the-excitatron-6000,riddle-of-frost,warnedUntilMs,conditional,local,delivery,Warning suppression,support,,ExcitatronEncounter:86 ExcitatronEncounter:93
+ew-raid-p10n,*,pendingMeltdown,initial,top,evidence,Meltdown execution awaiting targets,support,,P10nEncounter:87 P10nEncounter:15 P10nEncounter:79
+ew-raid-p10n,*,silkspitOnSelf,initial,top,fact,Personal Silkspit,mapped,,P10nEncounter:49 P10nEncounter:40 P10nEncounter:15
+ew-raid-p10s,*,bonds.grouping,initial,nested,fact,Bonds grouping and targets,mapped,"A Bonds round has its own grouping, duration, targets and resolution.",P10sBonds:104 P10sBonds:51 P10sBonds:109
+ew-raid-p10s,*,bonds.resolved,initial,nested,progress,Bonds resolution and round,mapped,"A Bonds round has its own grouping, duration, targets and resolution.",P10sBonds:123 P10sBonds:160 P10sBonds:110
+ew-raid-p10s,*,bonds.round,initial,nested,progress,Bonds resolution and round,mapped,"A Bonds round has its own grouping, duration, targets and resolution.",P10sBonds:79 P10sBonds:63
+ew-raid-p10s,*,bonds.spreadDurationMs,initial,nested,time,Spread duration,support,"A Bonds round has its own grouping, duration, targets and resolution.",P10sBonds:95 P10sBonds:52 P10sBonds:109
+ew-raid-p10s,*,bonds.targets,initial,nested,fact,Bonds grouping and targets,mapped,"A Bonds round has its own grouping, duration, targets and resolution.",P10sBonds:103 P10sBonds:53 P10sBonds:119
+ew-raid-p10s,*,markerOffset,initial,top,evidence,Head marker calibration,support,,P10sEncounter:22 P10sBonds:57 P10sEncounter:24
+ew-raid-p10s,*,meltdownSpread,initial,top,fact,Meltdown and wing assignments,mapped,,P10sEncounter:97 P10sEncounter:79 P10sBonds:59
+ew-raid-p10s,*,wingAssignment,initial,top,fact,Meltdown and wing assignments,mapped,,P10sEncounter:64 P10sBonds:58 P10sEncounter:90
+ew-raid-p11n,dike,assignment,conditional,local,fact,Dike assignment,mapped,,PersonalTargetWindow:6
+ew-raid-p11s,*,cylinders,initial,top,fact,"Cylinders, Dike, Divisive and Upheld",mapped,,P11sEncounter:147 P11sEncounter:161 P11sEncounter:167
+ew-raid-p11s,*,dike,initial,top,fact,"Cylinders, Dike, Divisive and Upheld",mapped,,P11sEncounter:20 P11sEncounter:32 P11sEncounter:37
+ew-raid-p11s,*,divisive,initial,top,fact,"Cylinders, Dike, Divisive and Upheld",mapped,,P11sEncounter:129 P11sEncounter:124 P11sEncounter:131
+ew-raid-p11s,*,offset,initial,top,evidence,Head marker calibration,support,,P11sEncounter:13 P11sEncounter:16 P11sEncounter:144
+ew-raid-p11s,*,phase,initial,top,progress,Fight phase and Styx progress,mapped,,P11sDarkLight:8 P11sState:35 P11sEncounter:116
+ew-raid-p11s,*,styx,initial,top,progress,Fight phase and Styx progress,mapped,,P11sEncounter:170 P11sState:39 P11sEncounter:172
+ew-raid-p11s,*,upheld,initial,top,fact,"Cylinders, Dike, Divisive and Upheld",mapped,,P11sEncounter:44 P11sEncounter:51 P11sEncounter:56
+ew-raid-p12n,*,finalSuperchainCount,initial,top,progress,Final Superchain count,mapped,,P12nEncounter:66 P12nEncounter:73 P12nEncounter:82
+ew-raid-p12n,*,openingOriginMs,initial,top,time,Superchain origin and impact,support,,P12nEncounter:39 P12nEncounter:14 P12nEncounter:33
+ew-raid-p12n,*,pendingSuperchainImpactMs,initial,top,time,Superchain origin and impact,support,,P12nEncounter:86 P12nEncounter:16 P12nEncounter:54
+ew-raid-p12n,*,wings.first,initial,nested,fact,Three wing attacks,mapped,,P12nWings:32 P12nWings:16 P12nWings:47
+ew-raid-p12n,*,wings.second,initial,nested,fact,Three wing attacks,mapped,,P12nWings:96 P12nWings:16 P12nWings:33
+ew-raid-p12n,*,wings.third,initial,nested,fact,Three wing attacks,mapped,,P12nWings:103 P12nWings:35 P12nWings:47
+ew-raid-p12s,*,calibration,initial,top,evidence,Head marker calibration,support,,P12sCommon:60 P12sCommon:63 P12sCommon:62
+ew-raid-p12s,*,caloric.beacons,initial,nested,fact,"Caloric beacons, carrier and grouping",mapped,,P12sCommon:101 P12sCaloric:58 P12sCaloric:14
+ew-raid-p12s,*,caloric.carrier,initial,nested,fact,"Caloric beacons, carrier and grouping",mapped,Carrier identity rejects repeat gains. Transfer count identifies the eighth handoff.,P12sCaloric:119 P12sCaloric:123 P12sState:21
+ew-raid-p12s,*,caloric.first,initial,nested,fact,"Caloric beacons, carrier and grouping",mapped,,P12sCaloric:94 P12sSuperchain:158 P12sTankCleaves:39
+ew-raid-p12s,*,caloric.group,initial,nested,fact,"Caloric beacons, carrier and grouping",mapped,,P12sCaloric:42 P12sCaloric:58 P12sCaloric:96
+ew-raid-p12s,*,caloric.round,initial,nested,progress,Caloric round and transfers,mapped,,P12sCommon:100 P12sCommon:94
+ew-raid-p12s,*,caloric.transfers,initial,nested,progress,Caloric round and transfers,mapped,Carrier identity rejects repeat gains. Transfer count identifies the eighth handoff.,P12sCaloric:122 P12sState:22 P12sCaloric:123
+ew-raid-p12s,*,chain.firstTwoB,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sSuperchain:233 P12sState:101 P12sSuperchain:217
+ew-raid-p12s,*,chain.orbs,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sSuperchain:202 P12sState:99 P12sSuperchain:43
+ew-raid-p12s,*,chain.secondTwoB,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sSuperchain:167 P12sState:102 P12sSuperchain:232
+ew-raid-p12s,*,chain.tiles,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sSuperchain:267 P12sState:104 P12sSuperchain:265
+ew-raid-p12s,*,chain.twoA,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sWings:52 P12sWings:29 P12sWings:151
+ew-raid-p12s,*,chain.wing.casts,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sWings:117 P12sState:96 P12sWings:112
+ew-raid-p12s,*,chain.wing.first,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sWings:71 P12sSuperchain:158 P12sCaloric:94
+ew-raid-p12s,*,chain.wing.second,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sWings:29 P12sState:94 P12sWings:38
+ew-raid-p12s,*,chain.wing.startsAbove,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sWings:78 P12sState:93 P12sWings:79
+ew-raid-p12s,*,chain.wing.third,initial,nested,fact,"Superchain layouts, orbs and wing order",mapped,,P12sWings:40 P12sState:95 P12sWings:76
+ew-raid-p12s,*,classical.board,initial,nested,fact,"Classical board, effects, pair and spot",mapped,,P12sClassical:149 P12sState:52 P12sClassical:41
+ew-raid-p12s,*,classical.debuff,initial,nested,fact,"Classical board, effects, pair and spot",mapped,,P12sClassical:171 P12sClassical:136 P12sClassical:95
+ew-raid-p12s,*,classical.pair,initial,nested,fact,"Classical board, effects, pair and spot",mapped,,P12sClassical:95 P12sClassical:130 P12sState:50
+ew-raid-p12s,*,classical.round,initial,nested,progress,Mechanic round,mapped,,P12sCommon:97 P12sCommon:94
+ew-raid-p12s,*,classical.spot,initial,nested,fact,"Classical board, effects, pair and spot",mapped,,P12sClassical:161 P12sClassical:68 P12sClassical:83
+ew-raid-p12s,*,engrave.crystals,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sEngravement:151 P12sState:124 P12sEngravement:96
+ew-raid-p12s,*,engrave.round,initial,nested,progress,Mechanic round,mapped,,P12sEngravement:150 P12sCommon:94
+ew-raid-p12s,*,engrave.tetherSide,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sEngravement:260 P12sEngravement:247 P12sState:124
+ew-raid-p12s,*,engrave.towers,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sPangenesis:121 P12sEngravement:79 P12sEngravement:168
+ew-raid-p12s,*,engrave2,initial,top,fact,Engravement and Gaiaochos placements and links,mapped,,P12sSuperchain:94 P12sEngravement:192 P12sSuperchain:125
+ew-raid-p12s,*,gaiaochos.clones,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sGaiaochos:41 P12sEngravement:96 P12sGaiaochos:42
+ew-raid-p12s,*,gaiaochos.geocentrism,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sGaiaochos:102 P12sGaiaochos:81 P12sState:35
+ew-raid-p12s,*,gaiaochos.linked,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sGaiaochos:32 P12sGaiaochos:104 P12sState:36
+ew-raid-p12s,*,gaiaochos.round,initial,nested,progress,Mechanic round,mapped,,P12sCommon:94 P12sCommon:97
+ew-raid-p12s,*,gaiaochos.targets,initial,nested,fact,Engravement and Gaiaochos placements and links,mapped,,P12sGaiaochos:123 P12sGaiaochos:131 P12sGaiaochos:121
+ew-raid-p12s,*,genesis.assignments,initial,nested,fact,"Pangenesis assignments, tower and tilt",mapped,,P12sPangenesis:12 P12sState:66 P12sPangenesis:22
+ew-raid-p12s,*,genesis.called,initial,nested,delivery,Pangenesis advice,support,,P12sPangenesis:14 P12sPangenesis:101 P12sState:65
+ew-raid-p12s,*,genesis.lastTower,initial,nested,fact,"Pangenesis assignments, tower and tilt",mapped,,P12sPangenesis:133 P12sPangenesis:117 P12sPangenesis:54
+ew-raid-p12s,*,genesis.tilt,initial,nested,fact,"Pangenesis assignments, tower and tilt",mapped,,P12sPangenesis:112 P12sPangenesis:109 P12sPangenesis:56
+ew-raid-p12s,*,genesis.towers,initial,nested,progress,Pangenesis tower ordinal,mapped,,P12sPangenesis:121 P12sEngravement:79 P12sPangenesis:134
+ew-raid-p12s,*,glaukopis,initial,top,fact,"Glaukopis, Grasp and Palladion assignments",mapped,A first tank and the hit evidence for the follow-up jointly support a swap decision.,P12sTankCleaves:31 P12sState:149 P12sTankCleaves:44
+ew-raid-p12s,*,graspTarget,initial,top,fact,"Glaukopis, Grasp and Palladion assignments",mapped,,P12sTankCleaves:69 P12sState:150 P12sTankCleaves:65
+ew-raid-p12s,*,palladion.candidates,initial,nested,fact,"Glaukopis, Grasp and Palladion assignments",mapped,,P12sPalladion:93 P12sState:116 P12sPalladion:34
+ew-raid-p12s,*,palladion.hits,initial,nested,progress,"Hits, Paradeigma and fight progression",mapped,,P12sPalladion:125 P12sState:119 P12sPalladion:122
+ew-raid-p12s,*,palladion.jumps,initial,nested,fact,"Glaukopis, Grasp and Palladion assignments",mapped,,P12sPalladion:100 P12sPalladion:101 P12sPalladion:103
+ew-raid-p12s,*,palladion.number,initial,nested,fact,"Glaukopis, Grasp and Palladion assignments",mapped,,P12sPalladion:60 P12sPalladion:78 P12sState:115
+ew-raid-p12s,*,palladion.order,initial,nested,fact,"Glaukopis, Grasp and Palladion assignments",mapped,,P12sPalladion:104 P12sPalladion:114 P12sPalladion:28
+ew-raid-p12s,*,paradeigma,initial,top,progress,"Hits, Paradeigma and fight progression",mapped,,P12sCommon:135 P12sState:148 P12sCommon:24
+ew-raid-p12s,*,phase,initial,top,progress,"Hits, Paradeigma and fight progression",mapped,,P12sState:204 P12sCommon:56 P12sCommon:95
+ew-raid-p1s,aetherial-shackles,pending,initial,local,fact,Pending Shackles,mapped,,P1sEncounter:59 P1sEncounter:9 P1sEncounter:67
+ew-raid-p2n,coherence,key,conditional,local,evidence,Coherence primary execution key,support,Tracking or waiting for the primary hit and a decided result are tagged alternatives. Read each owner's rows together.,P2nEncounter:6
+ew-raid-p2n,coherence,stage,initial,local,progress,Coherence stage and personal flare branch,mapped,Tracking or waiting for the primary hit and a decided result are tagged alternatives. Read each owner's rows together.,P2nEncounter:5
+ew-raid-p2s,coherence,flareOnYou,initial,local,fact,Personal flare in Tracking,mapped,Tracking or waiting for the primary hit and a decided result are tagged alternatives. Read each owner's rows together.,P2sEncounter:105 P2sEncounter:18
+ew-raid-p2s,coherence,stage,initial,local,progress,Coherence stage and personal flare branch,mapped,Tracking or waiting for the primary hit and a decided result are tagged alternatives. Read each owner's rows together.,P2sEncounter:6
+ew-raid-p2s,coherence,untilMs,conditional,local,time,Coherence deadline,support,Tracking or waiting for the primary hit and a decided result are tagged alternatives. Read each owner's rows together.,P2sEncounter:7
+ew-raid-p2s,kampeos-harma,markerOffset,initial,local,evidence,Harma marker calibration,support,,P2sEncounter:54 P2sEncounter:55 P2sEncounter:116
+ew-raid-p2s,mark-of-the-tides,marks,initial,local,fact,Tides marks,mapped,,P2sEncounter:70 P2sEncounter:17 P2sEncounter:22
+ew-raid-p3n,ashen-eye,firstBearing,conditional,local,fact,First Ashen Eye bearing,mapped,Stage-specific payloads belong to one Ashen Eye transition.,P3nEncounter:8
+ew-raid-p3n,ashen-eye,flightAtMs,conditional,local,time,Flight time,support,Stage-specific payloads belong to one Ashen Eye transition.,P3nEncounter:7
+ew-raid-p3n,ashen-eye,stage,initial,local,progress,Ashen Eye stage,mapped,Stage-specific payloads belong to one Ashen Eye transition.,P3nEncounter:4
+ew-raid-p3s,*,deathsToll,initial,top,fact,Death's Toll,mapped,,P3sEncounter:64 P3sEncounter:183 P3sEncounter:50
+ew-raid-p3s,*,deathsTollCalled,initial,top,delivery,Death's Toll warning,support,,P3sEncounter:184 P3sEncounter:189 P3sEncounter:51
+ew-raid-p3s,*,markerOffset,initial,top,evidence,Marker calibration,support,,P3sEncounter:72 P3sEncounter:48 P3sEncounter:174
+ew-raid-p3s,*,sunbirds.directions,initial,nested,fact,Sunbird directions and lineage,mapped,,P3sEncounter:102 P3sEncounter:49 P3sEncounter:129
+ew-raid-p3s,*,sunbirds.parents,initial,nested,fact,Sunbird directions and lineage,mapped,,P3sEncounter:115 P3sEncounter:49 P3sEncounter:128
+ew-raid-p4s,*,act,initial,top,progress,Current act,mapped,,P4sActs:36 P4sActs:130 P4sActs:75
+ew-raid-p4s,*,actFourCalled,initial,top,delivery,Act Four call,support,,P4sActs:75 P4sActs:111 P4sActs:134
+ew-raid-p4s,*,beloneCoilsTwo,initial,top,progress,Second coils,mapped,,P4sPinax:120 P4sPinax:124 P4sPinax:156
+ew-raid-p4s,*,bloodrakeActions,initial,top,evidence,Bloodrake execution identity,support,,P4sPinax:74 P4sPinax:97 P4sPinax:75
+ew-raid-p4s,*,bloodrakes,initial,top,progress,Bloodrake and curtain counts,mapped,,P4sPinax:64 P4sState:59 P4sPinax:70
+ew-raid-p4s,*,curtainBreaks,initial,top,progress,Bloodrake and curtain counts,mapped,,P4sActs:231 P4sActs:137 P4sActs:235
+ew-raid-p4s,*,curtainGroup,initial,top,fact,Curtain and role assignments,mapped,,P4sActs:234 P4sActs:136 P4sActs:225
+ew-raid-p4s,*,debuffRole,initial,top,fact,Curtain and role assignments,trace,"Role assignments, permission to handle Chlamys and the role call are separate. Read both role transitions before changing the guard.",P4sPinax:104 P4sPinax:108 P4sPinax:142
+ew-raid-p4s,*,hasRoleCall,initial,top,delivery,Role call issued,trace,"Role assignments, permission to handle Chlamys and the role call are separate. Read both role transitions before changing the guard.",P4sPinax:152 P4sPinax:127 P4sPinax:147
+ew-raid-p4s,*,hesperosIds,initial,top,fact,Hesperos actors,mapped,,P4sActs:145 P4sState:72 P4sActs:119
+ew-raid-p4s,*,ignoreChlamys,initial,top,progress,Chlamys eligibility,trace,"Role assignments, permission to handle Chlamys and the role call are separate. Read both role transitions before changing the guard.",P4sPinax:153 P4sPinax:128 P4sPinax:135
+ew-raid-p4s,*,impulses,initial,top,fact,Numbered Impulse hits,mapped,,P4sActs:201 P4sActs:131 P4sActs:205
+ew-raid-p4s,*,jumpSide,initial,top,solution,Jump side,mapped,,P4sEncounter:8 P4sActs:46 P4sEncounter:20
+ew-raid-p4s,*,markerOffset,initial,top,evidence,Marker calibration,support,,P4sActs:153 P4sActs:167 P4sState:70
+ew-raid-p4s,*,markers,initial,top,fact,Markers,mapped,,P4sActs:72 P4sActs:132 P4sActs:161
+ew-raid-p4s,*,pinaxCount,initial,top,progress,Pinax ordinal,mapped,,P4sPinax:160 P4sPinax:158 P4sPinax:52
+ew-raid-p4s,*,safeSpotAct,initial,top,delivery,Act for which safety was determined,support,,P4sActs:37 P4sActs:39 P4sActs:133
+ew-raid-p4s,*,secondBloodrakeEndsAt,initial,top,time,Second Bloodrake deadline,support,,P4sPinax:66 P4sPinax:67 P4sPinax:79
+ew-raid-p4s,*,tetherRole,initial,top,fact,Curtain and role assignments,trace,"Role assignments, permission to handle Chlamys and the role call are separate. Read both role transitions before changing the guard.",P4sPinax:107 P4sPinax:105 P4sPinax:133
+ew-raid-p4s,*,thornIds,initial,top,fact,Thorn actors and shift pattern,mapped,,P4sActs:38 P4sState:73 P4sActs:126
+ew-raid-p4s,*,wellShiftKnockback,initial,top,fact,Thorn actors and shift pattern,mapped,,P4sPinax:167 P4sPinax:158 P4sPinax:176
+ew-raid-p5n,*,acidicSlaver,initial,top,progress,"Slaver, stone and claw progress",trace,Slaver comes from a cast. First impact history and current stone count have different lifetimes.,P5nEncounter:102 P5nEncounter:144 P5nEncounter:25
+ew-raid-p5n,*,clusterRay,initial,top,fact,Cluster ray,mapped,,P5nEncounter:49 P5nEncounter:70 P5nEncounter:26
+ew-raid-p5n,*,hasSeenTopazStones,initial,top,progress,First Topaz impact observed,trace,Slaver comes from a cast. First impact history and current stone count have different lifetimes.,P5nEncounter:80 P5nEncounter:23
+ew-raid-p5n,*,stoneCount,initial,top,progress,"Slaver, stone and claw progress",trace,Slaver comes from a cast. First impact history and current stone count have different lifetimes.,P5nEncounter:112 P5nEncounter:24 P5nEncounter:102
+ew-raid-p5s,*,clawHitCount,initial,top,progress,"Slaver, stone and claw progress",mapped,,P5sEncounter:47 P5sEncounter:44 P5sEncounter:45
+ew-raid-p5s,*,cluster,initial,top,fact,"Cluster, Ruby stones, victim and Synergy assignment",mapped,,P5sTopaz:72 P5sState:18 P5sTopaz:79
+ew-raid-p5s,*,rubyOneDone,initial,top,progress,Ruby collection closed,mapped,,P5sTopaz:49 P5sTopaz:60 P5sState:17
+ew-raid-p5s,*,rubyOneStones,initial,top,fact,"Cluster, Ruby stones, victim and Synergy assignment",mapped,,P5sTopaz:54 P5sState:16 P5sTopaz:61
+ew-raid-p5s,*,victim,initial,top,fact,"Cluster, Ruby stones, victim and Synergy assignment",mapped,,P5sEncounter:23 P5sEncounter:15 P5sEncounter:35
+ew-raid-p6n,synergy-warning,assignment,conditional,local,fact,"Cluster, Ruby stones, victim and Synergy assignment",mapped,,PersonalTargetWindow:6
+ew-raid-p6s,*,cachexiaSafeSide,initial,top,solution,Cachexia safe side,mapped,,P6sEncounter:88 P6sEncounter:115 P6sState:36
+ew-raid-p6s,*,cellCount,initial,top,progress,"Cell, Exocleaver, Poly and Predation progress",mapped,,P6sEncounter:105 P6sState:28 P6sEncounter:108
+ew-raid-p6s,*,exocleaverSeen,initial,top,progress,"Cell, Exocleaver, Poly and Predation progress",mapped,,P6sEncounter:100 P6sEncounter:101 P6sState:29
+ew-raid-p6s,*,frontBackTile,initial,top,fact,Tile actors and attack placements,mapped,,P6sEncounter:73 P6sState:34 P6sTiles:142
+ew-raid-p6s,*,markerOffset,initial,top,evidence,Marker calibration,support,,P6sEncounter:43 P6sEncounter:44 P6sState:27
+ew-raid-p6s,*,poly,initial,top,progress,"Cell, Exocleaver, Poly and Predation progress",mapped,,P6sTiles:198 P6sState:30 P6sEncounter:75
+ew-raid-p6s,*,polyAction,initial,top,fact,Tile actors and attack placements,mapped,,P6sTiles:178 P6sState:31 P6sTiles:173
+ew-raid-p6s,*,predationCount,initial,top,progress,"Cell, Exocleaver, Poly and Predation progress",mapped,,P6sEncounter:152 P6sEncounter:118 P6sEncounter:155
+ew-raid-p6s,*,predationDurationMs,initial,top,time,Predation duration,support,,P6sEncounter:148 P6sEncounter:117 P6sEncounter:153
+ew-raid-p6s,*,predationSide,initial,top,fact,Tile actors and attack placements,mapped,,P6sEncounter:133 P6sEncounter:116 P6sEncounter:168
+ew-raid-p6s,*,sideTile,initial,top,fact,Tile actors and attack placements,mapped,,P6sEncounter:73 P6sState:35 P6sTiles:142
+ew-raid-p6s,*,tileActors,initial,top,fact,Tile actors and attack placements,mapped,,P6sTiles:151 P6sState:33 P6sTiles:181
+ew-raid-p6s,*,tiles,initial,top,fact,Tile actors and attack placements,mapped,,P6sTiles:76 P6sState:32 P6sTiles:165
+ew-raid-p7n,aero-warning,assignment,conditional,local,fact,"Aero target, bonds, eggs and harvest",mapped,,PersonalTargetWindow:6
+ew-raid-p7s,*,bonds,initial,top,fact,"Aero target, bonds, eggs and harvest",mapped,,P7sEncounter:43 P7sEncounter:47 P7sEncounter:62
+ew-raid-p7s,*,eggs,initial,top,fact,"Aero target, bonds, eggs and harvest",mapped,,P7sFruit:97 P7sFruit:119 P7sFruit:118
+ew-raid-p7s,*,fruit,initial,top,progress,"Fruit, Purgation and Roots progress",mapped,,P7sFruit:127 P7sState:24 P7sFruit:129
+ew-raid-p7s,*,harvest,initial,top,fact,"Aero target, bonds, eggs and harvest",mapped,,P7sFruit:184 P7sFruit:124 P7sFruit:188
+ew-raid-p7s,*,markerOffset,initial,top,evidence,Marker calibration,support,,P7sEncounter:20 P7sEncounter:25 P7sEncounter:22
+ew-raid-p7s,*,purgation,initial,top,fact,Purgation order,mapped,,P7sEncounter:39 P7sState:30 P7sEncounter:75
+ew-raid-p7s,*,purgationIndex,initial,top,progress,"Fruit, Purgation and Roots progress",mapped,,P7sEncounter:70 P7sEncounter:41 P7sEncounter:35
+ew-raid-p7s,*,purgationResolved,initial,top,progress,"Fruit, Purgation and Roots progress",mapped,,P7sEncounter:116 P7sState:32 P7sEncounter:38
+ew-raid-p7s,*,roots,initial,top,progress,"Fruit, Purgation and Roots progress",mapped,,P7sEncounter:52 P7sState:27 P7sEncounter:53
+ew-raid-p7s,harvest-tethers,closed,conditional,local,progress,Harvest collection closed,mapped,Target keys and the close gate describe one local collection.,P7sFruit:243
+ew-raid-p7s,harvest-tethers,targetKey(id),conditional,local,evidence,Target identity for harvest tethers,support,Target keys and the close gate describe one local collection.,P7sFruit:199
+ew-raid-p8n,*,torchWaveStartedAt,initial,top,time,Torch wave start,support,,P8nEncounter:52 P8nEncounter:30 P8nEncounter:110
+ew-raid-p8n,*,torches,initial,top,fact,"Torch, vent and alignment observations",mapped,,P8nEncounter:51 P8nEncounter:30 P8nEncounter:49
+ew-raid-p8n,*,vents,initial,top,fact,"Torch, vent and alignment observations",mapped,,P8nEncounter:33 P8nEncounter:30 P8nEncounter:59
+ew-raid-p8s,*,alignmentFollowup,initial,top,fact,"Torch, vent and alignment observations",mapped,,P8sAlignment:34 P8sAlignment:38 P8sAlignment:77
+ew-raid-p8s,*,alignmentTargets,initial,top,fact,"Torch, vent and alignment observations",mapped,,P8sAlignment:53 P8sAlignment:68 P8sAlignment:48
+ew-raid-p8s,*,channel,initial,top,progress,Channel count,mapped,,P8sConcepts:173 P8sConcepts:14 P8sConcepts:124
+ew-raid-p8s,*,clone,initial,top,fact,"Clone, color, concept and Deformation observations",mapped,,P8sDoor:42 P8sDoor:47 P8sDoor:82
+ew-raid-p8s,*,colors,initial,top,fact,"Clone, color, concept and Deformation observations",mapped,,P8sConcepts:164 P8sConcepts:173 P8sConcepts:81
+ew-raid-p8s,*,concepts,initial,top,fact,"Clone, color, concept and Deformation observations",mapped,,P8sConcepts:49 P8sConcepts:132 P8sConcepts:114
+ew-raid-p8s,*,conceptual,initial,top,fact,"Clone, color, concept and Deformation observations",mapped,,P8sDoor:16 P8sDoor:18 P8sDoor:35
+ew-raid-p8s,*,deformation,initial,top,fact,"Clone, color, concept and Deformation observations",mapped,,P8sFinal:105 P8sFinal:100 P8sFinal:16
+ew-raid-p8s,*,dominion,initial,top,progress,Dominion and final phase,mapped,,P8sFinal:102 P8sFinal:100 P8sFinal:107
+ew-raid-p8s,*,final,initial,top,progress,Dominion and final phase,mapped,,P8sConcepts:159 P8sFinal:68 P8sEncounter:27
+ew-raid-p8s,*,fireExecutions,initial,top,fact,"Fire and flare hits, Footfalls and concept",trace,"Fire execution order, latest personal tower claim and tower progress are distinct.",P8sFinal:73 P8sFinal:69 P8sFinal:82
+ew-raid-p8s,*,flare,initial,top,progress,Tower wave,trace,"Fire execution order, latest personal tower claim and tower progress are distinct.",P8sFinal:92 P8sDoor:10 P8sFinal:69
+ew-raid-p8s,*,flareCalled,initial,top,delivery,Personal flare warning,support,,P8sDoor:95 P8sDoor:96 P8sDoor:105
+ew-raid-p8s,*,flareHits,initial,top,fact,"Fire and flare hits, Footfalls and concept",mapped,,P8sDoor:89 P8sDoor:103 P8sDoor:93
+ew-raid-p8s,*,footfalls,initial,top,fact,"Fire and flare hits, Footfalls and concept",mapped,Directions and motion determine the call. The execution key prevents a repeat from advancing it.,P8sFootfalls:113 P8sFootfalls:68 P8sFootfalls:22
+ew-raid-p8s,*,footfallsConcept,initial,top,fact,"Fire and flare hits, Footfalls and concept",mapped,Directions and motion determine the call. The execution key prevents a repeat from advancing it.,P8sFootfalls:97 P8sFootfalls:66 P8sState:98
+ew-raid-p8s,*,footfallsKey,initial,top,evidence,Footfalls execution key,support,Directions and motion determine the call. The execution key prevents a repeat from advancing it.,P8sFootfalls:83 P8sFootfalls:69 P8sFootfalls:114
+ew-raid-p8s,*,gorgonWave,initial,top,progress,Gorgon wave,mapped,,P8sSnakes:152 P8sState:102 P8sSnakes:148
+ew-raid-p8s,*,gorgons,initial,top,fact,"Gorgons, Gorgospit, inversion and snakes",mapped,,P8sSnakes:142 P8sSnakes:152 P8sSnakes:136
+ew-raid-p8s,*,gorgospit,initial,top,fact,"Gorgons, Gorgospit, inversion and snakes",mapped,,P8sLocations:227 P8sDoor:118 P8sState:104
+ew-raid-p8s,*,inverse,initial,top,fact,"Gorgons, Gorgospit, inversion and snakes",mapped,,P8sAlignment:43 P8sState:110 P8sAlignment:41
+ew-raid-p8s,*,secondSnakes,initial,top,fact,"Gorgons, Gorgospit, inversion and snakes",mapped,,P8sSnakes:160 P8sSnakes:167 P8sSnakes:164
+ew-raid-p8s,*,seenAlignmentResolution,initial,top,progress,Alignment and flare milestones,mapped,,P8sAlignment:76 P8sAlignment:97 P8sAlignment:92
+ew-raid-p8s,*,seenFlare,initial,top,progress,Alignment and flare milestones,mapped,,P8sDoor:77 P8sDoor:88 P8sLocations:219
+ew-raid-p8s,*,snakeTargets,initial,top,fact,"Snake targets, torches and personal tower",mapped,,P8sSnakes:56 P8sSnakes:161 P8sSnakes:63
+ew-raid-p8s,*,torchSide,initial,top,fact,"Snake targets, torches and personal tower",mapped,,P8sFootfalls:37 P8sFootfalls:70 P8sState:100
+ew-raid-p8s,*,torches,initial,top,fact,"Snake targets, torches and personal tower",mapped,,P8sLocations:155 P8sLocations:301 P8sLocations:153
+ew-raid-p8s,*,tower,initial,top,fact,"Snake targets, torches and personal tower",trace,"Fire execution order, latest personal tower claim and tower progress are distinct.",P8sFinal:94 P8sFinal:69 P8sFinal:48
+ew-raid-p8s,*,trailblaze,initial,top,progress,Trailblaze count,mapped,,P8sFootfalls:143 P8sFootfalls:67 P8sFootfalls:26
+ew-raid-p8s,*,upliftExecutions,initial,top,fact,Uplift hits and vent wave,mapped,,P8sDoor:51 P8sState:106 P8sDoor:60
+ew-raid-p8s,*,ventKind,initial,top,fact,Uplift hits and vent wave,mapped,,P8sLocations:161 P8sLocations:165 P8sLocations:267
+ew-raid-p8s,*,vents,initial,top,fact,Uplift hits and vent wave,mapped,,P8sLocations:161 P8sLocations:166 P8sLocations:239
+ew-raid-p9s,*,busterOnYou,initial,top,fact,Buster and Limit Cut assignments,mapped,,P9sEncounter:64 P9sEncounter:60 P9sEncounter:71
+ew-raid-p9s,*,limitCut.chimeric,initial,nested,fact,Buster and Limit Cut assignments,mapped,,P9sLimitCut:76 P9sLimitCut:97
+ew-raid-p9s,*,limitCut.dashIndex,initial,nested,progress,Dash and tower indices,trace,Dash and tower indices are reconciled at the call. Preserve which observation advanced each.,P9sLimitCut:80 P9sLimitCut:52 P9sLimitCut:84
+ew-raid-p9s,*,limitCut.number,initial,nested,fact,Buster and Limit Cut assignments,mapped,Player IDs reject repeats. The personal number comes from the marker.,P9sLimitCut:84 P9sLimitCut:140 P9sLimitCut:201
+ew-raid-p9s,*,limitCut.orbs,initial,nested,fact,Buster and Limit Cut assignments,mapped,,P9sLimitCut:162 P9sLimitCut:51 P9sLimitCut:106
+ew-raid-p9s,*,limitCut.players,initial,nested,fact,Buster and Limit Cut assignments,mapped,Player IDs reject repeats. The personal number comes from the marker.,P9sLimitCut:137 P9sLimitCut:50 P9sLimitCut:138
+ew-raid-p9s,*,limitCut.towerIndex,initial,nested,progress,Dash and tower indices,trace,Dash and tower indices are reconciled at the call. Preserve which observation advanced each.,P9sLimitCut:189 P9sLimitCut:53 P9sLimitCut:190
+ew-raid-p9s,*,offset,initial,top,evidence,Marker calibration,support,,P9sEncounter:51 P9sEncounter:54 P9sLimitCut:62
+ew-trial-asura,*,icon,initial,top,fact,"Icon, image and Khadga observations",mapped,,AsuraEncounter:139 AsuraEncounter:111 AsuraEncounter:184
+ew-trial-asura,*,iconPhase,initial,top,progress,Opening icons and jump phase,mapped,Opening count and Jump form a single tagged phase.,AsuraEncounter:139 AsuraEncounter:164 AsuraEncounter:161
+ew-trial-asura,*,image,initial,top,fact,"Icon, image and Khadga observations",mapped,,AsuraEncounter:195 AsuraEncounter:110 AsuraEncounter:197
+ew-trial-asura,*,khadga,initial,top,fact,"Icon, image and Khadga observations",mapped,,AsuraEncounter:97 AsuraEncounter:113 AsuraEncounter:71
+ew-trial-barbariccia,*,flareOnPlayerUntilMs,initial,top,time,Personal flare window,support,,BarbaricciaEncounter:87 BarbaricciaEncounter:23 BarbaricciaEncounter:73
+ew-trial-barbariccia-ex,*,blowAwayCount,initial,top,progress,"Blow Away, Breeze and puddle ordinals",mapped,,BarbaricciaExtremeEncounter:253 BarbaricciaExtremeEncounter:37 BarbaricciaExtremeEncounter:68
+ew-trial-barbariccia-ex,*,breezeCount,initial,top,progress,"Blow Away, Breeze and puddle ordinals",mapped,Opening versus later Breeze is the guide distinction. A boolean is optional.,BarbaricciaExtremeEncounter:202 BarbaricciaExtremeEncounter:36 BarbaricciaExtremeEncounter:203
+ew-trial-barbariccia-ex,*,hairAssignment,initial,top,fact,Hair and personal assignments,mapped,A fulfilled prediction can clear while the current assignment remains.,BarbaricciaExtremeEncounter:173 BarbaricciaExtremeEncounter:34 BarbaricciaExtremeEncounter:59
+ew-trial-barbariccia-ex,*,nextHairAssignment,initial,top,solution,Predicted hair assignment,mapped,A fulfilled prediction can clear while the current assignment remains.,BarbaricciaExtremeEncounter:43 BarbaricciaExtremeEncounter:35 BarbaricciaExtremeEncounter:55
+ew-trial-barbariccia-ex,*,puddleCount,initial,top,progress,"Blow Away, Breeze and puddle ordinals",mapped,,BarbaricciaExtremeEncounter:67 BarbaricciaExtremeEncounter:38 BarbaricciaExtremeEncounter:227
+ew-trial-barbariccia-ex,bold-boulder,personal,initial,local,fact,Hair and personal assignments,mapped,,BarbaricciaExtremeEncounter:118 BarbaricciaExtremeEncounter:107 BarbaricciaExtremeEncounter:85
+ew-trial-barbariccia-ex,hair-flay-upbraid,personal,initial,local,fact,Hair and personal assignments,mapped,,BarbaricciaExtremeEncounter:118 BarbaricciaExtremeEncounter:107 BarbaricciaExtremeEncounter:85
+ew-trial-endsinger,*,phase,initial,top,progress,Fight phase,mapped,,EndsingerEncounter:162 EndsingerEncounter:149 EndsingerEncounter:118
+ew-trial-endsinger,*,stars,initial,top,fact,"Stars, echoes, head and shadow observations",mapped,,EndsingerEncounter:84 EndsingerEncounter:154 EndsingerEncounter:104
+ew-trial-endsinger-ex,*,diairesisId,initial,top,fact,"Stars, echoes, head and shadow observations",mapped,,EndsingerExtremeStars:101 EndsingerExtremeStars:93 EndsingerExtremeState:28
+ew-trial-endsinger-ex,*,echoed,initial,top,fact,"Stars, echoes, head and shadow observations",mapped,,EndsingerExtremeEncounter:27 EndsingerExtremeState:32 EndsingerExtremeEncounter:39
+ew-trial-endsinger-ex,*,elenchosCount,initial,top,progress,"Elenchos, heads, Arctic and Terrastorm progress",mapped,,EndsingerExtremeEncounter:62 EndsingerExtremeState:27 EndsingerExtremeEncounter:59
+ew-trial-endsinger-ex,*,headPhase,initial,top,progress,"Elenchos, heads, Arctic and Terrastorm progress",mapped,,EndsingerExtremeHeads:68 EndsingerExtremeHeads:234 EndsingerExtremeHeads:74
+ew-trial-endsinger-ex,*,heads,initial,top,fact,"Stars, echoes, head and shadow observations",mapped,,EndsingerExtremeHeads:104 EndsingerExtremeHeads:41 EndsingerExtremeHeads:101
+ew-trial-endsinger-ex,*,rewindHeads,initial,top,fact,"Stars, echoes, head and shadow observations",mapped,,EndsingerExtremeHeads:181 EndsingerExtremeHeads:186 EndsingerExtremeHeads:252
+ew-trial-golbez,gale-sphere,shadows,initial,local,fact,"Stars, echoes, head and shadow observations",mapped,,GolbezEncounter:22 GolbezEncounter:8 GolbezEncounter:46
+ew-trial-golbez-ex,*,arcticRound,initial,top,progress,"Elenchos, heads, Arctic and Terrastorm progress",mapped,,GolbezExtremeGale:186 GolbezExtremeGale:189 GolbezExtremeState:35
+ew-trial-golbez-ex,*,arcticSafe,initial,top,solution,Safe positions,mapped,,GolbezExtremeGale:160 GolbezExtremeGale:184 GolbezExtremeState:36
+ew-trial-golbez-ex,*,arcticSlots,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeGale:179 GolbezExtremeGale:184 GolbezExtremeGale:182
+ew-trial-golbez-ex,*,clones,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeGale:207 GolbezExtremeGale:228 GolbezExtremeGale:208
+ew-trial-golbez-ex,*,descentTargets,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeEncounter:36 GolbezExtremeEncounter:51 GolbezExtremeEncounter:37
+ew-trial-golbez-ex,*,firstStack,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeGale:117 GolbezExtremeGale:114 GolbezExtremeGale:241
+ew-trial-golbez-ex,*,galeSafeSpots,initial,top,solution,Safe positions,mapped,,GolbezExtremeGale:154 GolbezExtremeGale:113 GolbezExtremeGale:157
+ew-trial-golbez-ex,*,meteor,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeGale:190 GolbezExtremeGale:198 GolbezExtremeGale:261
+ew-trial-golbez-ex,*,secondStack,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeGale:172 GolbezExtremeGale:242 GolbezExtremeGale:166
+ew-trial-golbez-ex,*,shadow,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeEncounter:20 GolbezExtremeEncounter:27 GolbezExtremeEncounter:93
+ew-trial-golbez-ex,*,spheres,initial,top,fact,"Slots, clones, stacks, shadows and spheres",mapped,,GolbezExtremeGale:52 GolbezExtremeGale:62 GolbezExtremeGale:126
+ew-trial-golbez-ex,*,terrastormCount,initial,top,progress,"Elenchos, heads, Arctic and Terrastorm progress",mapped,,GolbezExtremeGale:257 GolbezExtremeGale:261 GolbezExtremeState:32
+ew-trial-hydaelyn,crystal-mantle,crystal,initial,local,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,HydaelynEncounter:24 HydaelynEncounter:16 HydaelynEncounter:55
+ew-trial-hydaelyn-ex,*,brightSpectrumOnYou,initial,top,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,HydaelynExtremeEncounter:109 HydaelynExtremeEncounter:224 HydaelynExtremeEncounter:112
+ew-trial-hydaelyn-ex,*,crystal,initial,top,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,HydaelynExtremeEncounter:152 HydaelynExtremeEncounter:53 HydaelynExtremeEncounter:41
+ew-trial-hydaelyn-ex,*,parhelion,initial,top,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,HydaelynExtremeEncounter:146 HydaelynExtremeEncounter:134 HydaelynExtremeEncounter:120
+ew-trial-rubicante,*,dualfireOnPlayer,initial,top,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,RubicanteEncounter:147 RubicanteEncounter:138 RubicanteEncounter:46
+ew-trial-rubicante,*,line,initial,top,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,RubicanteEncounter:112 RubicanteEncounter:43 RubicanteEncounter:79
+ew-trial-rubicante,*,purgationCast,initial,top,fact,"Crystal, spectrum, Parhelion and purgation evidence",mapped,,RubicanteEncounter:104 RubicanteEncounter:45 RubicanteEncounter:75
+ew-trial-rubicante,*,ringOffset,initial,top,evidence,Ring calibration,support,,RubicanteEncounter:113 RubicanteEncounter:44 RubicanteEncounter:84
+ew-trial-rubicante-ex,*,brandMarks,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeEncounter:30 RubicanteExtremeEncounter:206 RubicanteExtremeEncounter:59
+ew-trial-rubicante-ex,*,clawCount,initial,top,progress,Claw count and Ordeal ordinal,mapped,,RubicanteExtremeEncounter:133 RubicanteExtremeEncounter:125 RubicanteExtremeEncounter:239
+ew-trial-rubicante-ex,*,clawNumber,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeEncounter:240 RubicanteExtremeEncounter:125 RubicanteExtremeState:38
+ew-trial-rubicante-ex,*,dualfireOnYou,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeEncounter:224 RubicanteExtremeEncounter:113 RubicanteExtremeEncounter:223
+ew-trial-rubicante-ex,*,firstSafe,initial,top,solution,First safe position,mapped,,RubicanteExtremeEncounter:89 RubicanteExtremeEncounter:84 RubicanteExtremeEncounter:207
+ew-trial-rubicante-ex,*,hasFlare,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeEncounter:64 RubicanteExtremeEncounter:205 RubicanteExtremeEncounter:71
+ew-trial-rubicante-ex,*,innerRing,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeOrdeal:105 RubicanteExtremeOrdeal:88 RubicanteExtremeState:30
+ew-trial-rubicante-ex,*,markerOffset,initial,top,evidence,Marker calibration,support,,RubicanteExtremeEncounter:108 RubicanteExtremeEncounter:109 RubicanteExtremeState:27
+ew-trial-rubicante-ex,*,middleRing,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeOrdeal:105 RubicanteExtremeOrdeal:88 RubicanteExtremeState:31
+ew-trial-rubicante-ex,*,ordeal,initial,top,progress,Claw count and Ordeal ordinal,mapped,,RubicanteExtremeOrdeal:97 RubicanteExtremeOrdeal:148 RubicanteExtremeOrdeal:104
+ew-trial-rubicante-ex,*,ordealImpactDeadlineMs,initial,top,time,Ordeal impact deadline,support,,RubicanteExtremeOrdeal:94 RubicanteExtremeOrdeal:149 RubicanteExtremeOrdeal:98
+ew-trial-rubicante-ex,*,rotations,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeOrdeal:113 RubicanteExtremeOrdeal:99 RubicanteExtremeOrdeal:131
+ew-trial-rubicante-ex,*,stackTarget,initial,top,fact,"Marks, Claw number, effects and ring layout",mapped,,RubicanteExtremeEncounter:63 RubicanteExtremeEncounter:204 RubicanteExtremeEncounter:96
+ew-trial-sephirot-un,*,mainTankId,initial,top,fact,"Tank, Earth Shaker, clones and scale evidence",mapped,,SephirotUnrealEncounter:33 SephirotUnrealEncounter:58 SephirotUnrealEncounter:51
+ew-trial-sephirot-un,*,pastOpening,initial,top,progress,"Opening, defamation and phase progress",mapped,,SephirotUnrealEncounter:82 SephirotUnrealEncounter:47 SephirotUnrealEncounter:76
+ew-trial-sephirot-un,earth-shaker,assignment,conditional,local,fact,"Tank, Earth Shaker, clones and scale evidence",mapped,,PersonalTargetWindow:6
+ew-trial-sophia-un,*,clones,initial,top,fact,"Tank, Earth Shaker, clones and scale evidence",mapped,,SophiaUnrealClones:71 SophiaUnrealClones:166 SophiaUnrealClones:94
+ew-trial-sophia-un,*,quasar,initial,top,fact,"Tank, Earth Shaker, clones and scale evidence",mapped,,SophiaUnrealQuasar:80 SophiaUnrealQuasar:84 SophiaUnrealQuasar:134
+ew-trial-sophia-un,*,scaleBase,initial,top,fact,"Tank, Earth Shaker, clones and scale evidence",mapped,,SophiaUnrealQuasar:83 SophiaUnrealQuasar:125 SophiaUnrealQuasar:88
+ew-trial-thordan-un,*,defamationCount,initial,top,progress,"Opening, defamation and phase progress",mapped,,ThordanUnrealEncounter:302 ThordanUnrealEncounter:138 ThordanUnrealEncounter:299
+ew-trial-thordan-un,*,mainTank,initial,top,fact,"Tank, knights, targets and thrusts",mapped,,ThordanUnrealEncounter:174 ThordanUnrealEncounter:131 ThordanUnrealEncounter:97
+ew-trial-thordan-un,*,phase,initial,top,progress,Intermission and Knights progression,decode,Knights executions advance an integer. Phase 4 gates off-center Faith and 5 gates the single thrust.,ThordanUnrealEncounter:166 ThordanUnrealEncounter:130 ThordanUnrealEncounter:114
+ew-trial-thordan-un,*,shieldKnight,initial,top,fact,"Tank, knights, targets and thrusts",mapped,,ThordanUnrealEncounter:88 ThordanUnrealEncounter:135 ThordanUnrealEncounter:248
+ew-trial-thordan-un,*,shieldTarget,initial,top,fact,"Tank, knights, targets and thrusts",mapped,,ThordanUnrealEncounter:70 ThordanUnrealEncounter:89 ThordanUnrealEncounter:137
+ew-trial-thordan-un,*,swordKnight,initial,top,fact,"Tank, knights, targets and thrusts",mapped,,ThordanUnrealEncounter:86 ThordanUnrealEncounter:134 ThordanUnrealEncounter:251
+ew-trial-thordan-un,*,swordTarget,initial,top,fact,"Tank, knights, targets and thrusts",mapped,,ThordanUnrealEncounter:70 ThordanUnrealEncounter:87 ThordanUnrealEncounter:136
+ew-trial-thordan-un,*,thrustResolved,initial,top,progress,Thrust resolution and boom count,mapped,,ThordanUnrealEncounter:114 ThordanUnrealEncounter:237 ThordanUnrealEncounter:133
+ew-trial-thordan-un,*,thrusts,initial,top,fact,"Tank, knights, targets and thrusts",mapped,,ThordanUnrealEncounter:224 ThordanUnrealEncounter:132 ThordanUnrealEncounter:238
+ew-trial-ultima-un,*,boomCasts,initial,top,progress,Thrust resolution and boom count,mapped,,UltimaUnrealEncounter:67 UltimaUnrealEncounter:22 UltimaUnrealEncounter:64
+ew-trial-ultima-un,homing-aetheroplasm,assignment,conditional,local,fact,Homing target,mapped,,PersonalTargetWindow:6
+ew-trial-zeromus,sable-thread,occurrence,conditional,local,progress,Sable Thread occurrence,trace,Executions advance the occurrence. A later target row still needs the pending execution identity.,ZeromusSableThread:6
+ew-trial-zeromus,sable-thread,pending,conditional,local,evidence,Execution awaiting the matching primary target,trace,Executions advance the occurrence. A later target row still needs the pending execution identity.,ZeromusSableThread:6
+ew-trial-zeromus-ex,*,beckons.forkedOnYou,initial,nested,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:180 ZeromusExtremeState:6
+ew-trial-zeromus-ex,*,beckons.target,initial,nested,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:202 ZeromusExtremeEncounter:104 ZeromusExtremeEncounter:28
+ew-trial-zeromus-ex,*,blackHoleOnYou,initial,top,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:62 ZeromusExtremeEncounter:233 ZeromusExtremeEncounter:67
+ew-trial-zeromus-ex,*,blastWave,initial,top,progress,Blast wave and phase,mapped,,ZeromusExtremeEncounter:162 ZeromusExtremeState:27 ZeromusExtremeBlasts:86
+ew-trial-zeromus-ex,*,blasts,initial,top,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeBlasts:67 ZeromusExtremeEncounter:162 ZeromusExtremeBlasts:68
+ew-trial-zeromus-ex,*,busters,initial,top,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:40 ZeromusExtremeEncounter:151 ZeromusExtremeEncounter:39
+ew-trial-zeromus-ex,*,flareMechanic,initial,top,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:73 ZeromusExtremeEncounter:251 ZeromusExtremeEncounter:84
+ew-trial-zeromus-ex,*,flow,initial,top,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:94 ZeromusExtremeEncounter:98 ZeromusExtremeEncounter:301
+ew-trial-zeromus-ex,*,noxTargets,initial,top,fact,"Beckons, black hole, blast and flow observations",mapped,,ZeromusExtremeEncounter:79 ZeromusExtremeEncounter:252 ZeromusExtremeEncounter:72
+ew-trial-zeromus-ex,*,phase,initial,top,progress,Blast wave and phase,mapped,,ZeromusExtremeEncounter:187 ZeromusExtremeEncounter:103 ZeromusExtremeEncounter:202
+ew-trial-zeromus-ex,sable-thread,occurrence,conditional,local,progress,Sable Thread occurrence,trace,Executions advance the occurrence. A later target row still needs the pending execution identity.,ZeromusSableThread:6
+ew-trial-zeromus-ex,sable-thread,pending,conditional,local,evidence,Execution awaiting the matching primary target,trace,Executions advance the occurrence. A later target row still needs the pending execution identity.,ZeromusSableThread:6
+ew-trial-zodiark-ex,*,animalLocations,initial,top,fact,"Animals, laser and sigil geometry",mapped,,ZodiarkParadeigma:196 ZodiarkParadeigma:184 ZodiarkParadeigma:119
+ew-trial-zodiark-ex,*,eclipse.explosions,initial,nested,progress,"Eclipse, Paradeigma, Adikia and Styx progress",mapped,,ZodiarkEclipse:72 ZodiarkState:28 ZodiarkEclipse:97
+ew-trial-zodiark-ex,*,eclipse.flags,initial,nested,evidence,Eclipse and firebar location packets,support,,ZodiarkEclipse:78 ZodiarkEclipse:95 ZodiarkEclipse:98
+ew-trial-zodiark-ex,*,eclipse.locations,initial,nested,evidence,Eclipse and firebar location packets,support,,ZodiarkEclipse:99 ZodiarkEclipse:33 ZodiarkParadeigma:53
+ew-trial-zodiark-ex,*,firebarFlags,initial,top,evidence,Eclipse and firebar location packets,support,,ZodiarkParadeigma:121 ZodiarkParadeigma:184 ZodiarkParadeigma:204
+ew-trial-zodiark-ex,*,firstLaser,initial,top,fact,"Animals, laser and sigil geometry",mapped,,ZodiarkSigils:25 ZodiarkSigils:162 ZodiarkSigils:116
+ew-trial-zodiark-ex,*,frontSigils,initial,top,fact,"Animals, laser and sigil geometry",mapped,,ZodiarkSigils:133 ZodiarkSigils:151 ZodiarkSigils:112
+ew-trial-zodiark-ex,*,lastSigilDir,initial,top,fact,"Animals, laser and sigil geometry",mapped,,ZodiarkParadeigma:120 ZodiarkParadeigma:220 ZodiarkParadeigma:146
+ew-trial-zodiark-ex,*,paradeigmaNumber,initial,top,progress,"Eclipse, Paradeigma, Adikia and Styx progress",mapped,,ZodiarkParadeigma:182 ZodiarkExtremeEncounter:34 ZodiarkParadeigma:121
+ew-trial-zodiark-ex,*,portalRevision,initial,top,evidence,Portal generation,support,,ZodiarkParadeigma:221 ZodiarkSigils:81 ZodiarkSigils:84
+ew-trial-zodiark-ex,*,seenAdikia,initial,top,progress,"Eclipse, Paradeigma, Adikia and Styx progress",mapped,,ZodiarkParadeigma:168 ZodiarkExtremeEncounter:36 ZodiarkParadeigma:241
+ew-trial-zodiark-ex,*,styxCount,initial,top,progress,"Eclipse, Paradeigma, Adikia and Styx progress",mapped,,ZodiarkExtremeEncounter:21 ZodiarkExtremeEncounter:35 ZodiarkExtremeEncounter:23
+ew-trial-zurvan-un,*,sealAssignment.buddy,initial,nested,fact,"Seal assignment, wave, dive and knight",mapped,,ZurvanUnrealEncounter:132 ZurvanUnrealEncounter:20 ZurvanUnrealEncounter:230
+ew-trial-zurvan-un,*,sealAssignment.element,initial,nested,fact,"Seal assignment, wave, dive and knight",mapped,,ZurvanUnrealEncounter:260 ZurvanUnrealEncounter:20 ZurvanUnrealEncounter:132
+ew-trial-zurvan-un,*,sealAssignment.expiresAtMs,initial,nested,time,Seal expiry,support,,ZurvanUnrealEncounter:24 ZurvanUnrealEncounter:26 ZurvanUnrealEncounter:20
+ew-trial-zurvan-un,*,waveTarget,initial,top,fact,"Seal assignment, wave, dive and knight",mapped,,ZurvanUnrealEncounter:108 ZurvanUnrealEncounter:107 ZurvanUnrealEncounter:144
+ew-trial-zurvan-un,demonic-dive,coolFlameOnYou,initial,local,fact,"Seal assignment, wave, dive and knight",mapped,,ZurvanUnrealEncounter:122 ZurvanUnrealEncounter:188 ZurvanUnrealEncounter:120
+ew-ultimate-dragonsongs-reprise,*,adelphel,initial,top,fact,Adelphel identity,mapped,,DsrOpening:13 DsrOpening:49 DsrOpening:16
+ew-ultimate-dragonsongs-reprise,*,adelphelJumped,initial,top,progress,Adelphel jump and dive wave,mapped,,DsrOpening:12 DsrOpening:14 DsrState:74
+ew-ultimate-dragonsongs-reprise,*,brightwing,initial,top,progress,Brightwing ordinal,mapped,,DsrOpening:57 DsrPhases:62 DsrOpening:53
+ew-ultimate-dragonsongs-reprise,*,deathChains,initial,top,fact,"Brightwing, chains, dive assignments, Doom and dragon",mapped,,DsrInterludes:77 DsrState:89 DsrInterludes:89
+ew-ultimate-dragonsongs-reprise,*,diveWave,initial,top,progress,Adelphel jump and dive wave,mapped,,DsrDive:197 DsrDive:212 DsrDive:226
+ew-ultimate-dragonsongs-reprise,*,dives,initial,top,fact,"Brightwing, chains, dive assignments, Doom and dragon",mapped,,DsrDive:94 DsrState:79 DsrDive:19
+ew-ultimate-dragonsongs-reprise,*,doom,initial,top,fact,"Brightwing, chains, dive assignments, Doom and dragon",mapped,,DsrInterludes:58 DsrState:88 DsrInterludes:60
+ew-ultimate-dragonsongs-reprise,*,dragon,initial,top,fact,"Brightwing, chains, dive assignments, Doom and dragon",mapped,,DsrDragons:51 DsrPhases:21 DsrDragons:55
+ew-ultimate-dragonsongs-reprise,*,emptyDimension,initial,top,fact,"Brightwing, chains, dive assignments, Doom and dragon",mapped,,DsrOpening:33 DsrOpening:34 DsrState:72
+ew-ultimate-dragonsongs-reprise,*,eyeDive,initial,top,progress,Eye dive progress,mapped,,DsrInterludes:24 DsrState:86 DsrInterludes:14
+ew-ultimate-dragonsongs-reprise,*,eyeOfTyrant,initial,top,progress,Resolved Eye wave,trace,Pending and resolved Eye waves advance from different observations and use a maximum to reconcile them.,DsrDive:177 DsrDive:178 DsrDive:152
+ew-ultimate-dragonsongs-reprise,*,flameCalled,initial,top,delivery,Flame call,trace,Four distinct spreads and two stacks close the collection and authorize the immediate call.,DsrDragons:87 DsrState:95 DsrDragons:95
+ew-ultimate-dragonsongs-reprise,*,geirskogul,initial,top,progress,Geirskogul sequence,mapped,,DsrDive:230 DsrDive:228 DsrDive:233
+ew-ultimate-dragonsongs-reprise,*,giga,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrDragonKing:46 DsrDragonKing:59 DsrState:97
+ew-ultimate-dragonsongs-reprise,*,glows,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrDragons:18 DsrDragons:32 DsrDragons:15
+ew-ultimate-dragonsongs-reprise,*,inOut,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrDive:184 DsrDive:25 DsrDive:186
+ew-ultimate-dragonsongs-reprise,*,knights,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrPhases:20 DsrState:76 DsrThordan:13
+ew-ultimate-dragonsongs-reprise,*,markerOffset,initial,top,evidence,Marker calibration,support,,DsrPhases:19 DsrEncounter:44 DsrEncounter:39
+ew-ultimate-dragonsongs-reprise,*,meteors,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrThordan:158 DsrState:78 DsrThordan:180
+ew-ultimate-dragonsongs-reprise,*,pendingEye,initial,top,progress,Pending Eye wave,trace,Pending and resolved Eye waves advance from different observations and use a maximum to reconcile them.,DsrDive:152 DsrDive:160 DsrDive:177
+ew-ultimate-dragonsongs-reprise,*,pendingSword,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrThordan:140 DsrState:77 DsrThordan:148
+ew-ultimate-dragonsongs-reprise,*,phase,initial,top,progress,Fight phase and wing count,mapped,,DsrDive:90 DsrState:70 DsrDragons:20
+ew-ultimate-dragonsongs-reprise,*,previousDive,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",mapped,,DsrDive:153 DsrState:80 DsrDive:164
+ew-ultimate-dragonsongs-reprise,*,spreads,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",trace,Four distinct spreads and two stacks close the collection and authorize the immediate call.,DsrDragons:93 DsrState:93 DsrDragons:95
+ew-ultimate-dragonsongs-reprise,*,stacks,initial,top,fact,"Gigaflare geometry, glows, knights, marks and prior assignments",trace,Four distinct spreads and two stacks close the collection and authorize the immediate call.,DsrDragons:94 DsrState:94 DsrDragons:95
+ew-ultimate-dragonsongs-reprise,*,thunder,initial,top,fact,Thunder and Mortal Vow,mapped,,DsrInterludes:41 DsrInterludes:6 DsrInterludes:38
+ew-ultimate-dragonsongs-reprise,*,vow,initial,top,fact,Thunder and Mortal Vow,mapped,,DsrEncounter:10 DsrDragons:36 DsrState:96
+ew-ultimate-dragonsongs-reprise,*,wings,initial,top,progress,Fight phase and wing count,mapped,,DsrDragons:48 DsrState:92 DsrDragons:51
+ew-ultimate-the-omega-protocol,*,alphaOmega.arrowCasters,initial,nested,fact,Arrow casters,trace,Caster identities determine the first choice. The clock separates windows. Later dodges reuse the chosen order.,TopAlphaOmega:37 TopAlphaOmega:32 TopAlphaOmega:9
+ew-ultimate-the-omega-protocol,*,alphaOmega.arrowInsideFirst,initial,nested,solution,Arrow dodge order,trace,Caster identities determine the first choice. The clock separates windows. Later dodges reuse the chosen order.,TopAlphaOmega:48 TopAlphaOmega:11 TopAlphaOmega:51
+ew-ultimate-the-omega-protocol,*,alphaOmega.lastArrowCastMs,initial,nested,time,Last arrow cast,trace,Caster identities determine the first choice. The clock separates windows. Later dodges reuse the chosen order.,TopAlphaOmega:15 TopAlphaOmega:10 TopAlphaOmega:31
+ew-ultimate-the-omega-protocol,*,alphaOmega.latestFlareCasts,initial,nested,fact,Flare casters,mapped,,TopAlphaOmega:75 TopState:112 TopAlphaOmega:105
+ew-ultimate-the-omega-protocol,*,alphaOmega.nextArrowDodge,initial,nested,progress,Next arrow dodge,mapped,,TopAlphaOmega:55 TopAlphaOmega:12 TopAlphaOmega:42
+ew-ultimate-the-omega-protocol,*,beetle.blaster,initial,nested,progress,Blaster and missile ordinals,mapped,,TopBeetle:61 TopState:23 TopBeetle:62
+ew-ultimate-the-omega-protocol,*,beetle.inLine,initial,nested,fact,Beetle in-line assignments,mapped,,TopBeetle:8 TopBeetle:35 TopBeetle:30
+ew-ultimate-the-omega-protocol,*,beetle.missile,initial,nested,progress,Blaster and missile ordinals,mapped,,TopBeetle:71 TopState:24 TopBeetle:72
+ew-ultimate-the-omega-protocol,*,beetle.solarRay,initial,nested,fact,Solar Ray targets,mapped,,TopBeetle:82 TopBeetle:84 TopState:25
+ew-ultimate-the-omega-protocol,*,dynamis.clonePairs,initial,nested,fact,"Dynamis clone pairs, weapons and dodges",mapped,,TopDynamis:233 TopDynamis:203 TopState:95
+ew-ultimate-the-omega-protocol,*,dynamis.clones,initial,nested,fact,"Dynamis clone pairs, weapons and dodges",mapped,,TopPhases:32 TopDynamis:134 TopDynamis:180
+ew-ultimate-the-omega-protocol,*,dynamis.deltaTethers,initial,nested,fact,"Dynamis clone pairs, weapons and dodges",mapped,,TopPhases:27 TopState:90 TopDynamis:77
+ew-ultimate-the-omega-protocol,*,dynamis.dodges,initial,nested,fact,"Dynamis clone pairs, weapons and dodges",mapped,,TopDynamis:260 TopDynamis:253 TopState:96
+ew-ultimate-the-omega-protocol,*,dynamis.omegaTetherSeen,initial,nested,progress,Omega tether observed,mapped,,TopDynamis:176 TopDynamis:174 TopState:92
+ew-ultimate-the-omega-protocol,*,dynamis.trio,initial,nested,fact,"Dynamis clone pairs, weapons and dodges",mapped,,TopDynamis:89 TopState:91 TopDynamis:97
+ew-ultimate-the-omega-protocol,*,dynamis.weapons,initial,nested,fact,"Dynamis clone pairs, weapons and dodges",mapped,,TopPhases:32 TopDynamis:135 TopDynamis:162
+ew-ultimate-the-omega-protocol,*,helloWorld.brokenPatches,initial,nested,progress,Broken Patch and Latent Defect counts,mapped,,TopHelloWorld:151 TopHelloWorld:155 TopHelloWorld:141
+ew-ultimate-the-omega-protocol,*,helloWorld.bugRot,initial,nested,fact,Hello World effects and assignments,mapped,,TopHelloWorld:104 TopHelloWorld:119 TopHelloWorld:89
+ew-ultimate-the-omega-protocol,*,helloWorld.cannonFodder,initial,nested,fact,Hello World effects and assignments,mapped,,TopHelloWorld:12 TopState:61 TopHelloWorld:29
+ew-ultimate-the-omega-protocol,*,helloWorld.cannonStacks,initial,nested,fact,Hello World effects and assignments,mapped,,TopHelloWorld:186 TopHelloWorld:190 TopHelloWorld:191
+ew-ultimate-the-omega-protocol,*,helloWorld.defamationColor,initial,nested,solution,Shared defamation color,mapped,,TopHelloWorld:91 TopHelloWorld:84 TopHelloWorld:127
+ew-ultimate-the-omega-protocol,*,helloWorld.defamationTargets,initial,nested,fact,Defamation recipients,mapped,,TopHelloWorld:70 TopState:62 TopHelloWorld:80
+ew-ultimate-the-omega-protocol,*,helloWorld.latentDefect,initial,nested,progress,Broken Patch and Latent Defect counts,mapped,,TopHelloWorld:119 TopState:66 TopHelloWorld:111
+ew-ultimate-the-omega-protocol,*,helloWorld.monitors,initial,nested,fact,Hello World effects and assignments,mapped,,TopHelloWorld:166 TopHelloWorld:170 TopPhases:50
+ew-ultimate-the-omega-protocol,*,helloWorld.smellRot,initial,nested,fact,Hello World effects and assignments,mapped,,TopHelloWorld:73 TopState:63 TopHelloWorld:80
+ew-ultimate-the-omega-protocol,*,markerOffset,initial,top,evidence,Marker calibration,support,,TopEncounter:19 TopEncounter:22 TopState:153
+ew-ultimate-the-omega-protocol,*,partySynergy.clones,initial,nested,fact,"Party Synergy clones, glitch, partners and stacks",mapped,,TopPartySynergy:46 TopDynamis:134 TopPartySynergy:48
+ew-ultimate-the-omega-protocol,*,partySynergy.glitch,initial,nested,fact,"Party Synergy clones, glitch, partners and stacks",mapped,,TopPartySynergy:132 TopPartySynergy:32 TopPartySynergy:33
+ew-ultimate-the-omega-protocol,*,partySynergy.partners,initial,nested,fact,"Party Synergy clones, glitch, partners and stacks",mapped,,TopPartySynergy:40 TopState:42 TopHelloWorld:174
+ew-ultimate-the-omega-protocol,*,partySynergy.stack,initial,nested,fact,"Party Synergy clones, glitch, partners and stacks",mapped,,TopPartySynergy:125 TopHelloWorld:130 TopPartySynergy:126
+ew-ultimate-the-omega-protocol,*,phase,initial,top,progress,Fight phase,mapped,,TopBeetle:37 TopState:125 TopDynamis:92
+ew-ultimate-the-omega-protocol,unlimited-wave-cannon-dodges,firstCaster,conditional,local,fact,First and second flare casters,mapped,,TopAlphaOmega:83
+ew-ultimate-the-omega-protocol,unlimited-wave-cannon-dodges,secondCaster,conditional,local,fact,First and second flare casters,mapped,,TopAlphaOmega:83
+summerford,*,pokeCount,initial,top,progress,Practice poke count,mapped,,SummerfordEncounter:181 SummerfordEncounter:68 SummerfordEncounter:182

@@ -272,3 +272,26 @@ check("p6s", "counts Pathogenic Cells once even when a victim arrives after supp
     [{"messageKey": "cellCounter", "values": {"num": 2.0}}],
   )
 })
+
+[true, false]->Array.forEach(unknownFirst =>
+  check(
+    "p6s",
+    `Dark Sphere uses the identified player when the untargeted row comes first=${Driver.text(
+        unknownFirst,
+      )}`,
+    () => {
+      let run = enter()
+      let wave = (ms, known) => {
+        let targets = unknownFirst ? [None, Some(known)] : [Some(known), None]
+        targets->Array.forEachWithIndex(
+          (target, i) =>
+            run.log(ms +. Int.toFloat(i), Input.cast("7880", boss, target, None))->ignore,
+        )
+        run.tick(ms +. 500.0)
+      }
+      partial(wave(100.0, player).alerts, [{"messageKey": "global.spread"}])
+      partial(wave(2100.0, other).alerts, [{"messageKey": "global.stackMarker"}])
+      equal(run.failures, [])
+    },
+  )
+)

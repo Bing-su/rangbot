@@ -20,7 +20,7 @@ let tether = (id, index, source) => {
   let {cloneId, playerId} = slot(Int.toFloat(index))
   `Tether 23:${cloneId}:${source}:${playerId}:Player:0000:0000:${id}:0000:0000:0000`
 }
-let inputs = (~cloneName="Understudy", ~lockName="Lindschrat", ()) => {
+let inputs = (~cloneName="Understudy", ~lockName="Lindschrat", ~stackSlots=[0, 2, 4, 6], ()) => {
   let lines = []
   positions->Array.forEachWithIndex(((x, y), index) => {
     let {cloneId} = slot(Int.toFloat(index))
@@ -29,7 +29,9 @@ let inputs = (~cloneName="Understudy", ~lockName="Lindschrat", ()) => {
     lines->Array.push(tether("0175", index, cloneName))->ignore
   })
   positions->Array.forEachWithIndex((_, index) =>
-    lines->Array.push(tether(mod(index, 2) == 0 ? "0171" : "0170", index, lockName))->ignore
+    lines
+    ->Array.push(tether(stackSlots->Array.includes(index) ? "0171" : "0170", index, lockName))
+    ->ignore
   )
   positions->Array.forEachWithIndex((_, index) =>
     lines->Array.push(tether("0175", index, lockName))->ignore

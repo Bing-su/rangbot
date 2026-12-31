@@ -7,6 +7,7 @@ Use the guide for the task you are performing. Instructions describe the source 
 | Install, upgrade or recover the plugin     | [Windows ACT plugin](windows-act-plugin.md)                 | [Settings storage](settings.md)                                                            |
 | Configure the plugin                       | [Settings UI](ui-settings.md)                               | [Overlay controls](ui-settings.md#overlay-controls), [preview](ui-settings.md#preview)     |
 | Add or change an encounter                 | [Content authoring](content-authoring.md)                   | [Timeline contract](timeline-contract.md), [translation contract](translation-contract.md) |
+| Review an encounter design                 | [Encounter design](encounter-design.md)                     | [Integration review and experiments](encounter-experiments.md#integration-review)          |
 | Reason about trigger state and timing      | [Encounter theory](encounter-theory.md)                     | [Mechanic inputs](../src/content/MechanicInput.resi)                                       |
 | Build, test or contribute                  | [Development](development.md)                               | [Import workflow](development.md#import-tooling)                                           |
 | Adapt to a game patch                      | [Game client updates](client-updates.md)                    | [Bundled profiles](../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml)                |

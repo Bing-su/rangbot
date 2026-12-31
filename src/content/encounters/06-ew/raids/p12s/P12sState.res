@@ -123,7 +123,7 @@ type tower = {name: string, color: string}
 type engrave = {round: int, crystals: dict<string>, towers: dict<tower>, tetherSide: Null.t<string>}
 let newEngrave = round => {round, crystals: Dict.make(), towers: Dict.make(), tetherSide: Null.null}
 
-type glaukopis = {id: string, second: Null.t<ActionTargets.t>}
+type glaukopis = {id: string, hits: dict<ActionTargets.t>}
 type calibration = Unanchored | Expecting(float) | Calibrated(float)
 let graspMarker = Int.toFloat(0x01d4)
 type state = {

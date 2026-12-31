@@ -384,6 +384,17 @@ check(
   )
 )
 
+check("futures-rewritten", "only the Usurper's Mirror cast schedules the one-second bait", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("9CF3", shiva, None, None))->ignore
+  run.log(200.0, Input.cast("9D0B", image, None, None))->ignore
+  run.log(300.0, Input.cast("9D0B", shiva, None, None))->ignore
+  equal(run.tick(1200.0).alerts, [])
+  equal(run.tick(1299.0).alerts, [])
+  partial(run.tick(1300.0).alerts, [{"messageKey": "baitCleave", "dueMs": 1300.0}])
+  equal(run.failures, [])
+})
+
 check(
   "futures-rewritten",
   "distinguishes the two Banish contexts and reads Lightsteeped at the original deadlines",

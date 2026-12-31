@@ -5,11 +5,122 @@ Register encounter reactions in ReScript, write predicted timelines and control 
 | Reference                                                                  | Owns                                                                     |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | This guide                                                                 | Encounter structure, rule authoring, ownership and verification workflow |
+| [Encounter design](encounter-design.md)                                    | Current principles for ownership, guide order and API changes            |
 | [Encounter theory](encounter-theory.md)                                    | Choosing evidence, timing and state lifetimes under incomplete input     |
 | [Timeline format](timeline-contract.md)                                    | KDL grammar, synchronization and execution                               |
 | [Translation](translation-contract.md)                                     | Catalog tables, matching, interpolation and fallback                     |
 | [Authoring API](../src/content/EncounterDefinition.res)                    | Encounter definitions, typed rule bindings and shared responses          |
 | [Checked example](../tests/rescript/fixtures/TimelineAuthoringExample.res) | Real cue declarations compiled and tested with the project               |
+
+## Writing in guide order
+
+An author should be able to write the mechanic one sentence at a time, in the order a guide explains it. Guides sometimes give the answer first ("go opposite your partner"), then explain how to identify the partner. Others start with the tell. Preserve either order. The order of arrival of combat logs is a separate concern.
+
+### What do I need to learn for this instruction?
+
+Start with the sentence you want to change. Pick the row that matches the question it raises. You can write a role check without learning how to collect events, or remember a sequence without looking up a player.
+
+| What the guide adds                              | Decide now                                                                                                    | Example to follow                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Warn everyone when the boss starts casting.      | Identify the caster and cast IDs. Choose the warning and its severity.                                        | [First raidwide](#first-exercise-from-a-raidwide-to-flip-and-twist)                                |
+| Warn only the marked player.                     | Check whose marker it is. Keep any bookkeeping that everyone needs outside the personal warning.              | [P3S headMarker](../src/content/encounters/06-ew/raids/p3s/P3sEncounter.res)                       |
+| Tanks take the tower. Everyone else avoids it.   | Choose the instruction for each role. P10N says “watch towers” when the role is unknown.                      | [P10N announceStep](../src/content/encounters/06-ew/raids/p10n/P10nEncounter.res)                  |
+| Repeat the last three directions.                | Decide which observations belong together, their order and when the next sequence begins.                     | [Remembering directions](#when-the-next-cast-needs-the-last-three-directions)                      |
+| Use my assignment when the cast ends.            | Identify what stays fixed from the cast and what may change before the warning.                               | [Reading at a deadline](#reading-a-value-at-a-cast-deadline)                                       |
+| React when one of the two recorded clones casts. | Match the caster against the stored identities.                                                               | [R12S matchesClone](../src/content/encounters/07-dt/raids/r12s/R12sIdyllic.res)                    |
+| Clear the wave once all its clones disappear.    | Decide how to establish that each clone has gone. Sophia checks for an absent generation on every tracked ID. | [Sophia Unreal](../src/content/encounters/06-ew/trials/sophia-un/SophiaUnrealClones.res)           |
+| Use a position observed during this step.        | Check both how old the sample is and whether it was taken after the step began.                               | [DSR position queries](../src/content/encounters/06-ew/ultimates/dragonsongs-reprise/DsrState.res) |
+
+When copying a rule, change one fact that should change the instruction and one that should leave it alone. For P10N, swap tank for healer, then healer for another non-tank role. For a deadline, change the assignment during the cast while keeping the attack fixed. These checks tell you which parts of the example you need to understand before reusing it.
+
+When adapting [P10N's tower call](../src/content/encounters/06-ew/raids/p10n/P10nEncounter.res), keep the `roleContext` parameter annotation while editing the three branches. It tells the compiler which `world` record to use. Revisit that type when the new instruction needs another input.
+
+If the encounter already exists, [add one raidwide](#first-exercise-from-a-raidwide-to-flip-and-twist) beside another cast by the same boss. Keep its registration. For a new encounter, start with the hunt below.
+
+### Start by copying a hunt
+
+For a boss that gives one warning per cast, copy the three source files from [Starcrier](../src/content/encounters/07-dt/hunts/starcrier/) into a new [encounter directory](#encounter-files). Compare your edits with [Cat's Eye](../src/content/encounters/07-dt/hunts/cats-eye/) if you want a finished example.
+
+1. Rename the ReScript module and change `~id`, `~zoneId` and the name in `castFrom`. In both catalogs, change the key under `[names]` to the same English name. Keep `"$&"` in English and supply the name from the Korean log in Korean.
+2. Replace the original casts. Copy the raidwide line first. Change the rule ID and ability ID. Keep `global.aoe` and `~options=info` if the same warning fits.
+3. For a custom instruction, add a key under `[messages]` in both catalogs. For example, Cat's Eye needs the landing warning to last 7.5 seconds.
+
+   ```rescript
+   cast("jump-away", One("966E"), callout("faceAwayLanding", ~options={durationMs: 7500.0})),
+   ```
+
+4. Copy a [field hunt test](../tests/rescript/encounters/HuntFieldHunts_test.res). Check the expected zone from the target fight separately. The replay starts in the zone declared by the encounter, so a leftover zone can pass every cast check. Use the Korean actor name in a cast input and check the rendered instruction in both languages. This exercises name matching as well as the text players see.
+
+You can add a marker or status rule to the same `casts(...)` list. [Mousse Princess](../src/content/encounters/06-ew/hunts/mousse-princess/MoussePrincessEncounter.res) registers both status gains and casts this way. The separate [`boss.casts(...)` method](#first-exercise-from-a-raidwide-to-flip-and-twist) gives cast IDs names for later use.
+
+### When the next cast needs the last three directions
+
+[Starcrier](../src/content/encounters/07-dt/hunts/starcrier/StarcrierEncounter.res) is enough for “call left or right now”. For “call them now, then repeat all three in order”, open [Rrax](../src/content/encounters/07-dt/hunts/rrax/RraxEncounter.res). Follow one direction through the file.
+
+1. Keep the immediate call. In `collect("left", Left, ["912C", "912E"])`, `"left"` selects the message and `Left` is the value to remember. The same `boss.cast` both announces it and appends it with `~updateState`. Two left casts count twice.
+2. On `9132`, `boss.decideCast` runs `finish`. It reads the ordered directions and returns the announcement with `~state=initialState()`. That last part makes the next sequence independent.
+3. Give the hunt its starting state with `HuntCasts.encounter`, `~zones=Zone("4A5")` and `~initialState`. This hunt tracks the caster, so a new actor starts fresh too.
+
+If you already copied `castFrom`, keep unrelated fixed calls. Share one source name between `castFrom(source)` and `enemy(source)`. If you already know the hunt needs memory, start with `HuntCasts.encounter` and `boss.cast` for the fixed calls. Add the initializer when you add the first remembered value.
+
+[Replay two rounds](../tests/rescript/encounters/HuntRrax_test.res) with the same actor. Expect left, left, right on the first release and right, left, left on the second. One successful release cannot tell you whether the next one starts empty.
+
+### First exercise: from a raidwide to Flip and Twist
+
+Work inside the existing [R5S encounter](../src/content/encounters/07-dt/raids/r5s/R5sEncounter.res). These excerpts reconstruct part of its rules. Reuse its `boss`, translations and encounter registration. Each step below shows only the lines that change. Stop as soon as the guide has no more instructions for you.
+
+**“Warn everyone about the raidwide.”** Put one entry in the rules array. Either cast gives the same warning.
+
+```rescript
+boss.cast("raidwide", ["A723", "A770"], bigAoe()),
+```
+
+**“Tell me which formation Flip shows.”** You already know enough to write both calls.
+
+```rescript
+boss.cast("role", ["A780"], callout("stored.roleGroup", ~options=info)),
+boss.cast("party", ["A781"], callout("stored.lightParty", ~options=info)),
+```
+
+**“Use that formation for the next Twist.”** Now two instructions need the meaning of each Flip ID. Move the two meanings above the rules array.
+
+```rescript
+let flip = boss.casts([("A780", "roleGroup"), ("A781", "lightParty")])
+```
+
+Replace the two Flip calls with the first line below. Check that both previews still work. Then add the second line using the encounter's existing `twist` table and `announceTwist` calculation. Those supply the hit count, direction and wording.
+
+```rescript
+flip.on("flip", Decide((_, mechanic) => announce("stored." ++ mechanic, ~options=info))),
+Mechanic.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
+```
+
+Why `Once`? Walk through a second Twist before another Flip. The first Twist uses the formation. The second has no formation to announce. In [R2S](#sharing-a-cast-assignment), another attack can still use the same assignment, so that reader uses `Repeat`. The number of preview calls tells you nothing about this choice.
+
+**“I only want the Twist call.”** Delete the `flip.on` line. Leave the table and `onEach` alone. Try `A780 → A781 → A735 → A728` in the [R5S test driver](../tests/rescript/encounters/RaidR5s_test.res). Expect silence twice, then `twist.lightParty`, then `twist.unknown`. The reader remembers the latest Flip even when nobody announces it.
+
+### Choose the declaration for a step
+
+Start with a short list of player-facing instructions. Give each step one identifiable declaration or branch. Keep the steps together in the encounter. Place the ID table at the first mention of a tell. A named calculation can precede its inputs when the guide starts with the answer. Pass it the domain values it needs. For a forward reference, use a function parameter or a local binding. Moving a later gameplay step ahead of an earlier one to satisfy a registration dependency is a design failure. A list of comments above reordered handlers does not recover the order.
+
+For example, write R2S as "remember partners or spread, dodge the first hit, recall the formation, move on impact". The same assignment table supplies the first cue and both reminders. The reminder and the impact have independent lifetimes. An author adding the reminder should insert it between the dodge and impact without revisiting the earlier collection. In P11S, describe the colors, then the partner link, then the assignment. The link starts the wait even if a guide lists color first or a log reports it last.
+
+The unit of composition is a gameplay step. Use the first row that captures the entire step. Keep ordinary ReScript calculations local. Keep registration order out of the explanation of why a decision works.
+
+| What the guide says                                 | Write                                                                                                     | Ownership and boundary                                                                                                                                                                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dodge this cast or hit                              | `boss.cast`, `boss.execute`, or the matching event binding                                                | One event owns the call. A delayed call retains that event. Use `KeepPending` only when later receipts must leave the first deadline in place.                                                                                |
+| Several attacks mean the same thing                 | `boss.casts` and its `.on`                                                                                | One table owns matching and decoding. Share it with later readers.                                                                                                                                                            |
+| Remember a cast until a follow-up                   | `onEach` with `Once` or `Repeat`                                                                          | A successful silent decision spends a one-use value. Missing evidence permits retry. An impact can be the follow-up.                                                                                                          |
+| Read a fact on each cast, possibly after a wait     | `rule`                                                                                                    | Each cast gets a deadline. Read current evidence then. Clear on every attempt, on a decision without a diagnostic, or never. Use `consumeOnCast` for an immediate required input spent on every attempt.                      |
+| Wait from the first observation, then combine facts | `on(start).read(value)`                                                                                   | Name the start independently of the order of paired facts. Omit `read` for the start value itself. `consume` clears even on missing input. `oncePerPhase` admits retries until success and needs explicit phase cancellation. |
+| Am I among the marked players?                      | `onTargets`                                                                                               | The first row belongs to the group. Close before suppression ends. Unknown membership must remain distinguishable from absence.                                                                                               |
+| Lock one fact now and inspect another later         | `at`                                                                                                      | Capture at receipt, guard and read at delivery. Use an optional observation for a deliberate fallback.                                                                                                                        |
+| A later step changes the plan                       | Typed local transitions, with timer messages when separate deliveries or pending status affect the choice | Name the transitions in guide order. Keep independent resets separate. Share encounter state only across independently owned mechanics.                                                                                       |
+
+For “at the end of the cast”, decide whether the warning should fire at the [scheduled deadline](#combining-two-observation-times) (`CastEnd`) or when the hit is observed (`OnImpact` on a reader). If two casts are close together, ask whether a new assignment between them should still count. [Reader suppression](#sharing-a-cast-assignment) keeps collecting. [Cast group suppression](#combining-two-observation-times) also blocks the group's collectors.
+
+When two rows fit, prefer the narrower declaration. For example, one delayed cast needs no message. A delayed cast that consults a replaceable stock needs a reader. A call followed by a separate cleanup can require two messages. An all-purpose record with optional capture, timers, state, cancellation and consumption would make every simple call carry choices that belong to other steps.
 
 ## Encounter files
 
@@ -37,12 +148,15 @@ open EncounterDefinition
 let encounter = define({
   id: "example-cast",
   zoneId: Zone("123"),
-  initialState: () => (),
   triggers: [
     onCast("cast-warning", {abilityId: One("A001")}, callout("move")),
   ],
 })
 ```
+
+Omit `initialState` when there is no shared state. Returning ReScript unit from an initializer compiles but fails at runtime with `invalidResult`.
+
+For a cast warning, confirm the source and ID on a `StartsUsing` row. A timeline can synchronize on the impact of a different action. For example, [P8N](../src/content/encounters/06-ew/raids/p8n/P8nEncounter.res) warns on Scorching Fang and Sun’s Pinion after Sunforge. Test with a log row chosen independently of the rule.
 
 Add `move` to both catalogs' `[messages]`. An ordinary log rule can execute without a KDL timeline or an in-combat flag. Keep mechanic-specific helpers and resources beside their encounter.
 
@@ -94,6 +208,8 @@ For match-only rules, use explicit normal and Savage IDs or a verified common ID
 
 ### Rules for one enemy
 
+When copying a rule, keep the input type on patterns like `({state}: context)`. Even an [inline condition](encounter-api-growth.md#does-putting-the-condition-beside-the-attack-help) can need it. Unpack only the fields the check uses. A final call to `announce` can supply the return type. If you extract an inline callback and the compiler loses track of `Show`, give the new function a `: Mechanic.guidance` return type, as in [R5S](../src/content/encounters/07-dt/raids/r5s/R5sEncounter.res).
+
 Use `enemy(name)` to bind a source once. Register triggers in declaration order. For a fixed selection, pass a nonempty array of ability IDs even for one ability. Names and IDs use the same matching rules as other encounter triggers.
 
 ```rescript
@@ -122,6 +238,8 @@ let rules = [
 | `boss.casts(entries).on`                  | Translate a cast ID to a mechanic value before updating state or deciding.                           |
 
 Use `~at` on `boss.cast` and `boss.decideCast` with the same timing as `castFrom` (default `CastStart`). Execution methods use `~delayMs` from the observed execution. Suppression uses `~suppressMs` throughout. For computed timing, multiple sources or optional decisions, use the underlying helpers and bindings. `boss.name` is the original source name for explicit matches.
+
+When changing a fixed warning into a decision, check the time of the original predicate. [Nechuciho](../src/content/encounters/07-dt/hunts/nechuciho/NechucihoEncounter.res) chooses a reminder at impact and clears the order immediately. Reading that order inside a delayed `decideExecution` is too late. Use a binding with `condition` at receipt and `postRun` at delivery when both steps matter. A false condition also skips `updateState`. To keep a silent observation, let the update run and decide whether to speak separately.
 
 Use `boss.casts(entries)` to define a source of cast starts with a meaning for each ability ID. The definition alone registers no trigger. It validates the mapping immediately. A missing key is distinct from a mapped `()` or `None`. Give the definition a name if multiple rules use it.
 
@@ -339,6 +457,8 @@ Choose the helper by the observation that should trigger the warning.
 | A tether connects two actors                | `onTether`          |
 | A timeline row approaches                   | `bindTimelineCue`   |
 
+**Who needs to hear the warning, and whose events matter?** In [R2S](../src/content/encounters/07-dt/raids/r2s/R2sHearts.res), another player's puddle needs no work. Filter the whole rule with `~condition=Fight.personal`. In [P3S](../src/content/encounters/06-ew/raids/p3s/P3sEncounter.res), the first marker establishes the offset even if someone else gets it. Check the target only when choosing the warning. Try [another player's marker followed by yours](../tests/rescript/encounters/RaidP3s_test.res). The first should be silent and the second should say 3. Filtering both at entry makes it say 1.
+
 ```rescript
 onCast("actualize", {abilityId: One("9398"), source: boss}, aoe())
 onActionEffect(
@@ -550,6 +670,8 @@ let smog = Mechanic.rule({
 
 The callback receives the original mapped cast and the optional value at delivery. It can return a fallback alert and a diagnostic together. `OnAttempt` clears evidence after every decision, `OnSuccess` clears it only when the decision has no diagnostic, and `Never` retains it. Clearing one reader leaves pending deadlines and sibling readers intact.
 
+With `OnSuccess`, a silent `{}` spends the assignment. An alert accompanied by `diagnostic: InsufficientEvidence` leaves the assignment available. [Replay a fallback and then a second read](../tests/rescript/content/Observation_test.res) to check both the message and what the reader remembers.
+
 ### Typed messages at receipt and delivery
 
 Use `Mechanic.react` when a decision over observed values must schedule or cancel messages itself. Each delivery samples the input again. Return `consume: true` to clear that reader's evidence.
@@ -690,7 +812,31 @@ When a mechanic handles one action across multiple target rows, use `actionExecu
 
 ## Alerts and shared responses
 
+Start with the rule you are writing. These examples give the same instruction.
+
+| Where you are writing                                                      | What to return or pass                |
+| -------------------------------------------------------------------------- | ------------------------------------- |
+| A fixed cast warning                                                       | `callout("assignment")`               |
+| A cast decision that can also update state                                 | `announce("assignment", ~state=next)` |
+| A mechanic reader that distinguishes success, silence and missing evidence | `Mechanic.show("assignment")`         |
+
+Use `authoredAlert("assignment")` when you need one item in a list. When every guidance branch should commit the same state, use `Mechanic.outcome(guidance, ~state=next)` once after the switch. For a cast whose answer depends on the event or player, start with `boss.decideCast` or `onCastResult`. The [six-path comparison](encounter-api-growth.md#why-do-six-forms-produce-the-same-message) explains which results can carry state.
+
 Use a static `alert` for a fixed message, `postRun` for encounter-specific decisions, or a reusable `response`. Compilation derives the allowed display/speech keys and required substitution values from the merged encounter and global catalogs. Dynamic decisions are validated before any state or output is committed; callbacks are never evaluated during compilation.
+
+When expanding a short warning into a binding, preserve the audience as well as the message. For example, the R2S puddle uses `onHeadMarker("puddle", One("00EA"), callout("puddle"), ~condition=Fight.personal)`. The equivalent record is
+
+```rescript
+bindMarker({
+  id: "puddle",
+  eventKind: HeadMarker,
+  match: {markerId: One("00EA")},
+  condition: Fight.personal,
+  alert: authoredAlert("puddle"),
+})
+```
+
+Keep the short version until the rule needs another field. Writing `response: callout("puddle")` compiles but fails validation because a response must supply an evaluator. Replay both your marker and a partner's marker. See [how to extend other warning forms](encounter-api-growth.md#one-edit-across-eleven-warning-forms).
 
 | Alert field                               | Meaning                                                                                             |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -718,6 +864,8 @@ onCast("minor-buster", {abilityId: One("A004")}, tankBuster(~options=info, ()))
 Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
 
 Use `~options=info` or `~options=alarm` when only the severity changes. For a decision with one alert, use `announce("warning", ~state=next, ~options=info)`. Omit `~state` to keep the current state. A fallback can report missing observations alongside the alert with `~diagnostic=InsufficientEvidence`.
+
+Inside `asResponse({evaluate: ...})`, return only alerts and optional diagnostics, for example `{alerts: [authoredAlert("warning")]}`. Keep `announce` and `Mechanic.outcome` for decision callbacks. Both emit a state field even when omitted, which [response validation rejects](encounter-api-growth.md#how-far-does-announce-go). When replacing a shared response, check severity and speech as well as the visible text. For example, `spread()` supplies info severity.
 
 For individual alerts in a list, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
 

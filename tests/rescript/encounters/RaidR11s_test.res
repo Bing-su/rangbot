@@ -171,10 +171,27 @@ check("r11s", "reminds gust bait only on the fourth Maelstrom", () => {
   })
 )
 
-["spread", "stack"]->Array.forEach(first =>
+check("r11s", "only the third assault after a comet schedules a call and wipe cancels it", () => {
+  let run = driver()
+  run.log(100.0, cast("B419", ()))->ignore
+  run.log(2000.0, cast("B415", ()))->ignore
+  run.log(4000.0, cast("B41A", ~seconds=1.0, ()))->ignore
+  run.log(6000.0, cast("B418", ~seconds=1.0, ()))->ignore
+  equal(run.session.logRuleTasks, [])
+  run.log(8000.0, cast("B419", ~seconds=1.0, ()))->ignore
+  equal(run.session.logRuleTasks->Array.length, 1)
+  run.log(8500.0, wipe)->ignore
+  equal(run.tick(9000.0).alerts, [])
+})
+
+[
+  ("personal spread", marker("008B", ()), "puddlesThenStack"),
+  ("another player's spread", mark("008B", "10FF0002", "Other Player"), "puddlesThenStack"),
+  ("stack", cast("B415", ()), "puddlesThenSpread"),
+]->Array.forEach(((first, opening, expected)) =>
   check("r11s", `calls the opposite comet after the third assault (${first} first)`, () => {
     let test = driver()
-    test.log(10.0, first == "spread" ? marker("008B", ()) : cast("B415", ()))->ignore
+    test.log(10.0, opening)->ignore
     ["B418", "B419", "B41A"]->Array.forEachWithIndex(
       (id, ordinal) => {
         let index = Int.toFloat(ordinal)
@@ -186,7 +203,8 @@ check("r11s", "reminds gust bait only on the fourth Maelstrom", () => {
       test.tick(5100.0).alerts,
       [
         {
-          "messageKey": first == "spread" ? "puddlesThenStack" : "puddlesThenSpread",
+          "messageKey": expected,
+          "dueMs": 5100.0,
           "severity": "info",
         },
       ],

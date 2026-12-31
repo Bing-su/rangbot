@@ -73,6 +73,46 @@ let moonlightPair = (run: Driver.driver, atMs, ~duplicate=false, ()) => {
   })
 )
 
+check("r8s", "calls the second safe quadrant at the end of the second Moonlight dash", () => {
+  let run = driver()
+  run.log(50.0, Input.cast("A3C1", boss, None, None))->ignore
+  moonlightPair(run, 100.0, ())->ignore
+  let north: Input.actor = {id: "40000012", name: "Moonlit Shadow"}
+  let east: Input.actor = {id: "40000013", name: "Moonlit Shadow"}
+  run.log(240.0, Input.action("A3E1", north, None))->ignore
+  run.log(250.0, Input.action("A3E1", east, None))->ignore
+  let third = run.request(Some(run.tick(340.0)))
+  let fourth = run.request(Some(run.tick(350.0)))
+  equal(
+    run.reply(
+      360.0,
+      fourth,
+      PositionQuery.Positions({
+        positions: [{actorId: east.id, sampledAtMs: 355.0, x: 115.0, y: 100.0}],
+      }),
+    ).alerts,
+    [],
+  )
+  partial(
+    run.reply(
+      370.0,
+      third,
+      PositionQuery.Positions({
+        positions: [{actorId: north.id, sampledAtMs: 365.0, x: 100.0, y: 85.0}],
+      }),
+    ).alerts,
+    [{"messageKey": "quadrants", "values": {"first": "SE", "second": "NW"}}],
+  )
+  partial(run.session.sharedState, {"cleaves": {"3": "E", "4": "S"}})
+  run.log(500.0, Input.cast("A3C2", north, None, None))->ignore
+  run.log(510.0, Input.cast("A3C3", east, None, None))->ignore
+  equal(run.tick(2009.0).alerts, [])
+  partial(
+    run.tick(2010.0).alerts,
+    [{"messageKey": "direction", "dueMs": 2010.0, "values": {"dir": "NW"}}],
+  )
+})
+
 check("r8s", "starts a fresh Moonlight sequence after unknown clone observations", () => {
   let run = driver()
   run.log(100.0, Input.action("A3E0", {id: "40000010", name: "Moonlit Shadow"}, None))->ignore
@@ -461,6 +501,27 @@ check(
     )
   },
 )
+
+check("r8s", "only the fifth distinct Circuit fang requests positions", () => {
+  let run = driver()
+  run.log(100.0, Input.cast("A477", boss, None, None))->ignore
+  let fang = (at, index) =>
+    run.log(
+      at,
+      Input.cast(
+        "A476",
+        {id: EncounterScenario.at(fangs, index), name: "Gleaming Fang"},
+        None,
+        None,
+      ),
+    )
+  [0, 1, 1, 2, 3]->Array.forEachWithIndex((index, ordinal) =>
+    equal(fang(2000.0 +. Int.toFloat(ordinal), index).positionRequests, [])
+  )
+  equal(fang(2005.0, 4).positionRequests->Array.length, 1)
+  equal(fang(2006.0, 4).positionRequests, [])
+  partial(run.session.sharedState, {"barrage": fangs})
+})
 
 ["none", "end", "restart", "wipe"]->Array.forEach(boundary =>
   check("r8s", `keeps a pending Circuit barrage within its mechanic: ${boundary}`, () => {

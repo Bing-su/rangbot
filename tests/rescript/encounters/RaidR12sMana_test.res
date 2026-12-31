@@ -48,6 +48,23 @@ check(
   },
 )
 
+check("r12s-mana", "remembers the solved side after a sphere leaves", () => {
+  let run = createDriver(registration, "r12s", None, None)
+  run.next(Driver.wire(Input.zone(1.0, 0.0, "52F")))->ignore
+  run.log(2.0, add(first, "19206"))->ignore
+  run.log(3.0, add(second, "19209"))->ignore
+  run.log(100.0, position(first, 84.0))->ignore
+  run.log(150.0, position(second, 86.0))->ignore
+  run.log(
+    200.0,
+    `RemoveCombatant 04:${first}:Mana Sphere:0:64:0000:0::0:19206:1:1:0:0:0:0:90:100:0:0`,
+  )->ignore
+  partial(
+    run.log(600.0, Input.action("B501", boss, None)).alerts,
+    [{"messageKey": "manaMovePlan", "values": {"next": "W"}}],
+  )
+})
+
 ["alpha", "beta"]->Array.forEach(mutation =>
   checkAsync(
     "r12s-mana",

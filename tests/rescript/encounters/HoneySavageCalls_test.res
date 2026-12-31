@@ -108,10 +108,14 @@ verify("delays the first heart call and suppresses later stacks in that beat", (
     line(1000.0, gain("F53", ())),
     pause(17099.0),
     pause(17100.0),
-    line(18000.0, gain("F54", ())),
+    pause(18000.0),
+    line(18100.0, gain("F54", ())),
+    pause(35100.0),
   ])
   equal(alerts(result, 5), [])
   partial(alerts(result, 6), [{"messageKey": "heart.one", "dueMs": 17100}])
+  equal(alerts(result, 7), [])
+  equal(alerts(result, 8), [])
   equal(keys(result), [])
 })
 verify(
@@ -480,3 +484,30 @@ verify("a new Beat cancels a pending spread without marking the next wave", () =
   equal(alerts(result, 4), [])
   equal(keys(result), ["global.getTowers"])
 })
+
+// Beat progression currently matches by ability alone. The raidwide also checks the source name.
+[
+  ("advance", cast("9C25", ()), true, true),
+  ("duplicate", cast("9C24", ()), true, false),
+  ("renamed", cast("9C25", ~name="Other", ()), false, true),
+  ("foreign", Input.cast("9C25", actor("40000009", "Other"), None, None), false, true),
+  ("foreign execution", Input.action("9C25", actor("40000009", "Other"), None), false, true),
+  ("unrelated", Input.cast("AABB", actor("40000009", "Other"), None, None), false, false),
+  ("recovery", hit("9C25"), false, true),
+]->Array.forEach(((label, event, raidwide, cancel)) =>
+  verify("Beat with pending spread and heart: " ++ label, () => {
+    let result = run([
+      line(10.0, cast("9C24", ())),
+      line(100.0, gain("F53", ())),
+      line(200.0, marker("0203", ())),
+      line(250.0, event),
+      pause(300.0),
+      pause(17100.0),
+    ])
+    let messages = i => alerts(result, i)->Array.map(alert => alert.SessionFrame.messageKey)
+    equal(messages(5), raidwide ? ["global.aoe"] : [])
+    equal(messages(6), cancel ? [] : ["avoidTowers"])
+    equal(keys(result), cancel ? [] : ["heart.one"])
+    equal(result.session.contentFailures, [])
+  })
+)

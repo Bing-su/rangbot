@@ -149,17 +149,33 @@ verify("late Laser Lash targets cannot reopen the lane warning", () => {
   equal(run.log(4000.0, late).alerts, [])
 })
 
-verify("Poison Heart delays only the player's spread and an arena opening cancels it", () => {
+let enterWithPlayer = () => {
   let run = enter(Some("en"))
   let player: Input.actor = {id: "10000001", name: "Player"}
   run.next(
     Driver.wire({"kind": "playerSnapshot", "elapsedMs": 1.0, "playerId": player.id, "job": 24.0}),
   )->ignore
+  (run, player)
+}
+
+verify("Herpekaris identifies the player for both the stack and the tankbuster", () => {
+  let (run, player) = enterWithPlayer()
+  let cast = id => Input.cast(id, herpekaris, Some(player), None)
+  partial(run.log(100.0, cast("8E79")).alerts, [{"messageKey": "global.stackOnYou"}])
+  partial(run.log(5000.0, cast("8EA6")).alerts, [{"messageKey": "global.tankBusterOnYou"}])
+  equal(run.failures, [])
+})
+
+verify("Poison Heart delays only the player's spread and an arena opening cancels it", () => {
+  let (run, player) = enterWithPlayer()
   let poison = target => Input.cast("9421", herpekaris, Some(target), None)
   run.log(100.0, poison({id: "10000002", name: "Other"}))->ignore
   run.log(200.0, poison(player))->ignore
   equal(run.tick(3199.0).alerts, [])
-  partial(run.tick(3200.0).alerts, [{"messageKey": "global.spread", "dueMs": 3200.0}])
+  partial(
+    run.tick(3200.0).alerts,
+    [{"messageKey": "global.spread", "severity": "info", "dueMs": 3200.0}],
+  )
   run.log(5000.0, poison(player))->ignore
   run.log(5100.0, "SystemLogMessage 29:80000001:7DC:0:139C:F")->ignore
   equal(run.tick(8000.0).alerts, [])

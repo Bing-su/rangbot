@@ -301,3 +301,30 @@ check("p11s", "waits for a new partner when the old partner retethers", () => {
     ],
   )
 })
+
+check(
+  "p11s",
+  "color at the deadline can complete a link before delivery or wait for another link",
+  () => {
+    let prepare = () => {
+      let run = pull()
+      run.log(100.0, Input.cast("81FE", boss, None, None))->ignore
+      run.log(200.0, tether("00F0", buddy, player))->ignore
+      run
+    }
+    let color = Input.gain("DE3", boss, player, None, None)
+    let early = prepare()
+    early.log(700.0, color)->ignore
+    partial(early.tick(700.0).alerts, [{"messageKey": "lightNear", "dueMs": 700.0}])
+    let late = prepare()
+    let missing = late.tick(700.0)
+    equal(missing.alerts, [])
+    partial(missing.ruleTrace, [{"reason": "insufficientEvidence"}])
+    equal(late.log(700.0, color).alerts, [])
+    equal(late.tick(1200.0).alerts, [])
+    late.log(1300.0, tether("00F0", buddy, player))->ignore
+    partial(late.tick(1800.0).alerts, [{"messageKey": "lightNear", "dueMs": 1800.0}])
+    equal(early.failures, [])
+    equal(late.failures, [])
+  },
+)

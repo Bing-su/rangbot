@@ -376,3 +376,19 @@ check(
     partial(run.tick(6900.0).alerts, [{"messageKey": "global.dirESE", "dueMs": 6900.0}])
   },
 )
+
+check(
+  "occult-crescent-south-horn-marble",
+  "a cross exactly one second after the preceding rain's volley starts the new dodge sequence",
+  () => {
+    let run = enter()
+    let cast = "StartsCasting 14:40000001:Marble Dragon:7614:Blizzard:E0000000::1.50:-353:141:0:0"
+    run.log(1000.0, Input.action("7687", dragon, None))->ignore
+    run.log(3000.0, cast)->ignore
+    run.log(3700.0, Input.action("7687", dragon, None))->ignore
+    run.log(4000.0, cast)->ignore
+    equal(run.tick(5499.0).alerts, [])
+    partial(run.tick(5500.0).alerts, [{"messageKey": "global.dirESE", "dueMs": 5500.0}])
+    equal(run.failures, [])
+  },
+)

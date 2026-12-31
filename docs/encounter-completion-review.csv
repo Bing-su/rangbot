@@ -1,0 +1,29 @@
+encounter,owner,path,module,boundary,reason
+dt-raid-r11s,*,calledBait,R11sArena,reserve,Four tethers and an untethered player schedule a cancellable bait call after 100 ms.
+dt-raid-r11s,*,calledTether,R11sArena,reserve,The personal tether reserves a delayed stretch call before its direction is known.
+dt-raid-r12s,*,idyllic.visionSeven.announced,R12sIdyllic,derive,The first complete side and platform pair triggers the early call.
+dt-raid-r12s,*,replication2.assignmentAnnounced,R12sReplication,fallback,A personal lock can produce advice before the full plan establishes absence.
+dt-raid-r12s,*,replication2.initialAnnounced,R12sReplication,receipt,The first qualifying tether can call even without a known clone direction.
+dt-raid-r12s,idyllic-spawn-order,announced,R12sIdyllic,derive,The first positioned clone establishes the only direction group needed later.
+dt-raid-r12s,light-tower-guidance,announced,R12sMeteorRules,reserve,A delayed tower check depends on player assignment and light resistance.
+dt-raid-r12s,mortal-slayer,notifiedAtMs,R12sDoorboss,time,The 12-second notification interval is independent of the boss state.
+dt-raid-r12s,replication-one,announced,R12sFirstReplication,receipt,Personal marks call immediately. A timer checks the unmarked case separately.
+dt-trial-queen-eternal-ex,*,coronation.announced,QueenEternalExtremePositions,fallback,Eight links can still be waiting on the scan. A closed scan can issue laserUnknown.
+dt-trial-shinryu-un,*,wingCalled,ShinryuUnrealEncounter,receipt,The first qualifying wing cast wins across several abilities.
+dt-ultimate-dancing-mad,*,blackHoles.announced,MadBlackHoles,round,The same tether data can be read in different rounds. The announced round also gates later logic.
+dt-ultimate-dancing-mad,*,blackHoles.whiteHoleAnnounced,MadBlackHoles,fallback,Round progress and the direct White Hole signal share one warning.
+dt-ultimate-dancing-mad,*,grandCross.woundAnnounced,MadGrandCross,reserve,The wound and death or field pair is read after 100 ms and phase exit can cancel the task.
+dt-ultimate-dancing-mad,*,towers.cannonWarningDone,MadTowers,fallback,Known tower kind and inferred tower order are alternative warning paths.
+dt-ultimate-futures-rewritten,*,crystallize.startShown,FruCrystallize,strategy,Advice combines hourglasses and purple tethers with the player's strategy and assignment.
+ew-dungeon-another-mount-rokkon,*,invocationAnnounced,RokkonMoko,reserve,The 500 ms stack decision stores a follow-up which is later consumed.
+ew-dungeon-another-mount-rokkon-savage,*,invocationAnnounced,RokkonMoko,reserve,The 500 ms stack decision stores a follow-up which is later consumed.
+ew-map-the-excitatron-6000,riddle-of-frost,warnedUntilMs,ExcitatronEncounter,time,Cast and status clocks share a warning deadline per instance.
+ew-raid-p12s,*,genesis.called,P12sPangenesis,reserve,The initial assignment is checked after 500 ms while personal evidence keeps changing.
+ew-raid-p3s,*,deathsTollCalled,P3sEncounter,receipt,Tracking the phase and recognizing a personal stack count are separate events.
+ew-raid-p4s,*,actFourCalled,P4sActs,fallback,A personal thorn can be called with or without a position result.
+ew-raid-p8s,*,flareCalled,P8sDoor,receipt,Personal hits can warn before the target batch closes and is cleared.
+ew-ultimate-dragonsongs-reprise,*,flameCalled,DsrDragons,derive,Four distinct spread targets and two distinct stack targets close collection immediately.
+dt-eureka-occult-crescent-south-horn,*,rune.followupShown,SouthRuneAxe,time,A follow-up belongs to a particular interval of the active rune.
+dt-hunt-nechuciho,*,order.announced,NechucihoEncounter,receipt,Remember the whisper for a later execution even after its initial call.
+ew-raid-p11s,*,dike.called,P11sEncounter,time,A distinct second ability within the Dike window finishes the pair. The first hit alone persists.
+ew-raid-p5s,*,rubyOneDone,P5sTopaz,consumed,The stone list is cleared when resolved. Empty can mean either waiting or finished.

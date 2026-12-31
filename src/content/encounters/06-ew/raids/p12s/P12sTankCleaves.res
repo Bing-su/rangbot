@@ -20,42 +20,34 @@ let warnFirstCleaves = ({state, event, world}: context): decision<state> => {
   } else {
     avoidCleaves()
   }
-  let glaukopis = target->Option.map(id => {Fight.id, second: Null.null})->Null.fromOption
+  let glaukopis = target->Option.map(id => {Fight.id, hits: dict{}})->Null.fromOption
   {state: {...state, glaukopis}, alerts: [alert]}
 }
 
 let secondCleave: executionMatch = {abilityId: One("82FD"), source: athena}
-let awaitingSecond = ({state}: context) =>
-  state.glaukopis
-  ->Null.toOption
-  ->Option.mapOr(false, first => first.second->Null.toOption->Option.isNone)
-
-let startSecond = ({state, event}: context) => {
-  ...state,
-  glaukopis: state.glaukopis->Null.map(first => {
-    ...first,
-    second: Null.make(ActionTargets.start((event :> ActionExecutions.fields))),
-  }),
-}
-
+// The effect owns its first row. Only a fresh execution can schedule a swap.
 let rememberSecond = ({state, event}: context) => {
   ...state,
   glaukopis: state.glaukopis->Null.map(first => {
-    ...first,
-    second: first.second->Null.map(targets =>
-      ActionTargets.observe(targets, ActionTargets.read((event :> ActionTargets.fields)))
-    ),
+    let row = ActionTargets.read((event :> ActionTargets.fields))
+    let batch = switch first.hits->Dict.get(row.key) {
+    | Some(batch) => batch
+    | None => ActionTargets.start((event :> ActionExecutions.fields))
+    }
+    let hits = Dict.copy(first.hits)
+    hits->Dict.set(row.key, ActionTargets.observe(batch, row))
+    {...first, hits}
   }),
 }
 
-let warnSwap = ({state, world}: context): decision<state> =>
+let warnSwap = ({state, event, world}: context): decision<state> =>
   switch state.glaukopis->Null.toOption {
   | None => {}
   | Some(glaukopis) =>
     // Only a complete batch proves that the first tank missed the second hit.
     let firstTankMissed =
-      glaukopis.second
-      ->Null.toOption
+      glaukopis.hits
+      ->Dict.get(ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields)))
       ->Option.mapOr(false, second =>
         ActionTargets.complete(second) && !ActionTargets.includes(second, glaukopis.id)
       )
@@ -93,21 +85,20 @@ let rules = [
     match: {abilityId: One("82FC"), source: athena},
     postRun: warnFirstCleaves,
   }),
-  bindExecution({
-    id: "glaukopis-swap",
-    eventKind: ActionExecution,
-    match: secondCleave,
-    condition: awaitingSecond,
-    updateState: startSecond,
-    delayMs: Fixed(100.0),
-    task: {policy: KeepPending, cancelOn: {triggerId: One("glaukopis-first")}},
-    postRun: warnSwap,
-  }),
   bindAbility({
     id: "glaukopis-second",
     eventKind: ActionEffect,
     match: asCastMatch(secondCleave),
     updateState: rememberSecond,
+  }),
+  bindExecution({
+    id: "glaukopis-swap",
+    eventKind: ActionExecution,
+    match: secondCleave,
+    condition: ({state}: context) => state.glaukopis->Null.toOption->Option.isSome,
+    delayMs: Fixed(100.0),
+    task: {policy: KeepPending, cancelOn: {triggerId: One("glaukopis-first")}},
+    postRun: warnSwap,
   }),
   bindMarkerObserver({
     id: "palladian-grasp-target",

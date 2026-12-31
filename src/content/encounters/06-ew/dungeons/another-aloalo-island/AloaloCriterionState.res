@@ -29,7 +29,6 @@ type lala = {
   player: turns,
   unseen: Null.t<string>,
   planar: array<status>,
-  planarResolved: bool,
   spatialResolved: bool,
 }
 type bullet = {action: string, dud: bool}
@@ -66,7 +65,6 @@ let initialState = (): state => {
     player: emptyTurns,
     unseen: Null.null,
     planar: [],
-    planarResolved: false,
     spatialResolved: false,
   },
   statice: {

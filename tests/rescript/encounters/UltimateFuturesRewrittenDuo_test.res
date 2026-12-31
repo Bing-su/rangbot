@@ -163,26 +163,42 @@ check(
   },
 )
 
+let darklitBait = (~lateWater=false, ()) => {
+  let run = enter(~me=EncounterScenario.at(members, 6), ())
+  observeParty(run)->ignore
+  run.log(100.0, Input.cast("9D36", frost, None, None))->ignore
+  let tank = EncounterScenario.at(members, 0)
+  let healer = EncounterScenario.at(members, 1)
+  let melee = EncounterScenario.at(members, 2)
+  let ranged = EncounterScenario.at(members, 3)
+  let water = time => {
+    run.log(time, gain("99D", (melee :> Input.actor), ()))->ignore
+    run.log(
+      time +. 10.0,
+      gain("99D", (EncounterScenario.at(members, 6) :> Input.actor), ()),
+    )->ignore
+  }
+  if !lateWater {
+    water(150.0)
+  }
+  run.log(200.0, chain((tank :> Input.actor), (melee :> Input.actor)))->ignore
+  run.log(210.0, chain((melee :> Input.actor), (healer :> Input.actor)))->ignore
+  run.log(220.0, chain((healer :> Input.actor), (ranged :> Input.actor)))->ignore
+  partial(
+    run.log(230.0, chain((ranged :> Input.actor), (tank :> Input.actor))).alerts,
+    [{"messageKey": "darklitBaitPartner", "values": {"partner": "Bait Ranged"}}],
+  )
+  if lateWater {
+    water(250.0)
+  }
+  run
+}
+
 check(
   "futures-rewritten-duo",
   "pairs the DPS baiters and warns about their stack swap exactly two seconds later",
   () => {
-    let run = enter(~me=EncounterScenario.at(members, 6), ())
-    observeParty(run)->ignore
-    run.log(100.0, Input.cast("9D36", frost, None, None))->ignore
-    let tank = EncounterScenario.at(members, 0)
-    let healer = EncounterScenario.at(members, 1)
-    let melee = EncounterScenario.at(members, 2)
-    let ranged = EncounterScenario.at(members, 3)
-    run.log(150.0, gain("99D", (melee :> Input.actor), ()))->ignore
-    run.log(160.0, gain("99D", (EncounterScenario.at(members, 6) :> Input.actor), ()))->ignore
-    run.log(200.0, chain((tank :> Input.actor), (melee :> Input.actor)))->ignore
-    run.log(210.0, chain((melee :> Input.actor), (healer :> Input.actor)))->ignore
-    run.log(220.0, chain((healer :> Input.actor), (ranged :> Input.actor)))->ignore
-    partial(
-      run.log(230.0, chain((ranged :> Input.actor), (tank :> Input.actor))).alerts,
-      [{"messageKey": "darklitBaitPartner", "values": {"partner": "Bait Ranged"}}],
-    )
+    let run = darklitBait()
     equal(run.tick(2229.0).alerts, [])
     partial(
       run.tick(2230.0).alerts,
@@ -196,6 +212,24 @@ check(
     )
   },
 )
+
+check("futures-rewritten-duo", "reads late water once at the original fourth link deadline", () => {
+  let run = darklitBait(~lateWater=true, ())
+  let tank = EncounterScenario.at(members, 0)
+  let ranged = EncounterScenario.at(members, 3)
+  let duplicate = chain((tank :> Input.actor), (ranged :> Input.actor))
+  equal(run.log(300.0, duplicate).alerts, [])
+  equal(run.tick(2229.0).alerts, [])
+  partial(run.tick(2230.0).alerts, [{"messageKey": "darklitStackYouSwap"}])
+  equal(run.log(2400.0, duplicate).alerts, [])
+  equal(run.tick(4400.0).alerts, [])
+})
+
+check("futures-rewritten-duo", "drops the stack call after leaving Darklit", () => {
+  let run = darklitBait()
+  run.log(500.0, Input.action("9D6A", oracle, None))->ignore
+  equal(run.tick(2230.0).alerts, [])
+})
 
 check(
   "futures-rewritten-duo",

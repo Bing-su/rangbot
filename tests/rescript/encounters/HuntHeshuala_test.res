@@ -177,3 +177,27 @@ check("heshuala", "only losing Charge on the boss spends the previewed shape", (
   partial(at(frames, 5).SessionFrame.alerts, [{"dueMs": 500.0}])
   partial(current.ruleTrace, [{"reason": "insufficientEvidence"}])
 })
+
+check(
+  "heshuala",
+  "defeating the original boss keeps its late release from displacing the replacement",
+  () => {
+    let next: Input.actor = {...boss, id: "40000002"}
+    let {frames, current} = runHunt(
+      "dt-hunt-heshuala",
+      [
+        Replay.raw(gain(2.0, 100.0, "F89", ())),
+        Replay.raw(log(3.0, 150.0, "Death 19:40000001:Heshuala:10000001:Player")),
+        Replay.raw(gain(4.0, 200.0, "F8A", ~target=next, ())),
+        Replay.raw(release(5.0, 300.0, ())),
+        Replay.raw(release(6.0, 400.0, ~target=next, ())),
+      ],
+    )
+    partial(at(frames, 3).SessionFrame.alerts, [{"messageKey": "laterCardinals"}])
+    let late = at(frames, 4)
+    equal(late.rootActorId, Some("40000002"))
+    equal(late.alerts, [])
+    partial(current.alerts, [{"messageKey": "cardinals"}])
+    equal(current.contentFailures, [])
+  },
+)

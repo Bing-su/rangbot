@@ -989,3 +989,37 @@ Vitest.verify("a diagnostic spends only readers configured to consume every atte
   )
   LogTest.equal(run.failures, [])
 })
+
+Vitest.verify("a visible fallback leaves the assignment available to an OnSuccess reader", () => {
+  let source = enemy("Boss")
+  let input = Mechanic.latest(source.casts([("A001", "left")]))
+  let run = start([
+    Mechanic.rule({
+      id: "retry",
+      on: source.casts([("A002", false), ("A003", true)]),
+      at: CastStart,
+      read: input,
+      consume: OnSuccess,
+      decide: ((ready, side)) => {
+        let answer = ready ? side : None
+        {
+          alerts: [
+            authoredAlert(
+              "assignment",
+              ~options={values: dict{"side": answer->Option.getOr("unknown")}},
+            ),
+          ],
+          diagnostic: ?(answer->Option.isNone ? Some(InsufficientEvidence) : None),
+        }
+      },
+    }),
+  ])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+  cast(10.0, "A001")->ignore
+  let fallback = cast(20.0, "A002")
+  EncounterScenario.partial(fallback.alerts, [{"values": {"side": "unknown"}}])
+  EncounterScenario.partial(fallback.ruleTrace, [{"reason": "insufficientEvidence"}])
+  EncounterScenario.partial(cast(30.0, "A003").alerts, [{"values": {"side": "left"}}])
+  EncounterScenario.partial(cast(40.0, "A003").alerts, [{"values": {"side": "unknown"}}])
+  LogTest.equal(run.failures, [])
+})

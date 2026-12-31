@@ -1196,3 +1196,51 @@ let eclipticScenario = async (language, castSeen) => {
     upstream.reset()
   })
 )
+
+[true, false]->Array.forEach(crossFirst =>
+  verify(
+    `Marble Dragon second rain mixed volley cross first=${Driver.text(crossFirst)}`,
+    async () => {
+      let {upstream, run, observe} = await prepareEncounter(
+        "en",
+        [],
+        {
+          id: "dt-eureka-occult-crescent-south-horn",
+          file: "ui/raidboss/data/07-dt/eureka/occult_crescent_south_horn.ts",
+          zoneId: 1252.0,
+          job: "WHM",
+        },
+      )
+      run.log(0.0, "SystemLogMessage 29:00:7DC:00:1452:00")->ignore
+      let dragon: Input.actor = {id: "40000001", name: "Marble Dragon"}
+      let cast = (id, x, y) =>
+        `20|2026-11-13T00:00:00.0000000+00:00|40000001|Marble Dragon|${id}|Blizzard|E0000000||1.000|${x}|${y}|0|0|0123456789abcdef`
+      await advance(30400.0)
+      observe(Input.action("7687", dragon, None))->ignore
+      await advance(41700.0)
+      observe(Input.action("7687", dragon, None))->ignore
+      await advance(17400.0)
+      observe(cast("7602", "-353", "141"))->ignore
+      await advance(1000.0)
+      run.tick(now())->ignore
+      await advance(2700.0)
+      let circle = cast("7602", "-353", "141")
+      let cross = cast("7614", "-321", "173")
+      observe(crossFirst ? cross : circle)->ignore
+      observe(crossFirst ? circle : cross)->ignore
+      await advance(1000.0)
+      run.tick(now())->ignore
+      partial(
+        upstream.display,
+        [{"atMs": 90500.0, "text": "WSW"}, {"atMs": 94200.0, "text": "East/West"}],
+      )
+      let dodges = run.alerts->Array.filter(alert => alert.dueMs >= 90500.0)
+      // Frozen discrepancy: the shared suppression window selects the first shape.
+      let first = {"messageKey": "global.dirWSW", "dueMs": 90500.0}
+      let second = {"messageKey": "marbleAxis.eastWest", "dueMs": 94200.0}
+      partial(dodges, crossFirst ? [first, second] : [first])
+      equal(run.failures, [])
+      upstream.reset()
+    },
+  )
+)

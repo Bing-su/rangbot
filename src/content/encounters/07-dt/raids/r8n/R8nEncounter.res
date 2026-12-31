@@ -126,21 +126,17 @@ let encounter = define({
         dash: 0,
       },
     }),
-    bindExecution({
-      id: "moonlight-count",
-      eventKind: ActionExecution,
-      match: {abilityId: Many(shadowRight.keys), source: Wolves.moonlitShadow},
-      updateState: ({state, world}: castContext) =>
-        state.moonlightOrderKnown || Option.isSome(world.combatStart())
-          ? {...state, moonlightOrderKnown: true, received: state.received + 1}
-          : state,
-    }),
     bindPositionExecution({
       id: "moonlight-quadrants",
       eventKind: ActionExecution,
       match: {abilityId: Many(shadowRight.keys), source: Wolves.moonlitShadow},
-      condition: ({state}: facingContext<moonlightCapture>) =>
-        state.moonlightOrderKnown && state.received <= 4,
+      condition: ({state, world}: facingContext<moonlightCapture>) =>
+        state.received < 4 && (state.moonlightOrderKnown || Option.isSome(world.combatStart())),
+      updateState: ({state}: facingContext<moonlightCapture>) => {
+        ...state,
+        moonlightOrderKnown: true,
+        received: state.received + 1,
+      },
       delayMs: Fixed(100.0),
       task: {cancelOn: cancelMoonlight},
       capture: ({state, event, world}: facingContext<moonlightCapture>) => {

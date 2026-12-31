@@ -113,6 +113,29 @@ check(
   },
 )
 
+check("r12s-idyllic", "keeps both stack calls after a later tether conflicts with the plan", () => {
+  let run = Driver.runEncounter(
+    EncounterCompiler.unknown(registration.encounter),
+    inputs(~stackSlots=[0, 1, 4, 5], ()),
+    None,
+    None,
+  )
+  run.tick(10000.0)->ignore
+  run.log(10100.0, tether("0170", 1, "Lindschrat"))->ignore
+  partial(run.session.sharedState, {"idyllic": {"collection": {"conflicting": true}}})
+  run.log(11000.0, Input.action("B51C", boss, None))->ignore
+  run.log(12000.0, Input.cast("BBE2", boss, None, None))->ignore
+  partial(
+    run.log(13000.0, Input.action("BBE2", boss, None)).alerts,
+    [{"messageKey": "idyllicStackDirections", "values": {"first": "N", "second": "S"}}],
+  )
+  run.log(14000.0, Input.cast("BBE2", boss, None, None))->ignore
+  partial(
+    run.log(16000.0, Input.cast("BBE2", boss, None, None)).alerts,
+    [{"messageKey": "idyllicStackDirections", "values": {"first": "NE", "second": "SW"}}],
+  )
+})
+
 check("r12s-idyllic", "does not use earlier-phase reenactment as Idyllic progress", () => {
   let run = Driver.runEncounter(
     EncounterCompiler.unknown(registration.encounter),
@@ -381,11 +404,14 @@ let completeModel = (~first=0.0, ()) => {
     () => {
       let state = completeModel(~first, ())
       let plan = Idyllic.solveIdyllic(state)
-      let directions =
-        first == 0.0
-          ? ["N", "E", "S", "W", "NE", "SE", "SW", "NW"]
-          : ["NE", "SE", "SW", "NW", "N", "E", "S", "W"]
-      equal(plan->Option.map(values => values->Array.map(clone => clone.direction)), directions)
+      let order = first == 0.0 ? [0, 2, 4, 6, 1, 3, 5, 7] : [1, 3, 5, 7, 0, 2, 4, 6]
+      let expected = order->Array.map(
+        index => {
+          let {direction, playerId} = slot(Int.toFloat(index))
+          {Idyllic.direction, playerId, ability: mod(index, 2) == 0 ? Stack : Defamation}
+        },
+      )
+      equal(plan, Some(expected))
       equal(
         Idyllic.solveIdyllic({
           ...state,
