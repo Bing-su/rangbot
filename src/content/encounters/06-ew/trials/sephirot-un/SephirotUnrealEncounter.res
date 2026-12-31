@@ -1,21 +1,12 @@
 open EncounterDefinition
 module Window = PersonalTargetWindow
 
-type statusIdentity = {effectId: string, sourceId: string, targetId: string}
 type state = {
   pastOpening: bool,
   mainTankId: Null.t<string>,
-  force: Null.t<statusIdentity>,
   shaker: Null.t<Window.window>,
 }
-type actor = {id: option<string>, matches: string => bool}
-type player = {id: option<string>, matches: string => bool, role: unit => option<string>}
-type statusEvidence = {kind: string}
-type world = {
-  player: player,
-  actor: string => actor,
-  statusEffect: statusIdentity => statusEvidence,
-}
+type world = WorldState.queries
 type stateContext = {state: state}
 type worldContext = {state: state, world: world}
 type namedCast = {sourceId: string, targetId: string}
@@ -24,7 +15,7 @@ type marker = {markerId: string, targetId: string}
 type markerContext = {state: state, event: marker, world: world, nowMs: float}
 type ability = {abilityId: string}
 type abilityContext = {state: state, event: ability, world: world}
-type effect = {effectId: string, sourceId: string, targetId: string, effect: string}
+type effect = {effectId: string, targetId: string, effect: string}
 type effectContext = {state: state, event: effect, world: world}
 
 let source = "Sephirot"
@@ -35,25 +26,20 @@ let ratzonColors = matchMarkers([("0046", "greenSpread"), ("0047", "purpleSpread
 let yesodPillarCues = ["final/sephirot/yesod-11013", "final/sephirot/yesod-12986"]
 let shakerTiming: Window.timing = {collectMs: 500.0, suppressMs: 1000.0}
 
-let currentForce = (state, world: world) =>
-  state.force
-  ->Null.toOption
-  ->Option.flatMap(status =>
-    world.player.matches(status.targetId) && world.statusEffect(status).kind == "active"
-      ? Some(status.effectId)
-      : None
-  )
+let forces = [forceMight, forceMagic]
+let currentForce = (world: world) =>
+  world.currentPlayerEffect(forces)->Option.map(effect => effect.effectId)
 
 let fiendishRage = ({state, world}: worldContext): decision<state> => {
   let message = switch (state.mainTankId->Null.toOption, world.player.id) {
-  | (Some(tank), Some(_)) => world.player.matches(tank) ? "dontStack" : "groupStacks"
+  | (Some(tank), Some(_)) => world.player.matches(Some(tank)) ? "dontStack" : "groupStacks"
   | _ => "checkStack"
   }
   {alerts: [authoredAlert(message)]}
 }
 
 let compareSides = ({event, state, world}: abilityContext): decision<state> => {
-  let message = switch currentForce(state, world) {
+  let message = switch currentForce(world) {
   | None => "global.aoe"
   | Some(force) =>
     let mightOnLeft = event.abilityId == "76A5"
@@ -65,11 +51,11 @@ let compareSides = ({event, state, world}: abilityContext): decision<state> => {
 let observeBuster = ({event, state, world}: namedCastContext) =>
   switch state.mainTankId->Null.toOption {
   | None => state
-  | Some(mainTankId) if !world.actor(event.sourceId).matches(event.targetId) =>
-    let target = world.actor(event.targetId)
+  | Some(mainTankId) if !world.actor(Some(event.sourceId)).matches(Some(event.targetId)) =>
+    let target = world.actor(Some(event.targetId))
 
     // A conflicting buster target invalidates an earlier auto even without a new auto.
-    if target.id->Option.isSome && !target.matches(mainTankId) {
+    if target.id->Option.isSome && !target.matches(Some(mainTankId)) {
       {...state, mainTankId: Null.null}
     } else {
       state
@@ -78,8 +64,8 @@ let observeBuster = ({event, state, world}: namedCastContext) =>
   }
 
 let towerWarning = ({state, world}: worldContext): decision<state> => {
-  let force = currentForce(state, world)
-  let role = world.player.role()
+  let force = currentForce(world)
+  let role = world.player.role(None)
   let message = if force == Some(forceMight) || (force == None && role == Some("tank")) {
     "getTower"
   } else if force == None && role == None {
@@ -93,7 +79,7 @@ let towerWarning = ({state, world}: worldContext): decision<state> => {
   }
 }
 
-let personal = (targetId, world: world) => world.player.matches(targetId)
+let personal = (targetId, world: world) => world.player.matches(Some(targetId))
 let inOpening = ({state}: stateContext) => !state.pastOpening
 let leaveOpening = ({state}: stateContext) => {...state, pastOpening: true}
 
@@ -112,7 +98,6 @@ let encounter = define({
   initialState: () => {
     pastOpening: false,
     mainTankId: Null.null,
-    force: Null.null,
     shaker: Null.null,
   },
   triggers: [
@@ -205,7 +190,7 @@ let encounter = define({
       match: {abilityId: One("368"), source},
       condition: ({state}: namedCastContext) => !state.pastOpening,
       updateState: ({state, event, world}: namedCastContext) =>
-        switch world.actor(event.targetId).id {
+        switch world.actor(Some(event.targetId)).id {
         | Some(id) => {...state, mainTankId: Null.make(id)}
         | None => state
         },
@@ -252,13 +237,12 @@ let encounter = define({
     bindEffect({
       id: "force-gain",
       eventKind: GainsEffect,
-      match: {effectId: Many([forceMight, forceMagic])},
+      match: {effectId: Many(forces)},
       condition: ({event, world}: effectContext) => personal(event.targetId, world),
       postRun: ({event, state}: effectContext) => {
-        let {effectId, sourceId, targetId} = event
-        let color = effectId == forceMight ? "forceMight" : "forceMagic"
+        let color = event.effectId == forceMight ? "forceMight" : "forceMagic"
         {
-          state: {...state, pastOpening: true, force: Null.make({effectId, sourceId, targetId})},
+          state: {...state, pastOpening: true},
           alerts: [authoredAlert(color, ~options={values: dict{"force": event.effect}})],
         }
       },
@@ -280,8 +264,8 @@ let encounter = define({
       eventKind: Tether,
       match: {id: One("0030")},
       suppressMs: Fixed(30000.0),
-      postRun: ({state, world}: worldContext) => {
-        let message = currentForce(state, world) == Some(forceMagic) ? "tetherMagic" : "tetherMight"
+      postRun: ({world}: worldContext) => {
+        let message = currentForce(world) == Some(forceMagic) ? "tetherMagic" : "tetherMight"
         {alerts: [authoredAlert(message)]}
       },
     }),
@@ -304,7 +288,9 @@ let encounter = define({
       postRun: ({event, state, world}: markerContext) => {
         let message = if state.shaker->Null.mapOr(false, shaker => shaker.onSelf) {
           "shakerTarget"
-        } else if world.player.id->Option.isNone || world.actor(event.targetId).id->Option.isNone {
+        } else if (
+          world.player.id->Option.isNone || world.actor(Some(event.targetId)).id->Option.isNone
+        ) {
           "checkShaker"
         } else {
           "shakerAvoid"

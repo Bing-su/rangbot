@@ -37,23 +37,28 @@ let warnHeart = ({event, state}: context): decision<state> =>
 
 let warnTankLaser = ({state, world}: context): decision<state> => {
   let next = {...state, tankTargets: TargetWindow.closed}
-  switch TargetWindow.marked(state.tankTargets, world.player.id) {
-  | None => {state: next, diagnostic: InsufficientEvidence}
-  | Some(onYou) => {
-      state: next,
-      alerts: [authoredAlert(onYou ? "global.tankCleaveOnYou" : "avoidCleave")],
-    }
+  let guidance: Observation.guidance = switch TargetWindow.marked(
+    state.tankTargets,
+    world.player.id,
+  ) {
+  | None => MissingEvidence
+  | Some(onYou) => Observation.show(onYou ? "global.tankCleaveOnYou" : "avoidCleave")
   }
+  Observation.outcome(guidance, ~state=next)
 }
 
 let warnSpread = ({state, world}: context): decision<state> => {
   let next = {...state, spreadTargets: TargetWindow.closed, oneHeartStart: false}
-  switch TargetWindow.marked(state.spreadTargets, world.player.id) {
-  | None => {state: next, diagnostic: InsufficientEvidence}
-  | Some(true) => {state: next, alerts: [authoredAlert("avoidTowers")]}
-  | Some(false) if state.oneHeartStart => {state: next, alerts: [authoredAlert("global.getTowers")]}
-  | Some(false) => {state: next}
+  let guidance: Observation.guidance = switch TargetWindow.marked(
+    state.spreadTargets,
+    world.player.id,
+  ) {
+  | None => MissingEvidence
+  | Some(true) => Observation.show("avoidTowers")
+  | Some(false) if state.oneHeartStart => Observation.show("global.getTowers")
+  | Some(false) => Silent
   }
+  Observation.outcome(guidance, ~state=next)
 }
 
 let rules = [

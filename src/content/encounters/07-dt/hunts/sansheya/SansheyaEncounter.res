@@ -21,7 +21,7 @@ let encounter = casts(
       "pyre-of-rebirth",
       {effectId: One("102C"), source},
       stopMoving(~options={durationMs: 6000.0}, ()),
-      ~leadMs=3000.0,
+      ~at=BeforeExpiry(3000.0),
     ),
     halo("twinscorched-halo-left", "9979", "haloLeft"),
     halo("twinscorched-halo-right", "997B", "haloRight"),

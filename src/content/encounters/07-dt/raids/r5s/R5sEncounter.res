@@ -2,7 +2,7 @@ open EncounterDefinition
 module Fight = R5sState
 type state = Fight.state
 type context = Fight.context
-let boss = Fight.boss
+let boss = enemy(Fight.boss)
 let initialState = Fight.initialState
 
 let warnDeepCut = ({event, state, world}: context): decision<state> =>
@@ -17,36 +17,28 @@ let warnDeepCut = ({event, state, world}: context): decision<state> =>
     {state: {...state, firstDeepCut: Null.null}, alerts: [alert]}
   }
 
-let rememberFlip = ({event, state}: context): decision<state> => {
-  let mechanic = event.abilityId == "A780" ? "roleGroup" : "lightParty"
-  {
-    state: {...state, record: Null.make(mechanic)},
-    alerts: [authoredAlert("stored." ++ mechanic, ~options=info)],
-  }
-}
+let flip = boss.casts([("A780", "roleGroup"), ("A781", "lightParty")])
+type snap = {hits: int, direction: string}
+let twistIds =
+  [
+    (["A728", "A729", "A72A", "A4DB"], 2, "W"),
+    (["A72B", "A72C", "A72D", "A4DC"], 2, "E"),
+    (["A730", "A731", "A732", "A4DD"], 3, "W"),
+    (["A733", "A734", "A735", "A4DE"], 3, "E"),
+    (["A739", "A73A", "A73B", "A4DF"], 4, "W"),
+    (["A73C", "A73D", "A73E", "A4E0"], 4, "E"),
+  ]->Array.flatMap(((ids, hits, direction)) => ids->Array.map(id => (id, {hits, direction})))
 
-let twists = [
-  (["A728", "A729", "A72A", "A4DB"], 2, "W"),
-  (["A72B", "A72C", "A72D", "A4DC"], 2, "E"),
-  (["A730", "A731", "A732", "A4DD"], 3, "W"),
-  (["A733", "A734", "A735", "A4DE"], 3, "E"),
-  (["A739", "A73A", "A73B", "A4DF"], 4, "W"),
-  (["A73C", "A73D", "A73E", "A4E0"], 4, "E"),
-]->Array.map(((ids, hits, direction)) =>
-  bindAbility({
-    id: "snap-" ++ Int.toString(hits) ++ "-" ++ String.toLowerCase(direction),
-    eventKind: StartsUsing,
-    match: {abilityId: Many(ids), source: boss},
-    postRun: ({state}: context) => {
-      let mechanic = state.record->Null.toOption->Option.getOr("unknown")
-      let alert =
-        authoredAlert("twist." ++ mechanic, ~options={durationMs: 10000.0})->withValues(
-          dict{"direction": Text(direction), "hits": Numeric(Int.toFloat(hits))},
-        )
-      {state: {...state, record: Null.null}, alerts: [alert]}
-    },
-  })
-)
+let twist = boss.casts(twistIds)
+
+let announceTwist = (({hits, direction}, record)): Observation.guidance => {
+  let mechanic = record->Option.getOr("unknown")
+  Show([
+    authoredAlert("twist." ++ mechanic, ~options={durationMs: 10000.0})->withValues(
+      dict{"direction": Text(direction), "hits": Numeric(Int.toFloat(hits))},
+    ),
+  ])
+}
 
 let rules =
   [
@@ -56,34 +48,15 @@ let rules =
       match: {markerId: One("01D7")},
       postRun: warnDeepCut,
     }),
-    bindAbility({
-      id: "flip",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["A780", "A781"]), source: boss},
-      postRun: rememberFlip,
-    }),
+    flip.on("flip", Decide((_, mechanic) => announce("stored." ++ mechanic, ~options=info))),
+    Observation.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
+    boss.cast("raidwide", ["A723", "A770"], bigAoe()),
+    boss.cast("disco", ["A756"], bigAoe()),
+    boss.cast("inside-out", ["A77C"], callout("insideOut", ~options={durationMs: 8500.0})),
+    boss.cast("outside-in", ["A77E"], callout("outsideIn", ~options={durationMs: 8500.0})),
+    boss.cast("quarter-beats", ["A75B"], callout("partner", ~options=info)),
+    boss.cast("eighth-beats", ["A75D"], spread()),
   ]
-  ->Array.concat(twists)
-  ->Array.concat([
-    onCast("raidwide", {abilityId: Many(["A723", "A770"]), source: boss}, bigAoe()),
-    onCast("disco", {abilityId: One("A756"), source: boss}, bigAoe()),
-    onCast(
-      "inside-out",
-      {abilityId: One("A77C"), source: boss},
-      callout("insideOut", ~options={durationMs: 8500.0}),
-    ),
-    onCast(
-      "outside-in",
-      {abilityId: One("A77E"), source: boss},
-      callout("outsideIn", ~options={durationMs: 8500.0}),
-    ),
-    onCast(
-      "quarter-beats",
-      {abilityId: One("A75B"), source: boss},
-      callout("partner", ~options=info),
-    ),
-    onCast("eighth-beats", {abilityId: One("A75D"), source: boss}, spread()),
-  ])
   ->Array.concat(R5sDebuffs.rules)
   ->Array.concat(R5sDances.rules)
 

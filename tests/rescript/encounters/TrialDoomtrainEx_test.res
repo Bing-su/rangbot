@@ -300,3 +300,32 @@ check("doomtrain-ex", "recovers the success route on Shockwave after missing the
   )
   equal(remaining(run, "/lightning-burst-5433"), Some(9900.0))
 })
+
+check(
+  "doomtrain-ex",
+  "an assignment spends the prediction and unlocks speed changes for the same train",
+  () => {
+    let run = driver()
+    let speed = (time, id, moveType) =>
+      run.log(time, move(id, -400.0, -425.0, ~moveType, ()))->ignore
+    let predict = time => run.log(time, marker("027F", ())).alerts
+    let assign = time => run.log(time, marker("027D", ())).alerts
+    speed(100.0, train, "0096")
+    run.log(110.0, marker("019C", ~target=player, ()))->ignore
+    partial(predict(120.0), [{"messageKey": "trainDirection", "values": {"direction": "S"}}])
+    speed(130.0, train, "00FA")
+    partial(
+      assign(140.0),
+      [{"messageKey": "trainAssignment", "values": {"direction": "S", "assignment": "cleave"}}],
+    )
+    speed(150.0, "40000031", "00FA")
+    partial(predict(160.0), [{"messageKey": "trainDirection", "values": {"direction": "S"}}])
+    partial(
+      assign(170.0),
+      [{"messageKey": "trainAssignment", "values": {"direction": "S", "assignment": "healers"}}],
+    )
+    speed(180.0, train, "00FA")
+    partial(predict(190.0), [{"messageKey": "trainDirection", "values": {"direction": "WSW"}}])
+    equal(run.failures, [])
+  },
+)

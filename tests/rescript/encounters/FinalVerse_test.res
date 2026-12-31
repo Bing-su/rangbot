@@ -151,6 +151,19 @@ module Normal = {
 module Quantum = {
   let entry = registration("-quantum")
   let start = () => driver(entry, "final-verse-quantum", "51F")
+
+  Vitest.verify("Quantum lasers consume only the most recent Lashings from Grief", () => {
+    let run = start()
+    let laser = time => run.log(time, cast("AC81", grief)).alerts
+    run.log(100.0, cast("AC7D", grief))->ignore
+    run.log(200.0, cast("AC7E", grief))->ignore
+    run.log(250.0, cast("AC7D", eater))->ignore
+    matches(laser(300.0), [{"messageKey": "avoidLaser", "values": {"side": "right"}}])
+    matches(laser(400.0), [{"messageKey": "avoidLaser", "values": {"side": "unknown"}}])
+    run.log(500.0, cast("AC7D", grief))->ignore
+    matches(laser(600.0), [{"messageKey": "avoidLaser", "values": {"side": "left"}}])
+  })
+
   let startFight = (run: Driver.driver) => {
     run.log(100.0, "260 104:0:0:1:0")->ignore
     run.log(200.0, "260 104:0:1:0:1")->ignore

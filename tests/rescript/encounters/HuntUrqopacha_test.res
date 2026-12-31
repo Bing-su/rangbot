@@ -208,3 +208,50 @@ check("urqopacha", "a late Whisper target cannot consume the next order", () => 
   )
   partial(current.alerts, [{"messageKey": "whisper.right"}])
 })
+
+check("urqopacha", "a pending reminder leaves the next whisper intact", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-nechuciho",
+    [
+      Replay.raw(log(2.0, 100.0, Input.cast("9A45", nechuciho, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.cast("9A48", nechuciho, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.action("9A48", nechuciho, None))),
+      Replay.raw(log(5.0, 400.0, Input.cast("9A46", nechuciho, None, None))),
+      Replay.raw(Driver.wire(Input.tick(6.0, 4400.0))),
+      Replay.raw(log(7.0, 4500.0, Input.cast("9A48", nechuciho, None, None))),
+    ],
+  )
+  partial(at(frames, 5).SessionFrame.alerts, [{"messageKey": "global.goFront"}])
+  partial(current.alerts, [{"messageKey": "whisper.right"}])
+})
+
+check("urqopacha", "impact consumes the latest order even without its combo cast", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-nechuciho",
+    [
+      Replay.raw(log(2.0, 100.0, Input.cast("9A45", nechuciho, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.cast("9A48", nechuciho, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.cast("9A46", nechuciho, None, None))),
+      Replay.raw(log(5.0, 400.0, Input.action("9A48", nechuciho, None))),
+      Replay.raw(log(6.0, 500.0, Input.cast("9A48", nechuciho, None, None))),
+      Replay.raw(Driver.wire(Input.tick(7.0, 2500.0))),
+    ],
+  )
+  partial(at(frames, 5).SessionFrame.alerts, [{"messageKey": "whisper.unknown"}])
+  partial(current.alerts, [{"messageKey": "whisper.leftThenFront"}])
+})
+
+check("urqopacha", "a repeated combo without an order drops the previous reminder", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-nechuciho",
+    [
+      Replay.raw(log(2.0, 100.0, Input.cast("9A45", nechuciho, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.cast("9A48", nechuciho, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.cast("9A48", nechuciho, None, None))),
+      Replay.raw(log(5.0, 400.0, Input.action("9A48", nechuciho, None))),
+      Replay.raw(Driver.wire(Input.tick(6.0, 4500.0))),
+    ],
+  )
+  partial(at(frames, 3).SessionFrame.alerts, [{"messageKey": "whisper.unknown"}])
+  equal(current.alerts, [])
+})

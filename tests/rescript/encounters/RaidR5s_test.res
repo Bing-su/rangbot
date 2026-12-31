@@ -122,6 +122,30 @@ check("r5s", "uses actor identity for paired Deep Cuts and clears a half-pair on
   )
 )
 
+[
+  ("A728", "W", 2.0),
+  ("A4DC", "E", 2.0),
+  ("A4DD", "W", 3.0),
+  ("A733", "E", 3.0),
+  ("A739", "W", 4.0),
+  ("A4E0", "E", 4.0),
+]->Array.forEach(((id, direction, hits)) =>
+  check("r5s", "shares the latest Flip across Twist variants " ++ id, () => {
+    let run = driver()
+    run.log(100.0, cast("A781"))->ignore
+    partial(run.log(200.0, cast("A780")).alerts, [{"messageKey": "stored.roleGroup"}])
+    equal(run.log(300.0, Input.cast(id, frog, None, None)).alerts, [])
+    partial(
+      run.log(400.0, cast(id)).alerts,
+      [{"messageKey": "twist.roleGroup", "values": {"direction": direction, "hits": hits}}],
+    )
+    partial(run.log(500.0, cast("A735")).alerts, [{"messageKey": "twist.unknown"}])
+    run.log(600.0, cast("A781"))->ignore
+    run.log(700.0, "Director 21:80000000:4000000F:00:00:00:00")->ignore
+    partial(run.log(800.0, cast(id)).alerts, [{"messageKey": "twist.unknown"}])
+  })
+)
+
 checkAsync(
   "r5s",
   "consumes the stored side on the next Twist and renders its localized instruction",
@@ -519,4 +543,14 @@ check("r5s", "replaces a pending frog bait when a new burn changes the sequence"
   run.log(9000.0, Input.gain("116D", boss, player, Some("00"), Some(23.5)))->ignore
   equal(run.tick(11200.0).alerts, [])
   partial(run.tick(27500.0).alerts, [{"messageKey": "cleanse", "countdownMs": 5000.0}])
+})
+
+check("r5s", "Deep Cut counts both markers even when their targets coincide", () => {
+  let run = driver()
+  equal(run.log(100.0, deepCutMarker(player.id)).alerts, [])
+  partial(
+    run.log(200.0, deepCutMarker(player.id)).alerts,
+    [{"messageKey": "global.tankCleaveOnYou"}],
+  )
+  equal(run.log(300.0, deepCutMarker(other.id)).alerts, [])
 })

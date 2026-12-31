@@ -24,7 +24,6 @@ type sealContext = {state: state, event: sealEvent}
 type ability = {abilityId: string}
 type abilityContext = {state: state, event: ability}
 type capturedBarrel = {seal: int, index: int}
-type barrelContext = {state: state, capture: capturedBarrel, nowMs: float}
 
 let patterns = route =>
   switch route {
@@ -43,8 +42,8 @@ let initialState = (): state => {
   catapultCastPending: false,
   seal: 0,
 }
-let geryon = "Geryon the Steer"
-let cast = castFrom(geryon)
+let boss = enemy("Geryon the Steer")
+let catapult = "74C7"
 
 let barrelWarning = (route, index) => {
   let {opening, cycle} = patterns(route)
@@ -66,6 +65,16 @@ let barrelWarning = (route, index) => {
 
 let markRoute = (route, {state}: stateContext) => {...state, route}
 
+let recordLaunch = ({state, nowMs}: Observation.receipt<state>) => {
+  ...state,
+  catapults: state.catapults + 1,
+  barrelsUntilMs: nowMs +. 17000.0,
+  catapultCastPending: true,
+}
+
+let launch = Observation.State((state: state) => {seal: state.seal, index: state.catapults - 1})
+let route = Observation.State((state: state) => state.route)
+
 let triggers = [
   bindSystemLog({
     id: "geryon-seal",
@@ -83,7 +92,7 @@ let triggers = [
   bindAbility({
     id: "geryon-no-pump",
     eventKind: StartsUsing,
-    match: {abilityId: One("74D6"), source: geryon},
+    match: {abilityId: One("74D6"), source: boss.name},
     updateState: markRoute(NoPump, _),
   }),
   bindMapEffect({
@@ -101,43 +110,35 @@ let triggers = [
   bindExecution({
     id: "geryon-leak",
     eventKind: ActionExecution,
-    match: {abilityId: One("74D8"), source: geryon},
+    match: {abilityId: One("74D8"), source: boss.name},
     updateState: markRoute(Leak, _),
   }),
   bindExecution({
     id: "geryon-route-effect-fallback",
     eventKind: ActionExecution,
-    match: {abilityId: Many(["74D9", "74DA"]), source: geryon},
+    match: {abilityId: Many(["74D9", "74DA"]), source: boss.name},
     condition: ({state}: abilityContext) => state.route == Unconfirmed,
     updateState: ({state, event}: abilityContext) => {
       ...state,
       route: event.abilityId == "74D9" ? Intake : Boulder,
     },
   }),
-  cast("colossal-strike", One("74CF"), tankBuster()),
-  cast("subterranean-shudder", One("74D2"), aoe()),
-  cast("exploding-catapult", One("74C7"), aoe()),
-  bindPositionCast({
-    id: "catapult-barrels",
-    eventKind: StartsUsing,
-    match: {abilityId: One("74C7"), source: geryon},
-    updateState: ({state, nowMs}: barrelContext) => {
-      ...state,
-      catapults: state.catapults + 1,
-      barrelsUntilMs: nowMs +. 17000.0,
-      catapultCastPending: true,
-    },
-    capture: ({state}: barrelContext) => {seal: state.seal, index: state.catapults - 1},
-    guard: ({capture, state}: barrelContext) => capture.seal == state.seal,
-    delayMs: Fixed(6500.0),
-    postRun: ({capture, state}: barrelContext) => {
-      alerts: barrelWarning(state.route, capture.index),
-    },
-  }),
+  boss.cast("colossal-strike", ["74CF"], tankBuster()),
+  boss.cast("subterranean-shudder", ["74D2"], aoe()),
+  boss.cast("exploding-catapult", [catapult], aoe()),
+  boss.casts([(catapult, ())])->Observation.at(
+    AfterStart(6500.0),
+    "catapult-barrels",
+    ~updateState=recordLaunch,
+    ~capture=launch,
+    ~guard=(launch, state) => launch.seal == state.seal,
+    ~read=route,
+    (_, launch, route) => {alerts: barrelWarning(route, launch.index)},
+  ),
   bindExecution({
     id: "catapult-effect",
     eventKind: ActionExecution,
-    match: {abilityId: One("74C7"), source: geryon},
+    match: {abilityId: One(catapult), source: boss.name},
     updateState: ({state, nowMs}: stateTime) => {
       // If the cast's barrel window is still open, that cast already counted this action.
       let counted = state.catapultCastPending && nowMs <= state.barrelsUntilMs
@@ -148,25 +149,14 @@ let triggers = [
       }
     },
   }),
-  cast("shockwave", One("74CE"), knockback()),
-  onCast(
-    "runaway-runoff",
-    {abilityId: One("74D7"), source: geryon},
-    callout("knockbackOntoBlue"),
-    ~delayMs=Fixed(3000.0),
+  boss.cast("shockwave", ["74CE"], knockback()),
+  boss.cast("runaway-runoff", ["74D7"], callout("knockbackOntoBlue"), ~at=AfterStart(3000.0)),
+  boss.decideCast("colossal-swing", ["74D1"], ({nowMs, state}: stateTime) =>
+    announce(nowMs < state.barrelsUntilMs ? "behindOnBlue" : "global.getBehind")
   ),
-  bindAbility({
-    id: "colossal-swing",
-    eventKind: StartsUsing,
-    match: {abilityId: One("74D1"), source: geryon},
-    postRun: ({nowMs, state}: stateTime) => {
-      let message = nowMs < state.barrelsUntilMs ? "behindOnBlue" : "global.getBehind"
-      {alerts: [authoredAlert(message)]}
-    },
-  }),
-  cast("colossal-launch", One("74C8"), callout("standOnRed")),
-  cast("colossal-charge-left", One("74CD"), callout("rightBlue", ~options=info)),
-  cast("colossal-charge-right", One("74CC"), callout("leftBlue", ~options=info)),
-  cast("gigantomill-left", One("74CA"), goLeft(~options=info, ())),
-  cast("gigantomill-right", One("74C9"), goRight(~options=info, ())),
+  boss.cast("colossal-launch", ["74C8"], callout("standOnRed")),
+  boss.cast("colossal-charge-left", ["74CD"], callout("rightBlue", ~options=info)),
+  boss.cast("colossal-charge-right", ["74CC"], callout("leftBlue", ~options=info)),
+  boss.cast("gigantomill-left", ["74CA"], goLeft(~options=info, ())),
+  boss.cast("gigantomill-right", ["74C9"], goRight(~options=info, ())),
 ]

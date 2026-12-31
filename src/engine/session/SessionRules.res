@@ -200,11 +200,7 @@ let accept = (
     if rule.instance->Option.isSome && !Validate.key(instance) {
       Effects.report(target, rule, "invalidResult")
     } else {
-      let stateKey = encode([
-        jsonString(Task.triggerId(rule)),
-        jsonString(ownerId),
-        jsonMaybeString(instance),
-      ])
+      let stateKey = Task.stateKey(Task.triggerId(rule), ownerId, instance)
       let prior = target.logRuleState->Map.get(stateKey)
       let result =
         prior->Option.isNone && target.logRuleState->Map.size >= Outputs.maximumOwnedEntries
@@ -212,6 +208,17 @@ let accept = (
           : Callbacks.admit(rule, observations, prior, target)
       switch (result, target.sequence) {
       | (Callbacks.Invalid, _) => Effects.report(target, rule, "invalidResult")
+      | (Callbacks.Collected(localState), Some(_)) =>
+        // Evidence can change during suppression. Only a reaction opens a cancellation boundary.
+        target.logRuleState->Map.set(
+          stateKey,
+          {
+            localState,
+            ownerId,
+            roundGroup,
+            suppressUntilMs: prior->Option.mapOr(0.0, state => state.suppressUntilMs),
+          },
+        )
       | (Callbacks.Admitted(result), Some(sequence)) =>
         let task: Task.t = {
           dueMs: result.dueMs,

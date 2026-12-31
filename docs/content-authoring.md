@@ -5,6 +5,7 @@ Register encounter reactions in ReScript, write predicted timelines and control 
 | Reference                                                                  | Owns                                                                     |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | This guide                                                                 | Encounter structure, rule authoring, ownership and verification workflow |
+| [Encounter theory](encounter-theory.md)                                    | Choosing evidence, timing and state lifetimes under incomplete input     |
 | [Timeline format](timeline-contract.md)                                    | KDL grammar, synchronization and execution                               |
 | [Translation](translation-contract.md)                                     | Catalog tables, matching, interpolation and fallback                     |
 | [Authoring API](../src/content/EncounterDefinition.res)                    | Encounter definitions, typed rule bindings and shared responses          |
@@ -93,7 +94,7 @@ For match-only rules, use explicit normal and Savage IDs or a verified common ID
 
 ### Rules for one enemy
 
-Use `enemy(name)` to bind a source once. Each method returns a trigger in declaration order. Pass a nonempty array of ability IDs even for one ability. Names and IDs use the same matching rules as other encounter triggers.
+Use `enemy(name)` to bind a source once. Register triggers in declaration order. For a fixed selection, pass a nonempty array of ability IDs even for one ability. Names and IDs use the same matching rules as other encounter triggers.
 
 ```rescript
 let boss = enemy("Herpekaris")
@@ -105,7 +106,7 @@ let rules = [
     ["9421"],
     spread(),
     ~condition=isTarget,
-    ~delayMs=3000.0,
+    ~at=AfterStart(3000.0),
     ~cancelOn=DungeonArena.cancelOnOpening,
   ),
 ]
@@ -116,57 +117,202 @@ let rules = [
 | `boss.cast`                               | Warn on cast start. An optional `updateState` runs at receipt, even when the warning is delayed.     |
 | `boss.execute`                            | Warn once per action. Only target-independent responses are allowed.                                 |
 | `boss.hit`                                | Warn on individual target rows. Use `~targetIndex=0` for the primary target even if it arrives late. |
+| `Observation.at`                          | Combine a value captured at cast start with a value read at that cast’s deadline.                    |
 | `boss.decideCast`, `boss.decideExecution` | Return a decision from the cast or execution context at the scheduled time.                          |
-| `boss.mappedCast`                         | Translate a cast ID to a mechanic value before updating state or deciding.                           |
+| `boss.casts(entries).on`                  | Translate a cast ID to a mechanic value before updating state or deciding.                           |
 
-Use fixed milliseconds for `delayMs` and `suppressMs` on these methods. For computed timing, multiple sources or optional decisions, use the underlying helpers and bindings. `boss.name` is the original source name for explicit matches.
+Use `~at` on `boss.cast` and `boss.decideCast` with the same timing as `castFrom` (default `CastStart`). Execution methods use `~delayMs` from the observed execution. Suppression uses `~suppressMs` throughout. For computed timing, multiple sources or optional decisions, use the underlying helpers and bindings. `boss.name` is the original source name for explicit matches.
 
-Use `boss.mappedCast` for a single cast that updates shared state or returns a decision. The filter and lookup share the same validated `matchAbility` table. Both callbacks receive the state and mapped value. `Collect` returns new state at receipt. `Decide` returns a decision through `postRun`. [Nechuciho](../src/content/encounters/07-dt/hunts/nechuciho/NechucihoEncounter.res) shares its stored direction with later action executions.
+Use `boss.casts(entries)` to define a source of cast starts with a meaning for each ability ID. The definition alone registers no trigger. It validates the mapping immediately. A missing key is distinct from a mapped `()` or `None`. Give the definition a name if multiple rules use it.
+
+Use `.on(id, Collect(update))` to update shared state at receipt or `.on(id, Decide(decide))` to return a decision through `postRun`. Both callbacks receive the state and mapped value. [Nechuciho](../src/content/encounters/07-dt/hunts/nechuciho/NechucihoEncounter.res) shares its stored direction with later action executions.
 
 Use `DecideAfter(delayMs, decide)` when the mapped value controls timing. At receipt, `delayMs(value)` returns the delay in milliseconds. At delivery, `decide(state, value)` receives the latest encounter state and the original cast’s value. [Prishe](../src/content/encounters/07-dt/alliance/jeuno-first-walk/JeunoPrishe.res) uses the charge size to time both the cue and its display duration.
 
+When a cast and its impact use the same source and ability IDs, use `cleaves.match` for the cast and `cleaves.sameIdExecution` for the execution. Both filters come from one `boss.casts` declaration. The execution filter accepts **any** ID in that set. [Spit Tail](../src/content/encounters/07-dt/hunts/yehehetoauapyo/YehehetoauapyoEncounter.res) also checks the ID of the stored follow-up before capturing it. Declare a separate execution filter if the impact uses different IDs.
+
+### Combining two observation times
+
+Use `CastEnd` for the scheduled end calculated from each cast's logged duration. A zero-duration cast resolves immediately. Use `BeforeCastEnd(ms)` to warn ahead of that deadline, clamping short casts to receipt. `CastStart` and `AfterStart(ms)` use receipt and a fixed offset from receipt respectively. Use an execution trigger when the actual hit must be observed.
+
+[Marble Dragon](../src/content/encounters/07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res) locks the volley number and uses the original cast position even when the next volley finishes first. The safe side can change until delivery.
+
+```rescript
+blizzards->Observation.at(
+  CastEnd,
+  "marble-rain-two-dodge",
+  ~condition=(state: state) => state.marble.rain->Null.toOption == Some(2),
+  ~suppressGroupMs=volleyIntervalMs,
+  ~capture=volley,
+  ~read=safeSide,
+  rainTwoDodge,
+)
+```
+
+The condition admits casts at receipt. An admitted cast with `~suppressGroupMs` blocks further events in this rule, including its own observation collectors, until the window ends. Omit it when late observations must still arrive in the same group. Marble Dragon's counter and side updates belong to separate rules.
+
+[Geryon](../src/content/encounters/06-ew/dungeons/the-sildihn-subterrane/SildihnGeryon.res) counts each launch immediately. The route can still change before the warning.
+
+```rescript
+let launch = Observation.State((state: state) => {seal: state.seal, index: state.catapults - 1})
+let route = Observation.State((state: state) => state.route)
+
+let barrels = boss.casts([(catapult, ())])->Observation.at(
+  AfterStart(6500.0),
+  "catapult-barrels",
+  ~updateState=recordLaunch,
+  ~capture=launch,
+  ~guard=(launch, state) => launch.seal == state.seal,
+  ~read=route,
+  (_, launch, route) => {alerts: barrelWarning(route, launch.index)},
+)
+```
+
+Name the inputs where you define how to obtain them. `Observation.State(select)` reads encounter state. `Observation.Observed(source)` registers a collector when a rule uses that input. Either can be passed to `~capture` or `~read`.
+
+Each admitted cast runs the optional update (here named `recordLaunch`) before capture and keeps its own scheduled task. At delivery, a false guard skips the read and decision. A missing capture bypasses the guard and reports insufficient evidence. With both inputs available, the callback receives the original cast (mapped attack and optional position), captured value and current value and returns an encounter decision. Use `boss.decideCast` when current state alone suffices.
+
+For example, an attack locks its charge at cast start and checks the most recent matching head marker on any target at delivery.
+
+```rescript
+let charges = Observation.latest(boss.casts([("A001", "positive"), ("A002", "negative")]))
+let markers = Observation.latestMarker([("003E", "stack"), ("0060", "spread")])
+let charge = Observation.Observed(charges)
+let mark = Observation.Observed(markers)
+let attack = boss.casts([("A003", "pair")])
+let rule = attack->Observation.at(
+  AfterStart(1500.0),
+  "charged-hit",
+  ~capture=charge,
+  ~read=mark,
+  ({attack: message}, charge, marker) =>
+    announce(message, ~options={values: dict{"charge": charge, "mark": marker}}),
+)
+```
+
+Bind the source before wrapping it in `Observation.Observed` when reusing an input with different encounter state types. This lets ReScript infer the state type separately at each use. Reusing the definition across rules keeps their histories independent.
+
+A missing marker produces an insufficient evidence diagnostic at delivery. A later charge cannot fill a missing capture. Both success and failure leave the observations available to subsequent attacks. Use the same observation for both arguments to compare its earlier and current values with one collector. Captured values must be JSON data. Use `Null.null` for an explicitly absent state value. Keep actor views and optional values containing `undefined` on the read side. Use explicit state for encounter-specific resets or invalidation, as in Geryon.
+
+### Sharing a cast assignment
+
+Define a cast table once with `boss.casts`. Pass it as `~latest` to each attack that needs the assignment. A preview is optional. Each reader remembers its own latest assignment, even when several readers use the same table.
+
+In [R5S](../src/content/encounters/07-dt/raids/r5s/R5sEncounter.res), all Twist variants share a single use of Flip.
+
+```rescript
+let flip = boss.casts([("A780", "roleGroup"), ("A781", "lightParty")])
+let rules = [
+  flip.on("flip", Decide((_, mechanic) => announce("stored." ++ mechanic, ~options=info))),
+  Observation.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
+]
+```
+
+In [R2S](../src/content/encounters/07-dt/raids/r2s/R2sEncounter.res), Beeline and Twist need a reminder and a call at impact. Both may read the assignment repeatedly.
+
+```rescript
+let react = attacks->Observation.withAssignment(assignments, Repeat)
+let rules = [
+  assignments.on("store", Decide((_, move) => announce("stored." ++ move, ~options=info))),
+  react("attack-reminder", OnCast(AfterStart(1500.0)), followup("reminder", Info)),
+  react("attack-resolve", OnImpact, followup("resolve", Alert)),
+]
+```
+
+`withAssignment` fixes the attack table, assignment table and access policy. Each call to the returned function defines an independent reader. With `Once`, the preview and the impact can each spend the same assignment once. Use separate `onEach` declarations when readers need different access policies.
+
+Collection updates the reader’s memory even during suppression. Only the reaction can cancel pending work by trigger ID. Use the authored reader ID for cancellation. Diagnostic traces use the expanded event handler ID. If a cast is both the assignment and the attack, the reader sees the new assignment.
+
+Each callback takes a pair `((attack, assignment))` and returns `Observation.guidance`. The attack comes from the original event. The optional assignment is read at delivery. The default trigger is `OnCast(CastStart)`. Each admitted cast gets its own deadline. `OnImpact` listens for the actual execution independently, and stays silent if it never lands. Use `~suppressMs` on an individual reaction to limit that reader and `~cancelOn` to cancel its pending calls. Both leave collection and sibling readers active. Execution matches the same caster and ability IDs even if the cast start was missed.
+
+- `Once` spends a present assignment on `Show` or `Silent`. A `MissingEvidence` result leaves it available to the next attack. Further calls receive `None` until a new assignment. Group all variants that should spend the same use in one attack table.
+- `Repeat` always reads the latest value. Other readers cannot spend it.
+- Before the first assignment, every reader receives `None`. Every matching assignment resets all uses, even if its ID repeats. Encounter reset forgets the assignment and cancels pending reminders.
+
 ### Combining observations
+
+Choose the clock in `on` and the lifetime in `consume` or `oncePerPhase`.
+Each `Observation.on` rule owns its observations. Reusing the same source in two such rules shares the definition,
+so consuming it in one leaves the other rule's pending call intact.
 
 Start with the event that drives the call. In [Sally](../src/content/encounters/07-dt/hunts/sally/SallyEncounter.res), only the finisher triggers a decision. Each attempt consumes the model casts, even if the evidence was incomplete.
 
 ```rescript
-let models = Observation.sequence(boss, [("9636", Out), ("9637", In), ("9638", Cardinals)], ~limit=3)
-let finishers = Observation.latestCast(boss, [
+let models = boss.casts([("9636", Out), ("9637", In), ("9638", Cardinals)])
+  ->Observation.sequence(~limit=3)
+let finishers = boss.casts([
   ("9639", Forward), ("963A", Forward), ("963B", Reverse), ("963C", Reverse),
-])
-let rule = Observation.on(finishers).withLatest(models).consume("execute-models", executeModels)
+])->Observation.latest
+let execution = Observation.pair(finishers, models)
+let rule = Observation.on(execution).consume("execute-models", executeModels)
 ```
 
 `sequence` preserves order and repeated values. An empty sequence or one longer than the positive limit counts as missing evidence. Shorter sequences reach the decision function, so match the exact length there if needed.
 
+Use `Observation.pair(magneticCasts, Observation.optional(charge))` when the cast alone supports a useful callout.
+[Urna Variabilis](../src/content/encounters/07-dt/hunts/urna-variabilis/UrnaVariabilisEncounter.res)
+uses `Observation.personalEffect(~fromBoss=boss, entries)` to remember the latest effect from that boss
+targeting the player at gain time. The cleave consumes the charge. With `None` it still
+calls in or out. Only `Some` adds attraction or repulsion.
+Omit `~fromBoss` when any source counts, as in [Shadow of Death](../src/content/encounters/07-dt/deepdungeons/pilgrims-traverse-71-80/Traverse7180Encounter.res).
+
+Use `Observation.effectOn(boss, kind, entries)` when the boss receives the effect. In [Heshuala](../src/content/encounters/07-dt/hunts/heshuala/HeshualaEncounter.res), a gain previews the safe area. Losing Charge triggers the actual call. Use `onEffectLoss` when the loss only determines when to read an observation. The callback receives the stored shape directly.
+
+```rescript
+let rule = Observation.onEffectLoss(boss, "F8B", ~read=shapes).consume("release", shape =>
+  Observation.show(shape.release)
+)
+```
+
+The preview and release rules observe the same gains independently. Repeated gains replace the release rule's pending shape. A second release without a new gain reports insufficient evidence.
+
 In [P11S Dark and Light](../src/content/encounters/06-ew/raids/p11s/P11sDarkLight.res), the first tether starts a 500 ms timer. Further tethers and effects update the observations without moving that deadline.
 
 ```rescript
+type assignment = (Observation.partnership<range>, color)
+
 let colors = Observation.byTarget([("DE1", Light), ("DE2", Dark), ("DE3", Light), ("DE4", Dark)])
 let myPair = Observation.partnerOf(
   Observation.player,
   [("00EC", Far), ("00ED", Far), ("00EE", Far), ("00EF", Far), ("00F0", Near), ("00F1", Near)],
 )
-let myColor = colors(Observation.player)
-let rule = Observation.on(myPair).withLatest(myColor).oncePerPhase(
+let assignment = Observation.pair(myPair, colors(Observation.player))
+let rule = Observation.on(assignment, ~afterFirstMs=500.0).oncePerPhase(
   "dark-light-pair",
   ~phase,
   ~cancelOn=onPhaseChange,
-  ~afterFirstMs=500.0,
-  assignment => Show(alerts(assignment)),
+  announceAssignment,
 )
 ```
 
-For a mechanic that also needs the partner's color, use `colors(Observation.actorOf(myPair))`. Both lookups share the same effect collector. The partner is resolved at delivery, so a new tether can change whose color is read.
+For `Observation.on(Observation.pair(a, b))`, only `a` starts the window. At delivery both inputs must be available unless wrapped in `Observation.optional`. With `Observation.at`, the cast supplies the timing, so neither input starts a window. Pass `Observed(assignment)` to capture or read the pair together. Keep the two inputs separate if they must be sampled at different times.
 
-| [Observation](../src/content/Observation.resi) method | What happens                                                                                                                                                                                                 |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `on(a)`                                               | An event matching `a` starts the decision. Omit `~afterFirstMs` for immediate delivery.                                                                                                                      |
-| `.withLatest(b)`                                      | Read both observations at delivery. Chaining another `.withLatest(c)` gives the callback `((a, b), c)`. All inputs must be available.                                                                        |
-| `.consume`                                            | Clear the observations after every attempt. [Enuo](../src/content/encounters/07-dt/trials/enuo/EnuoDeepFreeze.res) uses this to collect distinct flare targets for 100 ms.                                   |
-| `.oncePerPhase`                                       | Keep the observations for retries until a successful call. Return a distinct phase key for each active phase and `None` to disable collection. Use `~cancelOn` to discard pending calls at phase boundaries. |
+A mechanic that also requires the partner's color can group both colors. A tether change before delivery changes whose color is read.
 
-Return `Observation.show("warning", ~options=info)` for one callout or `Show(alerts)` for a list. Return `MissingEvidence` if the observations are present but incomplete. A missing input produces the same diagnostic without calling the decision function.
+```rescript
+let bothColors = Observation.pair(colors(Observation.player), colors(Observation.actorOf(myPair)))
+let assignment = Observation.pair(myPair, bothColors)
+```
+
+Only add observations that are required for the call. P11S can announce the partner without knowing their color.
+
+| [Observation](../src/content/Observation.resi) method | What happens                                                                                                                                                                                                                     |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `on(a, ~afterFirstMs=100.0)`                          | The first matching event starts a 100 ms window. Later events update the facts without moving the deadline. Omit `~afterFirstMs` for immediate delivery.                                                                         |
+| `pair(a, b)`                                          | Read both observations together. When used with `on`, the first input starts the window.                                                                                                                                         |
+| `.consume`                                            | Clear the observations after every attempt. [Enuo](../src/content/encounters/07-dt/trials/enuo/EnuoDeepFreeze.res) uses this to collect distinct flare targets for 100 ms.                                                       |
+| `.oncePerPhase`                                       | Keep the observations for retries until a decision returns `Show` or `Silent`. Return a distinct phase key for each active phase and `None` to disable collection. Use `~cancelOn` to discard pending calls at phase boundaries. |
+
+Return `Observation.show("warning", ~options=info)` for one callout or `Show(alerts)` for a list. Return `Silent` when the mechanic is resolved and no warning is needed. Return `MissingEvidence` when the observations are incomplete. A missing required input produces the same diagnostic without calling the decision function. A consuming window clears its inputs even in that case.
+
+When the encounter owns a state transition, use `Observation.outcome(guidance, ~state=next)` to commit the next state with any of these results. [R2S Spread](../src/content/encounters/07-dt/raids/r2s/R2sHearts.res) closes the target window even when the player needs no instruction.
+
+### When facts expire at different times
+
+A single `.consume` clears every input to its rule. If the next decision needs some of those inputs again, group the facts that expire together in encounter state. Replace that group when the decision runs, including when it produces no alert.
+
+- [Doomtrain Extreme](../src/content/encounters/07-dt/trials/doomtrain-ex/DoomtrainExtremeAdds.res) consumes the predicted direction and personal cleave marker together. The next prediction still uses the same train and speed.
+- [Zeromus Extreme](../src/content/encounters/06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res) reads Dark Beckons at delivery. The stack decision clears its target and personal lightning flag. Dark Matter also clears the buster targets. Rend the Rift invalidates just the pending stack target.
 
 ### Other event helpers
 
@@ -201,24 +347,21 @@ For a shared warning such as `onActionExecution("shockwave", {abilityId: One("B2
 
 Use `castPairWithReminder` for two mutually exclusive casts with a shared reminder delay. Each cast gives immediate advice. Repeating the same cast keeps the first pending deadline. Observing the other cast cancels that reminder and schedules its own. Omit `reminder` to repeat the initial alert, as in [Black Cat](../src/content/encounters/07-dt/raids/r1s/R1sEncounter.res). [Sugar Riot](../src/content/encounters/07-dt/raids/r6s/R6sEncounter.res) uses a different message at delivery. Keep independent mechanics in separate rules.
 
-For a cast warning, choose the time relative to the start or the expected end. These examples assume an eight-second cast.
+For a cast warning, choose the time relative to the start or the expected end. The same cast times apply to `castFrom`, `Observation.at` and `OnCast` in an assignment reader. These examples assume an eight-second cast.
 
-| Timing on `onCast`                | Warning time                |
+| Timing on a `castFrom` warning    | Warning time                |
 | --------------------------------- | --------------------------- |
-| Omit `~delayMs`                   | At receipt                  |
-| `~delayMs=Fixed(3000.0)`          | Three seconds after receipt |
-| `~delayMs=beforeCastEnds(3000.0)` | Five seconds after receipt  |
+| Omit `~at` or use `~at=CastStart` | At receipt                  |
+| `~at=AfterStart(3000.0)`          | Three seconds after receipt |
+| `~at=BeforeCastEnd(3000.0)`       | Five seconds after receipt  |
+| `~at=CastEnd`                     | Eight seconds after receipt |
 
 ```rescript
-onCast(
-  "caber-toss",
-  {abilityId: One("9EB0"), source: zaghnal},
-  callout("awayFromPillar"),
-  ~delayMs=beforeCastEnds(5000.0),
-)
+let cast = castFrom("Barbariccia")
+cast("touchdown", One("746D"), knockback(), ~at=BeforeCastEnd(5000.0))
 ```
 
-If the cast lasts five seconds or less, this warning fires immediately. Use `Computed(callback)` for custom timing. When a condition and delay both read encounter state, give their callbacks the same context type.
+If the cast lasts five seconds or less, this warning fires immediately. On the lower-level `onCast` binding use `~delayMs=beforeCastEnds(5000.0)` or `Computed(callback)` for custom timing. When a condition and delay both read encounter state, give their callbacks the same context type.
 
 For a status warning, choose the observation first. Losing a status early and reaching its expected expiry are different events.
 
@@ -227,7 +370,7 @@ EffectReminder.personal(
   "laser-soon",
   {effectId: One("953")},
   callout("faceLaserOut"),
-  ~leadMs=3000.0,
+  ~at=BeforeExpiry(3000.0),
 )
 onLosesEffect("veil-down", {effectId: One("307"), target: "Ice Veil"}, callout("targetVeil"))
 ```
@@ -236,13 +379,23 @@ onLosesEffect("veil-down", {effectId: One("307"), target: "Ice Veil"}, callout("
 
 Pass `~updateState` to `EffectReminder.personal` to record an assignment immediately. [Zeromus Extreme](../src/content/encounters/06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res) excludes the lightning player from a stack before the spread reminder fires. Cancelling the reminder leaves the recorded assignment intact.
 
+[R4S Condenser](../src/content/encounters/07-dt/raids/r4s/R4sElectrope.res) uses the same effect match for two independent reminders. `AfterGain(500.0)` gives party assignments time to arrive. `BeforeExpiry(7000.0)` uses the reported duration. A refresh reschedules both pending reminders. Early removal prevents both from firing.
+
+```rescript
+let condenser = EffectReminder.forPlayer(condenserEffect)
+let condenserInitial = condenser("condenser-initial", AfterGain(500.0), warnInitial)
+let condenserExpiry = condenser("condenser-expiry", BeforeExpiry(7000.0), warnExpiry)
+```
+
+Register each returned trigger where it should run in a tie. In R4S the Witchgleam reminder goes between these two triggers so it runs before a simultaneous spread. Pass `~cancelOn` to an individual reaction to cancel only its pending task.
+
 Use `EffectReminder.personalDecision` if the advice depends on information that arrives during the delay. The callback receives the original gain and the current state. It runs only while the effect is active.
 
 ```rescript
 EffectReminder.personalDecision(
   "forward-march",
   {effectId: One("E83")},
-  ~leadMs=8000.0,
+  ~at=BeforeExpiry(8000.0),
   guideForwardMarch,
 )
 ```
@@ -280,7 +433,7 @@ onTether("shattering-heat-tether", One("0054"), callout("tankTethers"), ~suppres
 
 The first two warnings require the local player to be the target. The last warning applies to any target and shares a 15-second cooldown across targets. Use `~target` to match the target's name and `~source` to match a tether's source name. If the player is the source of the tether, check the source ID in a custom condition. Both helpers accept a fixed `~delayMs` in milliseconds. Use `bindMarker` or `bindTether` for state updates and decisions.
 
-For a delayed `StartsUsing` warning, [RaidTrigger.onCast](../src/content/RaidTrigger.res) accepts a literal source and ability ID. Use `After(100.0)` for a 100 ms delay or `CastEnd` for the observed cast duration. The decision receives the original cast and the world at execution time. Return `Show(alert)` or `MissingEvidence` to record a diagnostic without issuing guidance.
+For a delayed `StartsUsing` warning, [RaidTrigger.onCast](../src/content/RaidTrigger.res) accepts a literal source and ability ID. Use `After(100.0)` for a 100 ms delay or `CastEnd` for the observed cast duration. The decision receives the original cast and the world at execution time. Return `Show(alert)` for a call, `Silent` for a completed decision without a call, or `MissingEvidence` for a diagnostic.
 
 For state-only triggers, [RaidCollector](../src/content/RaidCollector.res) takes a field with `read` and `write` functions that isolate one part of the encounter state. Return a new value when evidence changes and leave earlier snapshots untouched. Use `onMemoryAdd` to read a single combatant addition. For `onGain`, pair each effect ID with its handler. The collector builds the event filter and handler lookup from those pairs. Both helpers return triggers you can register directly. See [R12S meteors](../src/content/encounters/07-dt/raids/r12s/R12sMeteorRules.res).
 
@@ -391,6 +544,8 @@ Use `classifyTarget({ event, world })` when a callout needs both target identity
 `world.combatStart()` returns the receipt `{ elapsedMs, sequence }` of an observed out-of-combat to in-combat transition, or `undefined`. Numbered logs and host callbacks use the same transition rule as timeline startup. First/restored in-combat snapshots do not establish a start; repeated snapshots preserve the original receipt. Leaving combat, unavailable combat data, source loss or an encounter invalidation makes that start unavailable to the encounter. This is historical evidence, not a game-measured pull timestamp or proof that every subsequent mechanic was received.
 
 `world.latestStatusApplication(targetId, effectIds)` finds the latest observed application among the supplied status IDs on one actor. The result carries the gain or its observed removal. The query follows observed applications across encounter resets in the same territory. Use it for status-derived facts such as the current Phantom Job, where the application remains useful independently of an estimated duration.
+
+Use `world.currentPlayerEffect(effectIds)` for mutually exclusive effects such as [Sephirot’s Force colors](../src/content/encounters/06-ew/trials/sephirot-un/SephirotUnrealEncounter.res). It returns the latest application's identity only while active and only if observed since the current player and encounter were established. If the newest effect expired or was removed, an older one cannot take its place. Keep encounter state when a mechanic consumes a fact before its effect ends.
 
 Actor views belong to one callback snapshot. After a delay, read a new view. If the original actor must still be present, capture its `generation` and compare it in `guard`; a reused ID must not inherit the previous actor's warning. Identify actors by their IDs rather than translated names.
 

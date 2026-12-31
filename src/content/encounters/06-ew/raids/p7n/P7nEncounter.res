@@ -46,11 +46,6 @@ let encounter = define({
       callout("avoidExaflares", ~options=info),
       ~suppressMs=5000.0,
     ),
-    onCast(
-      "hemitheos-aero-iv",
-      {abilityId: One("7840"), source},
-      knockback(~options=info, ()),
-      ~delayMs=beforeCastEnds(6000.0),
-    ),
+    cast("hemitheos-aero-iv", One("7840"), knockback(~options=info, ()), ~at=BeforeCastEnd(6000.0)),
   ],
 })

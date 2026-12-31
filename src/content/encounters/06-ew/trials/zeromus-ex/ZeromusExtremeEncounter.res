@@ -49,9 +49,10 @@ let darkMatter = ({state, event, world}: targetContext): decision<state> =>
   }
 
 let darkStack = ({state, world}: playerContext): decision<state> => {
-  let next = {...state, stack: Null.null, forkedOnYou: false}
-  switch state.stack->Null.toOption {
-  | Some(target) if !state.forkedOnYou && !(state.busters->Array.some(world.player.matches)) =>
+  let {target, forkedOnYou} = state.beckons
+  let next = {...state, beckons: Data.emptyBeckons}
+  switch target->Null.toOption {
+  | Some(target) if !forkedOnYou && !(state.busters->Array.some(world.player.matches)) =>
     let cue = world.player.matches(target.id)
       ? authoredAlert("global.stackOnYou")
       : authoredAlert("global.stackOnPlayer", ~options={values: dict{"player": target.name}})
@@ -102,7 +103,11 @@ let consumeFlow = (state: state, fallback, suffix): decision<state> => {
   {state: {...state, flow: Null.null}, alerts: [authoredAlert(cue)]}
 }
 
-let rift = ({state}: Data.context) => {...state, phase: Data.TwoPhase, stack: Null.null}
+let rift = ({state}: Data.context) => {
+  ...state,
+  phase: Data.TwoPhase,
+  beckons: {...state.beckons, target: Null.null},
+}
 
 let cue = (id, eventId, alert) =>
   bindTimelineCue({
@@ -171,8 +176,7 @@ let encounter = define({
       updateState: ({state}: Data.context) => {
         ...state,
         busters: [],
-        forkedOnYou: false,
-        stack: Null.null,
+        beckons: Data.emptyBeckons,
       },
     }),
     bindAbility({
@@ -197,8 +201,11 @@ let encounter = define({
       "forked-lightning",
       {effectId: One("ED7")},
       callout("forkedLightning", ~options={severity: Alarm, durationMs: 5000.0}),
-      ~leadMs=6000.0,
-      ~updateState=({state}: EffectReminder.context<state>) => {...state, forkedOnYou: true},
+      ~at=BeforeExpiry(6000.0),
+      ~updateState=({state}: EffectReminder.context<state>) => {
+        ...state,
+        beckons: {...state.beckons, forkedOnYou: true},
+      },
     ),
     bindMarker({
       id: "dark-beckons-target",
@@ -207,7 +214,10 @@ let encounter = define({
       condition: ({state}: targetContext) => state.phase == Data.OnePhase,
       updateState: ({state, event, world}: targetContext) =>
         switch world.actor(Some(event.targetId)).id {
-        | Some(id) => {...state, stack: Null.make({Data.id, name: event.target})}
+        | Some(id) => {
+            let target = Null.make({Data.id, name: event.target})
+            {...state, beckons: {...state.beckons, target}}
+          }
         | None => state
         },
     }),
@@ -216,7 +226,7 @@ let encounter = define({
       eventKind: HeadMarker,
       match: {markerId: Many(["003E", "016C"])},
       condition: ({state}: playerContext) =>
-        state.phase == Data.OnePhase && state.stack != Null.null,
+        state.phase == Data.OnePhase && state.beckons.target != Null.null,
       delayMs: Computed(
         ({state}: playerContext) => state.busters->Array.length >= 2 ? 0.0 : 1000.0,
       ),
@@ -227,7 +237,7 @@ let encounter = define({
       "acceleration-bomb",
       {effectId: One("A61")},
       stopEverything(),
-      ~leadMs=3000.0,
+      ~at=BeforeExpiry(3000.0),
     ),
     onHeadMarker("bait-tethers", One("0146"), callout("groupMiddle"), ~suppressMs=5000.0),
     bindTether({

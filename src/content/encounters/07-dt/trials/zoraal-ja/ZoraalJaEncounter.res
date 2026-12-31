@@ -3,13 +3,11 @@ module Swords = ZoraalJaSwords
 module Board = ZoraalJaBoard
 
 type target = {id: string, name: string}
-type side = | @as("left") Left | @as("right") Right
 type state = {
   reapingTargets: Null.t<array<target>>,
   seenSync: bool,
   vollokUnsafe: array<Swords.corner>,
   trackUnsafe: array<Board.tile>,
-  circuitSide: Null.t<side>,
 }
 type stateContext = {state: state}
 type reaping = {targetId: string, target: string}
@@ -23,7 +21,8 @@ type facingContext = {event: heading}
 type ability = {abilityId: string}
 type circuitContext = {event: ability, state: state}
 
-let boss = "Zoraal Ja"
+module Circuit = ZoraalJaCircuit
+let boss = Circuit.boss.name
 let fang = "Fang"
 let cast = castFrom(boss)
 let initialState = () => {
@@ -31,7 +30,6 @@ let initialState = () => {
   seenSync: false,
   vollokUnsafe: [],
   trackUnsafe: [],
-  circuitSide: Null.null,
 }
 
 let collectReaping = ({event, state}: reapingContext) =>
@@ -88,14 +86,7 @@ let forgedTrack = ({state}: stateContext): decision<state> => {
   {state: {...state, trackUnsafe: []}, alerts: [authoredAlert(key, ~options={durationMs: 10500.0})]}
 }
 
-let halfCircuitMessage = (side: Null.t<side>, abilityId) => {
-  let under = abilityId == "936E"
-  switch side->Null.toOption {
-  | None => under ? "global.getUnder" : "global.getOut"
-  | Some(Left) => under ? "underLeft" : "outLeft"
-  | Some(Right) => under ? "underRight" : "outRight"
-  }
-}
+let halfCircuit = Circuit.boss.casts([("936E", Circuit.Under), ("936F", Circuit.Out)])
 
 let encounter = define({
   id: "dt-trial-zoraal-ja",
@@ -196,24 +187,13 @@ let encounter = define({
         alerts: [authoredAlert(event.abilityId == "9368" ? "global.goLeft" : "global.goRight")],
       },
     }),
-    bindAbility({
-      id: "collect-half-circuit",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["936B", "936C"]), source: boss},
-      updateState: ({event, state}: circuitContext) => {
-        ...state,
-        circuitSide: Null.make((event.abilityId == "936B" ? Left : Right: side)),
-      },
-    }),
-    bindAbility({
-      id: "half-circuit",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["936E", "936F"]), source: boss},
-      delayMs: Fixed(300.0),
-      postRun: ({event, state}: circuitContext) => {
-        state: {...state, circuitSide: Null.null},
-        alerts: [authoredAlert(halfCircuitMessage(state.circuitSide, event.abilityId))],
-      },
-    }),
+    Observation.onEach(
+      "half-circuit",
+      halfCircuit,
+      ~latest=Circuit.sides,
+      ~access=Once,
+      ~trigger=OnCast(AfterStart(Circuit.delayMs)),
+      ((movement, side)) => Observation.show(Circuit.message(movement, side)),
+    ),
   ],
 })

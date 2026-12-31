@@ -14,15 +14,11 @@ let chargedAttack = DecideAfter(
 
 let rules = [
   boss.cast("prishe-banishga", ["9FE7"], aoe(~options={durationMs: 3000.0}, ())),
-  boss.mappedCast(
-    "prishe-knuckle-sandwich",
-    [
-      ("9FE8", shortCharge("prishe-knuckle-sandwich.smallCircle")),
-      ("9FE9", longCharge("prishe-knuckle-sandwich.midCircle")),
-      ("9FEA", longCharge("prishe-knuckle-sandwich.bigCircle")),
-    ],
-    chargedAttack,
-  ),
+  boss.casts([
+    ("9FE8", shortCharge("prishe-knuckle-sandwich.smallCircle")),
+    ("9FE9", longCharge("prishe-knuckle-sandwich.midCircle")),
+    ("9FEA", longCharge("prishe-knuckle-sandwich.bigCircle")),
+  ]).on("prishe-knuckle-sandwich", chargedAttack),
   onHeadMarker(
     "prishe-nullifying-dropkick",
     One("023A"),
@@ -39,15 +35,11 @@ let rules = [
     spread(~options={durationMs: 3000.0}, ()),
     ~condition=isTarget,
   ),
-  boss.mappedCast(
-    "prishe-auroral-uppercut",
-    [
-      ("9FF6", shortCharge("prishe-auroral-uppercut.shortKnockback")),
-      ("9FF7", longCharge("prishe-auroral-uppercut.midKnockback")),
-      ("9FF8", longCharge("prishe-auroral-uppercut.bigKnockback")),
-    ],
-    chargedAttack,
-  ),
+  boss.casts([
+    ("9FF6", shortCharge("prishe-auroral-uppercut.shortKnockback")),
+    ("9FF7", longCharge("prishe-auroral-uppercut.midKnockback")),
+    ("9FF8", longCharge("prishe-auroral-uppercut.bigKnockback")),
+  ]).on("prishe-auroral-uppercut", chargedAttack),
   boss.cast("prishe-banishga-iv", ["9FFA"], aoe(~options={durationMs: 3000.0}, ())),
   onActionExecution(
     "prishe-banishga-iv-orbs",

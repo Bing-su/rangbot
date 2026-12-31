@@ -67,7 +67,7 @@ let thrash = (state: state, safe): decision<state> =>
 
 let rules = [
   boss.cast("electrowave", ["8E13"], aoe()),
-  boss.mappedCast("bionic-thrash", [("8E10", "frontRight"), ("8E11", "frontLeft")], Decide(thrash)),
+  boss.casts([("8E10", "frontRight"), ("8E11", "frontLeft")]).on("bionic-thrash", Decide(thrash)),
   bindAbility({
     id: "initial-synchroshot",
     eventKind: StartsUsing,
@@ -90,7 +90,7 @@ let rules = [
     ["8E0F"],
     recoverFarNorth,
     ~cancelOn=DungeonArena.cancelOnOpening,
-    ~delayMs=2500.0,
+    ~at=AfterStart(2500.0),
   ),
   bindExecution({
     id: "surge-resolved",

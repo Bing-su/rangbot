@@ -82,3 +82,31 @@ check("r8s-pack", "clears old assignments and restarts Pack's group counters", (
     ],
   )
 })
+
+check("r8s-pack", "separates Predation and Purge pairs even though they share marker 0017", () => {
+  let run = pack()
+  let first = "TargetIcon 1B:10FF0002:Other:0000:0000:0017:0000:0000:0000"
+  let second = "TargetIcon 1B:10FF0003:Another:0000:0000:0017:0000:0000:0000"
+  equal(run.log(500.0, first).alerts, [])
+  partial(
+    run.log(600.0, second).alerts,
+    [{"messageKey": "predation", "values": {"first": "Other", "second": "Another"}}],
+  )
+  partial(run.session.sharedState, {"predation": 2.0})
+  equal(run.log(700.0, first).alerts, [])
+  run.log(2000.0, Input.action("A82D", boss, None))->ignore
+  equal(run.log(2100.0, second).alerts, [])
+  partial(
+    run.log(2200.0, first).alerts,
+    [{"messageKey": "purge", "values": {"first": "Another", "second": "Other"}}],
+  )
+  partial(run.session.sharedState, {"predation": 2.0})
+  equal(run.log(2300.0, first).alerts, [])
+  run.log(3500.0, Input.cast("A477", boss, None, None))->ignore
+  equal(run.log(3600.0, first).alerts, [])
+  run.log(4700.0, Input.action("A45A", boss, None))->ignore
+  partial(
+    run.log(4800.0, second).alerts,
+    [{"messageKey": "purge", "values": {"first": "Other", "second": "Another"}}],
+  )
+})

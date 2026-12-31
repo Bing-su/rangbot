@@ -16,7 +16,6 @@ type state = {
   followup: Null.t<string>,
   hellishEarth: bool,
   eruptions: int,
-  lashings: Null.t<string>,
   sinBearer: bool,
 }
 type player = {matches: string => bool, hasCapability: string => bool}
@@ -35,7 +34,6 @@ let initialState = () => {
   followup: Null.null,
   hellishEarth: false,
   eruptions: 0,
-  lashings: Null.null,
   sinBearer: false,
 }
 

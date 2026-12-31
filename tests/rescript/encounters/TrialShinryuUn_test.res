@@ -281,3 +281,13 @@ check(
     )
   })
 )
+
+check("shinryu-un", "only phase advancement discards a pending Earthshaker", () => {
+  let run = driver()
+  equal(run.log(100.0, marker("0028", player)).alerts, [])
+  run.log(200.0, Input.cast("C440", boss, None, None))->ignore
+  equal(run.log(300.0, marker("0028", other)).alerts, [])
+  run.log(400.0, Input.action("C440", boss, None))->ignore
+  run.log(500.0, Input.action("C43A", boss, None))->ignore
+  partial(run.log(600.0, marker("0028", player)).alerts, [{"messageKey": "earthshakerOnYou"}])
+})

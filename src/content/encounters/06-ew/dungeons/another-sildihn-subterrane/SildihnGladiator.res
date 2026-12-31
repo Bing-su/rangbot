@@ -323,7 +323,7 @@ let rules = (idFor: CriterionActions.idFor) => {
       "lingering-echoes",
       {effectId: One("CDC")},
       callout("curseMoveAway", ~options=info),
-      ~leadMs=2000.0,
+      ~at=BeforeExpiry(2000.0),
       ~updateState=({state}: EffectReminder.context<state>) => {
         ...state,
         gladiator: {...state.gladiator, lingering: true},

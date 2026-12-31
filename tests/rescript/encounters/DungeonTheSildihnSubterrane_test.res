@@ -87,3 +87,32 @@ check(
     partial(run.tick(70600.0).alerts, [{"messageKey": "avoidBoulders"}])
   },
 )
+
+check(
+  "the-sildihn-subterrane",
+  "each overlapping catapult keeps its index and reads the route at its own deadline",
+  () => {
+    let run = createRun()
+    let launch = at => run.log(at, Input.cast("74C7", geryon, None, None))->ignore
+    launch(1000.0)
+    launch(1100.0)
+    launch(1200.0)
+    equal(run.tick(7499.0).alerts, [])
+    partial(run.tick(7500.0).alerts, [{"messageKey": "standOnBlue", "dueMs": 7500.0}])
+    partial(run.tick(7600.0).alerts, [{"messageKey": "standOnBlue", "dueMs": 7600.0}])
+    run.log(7699.0, Input.action("74DA", geryon, None))->ignore
+    partial(run.tick(7700.0).alerts, [{"messageKey": "avoidBoulders", "dueMs": 7700.0}])
+    equal(run.failures, [])
+  },
+)
+
+check("the-sildihn-subterrane", "a new seal invalidates only the preceding catapult", () => {
+  let run = createRun()
+  let launch = at => run.log(at, Input.cast("74C7", geryon, None, None))->ignore
+  launch(1000.0)
+  run.log(1100.0, "SystemLogMessage 29:00:7DC:00:1070:00")->ignore
+  launch(1200.0)
+  equal(run.tick(7500.0).alerts, [])
+  partial(run.tick(7700.0).alerts, [{"messageKey": "standOnBlue", "dueMs": 7700.0}])
+  equal(run.failures, [])
+})

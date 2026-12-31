@@ -309,3 +309,21 @@ check(
     )
   })
 )
+
+check(
+  "zoraal-ja-ex",
+  "recovery clears a pending side while a later circuit accepts a new one",
+  () => {
+    let run = driver()
+    let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
+    cast(100.0, "936B")
+    cast(200.0, "93A0")
+    run.log(499.0, Input.action("939F", boss, None))->ignore
+    partial(run.tick(500.0).alerts, [{"messageKey": "global.getIn"}])
+    cast(600.0, "93A1")
+    cast(899.0, "936C")
+    partial(run.tick(900.0).alerts, [{"messageKey": "outRight"}])
+    cast(1000.0, "93A1")
+    partial(run.tick(1300.0).alerts, [{"messageKey": "global.getOut"}])
+  },
+)

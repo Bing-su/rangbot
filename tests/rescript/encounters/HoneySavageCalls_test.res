@@ -77,7 +77,8 @@ let only = events => run(events)->keys
           pause(1600.0),
           line(5000.0, hit(id)),
         ])
-        partial(alerts(result, 2), [{"messageKey": initial}])
+        partial(alerts(result, 2), [{"messageKey": initial, "severity": "alert"}])
+        partial(alerts(result, 3), [{"messageKey": "stored." ++ stored, "severity": "info"}])
         equal(alerts(result, 4), [])
         partial(
           alerts(result, 5),
@@ -399,3 +400,44 @@ verify("late personal markers cannot enter the next tank or spread group", () =>
   partial(alerts(result, 6), [{"messageKey": "avoidCleave"}])
   equal(keys(result), [])
 })
+
+[("9186", "middle"), ("9187", "out")]->Array.forEach(((id, direction)) =>
+  verify("reads the latest assignment again at execution for " ++ id, () => {
+    let result = run([
+      line(100.0, cast("9184", ())),
+      line(200.0, cast(id, ())),
+      pause(1700.0),
+      line(2000.0, cast("9185", ())),
+      line(5000.0, hit(id)),
+    ])
+    partial(
+      alerts(result, 4),
+      [{"messageKey": "reminder." ++ direction ++ ".spread", "dueMs": 1700.0}],
+    )
+    equal(keys(result), ["resolve." ++ direction ++ ".partners"])
+  })
+)
+
+verify(
+  "overlapping reminders read independently and hits leave the latest assignment intact",
+  () => {
+    let result = run([
+      line(100.0, cast("9184", ())),
+      line(200.0, cast("9186", ())),
+      line(300.0, cast("9B0C", ())),
+      line(400.0, cast("9187", ())),
+      pause(1700.0),
+      line(1750.0, cast("9B09", ())),
+      pause(1800.0),
+      pause(1900.0),
+      line(2000.0, hit("9186")),
+      line(2100.0, hit("9187")),
+    ])
+    partial(alerts(result, 6), [{"messageKey": "reminder.middle.spread", "dueMs": 1700.0}])
+    partial(alerts(result, 8), [{"messageKey": "reminder.middle.partners", "dueMs": 1800.0}])
+    partial(alerts(result, 9), [{"messageKey": "reminder.out.partners", "dueMs": 1900.0}])
+    partial(alerts(result, 10), [{"messageKey": "resolve.middle.partners"}])
+    equal(keys(result), ["resolve.out.partners"])
+    equal(result.session.contentFailures, [])
+  },
+)

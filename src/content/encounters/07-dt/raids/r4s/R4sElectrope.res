@@ -114,6 +114,7 @@ let warnSpark = ({state, event}: context): decision<state> => {
 type condenserContext = EffectReminder.context<state>
 type castContext = {state: state, world: targetWorld}
 
+let condenserEffect: effectMatch = {effectId: One("F9F")}
 let isLong = durationMs => durationMs > 30000.0
 let rememberCondenser = ({state, event, world}: condenserContext) =>
   switch world.actor(Some(event.targetId)).id {
@@ -175,6 +176,10 @@ let warnExpiry = ({state, event}: condenserContext): decision<state> => {
   ],
 }
 
+let condenser = EffectReminder.forPlayer(condenserEffect)
+let condenserInitial = condenser("condenser-initial", AfterGain(500.0), warnInitial)
+let condenserExpiry = condenser("condenser-expiry", BeforeExpiry(7000.0), warnExpiry)
+
 let rules = [
   bindAbility({
     id: "electrope-positions",
@@ -210,19 +215,10 @@ let rules = [
   bindEffect({
     id: "condenser-collect",
     eventKind: GainsEffect,
-    match: {effectId: One("F9F")},
+    match: condenserEffect,
     updateState: rememberCondenser,
   }),
-  bindEffect({
-    id: "condenser-initial",
-    eventKind: GainsEffect,
-    match: {effectId: One("F9F")},
-    condition: EffectReminder.isTarget,
-    delayMs: Fixed(500.0),
-    task: EffectReminder.replaceOnRefresh(),
-    guard: EffectReminder.isActive,
-    postRun: warnInitial,
-  }),
+  condenserInitial,
   bindAbility({
     id: "witchgleam-self",
     eventKind: ActionEffect,
@@ -240,10 +236,6 @@ let rules = [
     delayMs: Fixed(3000.0),
     postRun: warnCondenser,
   }),
-  EffectReminder.personalDecision(
-    "condenser-expiry",
-    {effectId: One("F9F")},
-    ~leadMs=7000.0,
-    warnExpiry,
-  ),
+  // Witchgleam wins ties with the spread reminder.
+  condenserExpiry,
 ]

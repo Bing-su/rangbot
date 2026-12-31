@@ -125,6 +125,6 @@ let rules = [
     "wavelength-reminder",
     {effectId: Many(["116E", "116F"])},
     callout("merge"),
-    ~leadMs=5000.0,
+    ~at=BeforeExpiry(5000.0),
   ),
 ]

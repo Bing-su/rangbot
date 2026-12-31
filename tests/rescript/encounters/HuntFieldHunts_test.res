@@ -416,3 +416,24 @@ check(
     equal(run.failures, [])
   },
 )
+
+check("field-hunts", "each smog deadline consumes the stock available then", () => {
+  let boss = actor("이누쇼키", ())
+  let {frames, current} = runHunt(
+    "dt-hunt-ihnuxokiy",
+    [
+      Replay.raw(log(2.0, 100.0, Input.action("9B62", boss, None))),
+      Replay.raw(log(3.0, 200.0, Input.cast("9B94", boss, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.cast("9B94", boss, None, None))),
+      Replay.raw(log(5.0, 2199.0, Input.action("9B63", boss, None))),
+      Replay.raw(Driver.wire(Input.tick(6.0, 2200.0))),
+      Replay.raw(log(7.0, 2250.0, Input.action("9B62", boss, None))),
+      Replay.raw(Driver.wire(Input.tick(8.0, 2300.0))),
+    ],
+  )
+  partial(
+    at(frames, 5).SessionFrame.alerts,
+    [{"messageKey": "smogSequence", "values": {"stock": "in"}}],
+  )
+  partial(current.alerts, [{"messageKey": "smogSequence", "values": {"stock": "out"}}])
+})

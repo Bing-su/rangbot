@@ -269,6 +269,7 @@ type queries = {
   primaryPlayer: unit => option<player>,
   statusEffect: (StatusEffects.identity, option<float>) => StatusEffects.result,
   statusSnapshot: (string, StatusSnapshots.family) => option<StatusSnapshots.observation>,
+  currentPlayerEffect: StatusEffects.effectIds => option<StatusEffects.identity>,
   latestStatusApplication: (string, StatusEffects.effectIds) => option<StatusEffects.observation>,
 }
 
@@ -309,6 +310,16 @@ let queries = (current: t, elapsedMs, sequenceFloor): queries => {
       StatusEffects.lookup(effects(current), identity, {applicationSequence, elapsedMs}),
     statusSnapshot: (actorId, family) =>
       StatusSnapshots.lookup(snapshots(current), actorId, family),
+    currentPlayerEffect: ids =>
+      current.player->Option.flatMap(player =>
+        StatusEffects.currentEffect(
+          effects(current),
+          player.id,
+          ids,
+          ~elapsedMs,
+          ~minimumSequence=max(sequenceFloor, player.sequence),
+        )
+      ),
     latestStatusApplication: (id, ids) =>
       StatusEffects.latestApplication(effects(current), id, ids),
   })

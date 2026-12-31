@@ -114,3 +114,26 @@ check(
     partial(run.tick(22000.0).alerts, [{"messageKey": "behindNonBubbledZaratan"}])
   },
 )
+
+check(
+  "aloalo-island",
+  "Arcane Blight reads the last opening and turn and spends both together",
+  () => {
+    let run = createRun()
+    let cast = (time, id) => run.log(time, Input.cast(id, lala, None, None))->ignore
+    cast(100.0, "8872")
+    cast(200.0, "8873")
+    cast(300.0, "8873")
+    cast(1100.0, "8871")
+    run.log(1199.0, marker(lala, "01E5"))->ignore
+    partial(
+      run.tick(1200.0).alerts,
+      [{"messageKey": "blightDirection", "values": {"direction": "right"}}],
+    )
+    cast(1250.0, "8870")
+    partial(
+      run.tick(1300.0).alerts,
+      [{"messageKey": "blightDirection", "values": {"direction": "left"}}],
+    )
+  },
+)

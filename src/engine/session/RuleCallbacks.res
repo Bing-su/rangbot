@@ -3,7 +3,10 @@ module Task = RuleTask
 module Transition = RuleTransition
 module Validate = RuleValidation
 
-type emission = {outputId: option<string>, values: option<Task.values>}
+type emission = {
+  outputId: option<string>,
+  values: option<Task.values>,
+}
 type expiry = {nowMs: float, world: Task.worldQueries, lastQuery: option<Task.positionOutcome>}
 
 type admission = {
@@ -14,7 +17,7 @@ type admission = {
   capture: Task.state,
   suppressUntilMs: float,
 }
-type admissionResult = Invalid | Deferred | Admitted(admission)
+type admissionResult = Invalid | Deferred | Collected(Task.values) | Admitted(admission)
 
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @val @scope("Object") external hasOwn: ('object, string) => bool = "hasOwn"
@@ -103,7 +106,8 @@ let admit = (
   switch target.sharedState {
   | None => Deferred
   | Some(_)
-    if previous->Option.mapOr(false, previous => target.elapsedMs < previous.suppressUntilMs) =>
+    if rule.collect->Option.isNone &&
+      previous->Option.mapOr(false, previous => target.elapsedMs < previous.suppressUntilMs) =>
     Deferred
   | Some(sharedState) =>
     let initial = switch (previous, rule.initialLocalState) {
@@ -130,11 +134,18 @@ let admit = (
       } else if !admitted {
         Deferred
       } else {
-        switch RuleScheduling.suppressionDeadline(rule, context, target.elapsedMs)->Option.flatMap(
-          prepareAdmission(rule, context, target, _),
-        ) {
-        | None => Invalid
-        | Some(admission) => Admitted(admission)
+        switch rule.collect {
+        | Some(collect) =>
+          readState(collect(context))->Option.mapOr(Invalid, values => Collected(values))
+        | None =>
+          switch RuleScheduling.suppressionDeadline(
+            rule,
+            context,
+            target.elapsedMs,
+          )->Option.flatMap(prepareAdmission(rule, context, target, _)) {
+          | None => Invalid
+          | Some(admission) => Admitted(admission)
+          }
         }
       }
     }

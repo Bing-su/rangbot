@@ -77,7 +77,7 @@ let release = (sequence, time, ~target=boss, ()) =>
             ],
           )
           equal(current.alerts, [])
-          equal(current.sharedState, {"safe": Null.null})
+          partial(current.ruleTrace, [{"reason": "insufficientEvidence"}])
         },
       )
     },
@@ -99,7 +99,7 @@ check("heshuala", "keeps only the latest stored shape across successive releases
     frames->Array.flatMap(frame => frame.alerts)->Array.map(alert => alert.messageKey),
     ["laterIntercards", "laterCardinals", "cardinals", "laterIntercards", "intercards"],
   )
-  equal(current.sharedState, {"safe": Null.null})
+  equal(current.sharedState, dict{})
 })
 
 ["Heshuala", "헤쉬왈라"]->Array.forEach(name =>
@@ -154,5 +154,26 @@ check("heshuala", "ignores another actor's effects and casts", () => {
     ],
   )
   equal(frames->Array.flatMap(frame => frame.alerts), [])
-  equal(current.sharedState, {"safe": Null.null})
+  partial(current.ruleTrace, [{"reason": "insufficientEvidence"}])
+})
+
+check("heshuala", "only losing Charge on the boss spends the previewed shape", () => {
+  let other: Input.actor = {id: "40000002", name: "Other"}
+  let {frames, current} = runHunt(
+    "dt-hunt-heshuala",
+    [
+      Replay.raw(gain(2.0, 100.0, "F89", ())),
+      Replay.raw(gain(3.0, 200.0, "F8B", ())),
+      Replay.raw(gain(4.0, 300.0, "F8A", ~target=other, ())),
+      Replay.raw(release(5.0, 400.0, ~target=other, ())),
+      Replay.raw(release(6.0, 500.0, ())),
+      Replay.raw(release(7.0, 600.0, ())),
+    ],
+  )
+  equal(
+    frames->Array.flatMap(frame => frame.alerts)->Array.map(alert => alert.messageKey),
+    ["laterIntercards", "intercards"],
+  )
+  partial(at(frames, 5).SessionFrame.alerts, [{"dueMs": 500.0}])
+  partial(current.ruleTrace, [{"reason": "insufficientEvidence"}])
 })

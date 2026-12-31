@@ -375,3 +375,40 @@ check("sephirot-un", "cancels a scheduled Earth Shaker warning on wipe", () => {
   run.log(40100.0, wipe)->ignore
   equal(run.tick(40550.0).alerts, [])
 })
+
+let sides = Input.cast("76A5", sephirot, None, None)
+let forceGain = (effect, target) => Input.gain(effect, sephirot, target, Some("00"), Some(60.0))
+
+check("sephirot-un", "losing the newest Force does not restore the older color", () => {
+  let run = driver()
+  run.log(100.0, forceGain("3ED", player))->ignore
+  run.log(200.0, forceGain("3EE", player))->ignore
+  run.log(250.0, forceGain("3ED", other))->ignore
+  partial(run.log(300.0, sides).alerts, [{"messageKey": "global.goRight"}])
+  run.log(400.0, loseForce("3EE", player))->ignore
+  partial(run.log(500.0, sides).alerts, [{"messageKey": "global.aoe"}])
+})
+
+check("sephirot-un", "a wipe retires Force even without a removal", () => {
+  let run = driver()
+  run.log(100.0, pull)->ignore
+  run.log(200.0, forceGain("3ED", player))->ignore
+  partial(run.log(300.0, sides).alerts, [{"messageKey": "global.goLeft"}])
+  run.log(400.0, wipe)->ignore
+  run.log(500.0, pull)->ignore
+  partial(run.log(600.0, sides).alerts, [{"messageKey": "global.aoe"}])
+})
+
+check("sephirot-un", "Force must be gained while the player is known", () => {
+  let run = createDriver(registered(), "sephirot-un", None, None)
+  run.next(Driver.wire(Input.zone(1.0, 0.0, "442")))->ignore
+  run.log(100.0, forceGain("3ED", player))->ignore
+  run.log(200.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+  partial(run.log(300.0, sides).alerts, [{"messageKey": "global.aoe"}])
+  run.log(400.0, forceGain("3EE", player))->ignore
+  run.log(500.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+  partial(run.log(600.0, sides).alerts, [{"messageKey": "global.goRight"}])
+  run.log(700.0, "ChangePrimaryPlayer 02:10000002:Other")->ignore
+  run.log(800.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+  partial(run.log(900.0, sides).alerts, [{"messageKey": "global.aoe"}])
+})

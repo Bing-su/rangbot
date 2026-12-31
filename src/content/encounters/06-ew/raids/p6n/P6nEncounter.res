@@ -28,7 +28,7 @@ let encounter = define({
       "glossomorph-direction",
       {effectId: One("CF2")},
       callout("faceOutside"),
-      ~leadMs=6000.0,
+      ~at=BeforeExpiry(6000.0),
     ),
     bindMarker({
       id: "strophe-ixou",

@@ -74,6 +74,7 @@ type watchPolicy = {
 type definition = {
   id: string,
   groupId?: string,
+  collect?: admissionContext => values,
   scope: string,
   order?: float,
   on: matcher,
@@ -128,6 +129,8 @@ type execution = {
   active: bool,
 }
 
+@val @scope("JSON") external encodeKey: ((string, string, option<string>)) => string = "stringify"
+let stateKey = (id, ownerId, instance) => encodeKey((id, ownerId, instance))
 let triggerId = (rule: definition) => rule.groupId->Option.getOr(rule.id)
 let slot = (task: t): RuleTransition.slot => {
   stateKey: task.stateKey,

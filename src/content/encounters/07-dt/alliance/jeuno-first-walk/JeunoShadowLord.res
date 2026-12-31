@@ -40,22 +40,14 @@ let darkNebula = ({state}: Data.stateContext): decision<Data.state> => {
 let warnFor = durationMs => (_, key) => announce(key, ~options={durationMs: durationMs})
 
 let rules = [
-  boss.mappedCast(
-    "shadow-lord-giga-slash",
-    [
-      ("9F3E", "shadow-lord-giga-slash.rightThenLeft"),
-      ("9F3F", "shadow-lord-giga-slash.leftThenRight"),
-    ],
-    Decide(warnFor(10000.0)),
-  ),
-  shadow.mappedCast(
-    "lordly-shadow-giga-slash",
-    [
-      ("9F3E", "lordly-shadow-giga-slash.rightThenLeftShadow"),
-      ("9F3F", "lordly-shadow-giga-slash.leftThenRightShadow"),
-    ],
-    Decide(warnFor(10000.0)),
-  ),
+  boss.casts([
+    ("9F3E", "shadow-lord-giga-slash.rightThenLeft"),
+    ("9F3F", "shadow-lord-giga-slash.leftThenRight"),
+  ]).on("shadow-lord-giga-slash", Decide(warnFor(10000.0))),
+  shadow.casts([
+    ("9F3E", "lordly-shadow-giga-slash.rightThenLeftShadow"),
+    ("9F3F", "lordly-shadow-giga-slash.leftThenRightShadow"),
+  ]).on("lordly-shadow-giga-slash", Decide(warnFor(10000.0))),
   boss.cast(
     "shadow-lord-umbra-smash",
     ["9F5B"],
@@ -93,19 +85,14 @@ let rules = [
       keep: "shadow-lord-burning-court.courtWithKeep",
     },
   ),
-  boss.mappedCast(
-    "shadow-lord-implosion",
-    [("9F44", "shadow-lord-implosion.rightAndOut"), ("9F45", "shadow-lord-implosion.leftAndOut")],
-    Decide(warnFor(7000.0)),
-  ),
-  shadow.mappedCast(
-    "lordly-shadow-implosion",
-    [
-      ("9F44", "lordly-shadow-implosion.rightAndOut"),
-      ("9F45", "lordly-shadow-implosion.leftAndOut"),
-    ],
-    DecideAfter(_ => 3000.0, warnFor(7000.0)),
-  ),
+  boss.casts([
+    ("9F44", "shadow-lord-implosion.rightAndOut"),
+    ("9F45", "shadow-lord-implosion.leftAndOut"),
+  ]).on("shadow-lord-implosion", Decide(warnFor(7000.0))),
+  shadow.casts([
+    ("9F44", "lordly-shadow-implosion.rightAndOut"),
+    ("9F45", "lordly-shadow-implosion.leftAndOut"),
+  ]).on("lordly-shadow-implosion", DecideAfter(_ => 3000.0, warnFor(7000.0))),
   bindExecution({
     id: "shadow-lord-nebula-progress",
     eventKind: ActionExecution,
@@ -147,16 +134,12 @@ let rules = [
     {abilityId: One("9F57")},
     callout("global.getTowers", ~options=Data.infoFor(7000.0)),
   ),
-  boss.mappedCast(
-    "shadow-lord-nightfall-slash",
-    [
-      ("A424", "shadow-lord-nightfall-slash.rightLeftBack"),
-      ("A425", "shadow-lord-nightfall-slash.rightLeftFront"),
-      ("A426", "shadow-lord-nightfall-slash.leftRightBack"),
-      ("A427", "shadow-lord-nightfall-slash.leftRightFront"),
-    ],
-    Decide(warnFor(10000.0)),
-  ),
+  boss.casts([
+    ("A424", "shadow-lord-nightfall-slash.rightLeftBack"),
+    ("A425", "shadow-lord-nightfall-slash.rightLeftFront"),
+    ("A426", "shadow-lord-nightfall-slash.leftRightBack"),
+    ("A427", "shadow-lord-nightfall-slash.leftRightFront"),
+  ]).on("shadow-lord-nightfall-slash", Decide(warnFor(10000.0))),
   onCast(
     "lordly-shadow-umbra-smash",
     {abilityId: One("9F53")},

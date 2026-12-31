@@ -321,7 +321,17 @@ let fixedWarningRule = (
 let onLosesEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
   bindEffect(fixedWarningRule(LosesEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
 
+type castTime = CastStart | AfterStart(float) | CastEnd | BeforeCastEnd(float)
+
 let beforeCastEnds = leadMs => Computed(ReactionTiming.beforeCastEnds(leadMs))
+let castDelay = timing =>
+  switch timing {
+  | CastStart => Fixed(0.0)
+  | AfterStart(ms) => Fixed(ms)
+  | CastEnd => beforeCastEnds(0.0)
+  | BeforeCastEnd(ms) => beforeCastEnds(ms)
+  }
+
 let onCast = (id, match, output, ~condition=?, ~task=?, ~delayMs=?, ~suppressMs=?) =>
   bindAbility(
     warningRule(StartsUsing, id, match, output, ~condition?, ~task?, ~delayMs?, ~suppressMs?),
@@ -352,7 +362,9 @@ let castPairWithReminder = (~source, ~afterMs, first: castChoice, second: castCh
   rulesFor(first, second)->Array.concat(rulesFor(second, first))
 }
 
-let castFrom = source => (id, abilityId, output) => onCast(id, {source, abilityId}, output)
+let castFrom = source =>
+  (id, abilityId, output, ~at=?) =>
+    onCast(id, {source, abilityId}, output, ~delayMs=?at->Option.map(castDelay))
 let onActionEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
   bindAbility(
     fixedWarningRule(ActionEffect, id, match, output, ~condition?, ~delayMs?, ~suppressMs?),
@@ -682,22 +694,32 @@ module EffectReminder = {
     ?cancelOn,
   }
 
-  let bindPersonal = (rule: effectRule<context<'state>, 'state>, ~leadMs, ~cancelOn=?) =>
+  type timing = AfterGain(float) | BeforeExpiry(float)
+  let delay = timing =>
+    switch timing {
+    | AfterGain(ms) => Fixed(ms)
+    | BeforeExpiry(ms) => beforeExpiry(ms)
+    }
+
+  let bindPersonal = (rule: effectRule<context<'state>, 'state>, ~at, ~cancelOn=?) =>
     bindEffect({
       ...rule,
       condition: isTarget,
-      delayMs: beforeExpiry(leadMs),
+      delayMs: delay(at),
       task: replaceOnRefresh(~cancelOn?, ()),
       guard: isActive,
     })
 
-  let personal = (id, match, output, ~leadMs, ~updateState=?, ~cancelOn=?) => {
+  let personal = (id, match, output, ~at, ~updateState=?, ~cancelOn=?) => {
     let rule = warningRule(GainsEffect, id, match, output)
-    bindPersonal({...rule, ?updateState}, ~leadMs, ~cancelOn?)
+    bindPersonal({...rule, ?updateState}, ~at, ~cancelOn?)
   }
 
-  let personalDecision = (id, match, ~leadMs, ~cancelOn=?, postRun) =>
-    bindPersonal({id, eventKind: GainsEffect, match, postRun}, ~leadMs, ~cancelOn?)
+  let personalDecision = (id, match, ~at, ~cancelOn=?, postRun) =>
+    bindPersonal({id, eventKind: GainsEffect, match, postRun}, ~at, ~cancelOn?)
+
+  let forPlayer = match =>
+    (id, at, ~cancelOn=?, decide) => personalDecision(id, match, ~at, ~cancelOn?, decide)
 }
 
 type observedActorEvent = ActorSetPos | AddedCombatant | RemovedCombatant | CombatantMemory
@@ -999,17 +1021,15 @@ type mappedCast<'state, 'value> =
   | Decide(('state, 'value) => decision<'state>)
   | DecideAfter('value => float, ('state, 'value) => decision<'state>)
 
+type castSource<'value> = {
+  match: castMatch,
+  sameIdExecution: executionMatch,
+  decode: string => 'value,
+  on: 'state. (string, mappedCast<'state, 'value>) => trigger,
+}
+
 type castId = {abilityId: string}
 type mappedCastContext<'state> = {state: 'state, event: castId}
-
-type timedDecision<'ctx, 'state> = (
-  string,
-  array<string>,
-  'ctx => decision<'state>,
-  ~delayMs: float=?,
-  ~suppressMs: float=?,
-  ~cancelOn: taskCancellation=?,
-) => trigger
 
 type enemy = {
   name: string,
@@ -1019,17 +1039,27 @@ type enemy = {
     warningOutput,
     ~condition: 'ctx => bool=?,
     ~updateState: 'ctx => 'state=?,
+    ~at: castTime=?,
+    ~suppressMs: float=?,
+    ~cancelOn: taskCancellation=?,
+  ) => trigger,
+  casts: 'value. array<(string, 'value)> => castSource<'value>,
+  decideCast: 'ctx 'state. (
+    string,
+    array<string>,
+    'ctx => decision<'state>,
+    ~at: castTime=?,
+    ~suppressMs: float=?,
+    ~cancelOn: taskCancellation=?,
+  ) => trigger,
+  decideExecution: 'state 'world. (
+    string,
+    array<string>,
+    executionCheck<'state, 'world> => decision<'state>,
     ~delayMs: float=?,
     ~suppressMs: float=?,
     ~cancelOn: taskCancellation=?,
   ) => trigger,
-  mappedCast: 'state 'value. (
-    string,
-    array<(string, 'value)>,
-    mappedCast<'state, 'value>,
-  ) => trigger,
-  decideCast: 'ctx 'state. timedDecision<'ctx, 'state>,
-  decideExecution: 'state 'world. timedDecision<executionCheck<'state, 'world>, 'state>,
   execute: 'state 'world. (
     string,
     array<string>,
@@ -1045,7 +1075,7 @@ let scheduleDecision = (rule: decisionRule<_, _, _, _>, ~delayMs, ~suppressMs, ~
   let fixed = ms => Fixed(ms)
   {
     ...rule,
-    delayMs: ?(delayMs->Option.map(fixed)),
+    ?delayMs,
     suppressMs: ?(suppressMs->Option.map(fixed)),
     task: ?(cancelOn->Option.map(cancelOn => {cancelOn: cancelOn})),
   }
@@ -1058,59 +1088,61 @@ let enemy = source => {
     | [id] => One(id)
     | _ => Many(values)
     }
+  // StartsUsing always supplies castTimeMs, even when a callback reads only state.
+  module Start = {
+    external interval: interval<ReactionTiming.castContext> => interval<'ctx> = "%identity"
+  }
+  let timing = at => at->Option.map(time => castDelay(time)->Start.interval)
   let castMatch = (values): castMatch => {source, abilityId: ids(values)}
   let executionMatch = (values): executionMatch => {source, abilityId: ids(values)}
-  let mappedCast = (id, entries, action: mappedCast<_, _>) => {
+  let casts = (entries): castSource<_> => {
     let table = matchAbility(entries)
-    let match: castMatch = {source, abilityId: Many(table.keys)}
+    let sameIdExecution = executionMatch(table.keys)
+    let match = asCastMatch(sameIdExecution)
     let value = ({event}: mappedCastContext<_>) => table.require(event.abilityId)
-    let apply = (callback, context: mappedCastContext<_>) => callback(context.state, value(context))
-    switch action {
-    | Collect(update) =>
-      bindAbility({id, eventKind: StartsUsing, match, updateState: apply(update, _)})
-    | Decide(decide) => onCastResult(id, match, apply(decide, _))
-    | DecideAfter(delayMs, decide) =>
-      bindAbility({
-        id,
-        eventKind: StartsUsing,
-        match,
-        delayMs: Computed(context => delayMs(value(context))),
-        postRun: apply(decide, _),
-      })
+    let on = (id, action: mappedCast<_, _>) => {
+      let apply = (callback, context: mappedCastContext<_>) =>
+        callback(context.state, value(context))
+      switch action {
+      | Collect(update) =>
+        bindAbility({id, eventKind: StartsUsing, match, updateState: apply(update, _)})
+      | Decide(decide) =>
+        bindAbility({id, eventKind: StartsUsing, match, postRun: apply(decide, _)})
+      | DecideAfter(delayMs, decide) =>
+        bindAbility({
+          id,
+          eventKind: StartsUsing,
+          match,
+          delayMs: Computed(context => delayMs(value(context))),
+          postRun: apply(decide, _),
+        })
+      }
     }
+    {match, sameIdExecution, decode: table.require, on}
   }
 
   {
     name: source,
-    mappedCast,
-    cast: (
-      id,
-      values,
-      output,
-      ~condition=?,
-      ~updateState=?,
-      ~delayMs=?,
-      ~suppressMs=?,
-      ~cancelOn=?,
-    ) => {
+    casts,
+    cast: (id, values, output, ~condition=?, ~updateState=?, ~at=?, ~suppressMs=?, ~cancelOn=?) => {
       let task = cancelOn->Option.map(cancelOn => {cancelOn: cancelOn})
-      let rule = fixedWarningRule(
+      let rule = warningRule(
         StartsUsing,
         id,
         castMatch(values),
         output,
         ~condition?,
         ~task?,
-        ~delayMs?,
+        ~delayMs=?timing(at),
         ~suppressMs?,
       )
       bindAbility({...rule, ?updateState})
     },
-    decideCast: (id, values, postRun, ~delayMs=?, ~suppressMs=?, ~cancelOn=?) =>
+    decideCast: (id, values, postRun, ~at=?, ~suppressMs=?, ~cancelOn=?) =>
       bindAbility(
         scheduleDecision(
           {id, eventKind: StartsUsing, match: castMatch(values), postRun},
-          ~delayMs,
+          ~delayMs=timing(at),
           ~suppressMs,
           ~cancelOn,
         ),
@@ -1119,7 +1151,7 @@ let enemy = source => {
       bindExecution(
         scheduleDecision(
           {id, eventKind: ActionExecution, match: executionMatch(values), postRun},
-          ~delayMs,
+          ~delayMs=delayMs->Option.map(ms => Fixed(ms)),
           ~suppressMs,
           ~cancelOn,
         ),

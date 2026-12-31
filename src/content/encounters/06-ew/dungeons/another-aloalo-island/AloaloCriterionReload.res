@@ -188,7 +188,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   EffectReminder.personalDecision(
     "statice-face",
     {effectId: Many(["DD2", "DD3", "DD4", "DD5"])},
-    ~leadMs=7000.0,
+    ~at=BeforeExpiry(7000.0),
     guideStaticeMarch,
   ),
 ]

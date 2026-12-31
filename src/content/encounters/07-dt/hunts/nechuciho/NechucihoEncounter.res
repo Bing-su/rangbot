@@ -1,27 +1,26 @@
 open EncounterDefinition
 
 type whisper = | @as("behind") Behind | @as("right") Right | @as("front") Front
-type state = {nextWhisper: Null.t<whisper>, activeWhisper: Null.t<whisper>}
+type order = {direction: whisper, announced: bool}
+type state = {order: Null.t<order>}
 type context = {state: state}
 
 let boss = enemy("Nechuciho")
-let initialState = () => {nextWhisper: Null.null, activeWhisper: Null.null}
+let initialState = () => {order: Null.null}
 let whisperStarts = [("9A45", Behind), ("9A46", Right), ("9A47", Front)]
 let whisperCombo = ["9A48"]
 
-let rememberWhisper = (state, whisper) => {...state, nextWhisper: Null.make(whisper)}
+let rememberWhisper = (_, direction) => {order: Null.make({direction, announced: false})}
 
 let whisperKey = whisper =>
   switch whisper {
-  | Some(Behind) => "whisper.behind"
-  | Some(Right) => "whisper.right"
-  | Some(Front) => "whisper.front"
-  | None => "whisper.unknown"
+  | Behind => "whisper.behind"
+  | Right => "whisper.right"
+  | Front => "whisper.front"
   }
 
 let matchesWhisper = (wanted, {state}: executionCheck<state, 'world>) =>
-  state.nextWhisper->Null.toOption->Option.orElse(state.activeWhisper->Null.toOption) ==
-    Some(wanted)
+  state.order->Null.mapOr(false, order => order.direction == wanted)
 
 let encounter = HuntCasts.encounter(
   ~id="dt-hunt-nechuciho",
@@ -30,13 +29,16 @@ let encounter = HuntCasts.encounter(
   ~initialState,
   [
     boss.cast("word-of-the-wood", ["9BC0"], getBehind()),
-    boss.mappedCast("whisper-order", whisperStarts, Collect(rememberWhisper)),
+    boss.casts(whisperStarts).on("whisper-order", Collect(rememberWhisper)),
     boss.decideCast("whisper-combo", whisperCombo, ({state}: context) => {
-      announce(
-        whisperKey(state.nextWhisper->Null.toOption),
-        ~state={nextWhisper: Null.null, activeWhisper: state.nextWhisper},
-        ~options={severity: Info, durationMs: 14000.0},
-      )
+      let (key, next) = switch state.order->Null.toOption {
+      | Some({direction, announced: false}) => (
+          whisperKey(direction),
+          {order: Null.make({direction, announced: true})},
+        )
+      | Some(_) | None => ("whisper.unknown", initialState())
+      }
+      announce(key, ~state=next, ~options={severity: Info, durationMs: 14000.0})
     }),
     boss.execute(
       "whisper-go-front",
@@ -58,9 +60,7 @@ let encounter = HuntCasts.encounter(
       id: "clear-whisper",
       eventKind: ActionExecution,
       match: {abilityId: Many(whisperCombo), source: boss.name},
-      condition: ({state}: context) =>
-        state.nextWhisper->Null.toOption->Option.isSome ||
-          state.activeWhisper->Null.toOption->Option.isSome,
+      condition: ({state}: context) => state.order->Null.toOption->Option.isSome,
       updateState: _ => initialState(),
     }),
     boss.cast("level-five-death", ["9A44"], interrupt()),

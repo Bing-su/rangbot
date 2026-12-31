@@ -3,20 +3,14 @@ open AloaloVariantState
 
 type marker = {markerId: string, targetId: string}
 type markerContext = {state: state, event: marker, world: targetWorld}
-type ability = {abilityId: string}
-type abilityContext = {state: state, event: ability}
 type effect = {effectId: string, targetId: string}
 type effectContext = {state: state, event: effect, world: targetWorld}
 type stateContext = {state: state}
 
-let source = "Lala"
-let cast = castFrom(source)
-let blightCasts = matchAbility([
-  ("886F", ToRight),
-  ("8870", ToLeft),
-  ("8871", Back),
-  ("8872", Front),
-])
+let boss = enemy("Lala")
+let bossTurns = matchMarkers([("01E4", Clockwise), ("01E5", Counterclockwise)])
+let playerTurns = matchMarkers([("01ED", Clockwise), ("01EE", Counterclockwise)])
+let openings = boss.casts([("886F", ToRight), ("8870", ToLeft), ("8871", Back), ("8872", Front)])
 let analysisEffects = matchEffects([
   ("E8E", Front),
   ("E8F", Back),
@@ -53,65 +47,56 @@ let warnMovement = (
     }
   }
 
+let resolveBlight = ({state}: stateContext) => {
+  let next = {...state, blightSafe: Null.null, bossTurn: Null.null}
+  switch state.blightSafe->Null.toOption {
+  | None => announce("safeZone", ~state=next)
+  | Some(safe) =>
+    let direction = rotate(safe, state.bossTurn)->directionKey
+    announce("blightDirection", ~state=next, ~options={values: dict{"direction": direction}})
+  }
+}
+
 let rules = [
   bindMarker({
     id: "lala-rotation",
     eventKind: HeadMarker,
-    match: {markerId: Many(["01E4", "01E5"]), target: source},
+    match: {markerId: Many(bossTurns.keys), target: boss.name},
     updateState: ({state, event}: markerContext) => {
       ...state,
-      bossTurn: Null.make(event.markerId == "01E4" ? Clockwise : Counterclockwise),
+      bossTurn: Null.make(bossTurns.require(event.markerId)),
     },
   }),
   bindMarker({
     id: "player-rotation",
     eventKind: HeadMarker,
-    match: {markerId: Many(["01ED", "01EE"])},
+    match: {markerId: Many(playerTurns.keys)},
     condition: ({event, world}: markerContext) =>
       isTarget({event: {targetId: event.targetId}, world}),
     updateState: ({state, event}: markerContext) => {
       ...state,
-      playerTurn: Null.make(event.markerId == "01ED" ? Clockwise : Counterclockwise),
+      playerTurn: Null.make(playerTurns.require(event.markerId)),
     },
   }),
-  cast("inferno-theorem", One("887F"), aoe()),
-  bindAbility({
-    id: "arcane-blight-open",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(blightCasts.keys), source},
-    updateState: ({state, event}: abilityContext) => {
-      ...state,
-      blightSafe: blightCasts.get(event.abilityId)->Null.fromOption,
-    },
-  }),
-  bindAbility({
-    id: "arcane-blight",
-    eventKind: StartsUsing,
-    match: {abilityId: One("8873"), source},
-    delayMs: Fixed(1000.0),
-    postRun: ({state}: stateContext) => {
-      let alert = switch state.blightSafe->Null.toOption {
-      | None => authoredAlert("safeZone")
-      | Some(safe) =>
-        let direction = rotate(safe, state.bossTurn)->directionKey
-        authoredAlert("blightDirection", ~options={values: dict{"direction": direction}})
-      }
-      {state: {...state, blightSafe: Null.null, bossTurn: Null.null}, alerts: [alert]}
-    },
-  }),
+  boss.cast("inferno-theorem", ["887F"], aoe()),
+  openings.on(
+    "arcane-blight-open",
+    Collect((state: state, safe) => {...state, blightSafe: Null.make(safe)}),
+  ),
+  boss.decideCast("arcane-blight", ["8873"], resolveBlight, ~at=AfterStart(1000.0)),
   bindEffect({
     id: "analysis",
     eventKind: GainsEffect,
-    match: {effectId: Many(analysisEffects.keys), source},
+    match: {effectId: Many(analysisEffects.keys), source: boss.name},
     condition: onPlayer,
     delayMs: Fixed(500.0),
     suppressMs: Fixed(12000.0),
     postRun: warnMovement(analysisEffects, "faceLala.", 8000.0, _),
   }),
-  cast("floral-figure", One("8880"), callout("seedsDonuts", ~options=info)),
-  cast("faunal-figure", One("8882"), callout("armadilloAoes", ~options=info)),
-  cast("constructive-figure", One("8884"), callout("treeLines", ~options=info)),
-  cast("strategic-strike", One("887E"), tankBuster()),
+  boss.cast("floral-figure", ["8880"], callout("seedsDonuts", ~options=info)),
+  boss.cast("faunal-figure", ["8882"], callout("armadilloAoes", ~options=info)),
+  boss.cast("constructive-figure", ["8884"], callout("treeLines", ~options=info)),
+  boss.cast("strategic-strike", ["887E"], tankBuster()),
   bindEffect({
     id: "calculated-trajectory",
     eventKind: GainsEffect,

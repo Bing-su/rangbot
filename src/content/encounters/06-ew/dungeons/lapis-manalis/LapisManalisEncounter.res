@@ -92,7 +92,7 @@ let encounter = casts(
       "neap-tide",
       {effectId: One("D01")},
       spread(),
-      ~leadMs=5000.0,
+      ~at=BeforeExpiry(5000.0),
       ~cancelOn=arenaSeal,
     ),
     bindEffect({

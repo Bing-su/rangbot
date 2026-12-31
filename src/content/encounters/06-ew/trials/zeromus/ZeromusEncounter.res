@@ -79,7 +79,7 @@ let encounter = define({
       "acceleration-bomb",
       {effectId: One("A61")},
       stopEverything(),
-      ~leadMs=3000.0,
+      ~at=BeforeExpiry(3000.0),
     ),
     onHeadMarker("the-dark-beckons", One("0064"), stack()),
     cast("nostalgia", One("8B1A"), bigAoe()),

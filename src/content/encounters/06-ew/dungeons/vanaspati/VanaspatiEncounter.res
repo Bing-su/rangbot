@@ -19,12 +19,7 @@ let encounter = define({
     onCast("wallow", {abilityId: One("6236"), source: snatcher}, spread(), ~condition=isTarget),
     wreckerCast("meaningless-destruction", One("6241"), aoe()),
     wreckerCast("total-wreck", One("6242"), tankBuster()),
-    onCast(
-      "aether-spray-knockback",
-      {abilityId: One("623C"), source: wrecker},
-      knockback(),
-      ~delayMs=beforeCastEnds(5000.0),
-    ),
+    wreckerCast("aether-spray-knockback", One("623C"), knockback(), ~at=BeforeCastEnd(5000.0)),
     wreckerCast("aether-spray-bubble", One("623B"), callout("getInBubble", ~options=info)),
     onCast(
       "double-hex-eye",

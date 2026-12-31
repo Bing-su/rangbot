@@ -247,7 +247,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     EffectReminder.personalDecision(
       "forward-march",
       {effectId: One("E83")},
-      ~leadMs=8000.0,
+      ~at=BeforeExpiry(8000.0),
       guideForwardMarch,
     ),
     bindEffect({

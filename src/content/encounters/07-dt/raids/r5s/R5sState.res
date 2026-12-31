@@ -2,7 +2,6 @@ module Compass = CompassGeometry
 type cleave = {id: string, heading: Compass.logCoordinate}
 type state = {
   firstDeepCut: Null.t<string>,
-  record: Null.t<string>,
   nextAlphaMerge: Null.t<string>,
   fever: array<string>,
   hustle: array<cleave>,
@@ -19,7 +18,6 @@ type world = {player: player, combatStart: unit => option<PositionEvidence.comba
 type context = {state: state, event: event, world: world}
 let initialState = () => {
   firstDeepCut: Null.null,
-  record: Null.null,
   nextAlphaMerge: Null.null,
   fever: [],
   hustle: [],

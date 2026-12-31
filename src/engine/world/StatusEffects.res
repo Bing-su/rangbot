@@ -64,8 +64,7 @@ let observe = (effects: t, event: event, receipt: receipt) =>
     }
   }
 
-let lookup = (effects: t, identity, freshness: freshness) => {
-  let observation = effects->Dict.get(keyOf(identity))
+let evaluate = (observation: option<observation>, freshness: freshness) => {
   freeze(
     switch observation {
     | None => Unobserved({})
@@ -87,6 +86,9 @@ let lookup = (effects: t, identity, freshness: freshness) => {
   )
 }
 
+let lookup = (effects: t, identity, freshness) =>
+  evaluate(effects->Dict.get(keyOf(identity)), freshness)
+
 let latestApplication = (effects: t, targetId, effectIds: effectIds) => {
   let target = HexFields.contentHex(targetId, 8)
   let requested = effectIds->Array.map(HexFields.hexKey)->Set.fromArray
@@ -106,4 +108,15 @@ let latestApplication = (effects: t, targetId, effectIds: effectIds) => {
     | None => latest
     }
   )
+}
+
+// A lost or expired application must not revive an older alternative.
+let currentEffect = (effects, targetId, ids, ~elapsedMs, ~minimumSequence) => {
+  let latest = latestApplication(effects, targetId, ids)
+  switch evaluate(latest, {elapsedMs, applicationSequence: None}) {
+  | Active({observation}) if observation.sequence >= minimumSequence =>
+    let {effectId, sourceId, targetId} = identity(observation.event)
+    Some(freeze({effectId, sourceId, targetId}))
+  | _ => None
+  }
 }

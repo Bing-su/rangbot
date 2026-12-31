@@ -30,7 +30,7 @@ let encounter = casts(
     EffectReminder.personalDecision(
       "march-soon",
       marchMatch,
-      ~leadMs=4000.0,
+      ~at=BeforeExpiry(4000.0),
       announceMarch("march", _),
     ),
     cast("malignant-mucus", One("96FD"), interrupt()),

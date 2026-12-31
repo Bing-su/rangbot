@@ -202,16 +202,19 @@ let watch: t<raw> = strict({
 })
 let duration: t<raw> = union([variant(milliseconds), variant(authored)])
 
-let rule: t<RuleTask.definition> = {
-  let schema: t<ruleCheck> = strict({
-    "order": milliseconds->optional,
-    "id": trimmed,
-    "on": matcher,
-    "phases": nonempty->array->minItems(1)->optional,
+let ruleBase: t<raw> = strict({
+  "order": milliseconds->optional,
+  "id": trimmed,
+  "on": matcher,
+  "phases": nonempty->array->minItems(1)->optional,
+  "groupCondition": authored->optional,
+  "condition": authored->optional,
+  "scope": enumeration(["encounter", "phase", "territory"])->default("encounter"),
+})
+let reaction: t<RuleTask.definition> = {
+  let schema: t<ruleCheck> = ruleBase->extend({
     "groupId": nonempty->optional,
-    "groupCondition": authored->optional,
     "updateState": authored->optional,
-    "condition": authored->optional,
     "capture": authored->optional,
     "delayMs": duration->optional,
     "request": authored->optional,
@@ -226,7 +229,6 @@ let rule: t<RuleTask.definition> = {
     "resolve": authored->optional,
     "alert": authoredAlert->optional,
     "resolveParameters": text()->array->optional,
-    "scope": enumeration(["encounter", "phase", "territory"])->default("encounter"),
     "suppressMs": duration->optional,
   })
   schema
@@ -254,6 +256,14 @@ let rule: t<RuleTask.definition> = {
   )
   ->variant
 }
+let collector: t<RuleTask.definition> = ruleBase->extend({
+  "groupId": nonempty,
+  "collect": authored,
+  "task": absent()->optional,
+  "suppressMs": absent()->optional,
+  "resolveParameters": absent()->optional,
+})
+let rule = union([reaction, collector])
 let combatReset: t<raw> = strict({"combatTransition": enumeration(["entered", "left", "changed"])})
 let roundGroup: t<MechanicRounds.definition> = strict({
   "groupId": trimmed,

@@ -60,6 +60,45 @@ let player: Input.actor = {id: "10000001", name: "Player One"}
   )
 )
 
+check("heritage-found", "Urna only remembers personal charges observed with a known player", () => {
+  let gain = (seq, effect, source) =>
+    Replay.raw(log(seq, seq *. 100.0, Input.gain(effect, source, player, None, None)))
+  let cast = seq => Replay.raw(log(seq, seq *. 100.0, Input.cast("98C5", urna, None, None)))
+  let {frames} = runHunt(
+    "dt-hunt-urna-variabilis",
+    [
+      gain(2.0, "FE7", urna),
+      Replay.raw({
+        "kind": "playerSnapshot",
+        "sequence": 3.0,
+        "elapsedMs": 300.0,
+        "playerId": player.id,
+        "job": JobIds.jobIds.pld->Int.toFloat,
+      }),
+      cast(4.0),
+      gain(5.0, "FE7", urna),
+      gain(6.0, "FE8", urna),
+      gain(7.0, "FE7", {...urna, name: "Other"}),
+      cast(8.0),
+      cast(9.0),
+    ],
+  )
+  partial(at(frames, 3).SessionFrame.alerts, [{"messageKey": "move.out"}])
+  partial(
+    at(frames, 7).SessionFrame.alerts,
+    [
+      {
+        "messageKey": "magneticCleave",
+        "values": dict{
+          "magnet": ContentRuntime.Text("attract"),
+          "move": ContentRuntime.Text("out"),
+        },
+      },
+    ],
+  )
+  partial(at(frames, 8).SessionFrame.alerts, [{"messageKey": "move.out"}])
+})
+
 let breathYell = (sequence, time, yell, ~actor=atticus.id, ()) =>
   log(sequence, time, `266 10A:${Driver.text(actor)}:3364:${yell}`)
 checkAsync(

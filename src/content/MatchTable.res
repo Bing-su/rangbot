@@ -7,6 +7,8 @@ type field =
   | @as("markerId") MarkerId
   | @as("id") TetherId
 
+// Map.get uses undefined for a missing key. Unit and None are valid mapped values.
+type entry<'value> = {value: 'value}
 type table<'value> = {keys: array<string>, get: string => option<'value>, require: string => 'value}
 
 external fieldName: field => string = "%identity"
@@ -35,11 +37,13 @@ let build = (field, entries) => {
     if values->Map.has(key) {
       JsError.throwWithMessage("Duplicate " ++ name ++ " in matchTable: " ++ key)
     }
-    values->Map.set(key, value)
+    values->Map.set(key, {value: value})
     key
   })
   let get = key =>
-    ZodSchema.safeParse(schema, key).data->Option.flatMap(key => values->Map.get(key))
+    ZodSchema.safeParse(schema, key).data
+    ->Option.flatMap(key => values->Map.get(key))
+    ->Option.map(entry => entry.value)
   let require = key =>
     switch get(key) {
     | Some(value) => value

@@ -316,3 +316,63 @@ check(
     )
   },
 )
+
+check(
+  "occult-crescent-south-horn-marble",
+  "overlapping second-rain casts lock their volley but read the late cross pattern",
+  () => {
+    let run = enter()
+    run.log(1000.0, Input.action("7687", dragon, None))->ignore
+    run.log(3000.0, Input.action("7687", dragon, None))->ignore
+    let blizzard = "StartsCasting 14:40000001:Marble Dragon:7614:Blizzard:E0000000::1.50:-353:141:0:0"
+    run.log(4000.0, blizzard)->ignore
+    run.log(4100.0, blizzard)->ignore
+    run.log(5100.0, blizzard)->ignore
+    partial(run.tick(5500.0).alerts, [{"messageKey": "global.dirESE"}])
+    run.log(5890.0, cross("40000300", -353.0, 141.0))->ignore
+    run.log(5900.0, cross("40000301", -321.0, 173.0))->ignore
+    run.log(5910.0, cross("40000302", -337.0, 157.0))->ignore
+    run.log(6000.0, Input.action("7797", dragon, None))->ignore
+    run.log(6200.0, blizzard)->ignore
+    partial(run.tick(6500.0).alerts, [{"messageKey": "marbleSide.E"}])
+    partial(run.tick(6600.0).alerts, [{"messageKey": "marbleSide.E"}])
+    partial(run.tick(7700.0).alerts, [{"messageKey": "marbleAvoidTwister"}])
+  },
+)
+
+check(
+  "occult-crescent-south-horn-marble",
+  "a circle reverses the first dodge and gives no second side call",
+  () => {
+    let run = enter()
+    run.log(1000.0, Input.action("7687", dragon, None))->ignore
+    run.log(3000.0, Input.action("7687", dragon, None))->ignore
+    let circle = "StartsCasting 14:40000001:Marble Dragon:7602:Blizzard:E0000000::1.50:-353:141:0:0"
+    run.log(4000.0, circle)->ignore
+    run.log(5100.0, circle)->ignore
+    partial(run.tick(5500.0).alerts, [{"messageKey": "global.dirWSW"}])
+    equal(run.tick(6600.0).alerts, [])
+  },
+)
+
+check(
+  "occult-crescent-south-horn-marble",
+  "a shorter second blizzard resolves first without replacing the original cast position",
+  () => {
+    let run = enter()
+    run.log(1000.0, Input.action("7687", dragon, None))->ignore
+    run.log(3000.0, Input.action("7687", dragon, None))->ignore
+    run.log(
+      4000.0,
+      "StartsCasting 14:40000001:Marble Dragon:7614:Blizzard:E0000000::2.90:-353:141:0:0",
+    )->ignore
+    run.log(
+      5100.0,
+      "StartsCasting 14:40000001:Marble Dragon:7614:Blizzard:E0000000::0.50:-321:141:0:0",
+    )->ignore
+    equal(run.tick(5599.0).alerts, [])
+    partial(run.tick(5600.0).alerts, [{"messageKey": "marbleAxis.eastWest", "dueMs": 5600.0}])
+    equal(run.tick(6899.0).alerts, [])
+    partial(run.tick(6900.0).alerts, [{"messageKey": "global.dirESE", "dueMs": 6900.0}])
+  },
+)

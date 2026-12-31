@@ -185,7 +185,7 @@ let rules = [
     "curse-of-darkness-laser",
     {effectId: One("953")},
     callout("faceLaserOut"),
-    ~leadMs=3000.0,
+    ~at=BeforeExpiry(3000.0),
   ),
   onCast("excruciate", {abilityId: One("9E36"), source: shadow}, tankCleave(), ~condition=(
     context: tileCast,

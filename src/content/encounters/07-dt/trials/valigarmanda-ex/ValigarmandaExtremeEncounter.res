@@ -196,13 +196,13 @@ let rules =
       "calamitys-chill",
       {effectId: One("EEE")},
       callout("moveAround", ~options={durationMs: 6000.0}),
-      ~leadMs=4000.0,
+      ~at=BeforeExpiry(4000.0),
     ),
     EffectReminder.personal(
       "calamitys-bolt",
       {effectId: One("EEF")},
       spread(~options={durationMs: 6000.0}, ()),
-      ~leadMs=6000.0,
+      ~at=BeforeExpiry(6000.0),
     ),
   ]
   ->Array.concat(fireStacks)

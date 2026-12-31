@@ -160,7 +160,7 @@ let encounter = define({
       "authority-hold-stop",
       {effectId: One("1022")},
       callout("stopEverything", ~options=alarm),
-      ~leadMs=4000.0,
+      ~at=BeforeExpiry(4000.0),
     ),
     onHeadMarker("authority-flare", One("0147"), callout("flareOnYou"), ~condition=isTarget),
     onHeadMarker(

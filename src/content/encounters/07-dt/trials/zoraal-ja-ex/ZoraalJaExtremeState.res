@@ -4,7 +4,6 @@ module Knockaround = ZoraalJaExtremeKnockaround
 
 type phase =
   | @as("arena") Arena | @as("swords") Swords | @as("lines") Lines | @as("knockaround") Knockaround
-type side = | @as("left") Left | @as("right") Right
 type state = {
   phase: phase,
   vollokUnsafe: array<Board.tile>,
@@ -15,7 +14,7 @@ type state = {
   knockPlatform: Null.t<Board.platform>,
   unsafeQuadrants: array<Knockaround.quadrant>,
   cantTakeTornadoJump: bool,
-  halfCircuitSide: Null.t<side>,
+  halfCircuitSide: Null.t<ZoraalJaCircuit.side>,
   seenHalfCircuit: bool,
 }
 type context = {state: state}

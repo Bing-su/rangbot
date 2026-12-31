@@ -292,3 +292,16 @@ check("zoraal-ja", "dutys-edge names only the primary target even when it arrive
   equal(run.log(1000.0, secondary).alerts, [])
   partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
 })
+
+check("zoraal-ja", "overlapping circuits each spend the latest unclaimed side at delivery", () => {
+  let run = driver()
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
+  cast(100.0, "936E")
+  cast(150.0, "936F")
+  cast(200.0, "936E")
+  cast(399.0, "936C")
+  partial(run.tick(400.0).alerts, [{"messageKey": "underRight"}])
+  partial(run.tick(450.0).alerts, [{"messageKey": "global.getOut"}])
+  cast(499.0, "936B")
+  partial(run.tick(500.0).alerts, [{"messageKey": "underLeft"}])
+})

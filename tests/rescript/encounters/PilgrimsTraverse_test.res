@@ -394,6 +394,11 @@ module UpperFloors = {
         matches(run.log(200.0, line).alerts, [{"messageKey": key, "values": {"side": inverted}}])
         run.log(300.0, Input.gain("11A6", actor, other, None, None))->ignore
         matches(run.log(400.0, line).alerts, [{"messageKey": key, "values": {"side": normal}}])
+        run.log(500.0, Input.gain("11A6", actor, player, None, None))->ignore
+        run.log(600.0, Input.gain("11A7", actor, player, None, None))->ignore
+        matches(run.log(700.0, line).alerts, [{"messageKey": key, "values": {"side": normal}}])
+        run.log(800.0, Input.gain("11A6", other, player, None, None))->ignore
+        matches(run.log(900.0, line).alerts, [{"messageKey": key, "values": {"side": inverted}}])
       },
     )
   )

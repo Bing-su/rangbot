@@ -347,7 +347,7 @@ let rules = frostRoutines->Array.concat([
     ["9D0B"],
     callout("baitCleave"),
     ~condition=inMechanic(Mirror),
-    ~delayMs=1000.0,
+    ~at=AfterStart(1000.0),
   ),
   onCast(
     "reflected-scythe-bait",
@@ -387,7 +387,7 @@ let rules = frostRoutines->Array.concat([
     postRun: warnRampantBanish,
   }),
   boss.cast("the-house-of-light", ["9CFD"], callout("global.protean")),
-  boss.cast("absolute-zero", ["9D20"], bigAoe(), ~delayMs=4000.0),
+  boss.cast("absolute-zero", ["9D20"], bigAoe(), ~at=AfterStart(4000.0)),
   onLosesEffect(
     "ice-veil-vulnerable",
     {target: "Ice Veil", effectId: One("307")},

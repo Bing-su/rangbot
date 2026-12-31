@@ -102,7 +102,7 @@ let rules =
       "heating-up",
       {effectId: One("1166")},
       callout("defamation", ~options={countdownMs: 5000.0}),
-      ~leadMs=5000.0,
+      ~at=BeforeExpiry(5000.0),
     ),
     bindTether({
       id: "pudding-graf",

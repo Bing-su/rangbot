@@ -3,7 +3,6 @@ type state = {
   oneHeartStart: bool,
   tankTargets: TargetWindow.t,
   spreadTargets: TargetWindow.t,
-  stored: Null.t<string>,
   poison: Null.t<string>,
   venom: array<EncounterDefinition.EffectReminder.recipient>,
 }
@@ -23,7 +22,6 @@ let initialState = () => {
   oneHeartStart: false,
   tankTargets: TargetWindow.closed,
   spreadTargets: TargetWindow.closed,
-  stored: Null.null,
   poison: Null.null,
   venom: [],
 }

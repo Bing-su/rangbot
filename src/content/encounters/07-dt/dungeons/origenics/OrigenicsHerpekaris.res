@@ -28,7 +28,7 @@ let rules = [
     spread(),
     ~condition=isTarget,
     ~cancelOn=DungeonArena.cancelOnOpening,
-    ~delayMs=3000.0,
+    ~at=AfterStart(3000.0),
   ),
   boss.cast("venomspill-right", ["924B", "8E66"], goLeft()),
   boss.cast("venomspill-left", ["8E64", "8E65"], goRight()),

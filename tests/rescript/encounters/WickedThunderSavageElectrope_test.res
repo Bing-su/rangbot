@@ -254,3 +254,20 @@ verify("replaces both the pending group preview and the spread on a corrected du
     ],
   )
 })
+
+verify("Witchgleam still warns before the spread when both are due together", () => {
+  let result = run([
+    line(100.0, condenser(40.0)),
+    pause(600.0),
+    line(30100.0, cast("95CE")),
+    pause(33100.0),
+  ])
+  partial(
+    result.alerts,
+    [
+      {"messageKey": "condenserLong", "dueMs": 600.0},
+      {"messageKey": "condenserReminder", "dueMs": 33100.0},
+      {"messageKey": "condenserSpread", "dueMs": 33100.0},
+    ],
+  )
+})

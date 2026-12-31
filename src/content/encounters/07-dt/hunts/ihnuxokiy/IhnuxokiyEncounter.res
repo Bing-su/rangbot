@@ -9,7 +9,7 @@ let isMarchTarget = (context: marchContext) => isEffectTarget((context :> target
 let firstStep = DawntrailMarch.longitudinal
 let sideStep = DawntrailMarch.lateral
 
-let source = "Ihnuxokiy"
+let boss = enemy("Ihnuxokiy")
 let initialState = () => {stock: Null.null, side: Null.null}
 let remainingWholeSecondsMs = (durationMs, leadMs) =>
   ReactionTiming.remaining(Math.floor(durationMs /. 1000.0) *. 1000.0, leadMs)
@@ -20,15 +20,11 @@ let encounter = HuntCasts.encounter(
   ~rootActor=HuntCasts.identifyActionSource,
   ~initialState,
   [
-    castFrom(source)(
-      "smog-first",
-      One("9B5D"),
-      callout("global.getBehind", ~options={durationMs: 8000.0}),
-    ),
+    boss.cast("smog-first", ["9B5D"], callout("global.getBehind", ~options={durationMs: 8000.0})),
     bindExecution({
       id: "stock",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["9B62", "9B63"]), source},
+      match: {abilityId: Many(["9B62", "9B63"]), source: boss.name},
       updateState: ({state, event}: abilityContext) => {
         ...state,
         stock: Null.make(event.abilityId == "9B62" ? "out" : "in"),
@@ -82,24 +78,19 @@ let encounter = HuntCasts.encounter(
         }
       },
     }),
-    bindAbility({
-      id: "smog-with-stock",
-      eventKind: StartsUsing,
-      match: {abilityId: One("9B94"), source},
-      delayMs: Fixed(2000.0),
-      postRun: ({state}: abilityContext) => {
+    boss.decideCast(
+      "smog-with-stock",
+      ["9B94"],
+      ({state}: abilityContext) => {
         let stock = state.stock->Null.toOption
-        {
-          state: {...state, stock: Null.null},
-          alerts: [
-            authoredAlert(
-              "smogSequence",
-              ~options={durationMs: 10500.0, values: dict{"stock": stock->Option.getOr("unknown")}},
-            ),
-          ],
-          diagnostic: ?(Option.isNone(stock) ? Some(InsufficientEvidence) : None),
-        }
+        announce(
+          "smogSequence",
+          ~state={...state, stock: Null.null},
+          ~options={durationMs: 10500.0, values: dict{"stock": stock->Option.getOr("unknown")}},
+          ~diagnostic=?Option.isNone(stock) ? Some(InsufficientEvidence) : None,
+        )
       },
-    }),
+      ~at=AfterStart(2000.0),
+    ),
   ],
 )

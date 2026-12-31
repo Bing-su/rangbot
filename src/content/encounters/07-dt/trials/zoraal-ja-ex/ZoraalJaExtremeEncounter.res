@@ -14,7 +14,8 @@ type options = {chasmVollokPriority: string}
 type config = {options: options}
 type vollokContext = {state: Data.state, event: Data.cast, context: config}
 
-let boss = "Zoraal Ja"
+module Circuit = ZoraalJaCircuit
+let boss = Circuit.boss.name
 let fang = "Fang"
 let initialState = Data.initialState
 let settings = ZoraalJaExtremeSettings.settings
@@ -221,25 +222,14 @@ let warnChains = ({state}: personalContext): decision<Data.state> => {
   alerts: [authoredAlert(state.cantTakeTornadoJump ? "chainsStay" : "chainsGoAcross")],
 }
 
-let recordHalfCircuit = ({event, state}: Data.castContext) => {
-  ...state,
-  halfCircuitSide: Null.make(event.abilityId == "936B" ? Data.Left : Data.Right),
-}
+let halfCircuit = Circuit.boss.casts([("93A0", Circuit.In), ("93A1", Circuit.Out)])
 
-let halfCircuit = (side, inwards) =>
-  switch (side->Null.toOption, inwards) {
-  | (None, true) => "global.getIn"
-  | (None, false) => "global.getOut"
-  | (Some(Data.Left), true) => "inLeft"
-  | (Some(Data.Left), false) => "outLeft"
-  | (Some(Data.Right), true) => "inRight"
-  | (Some(Data.Right), false) => "outRight"
-  }
-
-let warnCircuit = ({event, state}: Data.castContext): decision<Data.state> => {
-  state: {...state, seenHalfCircuit: true, halfCircuitSide: Null.null},
-  alerts: [authoredAlert(halfCircuit(state.halfCircuitSide, event.abilityId == "93A0"))],
-}
+// Recovery can invalidate the side before a pending circuit reads it.
+let warnCircuit = (state: Data.state, movement) =>
+  announce(
+    Circuit.message(movement, state.halfCircuitSide->Null.toOption),
+    ~state={...state, seenHalfCircuit: true, halfCircuitSide: Null.null},
+  )
 
 let inLinePhase = ({state}: Data.castContext) => state.phase == Lines && state.seenHalfCircuit
 let warnMight = ({event}: Data.castContext): decision<Data.state> => {
@@ -374,19 +364,16 @@ let rules =
       condition: personalTarget,
       postRun: warnChains,
     }),
-    bindAbility({
-      id: "collect-half-circuit",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["936B", "936C"]), source: boss},
-      updateState: recordHalfCircuit,
-    }),
-    bindAbility({
-      id: "half-circuit",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["93A0", "93A1"]), source: boss},
-      delayMs: Fixed(300.0),
-      postRun: warnCircuit,
-    }),
+    Circuit.sides.on(
+      "collect-half-circuit",
+      Collect(
+        (state: Data.state, side) => {
+          ...state,
+          halfCircuitSide: Null.make(side),
+        },
+      ),
+    ),
+    halfCircuit.on("half-circuit", DecideAfter(_ => Circuit.delayMs, warnCircuit)),
     bindAbility({
       id: "might-of-vollok",
       eventKind: StartsUsing,

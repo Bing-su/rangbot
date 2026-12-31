@@ -173,3 +173,55 @@ check(
     partial(run.tick(6100.0).alerts, [{"messageKey": "forkedLightning", "dueMs": 6100.0}])
   },
 )
+
+check(
+  "zeromus-ex",
+  "a silent stack spends lightning but keeps both busters until Dark Matter hits",
+  () => {
+    let run = enter()
+    let player: Input.actor = {id: "10000001", name: "Player"}
+    let stack = time => run.log(time, marker("003E", player.id, player.name)).alerts
+    run.log(100.0, marker("016C", "10000004", "TankOne"))->ignore
+    run.log(110.0, marker("016C", "10000005", "TankTwo"))->ignore
+    run.log(120.0, Input.gain("ED7", boss, player, Some("00"), Some(8.0)))->ignore
+    equal(stack(150.0), [])
+    run.tick(2200.0)->ignore
+    partial(stack(11000.0), [{"messageKey": "global.stackOnYou", "dueMs": 11000.0}])
+    run.log(12000.0, Input.action("8B84", boss, None))->ignore
+    equal(stack(22000.0), [])
+    equal(run.tick(22999.0).alerts, [])
+    partial(run.tick(23000.0).alerts, [{"messageKey": "global.stackOnYou", "dueMs": 23000.0}])
+    equal(run.failures, [])
+  },
+)
+
+check(
+  "zeromus-ex",
+  "Dark Matter can invalidate a stack while the one-second wait is pending",
+  () => {
+    let run = enter()
+    run.log(100.0, marker("003E", "10000002", "StackTarget"))->ignore
+    run.log(1099.0, Input.action("8B84", boss, None))->ignore
+    equal(run.tick(1100.0).alerts, [])
+    equal(run.failures, [])
+  },
+)
+
+[
+  ("cast", Input.cast("8C0D", boss, None, None)),
+  ("impact", Input.action("8C0D", boss, None)),
+]->Array.forEach(((kind, rift)) =>
+  check(
+    "zeromus-ex",
+    "Rend the Rift " ++ kind ++ " invalidates only the pending stack call",
+    () => {
+      let run = enter()
+      let stack = marker("003E", "10000002", "StackTarget")
+      run.log(100.0, stack)->ignore
+      run.log(1099.0, rift)->ignore
+      equal(run.tick(1100.0).alerts, [])
+      contains(run.log(1200.0, stack).alerts, someObject({"messageKey": "global.stackMarker"}))
+      equal(run.failures, [])
+    },
+  )
+)

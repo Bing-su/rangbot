@@ -1,34 +1,33 @@
 open EncounterDefinition
 
-type state = {shadowOfDeath: bool}
-type cast = {abilityId: string}
-type castContext = {event: cast, state: state}
-type gain = {targetId: string, effectId: string}
-type gainContext = {event: gain, world: targetWorld}
-let isPlayerEffect = ({event, world}: gainContext) => world.player.matches(Some(event.targetId))
-
-let source = "Forgiven Profanity"
-let cast = castFrom(source)
+let boss = enemy("Forgiven Profanity")
 let huldu = castFrom("Traverse Huldu")
 let spite = castFrom("Forgiven Spite")
 let dissention = castFrom("Forgiven Dissention")
 let corruption = "Forgiven Corruption"
 let slander = castFrom("Forgiven Slander")
 let vanity = castFrom("Forgiven Vanity")
-let initialState = () => {shadowOfDeath: false}
+type cleave = {key: string, front: bool}
+let cleaves =
+  boss.casts([
+    ("A9C9", {key: "ring", front: true}),
+    ("A9CB", {key: "ring", front: false}),
+    ("A9CD", {key: "lair", front: true}),
+    ("A9CF", {key: "lair", front: false}),
+  ])->Observation.latest
+let shadow = Observation.personalEffect([("11A6", true), ("11A7", false)])
 
-let ringOrLair = ({event, state}: castContext): decision<state> => {
-  let ability = event.abilityId
-  let frontCleave = ability == "A9C9" || ability == "A9CD"
-  let side = frontCleave == state.shadowOfDeath ? "front" : "back"
-  let key = ability == "A9C9" || ability == "A9CB" ? "ring" : "lair"
-  {state: initialState(), alerts: [authoredAlert(key, ~options={values: dict{"side": side}})]}
+let cleaveWithShadow = Observation.pair(cleaves, Observation.optional(shadow))
+
+let ringOrLair = ((cleave, shadow)) => {
+  let inverted = shadow->Option.getOr(false)
+  let side = cleave.front == inverted ? "front" : "back"
+  Observation.show(cleave.key, ~options={values: dict{"side": side}})
 }
 
 let encounter = TraverseFloor.restarting(
   ~id="dt-deep-dungeon-pilgrims-traverse-71-80",
   ~zoneId="508",
-  ~initialState,
   [
     onCast(
       "sandblast",
@@ -76,20 +75,12 @@ let encounter = TraverseFloor.restarting(
     slander("orogenic-storm", One("AEDA"), callout("global.avoidAoe")),
     vanity("cross-lasers", One("AED5"), callout("global.intercards")),
     vanity("peripheral-lasers", One("AED6"), callout("global.getIn")),
-    bindAbility({
-      id: "roaring-ring-perilous-lair",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["A9C9", "A9CB", "A9CD", "A9CF"]), source},
-      postRun: ringOrLair,
-    }),
-    cast("stalking-static", One("A9D4"), callout("avoidFinalAoe", ~options={durationMs: 12000.0})),
-    cast("prowling-death", One("A9D3"), aoe()),
-    bindEffect({
-      id: "prowling-death-collect",
-      eventKind: GainsEffect,
-      match: {effectId: Many(["11A6", "11A7"])},
-      condition: isPlayerEffect,
-      updateState: ({event}: gainContext) => {shadowOfDeath: event.effectId == "11A6"},
-    }),
+    Observation.on(cleaveWithShadow).consume("roaring-ring-perilous-lair", ringOrLair),
+    boss.cast(
+      "stalking-static",
+      ["A9D4"],
+      callout("avoidFinalAoe", ~options={durationMs: 12000.0}),
+    ),
+    boss.cast("prowling-death", ["A9D3"], aoe()),
   ],
 )

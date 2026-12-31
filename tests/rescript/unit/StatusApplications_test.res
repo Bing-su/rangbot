@@ -202,3 +202,19 @@ Vitest.verify("retains an observed loss when the recording missed its applicatio
   )
   equal(query.statusEffect(identity, None), query.statusEffect(identity, Some(0.0)))
 })
+
+Vitest.verify("the current personal effect respects identity, scope, removal and expiry", () => {
+  let unknown = step(enter(1.0), gain, 2.0)
+  let player = step(unknown, "ChangePrimaryPlayer 02:10000001:Player", 3.0)
+  let observed = step(player, gain, 4.0)
+  let ids = ["00d71"]
+  equal(world(unknown, 2.0).currentPlayerEffect(ids), None)
+  equal(world(player, 3.0).currentPlayerEffect(ids), None)
+  equal(WorldState.queries(observed.world, 5.0, Some(4.0)).currentPlayerEffect(ids), Some(identity))
+  let reset = WorldState.queries(observed.world, 5.0, Some(5.0))
+  equal(reset.currentPlayerEffect(ids), None)
+  matches(reset.latestStatusApplication(identity.targetId, ids), {"sequence": 4})
+  equal(world(observed, 1003.0).currentPlayerEffect(ids), Some(identity))
+  equal(world(observed, 1004.0).currentPlayerEffect(ids), None)
+  equal(world(step(observed, loss, 5.0), 5.0).currentPlayerEffect(ids), None)
+})

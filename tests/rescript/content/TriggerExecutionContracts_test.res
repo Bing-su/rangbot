@@ -231,7 +231,45 @@ test("handles an action once while delivering every target row in input order", 
 
 let collect = {"code": "0038", "text": "collect"}
 let increase = ({localState}: localContext) => count(countLocal(localState) + 1)
+test("rejects a collector that also schedules work", () => {
+  let encounter = raw({
+    "zoneId": "123",
+    "encounterLogRules": [
+      {
+        "id": "mixed",
+        "groupId": "assignment",
+        "on": {"eventKind": "StartsUsing", "match": {"abilityId": "1234"}},
+        "collect": increase,
+        "delayMs": 100,
+      },
+    ],
+  })
+  Vitest.expect(() => CombatSession.create(encounter, None))->throws("Invalid input")
+})
+
 let resolve = ({localState}: localContext) => count(countLocal(localState))
+test("a collector condition filters updates without blocking the reaction", () => {
+  let group = rule({
+    "id": "filtered",
+    "events": {
+      "gameLog": [
+        raw({
+          "match": collect,
+          "condition": ({localState}: localContext) => countLocal(localState) == 0,
+          "collect": increase,
+        }),
+        raw({"match": collect, "alert": warn, "resolve": resolve}),
+      ],
+    },
+  })
+  let result = run(
+    compile("filtered", [group], ()),
+    [zone, chat(2.0, 1.0, "collect"), chat(3.0, 2.0, "collect")],
+  )
+  equal(observations(result.alerts, "count"), [(1.0, Some(1)), (2.0, Some(1))])
+  equal(result.failures, [])
+})
+
 let eventGroup = (round, handlers) =>
   rule({
     "id": "collection",
@@ -871,12 +909,19 @@ test("matches normalized collector effect IDs and rejects empty or ambiguous tab
   )
 })
 
+test("a mapped absence is distinct from an unknown ability", () => {
+  let table = EncounterDefinition.matchAbility([("A001", None), ("A002", Some("east"))])
+  equal(table.get("a001"), Some(None))
+  equal(table.get("A003"), None)
+  equal(table.require("A001"), None)
+  equal(table.require("A002"), Some("east"))
+})
+
 test("a delayed mapped cast keeps its cast value and reads state at delivery", () => {
   let boss = EncounterDefinition.enemy("Boss")
-  let collect = boss.mappedCast("collect", [("A001", 3)], Collect((_, n) => count(n)))
-  let resolve = boss.mappedCast(
+  let collect = boss.casts([("A001", 3)]).on("collect", Collect((_, n) => count(n)))
+  let resolve = boss.casts([("A002", 2)]).on(
     "resolve",
-    [("A002", 2)],
     DecideAfter(
       n => Int.toFloat(n) *. 100.0,
       (state: shared, n) => EncounterDefinition.announce("warning", ~state=count(state.count + n)),
@@ -899,15 +944,12 @@ test("a delayed mapped cast keeps its cast value and reads state at delivery", (
   equal(session.sharedState, count(5))
 })
 
-test("mapped casts reject ambiguous IDs before registering the trigger", () => {
+test("cast definitions reject empty and ambiguous IDs before any rule uses them", () => {
   let boss = EncounterDefinition.enemy("Boss")
-  Vitest.expect(() =>
-    boss.mappedCast(
-      "model",
-      [("A001", 1), ("0000a001", 2)],
-      Collect((state: shared, step) => {count: state.count + step}),
-    )
-  )->throws("Duplicate abilityId in matchTable: A001")
+  Vitest.expect(() => boss.casts([]))->throws("at least one entry")
+  Vitest.expect(() => boss.casts([("A001", 1), ("0000a001", 2)]))->throws(
+    "Duplicate abilityId in matchTable: A001",
+  )
 })
 
 test("enemy methods reject an empty ability selection", () => {

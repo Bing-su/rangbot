@@ -46,7 +46,7 @@ let encounter = define({
       "acceleration-bomb",
       {effectId: One("EDA")},
       stopMoving(~options={countdownMs: 5000.0, durationMs: 5000.0}, ()),
-      ~leadMs=5000.0,
+      ~at=BeforeExpiry(5000.0),
       ~cancelOn=DungeonArena.cancelOnOpening,
     ),
     protectorCast("tracking-bolt", One("91E4"), spread()),

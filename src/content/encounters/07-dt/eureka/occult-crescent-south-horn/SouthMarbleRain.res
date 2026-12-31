@@ -135,35 +135,35 @@ let collectTwister = bindIcewind({
     },
 })
 
-type volleyCapture = {volley: int}
-let marbleRainTwoDodge_condition = ({state}: captured<volleyCapture>) =>
-  state.marble.rain->Null.toOption == Some(2)
-let marbleRainTwoDodge_delayMs = ({event}: captured<volleyCapture>) =>
-  ReactionTiming.remaining(event.castTimeMs, 0.0)
-let marbleRainTwoDodge_capture = ({state}: captured<volleyCapture>): volleyCapture => {
-  volley: state.marble.blizzards,
-}
-let marbleRainTwoDodge_postRun = ({event, state, capture}: captured<volleyCapture>): Rules.result =>
-  switch capture.volley {
-  | 1 =>
-    let cross = event.abilityId == "7614"
-    let location = Input.point(event.x, event.y)->Option.flatMap(Pattern.puddleLocation)
-    Pattern.rainTwoFirstDodge(location, cross)->Option.map((direction): decision<state> => {
-      alerts: [
-        authoredAlert(
-          CompassGeometry.directionMessageKey(direction),
-          ~options={severity: cross ? Info : Alert},
-        ),
-      ],
-    })
-  | 2 if event.abilityId == "7614" =>
-    let key = switch state.marble.side->Null.toOption {
+type blizzard = Cross | Circle
+let blizzards = enemy(marbleDragon).casts([("7614", Cross), ("7602", Circle)])
+let volleyIntervalMs = 1000.0
+
+// The next volley can start before this one resolves. Crosses can still reveal the side.
+let volley = Observation.State((state: state) => state.marble.blizzards)
+let safeSide = Observation.State((state: state) => state.marble.side)
+
+let rainTwoDodge = (cast: Observation.cast<blizzard>, volley, side): decision<state> =>
+  switch (volley, cast.attack) {
+  | (1, _) =>
+    let cross = cast.attack == Cross
+    let location = cast.position->Option.flatMap(Pattern.puddleLocation)
+    switch Pattern.rainTwoFirstDodge(location, cross) {
+    | None => {}
+    | Some(direction) =>
+      announce(
+        CompassGeometry.directionMessageKey(direction),
+        ~options={severity: cross ? Info : Alert},
+      )
+    }
+  | (2, Cross) =>
+    let key = switch side->Null.toOption {
     | None => "marbleAxis.eastWest"
     | Some(side) => "marbleSide." ++ sideKey(side)
     }
-    Some(announce(key))
-  | 3 => Some(announce("marbleAvoidTwister", ~options=info))
-  | _ => None
+    announce(key)
+  | (3, _) => announce("marbleAvoidTwister", ~options=info)
+  | _ => {}
   }
 
 let marbleImitationRainCount_updateState = ({state}: context) => {
@@ -290,18 +290,17 @@ let rules = [
   bindAbility({
     id: "marble-rain-blizzard-count",
     eventKind: StartsUsing,
-    match: {source: marbleDragon, abilityId: Many(["7614", "7602"])},
-    suppressMs: Fixed(1000.0),
+    match: blizzards.match,
+    suppressMs: Fixed(volleyIntervalMs),
     updateState: marbleRainBlizzardCount_updateState,
   }),
-  bindPositionCastDecision({
-    id: "marble-rain-two-dodge",
-    eventKind: StartsUsing,
-    match: {source: marbleDragon, abilityId: Many(["7614", "7602"])},
-    condition: marbleRainTwoDodge_condition,
-    suppressMs: Fixed(1000.0),
-    delayMs: Computed(marbleRainTwoDodge_delayMs),
-    capture: marbleRainTwoDodge_capture,
-    postRun: marbleRainTwoDodge_postRun,
-  }),
+  blizzards->Observation.at(
+    CastEnd,
+    "marble-rain-two-dodge",
+    ~condition=(state: state) => state.marble.rain->Null.toOption == Some(2),
+    ~suppressGroupMs=volleyIntervalMs,
+    ~capture=volley,
+    ~read=safeSide,
+    rainTwoDodge,
+  ),
 ]

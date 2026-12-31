@@ -1,10 +1,10 @@
 open EncounterDefinition
 
-let restarting = (~id, ~zoneId, ~initialState, triggers) =>
+let restarting = (~id, ~zoneId, ~initialState=?, triggers) =>
   define({
     id,
     zoneId: Zone(zoneId),
-    initialState,
+    ?initialState,
     resetOn: [actorControlReset(One("4000000F"))],
     triggers,
   })

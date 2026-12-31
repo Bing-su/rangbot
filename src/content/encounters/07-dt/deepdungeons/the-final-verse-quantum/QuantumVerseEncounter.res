@@ -9,9 +9,9 @@ type marker = {markerId: string, targetId: string}
 type context<'event> = Positions.context<'event>
 type state = Positions.state
 
-let grief = Mechanics.grief
+let grief = enemy(Mechanics.grief)
 let eater = Mechanics.eater
-let castGrief = castFrom(grief)
+let lashings = grief.casts([("AC7D", "left"), ("AC7E", "right")])
 let castEater = castFrom(eater)
 let comboState: Mechanics.comboState<state> = {
   read: state => {blade: state.blade, followup: state.followup},
@@ -153,10 +153,10 @@ let encounter = define({
     bindTether({
       id: "hellish-earth-tether",
       eventKind: Tether,
-      match: {id: One("0005"), source: grief},
+      match: {id: One("0005"), source: grief.name},
       postRun: namedTarget("tetherSelf", "tetherOther", _),
     }),
-    castGrief("hellish-earth-draw-in", One("AC78"), callout("aoeDrawIn")),
+    grief.cast("hellish-earth-draw-in", ["AC78"], callout("aoeDrawIn")),
     bindEffect({
       id: "hellish-earth-gain",
       eventKind: GainsEffect,
@@ -174,7 +174,7 @@ let encounter = define({
     bindAbility({
       id: "eruption",
       eventKind: StartsUsing,
-      match: {abilityId: One("AC7C"), source: grief},
+      match: {abilityId: One("AC7C"), source: grief.name},
       suppressMs: Fixed(7000.0),
       postRun: ({state}: Positions.stateContext) => {
         state: {...state, eruptions: state.eruptions + 1},
@@ -183,28 +183,18 @@ let encounter = define({
           : [authoredAlert("baitThree", ~options=info)],
       },
     }),
-    bindAbility({
-      id: "lashings-position",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["AC7D", "AC7E"]), source: grief},
-      updateState: ({event, state}: context<cast>) => {
-        ...state,
-        lashings: Null.make(event.abilityId == "AC7D" ? "left" : "right"),
-      },
-    }),
-    castGrief("lashings-tankbuster", One("AC7F"), callout("tankbusterBleed")),
-    bindAbility({
-      id: "lashings-laser",
-      eventKind: StartsUsing,
-      match: {abilityId: One("AC81"), source: grief},
-      postRun: ({state}: Positions.stateContext) => {
-        let side = state.lashings->Null.toOption->Option.getOr("unknown")
-        {
-          state: {...state, lashings: Null.null},
-          alerts: [authoredAlert("avoidLaser", ~options={...info, values: dict{"side": side}})],
-        }
-      },
-    }),
+    grief.cast("lashings-tankbuster", ["AC7F"], callout("tankbusterBleed")),
+    Observation.onEach(
+      "lashings-laser",
+      grief.casts([("AC81", ())]),
+      ~latest=lashings,
+      ~access=Once,
+      ((_, side)) =>
+        Observation.show(
+          "avoidLaser",
+          ~options={...info, values: dict{"side": side->Option.getOr("unknown")}},
+        ),
+    ),
     castEater("unholy-darkness", Many(["AC84", "AC90"]), callout("bleedAoe")),
     castEater("crime-and-punishment", One("AC85"), callout("getDark", ~options=info)),
     bindAbility({
@@ -244,7 +234,7 @@ let encounter = define({
     bindAbility({
       id: "light-drain-aether",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["AC61", "AC62"]), source: grief},
+      match: {abilityId: Many(["AC61", "AC62"]), source: grief.name},
       delayMs: Computed(drainDelay("AC61", 5000.0, _)),
       postRun: ({state}: context<cast>) => {
         let key = state.sinBearer ? "stayDark" : "getLight"

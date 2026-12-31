@@ -28,7 +28,7 @@ type trigger<'world, 'alert> = {
 }
 
 type timing = After(float) | CastEnd
-type guidance<'alert> = Show('alert) | MissingEvidence
+type guidance<'alert> = Show('alert) | Silent | MissingEvidence
 
 let onCast = (~id, ~abilityId, ~source, ~suppressMs=?, ~timing, decide) => {
   id,
@@ -43,6 +43,7 @@ let onCast = (~id, ~abilityId, ~source, ~suppressMs=?, ~timing, decide) => {
   postRun: context =>
     switch decide(context) {
     | Show(alert) => {alerts: [alert]}
+    | Silent => {}
     | MissingEvidence => {diagnostic: InsufficientEvidence}
     },
 }

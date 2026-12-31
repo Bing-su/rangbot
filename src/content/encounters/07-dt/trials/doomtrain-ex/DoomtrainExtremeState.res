@@ -12,6 +12,9 @@ type stored = | @as("pairs") Pairs | @as("spread") Spread
 type turret = | @as("west") West | @as("east") East
 type speed = | @as("slow") Slow | @as("fast") Fast
 type train = {id: string, speed: speed}
+type assignment = {direction: Null.t<Geometry.trainDirection>, cleaveOnMe: bool}
+let emptyAssignment = {direction: Null.null, cleaveOnMe: false}
+
 type state = {
   phase: phase,
   stored: Null.t<stored>,
@@ -20,8 +23,7 @@ type state = {
   car6Count: int,
   psychokinesisCount: int,
   train: Null.t<train>,
-  trainDirection: Null.t<Geometry.trainDirection>,
-  cleaveOnMe: bool,
+  assignment: assignment,
   hailActorId: Null.t<string>,
   findingHailActor: bool,
   hailLanding: Geometry.cardinal,
@@ -45,8 +47,7 @@ let initialState = () => {
   car6Count: 0,
   psychokinesisCount: 0,
   train: Null.null,
-  trainDirection: Null.null,
-  cleaveOnMe: false,
+  assignment: emptyAssignment,
   hailActorId: Null.null,
   findingHailActor: false,
   hailLanding: N,

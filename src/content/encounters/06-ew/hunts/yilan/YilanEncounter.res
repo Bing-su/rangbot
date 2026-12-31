@@ -13,13 +13,13 @@ let encounter = HuntCasts.encounter(
       "forward-march",
       {effectId: One(ids.forward), source},
       callout("forwardMarch"),
-      ~leadMs=4000.0,
+      ~at=BeforeExpiry(4000.0),
     ),
     EffectReminder.personal(
       "about-face",
       {effectId: One(ids.backward), source},
       callout("backwardMarch"),
-      ~leadMs=4000.0,
+      ~at=BeforeExpiry(4000.0),
     ),
     onGainsEffect(
       "left-face",

@@ -87,17 +87,7 @@ let encounter = define({
         nowMs -. trampleDelayMs >= state.flareOnPlayerUntilMs,
       response: stack(),
     }),
-    onCast(
-      "touchdown",
-      {abilityId: One("746D"), source},
-      knockback(),
-      ~delayMs=beforeCastEnds(5000.0),
-    ),
-    onCast(
-      "impact",
-      {abilityId: One("75D8"), source},
-      knockback(~options=info, ()),
-      ~delayMs=beforeCastEnds(5000.0),
-    ),
+    cast("touchdown", One("746D"), knockback(), ~at=BeforeCastEnd(5000.0)),
+    cast("impact", One("75D8"), knockback(~options=info, ()), ~at=BeforeCastEnd(5000.0)),
   ],
 })

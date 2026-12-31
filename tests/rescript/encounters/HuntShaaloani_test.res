@@ -263,3 +263,22 @@ check("shaaloani", "a late Spit Tail row cannot trigger the next turn early", ()
   )
   equal(current.alerts, [])
 })
+
+check("shaaloani", "Spit Tail captures the matching side before the next cast", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-yehehetoauapyo",
+    [
+      Replay.raw(log(2.0, 100.0, Input.gain("FBD", yehehe, yehehe, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.gain("FC0", yehehe, yehehe, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.cast("96EB", yehehe, None, None))),
+      Replay.raw(log(5.0, 400.0, Input.action("96EA", yehehe, None))),
+      Replay.raw(log(6.0, 500.0, Input.action("96EB", yehehe, None))),
+      Replay.raw(log(7.0, 600.0, Input.cast("96EB", yehehe, None, None))),
+      Replay.raw(Driver.wire(Input.tick(8.0, 1500.0))),
+      Replay.raw(log(9.0, 1600.0, Input.action("96EB", yehehe, Some({actionSequence: "0002"})))),
+      Replay.raw(Driver.wire(Input.tick(10.0, 2600.0))),
+    ],
+  )
+  partial(at(frames, 7).SessionFrame.alerts, [{"messageKey": "side.right", "dueMs": 1500.0}])
+  partial(current.alerts, [{"messageKey": "side.left", "dueMs": 2600.0}])
+})

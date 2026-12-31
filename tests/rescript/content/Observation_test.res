@@ -23,9 +23,10 @@ Vitest.verify(
   () => {
     let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
     let element = Observation.byTarget([("B79", "fire")])
-    let rule = Observation.on(element(Observation.player)).withLatest(
-      color(Observation.player),
-    ).consume("combine", ~afterFirstMs=100.0, ((element, color)) => Show([
+    let rule = Observation.on(
+      Observation.pair(element(Observation.player), color(Observation.player)),
+      ~afterFirstMs=100.0,
+    ).consume("combine", ((element, color)) => Show([
       authoredAlert("assignment", ~options={values: dict{"element": element, "color": color}}),
     ]))
     let run = start([rule])
@@ -52,21 +53,56 @@ Vitest.verify(
   },
 )
 
+let announceColors = ((partner: Observation.partnership<string>, (myColor, partnerColor))) =>
+  Observation.show(
+    "assignment",
+    ~options={values: dict{"me": myColor, "partner": partnerColor, "distance": partner.link}},
+  )
+
+Vitest.verify("the same partner and color inputs can start separate decision windows", () => {
+  let pair = Observation.partnerOf(Observation.player, [("00EC", "far")])
+  let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
+  let partnerColor = color(Observation.actorOf(pair))
+  let show = (key, value) =>
+    Observation.show("assignment", ~options={values: dict{"start": key, "color": value}})
+  let run = start([
+    Observation.on(Observation.pair(pair, partnerColor), ~afterFirstMs=100.0).consume("link", ((
+      _,
+      value,
+    )) => show("link", value)),
+    Observation.on(partnerColor, ~afterFirstMs=100.0).consume("color", value =>
+      show("color", value)
+    ),
+  ])
+  let first: Input.actor = {id: "10000002", name: "First"}
+  let second: Input.actor = {id: "10000003", name: "Second"}
+  let link = (time, partner: Input.actor) =>
+    run.log(
+      time,
+      `Tether 23:${partner.id}:${partner.name}:10000001:Player:0000:0000:00EC:0000:0000:0000`,
+    )->ignore
+  link(10.0, first)
+  run.log(50.0, Input.gain("DE1", boss, first, None, None))->ignore
+  run.log(60.0, Input.gain("DE2", boss, second, None, None))->ignore
+  EncounterScenario.partial(
+    run.tick(110.0).alerts,
+    [{"dueMs": 110.0, "values": {"start": "link", "color": "light"}}],
+  )
+  link(120.0, second)
+  EncounterScenario.partial(
+    run.tick(150.0).alerts,
+    [{"dueMs": 150.0, "values": {"start": "color", "color": "dark"}}],
+  )
+  LogTest.equal(run.failures, [])
+})
+
 Vitest.verify("player and partner share one effect collector and resolve the current link", () => {
   let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
   let pair = Observation.partnerOf(Observation.player, [("00EC", "far"), ("00F0", "near")])
   let own = color(Observation.player)
   let other = color(Observation.actorOf(pair))
-  let rule = Observation.on(pair).withLatest(own).withLatest(other).consume(
-    "colors",
-    ~afterFirstMs=500.0,
-    (((pair, me), partner)) => Show([
-      authoredAlert(
-        "assignment",
-        ~options={values: dict{"me": me, "partner": partner, "distance": pair.link}},
-      ),
-    ]),
-  )
+  let assignment = Observation.pair(pair, Observation.pair(own, other))
+  let rule = Observation.on(assignment, ~afterFirstMs=500.0).consume("colors", announceColors)
   let run = start([rule])
   LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 2)
   let gain = (target, id) => Input.gain(id, boss, target, None, None)
@@ -117,5 +153,565 @@ Vitest.verify("a decision can request more evidence without closing the phase", 
     [{"messageKey": "assignment", "dueMs": 11.0}],
   )
   LogTest.equal(run.log(12.0, gain("DE2")).alerts, [])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("an immediate consumer cannot clear a delayed phase assignment", () => {
+  let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
+  let element = Observation.byTarget([("B79", "fire")])
+  let fire = element(Observation.player)
+  let mine = color(Observation.player)
+  let announce = ((_, value)) =>
+    Observation.show("assignment", ~options={values: dict{"color": value}})
+  let assignment = Observation.pair(fire, mine)
+  let immediate = Observation.on(assignment).consume("now", announce)
+  let delayed = Observation.on(assignment, ~afterFirstMs=100.0).oncePerPhase(
+    "later",
+    ~phase=_ => Some("opening"),
+    ~cancelOn={triggerId: One("end")},
+    announce,
+  )
+  let end = enemy("Boss").cast("end", ["A001"], callout("assignment"))
+  let run = start([immediate, delayed, end])
+  let gain = (time, id) => run.log(time, Input.gain(id, boss, actor, None, None))
+  gain(10.0, "DE1")->ignore
+  EncounterScenario.partial(
+    gain(20.0, "B79").alerts,
+    [{"dueMs": 20.0, "values": {"color": "light"}}],
+  )
+  LogTest.equal(gain(30.0, "B79").alerts, [])
+  gain(119.0, "DE2")->ignore
+  EncounterScenario.partial(run.tick(120.0).alerts, [{"dueMs": 120.0, "values": {"color": "dark"}}])
+  LogTest.equal(run.tick(130.0).alerts, [])
+  EncounterScenario.partial(
+    gain(140.0, "B79").alerts,
+    [{"dueMs": 140.0, "values": {"color": "dark"}}],
+  )
+  LogTest.equal(run.tick(240.0).alerts, [])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("one cast mapping drives both the immediate call and a later consumer", () => {
+  let enemy = enemy("Boss")
+  let direction = enemy.casts([("A001", "east"), ("0000a002", "west"), ("A003", "west")])
+  let preview = direction.on(
+    "preview",
+    Decide((_, side) => announce("assignment", ~options={values: dict{"side": side}})),
+  )
+  let stored = Observation.latest(direction)
+  let finish = Observation.latest(enemy.casts([("A004", ())]))
+  let resolve = Observation.on(Observation.pair(finish, stored)).consume("resolve", ((_, side)) =>
+    Observation.show("assignment", ~options={values: dict{"side": side}})
+  )
+  let run = start([preview, resolve])
+  let cast = (time, id, source) => run.log(time, Input.cast(id, source, None, None))
+  let expectSide = (time, id, side) =>
+    EncounterScenario.partial(
+      cast(time, id, boss).alerts,
+      [{"messageKey": "assignment", "dueMs": time, "values": {"side": side}}],
+    )
+  expectSide(10.0, "A001", "east")
+  expectSide(20.0, "A002", "west")
+  LogTest.equal(cast(30.0, "A001", {...boss, name: "Other"}).alerts, [])
+  expectSide(40.0, "A004", "west")
+  let missing = cast(50.0, "A004", boss)
+  LogTest.equal(missing.alerts, [])
+  EncounterScenario.partial(missing.ruleTrace, [{"reason": "insufficientEvidence"}])
+  expectSide(60.0, "A003", "west")
+  expectSide(70.0, "A004", "west")
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("consuming one cast history leaves another rule's copy intact", () => {
+  let source = enemy("Boss")
+  let shared = source.casts([("A001", "north")])->Observation.latest
+  let consumer = (id, ability) => {
+    let finish = source.casts([(ability, ())])->Observation.latest
+    Observation.on(Observation.pair(finish, shared)).consume(id, ((_, side)) =>
+      Observation.show("assignment", ~options={values: dict{"side": side}})
+    )
+  }
+  let run = start([consumer("first", "A002"), consumer("second", "A003")])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+  LogTest.equal(cast(10.0, "A001").alerts, [])
+  EncounterScenario.partial(cast(20.0, "A002").alerts, [{"values": {"side": "north"}}])
+  LogTest.equal(cast(30.0, "A002").alerts, [])
+  EncounterScenario.partial(cast(40.0, "A003").alerts, [{"values": {"side": "north"}}])
+  LogTest.equal(cast(50.0, "A003").alerts, [])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("one assignment declaration supports independent single and repeated reads", () => {
+  let source = enemy("Boss")
+  let directions = source.casts([("A001", "north"), ("A002", "south")])
+  let first = source.casts([("A003", ())])
+  let second = source.casts([("A004", ())])
+  let show = side => authoredAlert("assignment", ~options={values: dict{"side": side}})
+  let read = ((_, value)) => RaidTrigger.Show([show(value->Option.getOr("missing"))])
+  let run = start([
+    directions.on("direction", Decide((_, side) => {alerts: [show(side)]})),
+    Observation.onEach("first", first, ~latest=directions, ~access=Once, read),
+    Observation.onEach(
+      "second",
+      second,
+      ~latest=directions,
+      ~access=Once,
+      ~trigger=OnCast(AfterStart(100.0)),
+      read,
+    ),
+    Observation.onEach(
+      "impact",
+      ~trigger=OnImpact,
+      first,
+      ~latest=directions,
+      ~access=Repeat,
+      read,
+    ),
+  ])
+  let rules = run.session.encounter.encounterLogRules
+  let owners = rules->Array.filterMap(rule => rule.collect->Option.isSome ? rule.groupId : None)
+  LogTest.equal(owners, ["first", "second", "impact"])
+  LogTest.equal(rules->Array.length, 7)
+  let expectSide = (alerts, side) => EncounterScenario.partial(alerts, [{"values": {"side": side}}])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None)).alerts
+  expectSide(cast(10.0, "A003"), "missing")
+  expectSide(cast(20.0, "A001"), "north")
+  LogTest.equal(cast(30.0, "A004"), [])
+  expectSide(cast(40.0, "A003"), "north")
+  expectSide(cast(50.0, "A003"), "missing")
+  expectSide(run.tick(130.0).alerts, "north")
+  expectSide(run.log(140.0, Input.action("A003", boss, None)).alerts, "north")
+  expectSide(cast(150.0, "A001"), "north")
+  expectSide(cast(160.0, "A003"), "north")
+  LogTest.equal(cast(170.0, "A004"), [])
+  LogTest.equal(cast(180.0, "A004"), [])
+  expectSide(cast(190.0, "A002"), "south")
+  expectSide(run.tick(270.0).alerts, "south")
+  expectSide(run.tick(280.0).alerts, "missing")
+  expectSide(cast(290.0, "A003"), "south")
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("independent readers preserve declaration order and their own cast mappings", () => {
+  let source = enemy("Boss")
+  let north = source.casts([("A001", "north")])
+  let south = source.casts([("A001", "south")])
+  let attack = source.casts([("A002", ())])
+  let read = (id, latest) =>
+    Observation.onEach(id, attack, ~latest, ~access=Once, ((_, value)) =>
+      Observation.show(
+        "assignment",
+        ~options={values: dict{"side": value->Option.getOr("missing")}},
+      )
+    )
+  let run = start([read("one", north), read("two", south), read("three", north)])
+  LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 6)
+  LogTest.equal(run.log(10.0, Input.cast("A001", boss, None, None)).alerts, [])
+  let result = run.log(20.0, Input.cast("A002", boss, None, None))
+  EncounterScenario.partial(
+    result.alerts,
+    [{"values": {"side": "north"}}, {"values": {"side": "south"}}, {"values": {"side": "north"}}],
+  )
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("only the named reader cancels a pending call", () => {
+  let source = enemy("Boss")
+  let fact = source.casts([("A001", ())])
+  let read = (id, ability) =>
+    Observation.onEach(id, source.casts([(ability, ())]), ~latest=fact, ~access=Repeat, _ =>
+      Observation.show("assignment")
+    )
+  let run = start([
+    source.cast(
+      "pending",
+      ["A004"],
+      callout("assignment"),
+      ~at=AfterStart(100.0),
+      ~cancelOn={triggerId: One("stop")},
+    ),
+    read("other", "A002"),
+    read("stop", "A003"),
+  ])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+  cast(10.0, "A004")->ignore
+  cast(20.0, "A001")->ignore
+  cast(30.0, "A002")->ignore
+  EncounterScenario.partial(run.tick(110.0).alerts, [{"dueMs": 110.0}])
+  cast(120.0, "A004")->ignore
+  cast(130.0, "A003")->ignore
+  LogTest.equal(run.tick(220.0).alerts, [])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("a cast can read itself without moving a later preview ahead of the reader", () => {
+  let source = enemy("Boss").casts([("A001", "east")])
+  let show = side => authoredAlert("assignment", ~options={values: dict{"side": side}})
+  let preview = source.on("preview", Decide((_, _) => {alerts: [show("preview")]}))
+  let read = Observation.onEach("read", source, ~latest=source, ~access=Once, ((_, value)) => Show([
+    show(value->Option.getOr("missing")),
+  ]))
+  let calls = triggers => {
+    let run = start(triggers)
+    let result = run.log(10.0, Input.cast("A001", boss, None, None))
+    LogTest.equal(run.failures, [])
+    result.alerts
+  }
+  EncounterScenario.partial(
+    calls([preview, read]),
+    [{"values": {"side": "preview"}}, {"values": {"side": "east"}}],
+  )
+  EncounterScenario.partial(
+    calls([read, preview]),
+    [{"values": {"side": "east"}}, {"values": {"side": "preview"}}],
+  )
+})
+
+Vitest.verify("a reader's suppression cannot block a new assignment or a sibling", () => {
+  let source = enemy("Boss")
+  let assignments = source.casts([("A001", "north"), ("A002", "south")])
+  let attacks = source.casts([("A003", ())])
+  let read = ((_, value)) =>
+    Observation.show("assignment", ~options={values: dict{"side": value->Option.getOr("missing")}})
+  let run = start([
+    Observation.onEach(
+      "limited",
+      attacks,
+      ~latest=assignments,
+      ~access=Once,
+      ~suppressMs=100.0,
+      read,
+    ),
+    Observation.onEach(
+      "impact",
+      ~trigger=OnImpact,
+      attacks,
+      ~latest=assignments,
+      ~access=Repeat,
+      read,
+    ),
+  ])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None)).alerts
+  cast(10.0, "A001")->ignore
+  EncounterScenario.partial(cast(20.0, "A003"), [{"values": {"side": "north"}}])
+  cast(30.0, "A002")->ignore
+  LogTest.equal(cast(40.0, "A003"), [])
+  EncounterScenario.partial(
+    run.log(50.0, Input.action("A003", boss, None)).alerts,
+    [{"values": {"side": "south"}}],
+  )
+  LogTest.equal(cast(119.0, "A003"), [])
+  EncounterScenario.partial(cast(120.0, "A003"), [{"values": {"side": "south"}}])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify(
+  "a missing decision can retry, a completed silent decision spends its assignment",
+  () => {
+    let source = enemy("Boss")
+    let assignments = source.casts([("A001", ())])
+    let attack = source.casts([("A002", "retry"), ("A003", "silent"), ("A004", "show")])
+    let run = start([
+      Observation.onEach("try", attack, ~latest=assignments, ~access=Once, input =>
+        switch input {
+        | (_, None) | ("retry", _) => MissingEvidence
+        | ("silent", _) => Silent
+        | _ => Observation.show("assignment")
+        }
+      ),
+    ])
+    let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+    cast(10.0, "A001")->ignore
+    EncounterScenario.partial(cast(20.0, "A002").ruleTrace, [{"reason": "insufficientEvidence"}])
+    EncounterScenario.partial(cast(30.0, "A004").alerts, [{"messageKey": "assignment"}])
+    cast(40.0, "A001")->ignore
+    let silent = cast(50.0, "A003")
+    LogTest.equal(silent.alerts, [])
+    LogTest.equal(
+      silent.ruleTrace->Array.some(trace => trace.reason == "insufficientEvidence"),
+      false,
+    )
+    EncounterScenario.partial(cast(60.0, "A004").ruleTrace, [{"reason": "insufficientEvidence"}])
+    LogTest.equal(run.failures, [])
+  },
+)
+
+Vitest.verify("cancelling a reminder preserves both the assignment and a sibling deadline", () => {
+  let source = enemy("Boss")
+  let assignments = source.casts([("A001", ())])
+  let attack = source.casts([("A002", ())])
+  let show = ((_, value)) =>
+    value->Option.isSome ? Observation.show("assignment") : RaidTrigger.MissingEvidence
+  let run = start([
+    Observation.onEach(
+      "short",
+      attack,
+      ~latest=assignments,
+      ~access=Once,
+      ~trigger=OnCast(AfterStart(100.0)),
+      ~cancelOn={triggerId: One("stop")},
+      show,
+    ),
+    Observation.onEach(
+      "long",
+      attack,
+      ~latest=assignments,
+      ~access=Repeat,
+      ~trigger=OnCast(AfterStart(200.0)),
+      show,
+    ),
+    source.cast("stop", ["A003"], callout("assignment")),
+  ])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
+  cast(10.0, "A001")
+  cast(20.0, "A002")
+  cast(30.0, "A003")
+  LogTest.equal(run.tick(120.0).alerts, [])
+  EncounterScenario.partial(run.tick(220.0).alerts, [{"dueMs": 220.0}])
+  cast(250.0, "A002")
+  EncounterScenario.partial(run.tick(350.0).alerts, [{"dueMs": 350.0}])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify(
+  "removing the first reader or preview preserves a surviving reader's deadline",
+  () => {
+    let source = enemy("Boss")
+    let fact = source.casts([("A001", "north"), ("A002", "north")])
+    let attacks = source.casts([("A003", ())])
+    let preview = fact.on("preview", Decide((_, _) => announce("assignment")))
+    let read = (id, delayMs) =>
+      Observation.onEach(
+        id,
+        attacks,
+        ~latest=fact,
+        ~access=Once,
+        ~trigger=OnCast(AfterStart(delayMs)),
+        ((_, side)) =>
+          switch side {
+          | Some(side) => Observation.show("assignment", ~options={values: dict{"side": side}})
+          | None => MissingEvidence
+          },
+      )
+    let first = read("first", 10.0)
+    let second = read("second", 100.0)
+    [[preview, first, second], [first, second], [second]]->Array.forEach(triggers => {
+      let run = start(triggers)
+      run.log(10.0, Input.cast("A002", boss, None, None))->ignore
+      run.log(20.0, Input.cast("A003", boss, None, None))->ignore
+      run.tick(30.0)->ignore
+      LogTest.equal(run.tick(119.0).alerts, [])
+      EncounterScenario.partial(
+        run.tick(120.0).alerts,
+        [{"dueMs": 120.0, "values": {"side": "north"}}],
+      )
+      LogTest.equal(run.failures, [])
+    })
+  },
+)
+
+Vitest.verify(
+  "a silent phase decision closes the phase without a missing-evidence diagnostic",
+  () => {
+    let charge = Observation.personalEffect([("DE1", "light"), ("DE2", "dark")])
+    let rule = Observation.on(charge).oncePerPhase(
+      "charge",
+      ~phase=_ => Some("opening"),
+      ~cancelOn={triggerId: One("end")},
+      color => color == "light" ? Silent : Observation.show("assignment"),
+    )
+    let run = start([rule, enemy("Boss").cast("end", ["A001"], callout("assignment"))])
+    let gain = (time, id) => run.log(time, Input.gain(id, boss, actor, None, None))
+    let first = gain(10.0, "DE1")
+    LogTest.equal(first.alerts, [])
+    LogTest.equal(
+      first.ruleTrace->Array.some(trace => trace.reason == "insufficientEvidence"),
+      false,
+    )
+    LogTest.equal(gain(20.0, "DE2").alerts, [])
+    LogTest.equal(run.failures, [])
+  },
+)
+
+Vitest.verify("boss warnings and decisions use the received cast duration", () => {
+  let source = enemy("Boss")
+  let run = start([
+    source.cast("early", ["A001"], callout("assignment"), ~at=BeforeCastEnd(300.0)),
+    source.decideCast("end", ["A001"], _ => announce("assignment"), ~at=CastEnd),
+  ])
+  let cast = (time, seconds) =>
+    run.log(time, Input.cast("A001", boss, None, Some({castTimeSeconds: seconds})))
+  LogTest.equal(cast(100.0, 1.5).alerts, [])
+  LogTest.equal(run.tick(1299.0).alerts, [])
+  EncounterScenario.partial(run.tick(1300.0).alerts, [{"dueMs": 1300.0}])
+  LogTest.equal(run.tick(1599.0).alerts, [])
+  EncounterScenario.partial(run.tick(1600.0).alerts, [{"dueMs": 1600.0}])
+  EncounterScenario.partial(cast(2200.0, 0.2).alerts, [{"dueMs": 2200.0}])
+  EncounterScenario.partial(run.tick(2400.0).alerts, [{"dueMs": 2400.0}])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify(
+  "scheduled cast warnings and observed impacts read assignments at different times",
+  () => {
+    let source = enemy("Boss")
+    let marks = source.casts([("A001", "north"), ("A002", "south")])
+    let attack = source.casts([("A003", ())])
+    let react = attack->Observation.withAssignment(marks, Repeat)
+    let warn = (id, trigger) =>
+      react(id, trigger, ((_, side)) =>
+        Observation.show(
+          "assignment",
+          ~options={values: dict{"cue": id, "side": side->Option.getOr("missing")}},
+        )
+      )
+    let run = start([
+      warn("early", OnCast(BeforeCastEnd(300.0))),
+      warn("end", OnCast(CastEnd)),
+      warn("impact", OnImpact),
+    ])
+    let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
+    let expectCue = (alerts, cue, side) =>
+      EncounterScenario.partial(alerts, [{"values": {"cue": cue, "side": side}}])
+    cast(10.0, "A001")
+    cast(100.0, "A003")
+    LogTest.equal(run.tick(1299.0).alerts, [])
+    expectCue(run.tick(1300.0).alerts, "early", "north")
+    cast(1599.0, "A002")
+    expectCue(run.tick(1600.0).alerts, "end", "south")
+    LogTest.equal(run.tick(1800.0).alerts, [])
+    cast(1900.0, "A001")
+    expectCue(run.log(2000.0, Input.action("A003", boss, None)).alerts, "impact", "north")
+    let short = Input.cast("A003", boss, None, Some({castTimeSeconds: 0.2}))
+    expectCue(run.log(2200.0, short).alerts, "early", "north")
+    expectCue(run.tick(2400.0).alerts, "end", "north")
+    LogTest.equal(run.tick(5000.0).alerts, [])
+    LogTest.equal(run.failures, [])
+  },
+)
+
+Vitest.verify("two one-use reactions independently spend the same assignment", () => {
+  let source = enemy("Boss")
+  let marks = source.casts([("A001", "north")])
+  let attacks = source.casts([("A002", ())])
+  let read = ((_, side)) =>
+    Observation.show("assignment", ~options={values: dict{"side": side->Option.getOr("missing")}})
+  let react = attacks->Observation.withAssignment(marks, Once)
+  let run = start([react("preview", OnCast(CastStart), read), react("impact", OnImpact, read)])
+  LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 4)
+  let expectSide = (time, body, side) =>
+    EncounterScenario.partial(run.log(time, body).alerts, [{"values": {"side": side}}])
+  let mark = Input.cast("A001", boss, None, None)
+  let cast = Input.cast("A002", boss, None, None)
+  run.log(10.0, mark)->ignore
+  expectSide(20.0, cast, "north")
+  expectSide(30.0, cast, "missing")
+  expectSide(40.0, Input.action("A002", boss, None), "north")
+  expectSide(50.0, Input.action("A002", boss, None), "missing")
+  run.log(60.0, mark)->ignore
+  expectSide(70.0, Input.action("A002", boss, None), "north")
+  expectSide(80.0, cast, "north")
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("cancelling a personal preview leaves the refreshed expiry reminder active", () => {
+  let react = EffectReminder.forPlayer({effectId: One("DE1")})
+  let warn = _ => announce("assignment")
+  let run = start([
+    react("preview", AfterGain(500.0), ~cancelOn={triggerId: One("stop")}, warn),
+    react("expiry", BeforeExpiry(1000.0), warn),
+    enemy("Boss").cast("stop", ["A003"], callout("assignment")),
+  ])
+  let gain = seconds => Input.gain("DE1", boss, actor, None, Some(seconds))
+  run.log(100.0, gain(2.0))->ignore
+  run.log(200.0, gain(3.0))->ignore
+  run.log(300.0, Input.cast("A003", boss, None, None))->ignore
+  LogTest.equal(run.tick(700.0).alerts, [])
+  LogTest.equal(run.tick(1100.0).alerts, [])
+  EncounterScenario.partial(
+    run.tick(2200.0).alerts,
+    [{"dueMs": 2200.0, "messageKey": "assignment"}],
+  )
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("an interrupted preview cannot suppress a sibling impact or a new assignment", () => {
+  let source = enemy("Boss")
+  let marks = source.casts([("A001", "north"), ("A002", "south")])
+  let react = source.casts([("A003", ())])->Observation.withAssignment(marks, Repeat)
+  let show = ((_, side)) =>
+    Observation.show("assignment", ~options={values: dict{"side": side->Option.getOr("missing")}})
+  let run = start([
+    react(
+      "preview",
+      OnCast(AfterStart(100.0)),
+      ~suppressMs=200.0,
+      ~cancelOn={triggerId: One("stop")},
+      show,
+    ),
+    react("impact", OnImpact, show),
+    source.cast("stop", ["A004"], callout("assignment")),
+  ])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
+  cast(10.0, "A001")
+  cast(20.0, "A003")
+  cast(30.0, "A004")
+  cast(40.0, "A002")
+  cast(50.0, "A003")
+  EncounterScenario.partial(
+    run.log(60.0, Input.action("A003", boss, None)).alerts,
+    [{"values": {"side": "south"}}],
+  )
+  LogTest.equal(run.tick(150.0).alerts, [])
+  cast(220.0, "A003")
+  EncounterScenario.partial(run.tick(320.0).alerts, [{"values": {"side": "south"}}])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("a party color update can trigger a read without changing my color", () => {
+  let colors = [("DE1", "light"), ("DE2", "dark")]
+  let color = Observation.byTarget(colors)
+  let other: Input.actor = {id: "10000002", name: "Other"}
+  let run = start([
+    Observation.on(color(Observation.player), ~afterFirstMs=100.0).consume("party", value =>
+      Observation.show("assignment", ~options={values: dict{"color": value}})
+    ),
+    Observation.on(Observation.personalEffect(colors)).consume("personal", value =>
+      Observation.show("assignment", ~options={values: dict{"gain": value}})
+    ),
+  ])
+  let gain = (time, target, id) => run.log(time, Input.gain(id, boss, target, None, None))
+  LogTest.equal(gain(10.0, other, "DE2").alerts, [])
+  EncounterScenario.partial(gain(20.0, actor, "DE1").alerts, [{"values": {"gain": "light"}}])
+  LogTest.equal(gain(30.0, other, "DE2").alerts, [])
+  EncounterScenario.partial(
+    run.tick(110.0).alerts,
+    [{"dueMs": 110.0, "values": {"color": "light"}}],
+  )
+  EncounterScenario.partial(gain(120.0, actor, "DE1").alerts, [{"values": {"gain": "light"}}])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("two finishers close independent batches of the same sequence", () => {
+  let source = enemy("Boss")
+  let order = source.casts([("A001", "L"), ("A002", "R")])->Observation.sequence(~limit=2)
+  let finish = (id, ability) => {
+    let endCast = source.casts([(ability, ())])->Observation.latest
+    Observation.on(Observation.pair(endCast, order)).consume(id, ((_, steps)) =>
+      Observation.show("assignment", ~options={values: dict{"order": steps->Array.join("")}})
+    )
+  }
+  let run = start([finish("early", "A003"), finish("late", "A004")])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+  cast(10.0, "A001")->ignore
+  cast(20.0, "A002")->ignore
+  EncounterScenario.partial(cast(30.0, "A003").alerts, [{"values": {"order": "LR"}}])
+  cast(40.0, "A002")->ignore
+  let overflow = cast(50.0, "A004")
+  LogTest.equal(overflow.alerts, [])
+  EncounterScenario.partial(overflow.ruleTrace, [{"reason": "insufficientEvidence"}])
+  cast(60.0, "A001")->ignore
+  EncounterScenario.partial(cast(70.0, "A003").alerts, [{"values": {"order": "RL"}}])
+  EncounterScenario.partial(cast(80.0, "A004").alerts, [{"values": {"order": "L"}}])
   LogTest.equal(run.failures, [])
 })
