@@ -1,7 +1,11 @@
 module Compass = CompassGeometry
 module Evidence = PositionEvidence
 
-type named = {id: string, name: string}
+type assignment = Closed | Waiting | PersonalSpread | StackOn({id: string, name: string})
+type twofold = {you: Null.t<bool>, side: Null.t<string>, wave: int}
+let emptyTwofold = () => {you: Null.null, side: Null.null, wave: 0}
+
+type circuit = {start: int, platform: Null.t<int>, wave: int}
 type state = {
   platforms: Null.t<int>,
   phase: string,
@@ -12,8 +16,7 @@ type state = {
   surges: int,
   firstTarget: Null.t<string>,
   markerWave: int,
-  spread: bool,
-  stack: Null.t<named>,
+  assignment: assignment,
   shadowCount: Null.t<int>,
   cleaves: dict<string>,
   dash: Null.t<int>,
@@ -26,13 +29,9 @@ type state = {
   uv: bool,
   beams: array<string>,
   hero: Null.t<string>,
-  twofoldYou: Null.t<bool>,
-  twofoldSide: Null.t<string>,
-  twofoldWave: int,
+  twofold: twofold,
   circuitClock: Null.t<string>,
-  circuitStart: Null.t<int>,
-  circuitPlatform: Null.t<int>,
-  circuitWave: int,
+  circuit: Null.t<circuit>,
   barrage: array<string>,
 }
 type event = {
@@ -72,8 +71,7 @@ let initialState = () => {
   surges: 0,
   firstTarget: Null.null,
   markerWave: 0,
-  spread: false,
-  stack: Null.null,
+  assignment: Closed,
   shadowCount: Null.null,
   cleaves: Dict.make(),
   dash: Null.null,
@@ -86,13 +84,9 @@ let initialState = () => {
   uv: false,
   beams: [],
   hero: Null.null,
-  twofoldYou: Null.null,
-  twofoldSide: Null.null,
-  twofoldWave: 0,
+  twofold: emptyTwofold(),
   circuitClock: Null.null,
-  circuitStart: Null.null,
-  circuitPlatform: Null.null,
-  circuitWave: 0,
+  circuit: Null.null,
   barrage: [],
 }
 

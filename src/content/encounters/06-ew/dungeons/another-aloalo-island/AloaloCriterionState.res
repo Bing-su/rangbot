@@ -11,12 +11,12 @@ let rangeKey = (value: range) => (value :> string)
 type buff = | @as("fetters") Fetters | @as("bubble") Bubble
 let buffKey = (value: buff) => (value :> string)
 type hydroCast = {abilityId: string, expiresAtMs: float}
+type bubbleAssignment = {buff: buff, partner: Null.t<status>}
 type ketuduke = {
   crystalRound: int,
   crystals: array<crystal>,
   net: array<status>,
-  buff: Null.t<buff>,
-  buffPartner: Null.t<status>,
+  assignment: Null.t<bubbleAssignment>,
   hydroRound: int,
   hydroCast: Null.t<hydroCast>,
   first: Null.t<grouping>,
@@ -33,11 +33,11 @@ type lala = {
   spatialResolved: bool,
 }
 type bullet = {action: string, dud: bool}
+type chamber = Unassigned | Available(int) | ReservedForPop(int)
 type statice = {
   bullets: Null.t<array<bullet>>,
   trapshooting: array<grouping>,
-  chamber: Null.t<int>,
-  popChamber: Null.t<int>,
+  chamber: chamber,
   darts: array<member>,
   missiles: array<member>,
   claws: array<member>,
@@ -53,8 +53,7 @@ let initialState = (): state => {
     crystalRound: 0,
     crystals: [],
     net: [],
-    buff: Null.null,
-    buffPartner: Null.null,
+    assignment: Null.null,
     hydroRound: 0,
     hydroCast: Null.null,
     first: Null.null,
@@ -73,8 +72,7 @@ let initialState = (): state => {
   statice: {
     bullets: Null.make([]),
     trapshooting: [],
-    chamber: Null.null,
-    popChamber: Null.null,
+    chamber: Unassigned,
     darts: [],
     missiles: [],
     claws: [],

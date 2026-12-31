@@ -251,3 +251,53 @@ check(
     equal(run.failures, [])
   },
 )
+
+check("p11s", "Divisive accepts an add's impact and spends the boss tell once", () => {
+  let fight = pull()
+  fight.log(100.0, Input.cast("81EC", boss, None, None))->ignore
+  partial(
+    fight.log(200.0, Input.action("81EE", lightAdd, None)).alerts,
+    [{"messageKey": "healersOut"}],
+  )
+  equal(fight.log(6000.0, Input.action("81EE", boss, None)).alerts, [])
+})
+
+check("p11s", "advances Styx once per cast regardless of target rows", () => {
+  let run = pull()
+  let styx = Input.cast("8217", boss, None, None)
+  partial(run.log(100.0, styx).alerts, [{"messageKey": "styx", "values": {"num": 5}}])
+  [0.0, 1.0, 1.0]->Array.forEachWithIndex((targetIndex, index) => {
+    let row = Input.action(
+      "8217",
+      boss,
+      Some({actionSequence: "A1", targetIndex, targetCount: 2.0}),
+    )
+    equal(run.log(5100.0 +. Int.toFloat(index), row).alerts, [])
+  })
+  partial(run.log(20100.0, styx).alerts, [{"messageKey": "styx", "values": {"num": 6}}])
+})
+
+check("p11s", "does not announce displaced partners as a second pair", () => {
+  let run = pull()
+  run.log(100.0, Input.gain("DE1", boss, player, None, None))->ignore
+  run.log(200.0, tether("00F0", buddy, player))->ignore
+  run.log(300.0, tether("00F1", alpha, beta))->ignore
+  run.log(400.0, tether("00F0", player, alpha))->ignore
+  partial(run.tick(700.0).alerts, [{"messageKey": "lightNear", "values": {"player": "Alpha"}}])
+})
+
+check("p11s", "waits for a new partner when the old partner retethers", () => {
+  let run = pull()
+  run.log(100.0, Input.gain("DE1", boss, player, None, None))->ignore
+  run.log(200.0, tether("00F0", buddy, player))->ignore
+  run.log(300.0, tether("00F1", alpha, buddy))->ignore
+  equal(run.tick(700.0).alerts, [])
+  run.log(800.0, tether("00F0", beta, player))->ignore
+  partial(
+    run.tick(1300.0).alerts,
+    [
+      Replay.raw({"messageKey": "lightNear", "values": {"player": "Beta"}}),
+      Replay.raw({"messageKey": "otherNear", "values": {"player1": "Alpha", "player2": "Buddy"}}),
+    ],
+  )
+})

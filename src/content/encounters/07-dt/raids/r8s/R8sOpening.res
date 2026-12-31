@@ -18,8 +18,8 @@ let direction16 = CompassGeometry.direction16
 let rotate8 = CompassGeometry.rotate8
 let rotate16 = CompassGeometry.rotate16
 let boss = Fight.boss
-let reign = ["A911", "A912", "A913", "A914"]
-let inside = id => id == "A911" || id == "A912"
+let galeTether = One("0039")
+let reignInside = matchAbility([("A911", true), ("A912", true), ("A913", false), ("A914", false)])
 let direction = point => Compass.bearingRadians(Fight.center, point)->Option.map(direction8)
 let diagonal = dir => ["NE", "NW", "SE", "SW"]->Array.includes(dir)
 let nearTower = value => Math.abs(value -. 93.0) <= 1.0 || Math.abs(value -. 107.0) <= 1.0
@@ -45,7 +45,9 @@ let safeCorner = (point: Evidence.sample, state: state) =>
   }
 
 let reignNote = ({event}: context): decision<state> => {
-  alerts: [authoredAlert(inside(event.abilityId) ? "inLater" : "outLater", ~options=info)],
+  alerts: [
+    authoredAlert(reignInside.require(event.abilityId) ? "inLater" : "outLater", ~options=info),
+  ],
 }
 let captureLanding = ({event, world, nowMs}: landing): landingCapture => {
   actor: world.actor(Some(event.sourceId)).reference,
@@ -75,7 +77,7 @@ let warnLanding = (context: landing): decision<state> => {
   | Evidence.Available({sample}) =>
     switch sample.heading {
     | Some(heading) =>
-      let inward = inside(event.abilityId)
+      let inward = reignInside.require(event.abilityId)
       let dir = rotate16(direction16(Compass.headingBearingRadians(heading)), inward ? 8.0 : 0.0)
       {
         alerts: [
@@ -242,13 +244,13 @@ let rules = [
   bindAbility({
     id: "reign-later",
     eventKind: StartsUsing,
-    match: {abilityId: Many(reign), source: boss},
+    match: {abilityId: Many(reignInside.keys), source: boss},
     postRun: reignNote,
   }),
   bindPositionCast({
     id: "reign-landing",
     eventKind: StartsUsing,
-    match: {abilityId: Many(reign), source: boss},
+    match: {abilityId: Many(reignInside.keys), source: boss},
     capture: captureLanding,
     delayMs: Computed(landingDelay),
     guard: sameLanding,
@@ -264,18 +266,18 @@ let rules = [
   bindTether({
     id: "gale-count",
     eventKind: Tether,
-    match: {id: One("0039")},
+    match: {id: galeTether},
     updateState: countGale,
   }),
   bindPositionTether({
     id: "gale-tether",
     eventKind: Tether,
-    match: {id: One("0039")},
+    match: {id: galeTether},
     condition: personalGale,
     request: requestGale,
     postRun: warnGale,
   }),
-  onTether("gale-towers", One("0039"), callout("galeTowers", ~options=info), ~condition=galeTowers),
+  onTether("gale-towers", galeTether, callout("galeTowers", ~options=info), ~condition=galeTowers),
   bindCastExtra({
     id: "towerfall",
     eventKind: StartsUsingExtra,

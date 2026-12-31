@@ -20,6 +20,7 @@ type durationOverride = {durationMs: option<float>}
 external withDuration: (dict<unit>, authoredAlert, durationOverride) => authoredAlert = "assign"
 let withoutDuration = alert => withDuration(Dict.make(), alert, {durationMs: None})
 
+let alphaChainId = "1291"
 let insufficient: decision<state> = {diagnostic: InsufficientEvidence}
 
 external localExtraControl: localRule<extraControl, extraControlMatch, 'local> => trigger =

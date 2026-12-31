@@ -22,39 +22,53 @@ let arrowDirections = matchMarkers([
   ("0185", "Right"),
 ])
 
-let recordBuster = (state: Data.state, id, targeted) => {
-  let busters = Dict.copy(state.busters)
-  busters->Dict.set(id, targeted)
-  {...state, busters}
-}
+// Open before the personal rule sees the first row. A late personal warning
+// is still useful, but it must not silence a different group.
+let busterPair = (
+  bind: decisionRule<_, _, Data.personal, Data.state> => trigger,
+  eventKind,
+  match,
+  id,
+  personal,
+  group,
+) => [
+  bind({
+    id,
+    eventKind,
+    match,
+    delayMs: Fixed(300.0),
+    suppressMs: Fixed(5000.0),
+    updateState: ({state}) => {...state, busters: CombatContext.collect(state.busters, id, false)},
+    postRun: ({state}) => {
+      let targeted = state.busters->Dict.get(id) == Some(true)
+      {
+        state: {...state, busters: CombatContext.remove(state.busters, id)},
+        alerts: targeted ? [] : [authoredAlert(group, ~options=info)],
+      }
+    },
+  }),
+  bind({
+    id: id ++ "-on-you",
+    eventKind,
+    match,
+    condition: ({event, world}) => isTarget({event, world}),
+    updateState: ({state}) =>
+      state.busters->Dict.has(id)
+        ? {...state, busters: CombatContext.collect(state.busters, id, true)}
+        : state,
+    alert: authoredAlert(personal),
+  }),
+]
 
-let finishBuster = (state: Data.state, id, message): decision<Data.state> => {
-  let alerts =
-    state.busters->Dict.get(id) == Some(true) ? [] : [authoredAlert(message, ~options=info)]
-  {state: recordBuster(state, id, false), alerts}
-}
-
-let groupBuster = (id, source, abilityId) => {
-  let match: castMatch = {abilityId: One(abilityId), source}
-  [
-    bindAbility({
-      id: id ++ "-on-you",
-      eventKind: StartsUsing,
-      match,
-      condition: ({event, world}: Data.personal) => isTarget({event, world}),
-      updateState: ({state}: Data.personal) => recordBuster(state, id, true),
-      alert: authoredAlert("global.tankBusterOnYou"),
-    }),
-    bindAbility({
-      id,
-      eventKind: StartsUsing,
-      match,
-      delayMs: Fixed(300.0),
-      suppressMs: Fixed(5000.0),
-      postRun: ({state}: Data.stateContext) => finishBuster(state, id, "tankBusters"),
-    }),
-  ]
-}
+let groupBuster = (id, source, abilityId) =>
+  busterPair(
+    bindAbility,
+    StartsUsing,
+    {abilityId: One(abilityId), source},
+    id,
+    "global.tankBusterOnYou",
+    "tankBusters",
+  )
 
 let groupedBusters =
   [("heavens-earth", nophica, "7C23"), ("spears-three", halone, "7D78")]->Array.flatMap(((
@@ -128,22 +142,14 @@ let laterHaloneAndMenphina = [
 ]
 
 let finalMenphina = [
-  bindMarker({
-    id: "lunar-kiss-on-you",
-    eventKind: HeadMarker,
-    match: {markerId: One("019C")},
-    condition: ({event, world}: Data.personal) => isTarget({event, world}),
-    updateState: ({state}: Data.personal) => recordBuster(state, "lunarKiss", true),
-    alert: authoredAlert("tankLaserOnYou"),
-  }),
-  bindMarker({
-    id: "lunar-kiss",
-    eventKind: HeadMarker,
-    match: {markerId: One("019C")},
-    delayMs: Fixed(300.0),
-    suppressMs: Fixed(5000.0),
-    postRun: ({state}: Data.stateContext) => finishBuster(state, "lunarKiss", "avoidTankLaser"),
-  }),
+  ...busterPair(
+    bindMarker,
+    HeadMarker,
+    {markerId: One("019C")},
+    "lunar-kiss",
+    "tankLaserOnYou",
+    "avoidTankLaser",
+  ),
   menphinaCast(
     "winter-halo",
     Many(["7BC6", "7BE8", "7BE9", "7F0E", "7F0F", "7BDB", "7BDC"]),

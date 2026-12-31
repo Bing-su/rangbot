@@ -6,7 +6,6 @@ module Rules = SouthHornRules
 type state = Fight.state
 type context = Fight.context
 
-let tablet = Position.tablet
 let evidenceDeadlineMs = Position.evidenceDeadlineMs
 let sideOfMarker = (id): Fight.platform => id == "023E" ? N : S
 let otherSide = (side: Fight.platform): Fight.platform => side == N ? S : N
@@ -93,7 +92,7 @@ let cometLaunch = bindPositionMarkerDecision({
     },
 })
 let tabletCometeor_updateState = ({event, nowMs, state}: context) => {
-  let movement: Fight.cometeor = event.abilityId == "A2E4" ? Out : InKnockback
+  let movement = Position.cometeor.decode(event.abilityId)
   {
     ...state,
     tablet: {
@@ -105,12 +104,11 @@ let tabletCometeor_updateState = ({event, nowMs, state}: context) => {
     },
   }
 }
-let tabletCometeor_postRun = ({state, world, nowMs}: context): Rules.result => {
+let tabletCometeor_postRun = ({state, world}: context): Rules.result => {
   let current = state.tablet
   switch (current.cometeor->Null.toOption, current.cometeorAt->Null.toOption) {
   | (Some(movement), Some(at))
-    if at == nowMs -. evidenceDeadlineMs &&
-      !(current.cometTargets->Dict.keysToArray->Array.some(world.player.matches)) =>
+    if !(current.cometTargets->Dict.keysToArray->Array.some(world.player.matches)) =>
     let meteor = hasMeteor(current)
     let movement = Fight.cometeorKey(movement)
     let alert = switch Position.meteorSide(current, at) {
@@ -135,7 +133,8 @@ let rules = [
   bindAbilityDecision({
     id: "tablet-cometeor",
     eventKind: StartsUsing,
-    match: {source: tablet, abilityId: Many(["A2E4", "A2E5"])},
+    match: Position.cometeor.match,
+    task: {policy: ReplacePending},
     updateState: tabletCometeor_updateState,
     delayMs: Fixed(evidenceDeadlineMs),
     postRun: tabletCometeor_postRun,

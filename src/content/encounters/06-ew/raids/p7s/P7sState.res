@@ -14,10 +14,8 @@ type state = {
   bonds: Null.t<purgation>,
   harvest: Null.t<harvest>,
   purgation: array<Null.t<purgation>>,
-  inPurgation: bool,
-  purgationIndex: int,
+  purgationIndex: Null.t<int>,
   purgationResolved: int,
-  purgationResolvedAtMs: Null.t<float>,
 }
 
 let source = "Agdistis"
@@ -30,8 +28,6 @@ let initialState = () => {
   bonds: Null.null,
   harvest: Null.null,
   purgation: [Null.null, Null.null, Null.null, Null.null],
-  inPurgation: false,
-  purgationIndex: 0,
+  purgationIndex: Null.null,
   purgationResolved: 0,
-  purgationResolvedAtMs: Null.null,
 }

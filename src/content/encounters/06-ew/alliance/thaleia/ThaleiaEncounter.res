@@ -1,11 +1,11 @@
 open EncounterDefinition
 
 type form = {ordinal: int, direction: string}
+type route = NoForms | First(string) | Pair(string, string)
 type state = {
   busterTargets: array<string>,
   soaringMinuet: bool,
-  firstForm: Null.t<string>,
-  secondForm: Null.t<string>,
+  route: route,
 }
 type stateContext = {state: state}
 type ability = {abilityId: string}
@@ -58,6 +58,9 @@ let bankCast = (id, abilityId, direction, delayMs) =>
     ~delayMs=Fixed(delayMs),
   )
 
+// Sunbeam reuses the Arrow's small marker.
+let busterMarkers: markerMatch = {markerId: Many(["01D7", "0158", "01F4"])}
+let trioReady = "tank-cleave-trio"
 let rememberBuster = ({state, event}: markerContext) => {
   let targets = state.busterTargets
   let busterTargets =
@@ -88,20 +91,21 @@ let guideForm = ({event, state}: formContext): decision<state> =>
       ~options={...info, durationMs: 4000.0},
     )
     switch form.ordinal {
-    | 1 => {
-        state: {...state, firstForm: Null.make(form.direction), secondForm: Null.null},
-        alerts: [single],
+    | 1 => {state: {...state, route: First(form.direction)}, alerts: [single]}
+    | 2 =>
+      let route = switch state.route {
+      | First(first) | Pair(first, _) => Pair(first, form.direction)
+      | NoForms => NoForms
       }
-    | 2 => {state: {...state, secondForm: Null.make(form.direction)}, alerts: [single]}
+      {state: {...state, route}, alerts: [single]}
     | _ =>
-      // The cast ID gives the slot even when an earlier cast is missing.
-      let alert = switch (state.firstForm->Null.toOption, state.secondForm->Null.toOption) {
-      | (Some(first), Some(second)) =>
+      let alert = switch state.route {
+      | Pair(first, second) =>
         let values = dict{"form1": first, "form2": second, "form3": form.direction}
         authoredAlert("formSequence", ~options={...info, durationMs: 19000.0, values})
       | _ => single
       }
-      {state: {...state, firstForm: Null.null, secondForm: Null.null}, alerts: [alert]}
+      {state: {...state, route: NoForms}, alerts: [alert]}
     }
   }
 
@@ -111,8 +115,7 @@ let encounter = define({
   initialState: () => {
     busterTargets: [],
     soaringMinuet: false,
-    firstForm: Null.null,
-    secondForm: Null.null,
+    route: NoForms,
   },
   triggers: [
     bindTimelineCue({
@@ -130,14 +133,25 @@ let encounter = define({
     bankCast("right-bank-hieroglyphika", "8C2D", "global.goLeft", 12000.0),
     onCast("hydroptosis", {abilityId: One("88D5"), source: thaliak}, spread(), ~condition=isTarget),
     bindMarker({
-      id: "tank-cleave-markers",
-      // Sunbeam reuses the Arrow's small marker.
+      id: "tank-cleave-collect",
       eventKind: HeadMarker,
-      match: {markerId: Many(["01D7", "0158", "01F4"])},
+      match: busterMarkers,
       updateState: rememberBuster,
-      delayMs: Computed(
-        ({state}: markerContext) => state.busterTargets->Array.length == 3 ? 0.0 : 500.0,
-      ),
+    }),
+    bindMarker({
+      id: "tank-cleave-markers",
+      eventKind: HeadMarker,
+      match: busterMarkers,
+      condition: ({state}: markerContext) => state.busterTargets->Array.length == 1,
+      delayMs: Fixed(500.0),
+      task: {policy: KeepPending, cancelOn: {triggerId: One(trioReady)}},
+      postRun: guideBusters,
+    }),
+    bindMarker({
+      id: trioReady,
+      eventKind: HeadMarker,
+      match: busterMarkers,
+      condition: ({state}: markerContext) => state.busterTargets->Array.length == 3,
       postRun: guideBusters,
     }),
     thaliakCast("rheognosis", One("88C4"), callout("rheognosis", ~options=info)),
@@ -207,8 +221,7 @@ let encounter = define({
       match: {abilityId: Many(["8A08", "8A16"]), source: eulogia},
       updateState: ({state}: stateContext) => {
         ...state,
-        firstForm: Null.null,
-        secondForm: Null.null,
+        route: NoForms,
       },
     }),
     bindAbility({

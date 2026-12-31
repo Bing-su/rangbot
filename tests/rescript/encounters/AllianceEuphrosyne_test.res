@@ -244,6 +244,9 @@ check(
     partial(run.tick(1300.0).alerts, [{"messageKey": "frostBackLeft"}])
     run.log(8000.0, Input.cast("7BD7", menphina, None, None))->ignore
     equal(run.tick(8300.0).alerts, [])
+    run.log(12000.0, Input.cast("7BE1", menphina, None, None))->ignore
+    run.log(12100.0, Input.cast("7BDA", menphina, None, None))->ignore
+    partial(run.tick(12400.0).alerts, [{"messageKey": "frostFrontRight"}])
   },
 )
 
@@ -300,3 +303,32 @@ check(
     partial(run.tick(20000.0).alerts, [{"messageKey": "lookAwayNymeia", "dueMs": 20000.0}])
   },
 )
+
+[(nophica, "7C23"), (halone, "7D78")]->Array.forEach(((source, id)) =>
+  check("euphrosyne", "a late personal " ++ id ++ " cannot silence the next group warning", () => {
+    let run = pull()
+    let other = Input.cast(id, source, Some(althyk), None)
+    let personal = Input.cast(id, source, Some(me), None)
+    run.log(100.0, other)->ignore
+    partial(run.tick(400.0).alerts, [{"messageKey": "tankBusters"}])
+    partial(run.log(401.0, personal).alerts, [{"messageKey": "global.tankBusterOnYou"}])
+    run.log(5100.0, other)->ignore
+    partial(run.tick(5400.0).alerts, [{"messageKey": "tankBusters"}])
+    partial(run.log(10100.0, personal).alerts, [{"messageKey": "global.tankBusterOnYou"}])
+    equal(run.tick(10400.0).alerts, [])
+  })
+)
+
+check("euphrosyne", "Lunar Kiss keeps late personal advice separate from the next laser", () => {
+  let run = pull()
+  let other = "TargetIcon 1B:10000002:Other:0000:0000:019C:0000:0000:0000"
+  let self = "TargetIcon 1B:10000001:Player:0000:0000:019C:0000:0000:0000"
+  run.log(100.0, other)->ignore
+  partial(run.tick(400.0).alerts, [{"messageKey": "avoidTankLaser"}])
+  partial(run.log(401.0, self).alerts, [{"messageKey": "tankLaserOnYou"}])
+  run.log(5100.0, other)->ignore
+  partial(run.tick(5400.0).alerts, [{"messageKey": "avoidTankLaser"}])
+  run.log(10100.0, other)->ignore
+  partial(run.log(10400.0, self).alerts, [{"messageKey": "tankLaserOnYou"}])
+  equal(run.tick(10400.0).alerts, [])
+})

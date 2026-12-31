@@ -206,3 +206,27 @@ check("p4s", "an act change closes the previous Impulse sequence", () => {
     [{"messageKey": "impulse", "values": {"num": 1.0}}],
   )
 })
+
+[("40000010", "baitJumpW", "baitJumpE"), ("40000017", "baitJumpE", "baitJumpW")]->Array.forEach(((
+  thorn,
+  first,
+  second,
+)) =>
+  check("p4s", `reads thorn ${thorn} for both Kothornos previews`, () => {
+    let run = enter()
+    for index in 0 to 7 {
+      let id = "4000001" ++ Int.toString(index)
+      run.log(
+        10.0 +. Int.toFloat(index),
+        `AddCombatant 03:${id}:Hesperos:00:5A:0000:00::123:456:100:100:0:0:0:0:100:100:0:0`,
+      )->ignore
+    }
+    run.log(26200.0, Input.cast("6A0C", boss, None, None))->ignore
+    run.log(137900.0, Input.cast("6EB5", boss, None, None))->ignore
+    run.log(150000.0, `Tether 23:${thorn}:Hesperos:10000001:Player:0000:0000:00AD:0:0:0`)->ignore
+    run.tick(157999.0)->ignore
+    partial(run.tick(158000.0).alerts, [{"messageKey": first}])
+    run.tick(168199.0)->ignore
+    partial(run.tick(168200.0).alerts, [{"messageKey": second}])
+  })
+)

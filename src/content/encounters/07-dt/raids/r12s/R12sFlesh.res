@@ -5,6 +5,11 @@ module Rules = R12sRules
 type context = Fight.context
 type state = Fight.state
 
+let alphaBondId = "1290"
+let bonds = matchEffects([(alphaBondId, Model.Alpha), ("1292", Model.Beta)])
+let chains = matchEffects([(Rules.alphaChainId, Model.Alpha), ("1293", Model.Beta)])
+let towerHits = matchAbility([("B4B4", #Chain), ("B4B3", #Beta), ("B4B7", #Alpha)])
+let coilHit = One("B4B6")
 let coilStarts = matchAbility([("B4B8", "E"), ("B4B9", "W"), ("B4BA", "N"), ("B4BB", "S")])
 let personalTower = (flesh: Model.fleshState, order) =>
   flesh.towers->Array.get(Model.towerIndex(order))
@@ -12,7 +17,7 @@ let personalTower = (flesh: Model.fleshState, order) =>
 let fleshBond_condition = Fight.isYou
 let fleshBond_updateState = ({event, state}: context) => {
   ...state,
-  flesh: {...state.flesh, bond: Null.make(event.effectId == "1290" ? Model.Alpha : Model.Beta)},
+  flesh: {...state.flesh, bond: Null.make(bonds.require(event.effectId))},
 }
 
 let fleshAlphaInitial_condition = (context: context) =>
@@ -144,7 +149,7 @@ let fleshChains_postRun = ({event, state, world}: context): decision<state> =>
   switch Model.personalOrder(state.flesh, world.player.id) {
   | None => announce("global.getTowers")
   | Some(order) =>
-    let alpha = event.effectId == "1291"
+    let alpha = chains.require(event.effectId) == Model.Alpha
     let direction = alpha ? personalTower(state.flesh, order) : None
     let num = Model.orderNumber(order)
     let suffix = alpha && num < 3 && Option.isSome(direction) ? "Direction" : ""
@@ -161,30 +166,29 @@ let towerFollowup = count =>
 let fleshTowerFollowup_rule = Instanced.abilityDecision({
   id: "flesh-tower-followup",
   eventKind: ActionEffect,
-  match: {abilityId: Many(["B4B4", "B4B3", "B4B7"])},
+  match: {abilityId: Many(towerHits.keys)},
   instance: Fight.abilityInstance,
-  suppressMs: Computed(({event}: context) => event.abilityId == "B4B4" ? 1000.0 : 0.0),
+  suppressMs: Computed(
+    ({event}: context) => towerHits.require(event.abilityId) == #Chain ? 1000.0 : 0.0,
+  ),
   postRun: ({event, state, world}: context): Rules.result => {
     let flesh = state.flesh
     let bond = flesh.bond->Null.toOption
-    if event.abilityId == "B4B4" {
+    switch towerHits.require(event.abilityId) {
+    | #Chain =>
       switch Model.betaChain(flesh, world.player.id) {
       | Tower(count) => Some({alerts: [towerFollowup(count)]})
       | NoCall | Tether(_) => None
       }
-    } else if !world.player.matches(event.targetId) {
-      None
-    } else if event.abilityId == "B4B3" && bond == Some(Model.Beta) {
+    | #Alpha | #Beta if !world.player.matches(event.targetId) => None
+    | #Beta if bond == Some(Model.Beta) =>
       Some(announce(flesh.splits < 5 ? "fleshMiddle" : "fleshOut", ~options=info))
-    } else if (
-      event.abilityId == "B4B7" &&
-      bond == Some(Model.Alpha) &&
-      Model.personalOrder(flesh, world.player.id)->Option.map(Model.orderNumber) ==
-        Some(flesh.splits)
-    ) {
+    | #Alpha
+      if bond == Some(Model.Alpha) &&
+        Model.personalOrder(flesh, world.player.id)->Option.map(Model.orderNumber) ==
+          Some(flesh.splits) =>
       Some(announce("fleshMiddle", ~options=info))
-    } else {
-      None
+    | #Alpha | #Beta => None
     }
   },
 })
@@ -193,16 +197,16 @@ let rules = [
   bindEffect({
     id: "flesh-bond",
     eventKind: GainsEffect,
-    match: {effectId: Many(["1290", "1292"])},
+    match: {effectId: Many(bonds.keys)},
     condition: fleshBond_condition,
     updateState: fleshBond_updateState,
   }),
   bindEffect({
     id: "flesh-alpha-initial",
     eventKind: GainsEffect,
-    match: {effectId: One("1290")},
+    match: {effectId: One(alphaBondId)},
     condition: fleshAlphaInitial_condition,
-    task: {key: _ => "1290", policy: KeepPending},
+    task: {key: _ => alphaBondId, policy: KeepPending},
     delayMs: Computed(fleshAlphaInitial_delayMs),
     postRun: fleshAlphaInitial_postRun,
   }),
@@ -210,7 +214,7 @@ let rules = [
   bindCastExtraDecision({
     id: "phagocyte-spotlight",
     eventKind: StartsUsingExtra,
-    match: {id: One("B4B6")},
+    match: {id: coilHit},
     suppressMs: Fixed(10000.0),
     delayMs: Fixed(100.0),
     updateState: phagocyteSpotlight_updateState,
@@ -224,7 +228,7 @@ let rules = [
   }),
   onActionExecution(
     "cursed-coil-draw-in",
-    {abilityId: One("B4B6")},
+    {abilityId: coilHit},
     callout("fleshDrawIn"),
     ~delayMs=3000.0,
     ~suppressMs=10000.0,
@@ -247,7 +251,7 @@ let rules = [
   bindEffect({
     id: "flesh-chains",
     eventKind: GainsEffect,
-    match: {effectId: Many(["1291", "1293"])},
+    match: {effectId: Many(chains.keys)},
     condition: fleshChains_condition,
     postRun: fleshChains_postRun,
   }),

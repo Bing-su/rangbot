@@ -146,7 +146,7 @@ let rules = [
   bindAbility({
     id: "caloric-first-beacons",
     eventKind: StartsUsing,
-    match: {abilityId: One("8338"), source: pallas},
+    match: {abilityId: One(P12sCommon.caloricId), source: pallas},
     condition: firstRound,
     delayMs: Fixed(1000.0),
     task: {policy: KeepPending, cancelOn: {triggerId: One("pallas-phase")}},
@@ -162,7 +162,7 @@ let rules = [
   bindExecution({
     id: "caloric-first-assignment",
     eventKind: ActionExecution,
-    match: {abilityId: One("8338"), source: pallas},
+    match: {abilityId: One(P12sCommon.caloricId), source: pallas},
     condition: firstRound,
     delayMs: Fixed(2000.0),
     suppressMs: Fixed(1000.0),

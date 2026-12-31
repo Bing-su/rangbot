@@ -99,7 +99,7 @@ let encounter = define({
         !Array.some(state.interferons, observer => observer.actorId == event.id),
       updateState: collectInterferon,
       delayMs: Fixed(500.0),
-      task: {cancelOn: DungeonArena.cancelOnOpening},
+      task: {cancelOn: {triggerId: Many([DungeonArena.openingId, "purge-resolved"])}},
       postRun: purgeOrder,
     }),
     bindExecutionSources({

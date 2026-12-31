@@ -492,3 +492,27 @@ check(
     )
   },
 )
+
+check(
+  "dragonsongs-reprise",
+  "replaces a repeated sword and consumes the pair in marker order",
+  () => {
+    let run = enter()
+    run.log(100.0, marker("00EA", ~target=other, ()))->ignore
+    run.log(1000.0, Input.cast("63C8", thordan, None, None))->ignore
+    let third: Input.actor = {id: "10000003", name: "Party Three"}
+    equal(run.log(1100.0, marker("0033", ~target=third, ())).alerts, [])
+    equal(run.log(1200.0, marker("0033", ~target=other, ())).alerts, [])
+    partial(
+      run.log(1300.0, marker("0032", ())).alerts,
+      [
+        someObject({"messageKey": "sword.sword1"}),
+        someObject({
+          "messageKey": "swordNames.text",
+          "values": {"name1": "Player One", "name2": "Party Two"},
+        }),
+      ],
+    )
+    equal(run.log(1400.0, marker("0033", ~target=other, ())).alerts, [])
+  },
+)

@@ -1,8 +1,5 @@
 open EncounterDefinition
 
-type state = {dike: Null.t<TankCleaveMarkers.batch>}
-type dikeContext = {event: targetEvent, world: targetWorld, nowMs: float, state: state}
-type warningContext = {state: state}
 type discordEffect = {effectId: string, targetId: string}
 type discordContext = {event: discordEffect, world: targetWorld}
 type recipient = {targetId: string, target: string}
@@ -10,14 +7,12 @@ type castContext = {event: recipient, world: targetWorld}
 
 let source = "Themis"
 let cast = castFrom(source)
-let dikeTiming: TankCleaveMarkers.timing = {collectMs: 500.0, suppressMs: 10000.0}
-
 let infoCast = (id, ability, message) => cast(id, One(ability), callout(message, ~options=info))
 
 let encounter = define({
   id: "ew-raid-p11n",
   zoneId: Zone("47F"),
-  initialState: () => {dike: Null.null},
+  initialState: TankCleaveMarkers.initialState,
   triggers: [
     infoCast("eunomia", "81E2", "global.bleedAoe"),
     infoCast("divisive-in", "81B4", "lineThenIn"),
@@ -35,28 +30,13 @@ let encounter = define({
         alerts: [authoredAlert(event.effectId == "DE4" ? "lightPuddle" : "darkPuddle")],
       },
     }),
-    bindMarker({
-      id: "dike-collect",
-      eventKind: HeadMarker,
-      match: {markerId: One("00DA")},
-      updateState: ({event, world, nowMs, state}: dikeContext) => {
-        dike: Null.make(
-          TankCleaveMarkers.collect(state.dike, nowMs, isTarget({event, world}), dikeTiming),
-        ),
-      },
-    }),
-    bindMarker({
-      id: "dike",
-      eventKind: HeadMarker,
-      match: {markerId: One("00DA")},
-      delayMs: Fixed(dikeTiming.collectMs),
-      suppressMs: Fixed(dikeTiming.suppressMs),
-      postRun: ({state}: warningContext) => {
-        let onSelf = state.dike->Null.mapOr(false, batch => batch.onSelf)
-        let key = onSelf ? "global.tankBusterOnYou" : "tankBusters"
-        {alerts: [authoredAlert(key, ~options=info)]}
-      },
-    }),
+    ...TankCleaveMarkers.paired(
+      "dike",
+      "00DA",
+      ~warningId="dike",
+      ~timing={collectMs: 500.0, suppressMs: 10000.0},
+      onSelf => announce(onSelf ? "global.tankBusterOnYou" : "tankBusters", ~options=info),
+    ),
     bindMarker({
       id: "upheld-dynamo",
       eventKind: HeadMarker,

@@ -2,7 +2,7 @@ open EncounterDefinition
 module Spheres = TtokrroneSpheres
 module Tempest = TtokrroneTempest
 
-type sandspout = {away: string, blockedMiddle?: Spheres.end}
+type sandspout = {away: string, rotated: bool, blockedMiddle?: Spheres.end}
 type actor = {id: option<string>, matches: string => bool}
 type world = {actor: string => actor}
 type cast = {
@@ -23,11 +23,18 @@ type context<'event> = {state: Spheres.state, event: 'event, world: world, nowMs
 let source = "Ttokrrone"
 let cast = castFrom(source)
 let sandspouts = matchAbility([
-  ("91C1", {away: "front", blockedMiddle: Spheres.Front}),
-  ("91C2", {away: "rear", blockedMiddle: Spheres.Back}),
-  ("91C3", {away: "rightFlank"}),
-  ("91C4", {away: "leftFlank"}),
+  ("91C1", {away: "front", rotated: false, blockedMiddle: Spheres.Front}),
+  ("91C2", {away: "rear", rotated: true, blockedMiddle: Spheres.Back}),
+  ("91C3", {away: "rightFlank", rotated: true}),
+  ("91C4", {away: "leftFlank", rotated: true}),
 ])
+let dustdevils = matchAbility([
+  ("91C9", "rotatingFront"),
+  ("91C5", "rotatingFront"),
+  ("91CA", "rotatingRear"),
+  ("91C6", "rotatingRear"),
+])
+let sandburstDelay = matchAbility([("994D", 2000.0), ("994E", 0.0)])
 let tempest = (range, ~flank=?, ()): Tempest.cast => {range, ?flank}
 let tempests = matchAbility([
   ("91D3", tempest(Out, ())),
@@ -57,7 +64,7 @@ let sameCastTime = (first, second) =>
 
 let identify = (event: rootEvent) =>
   switch (event.kind, event.abilityId) {
-  | ("StartsUsing", Some("994D" | "994E")) => None
+  | ("StartsUsing", Some(id)) if sandburstDelay.get(id)->Option.isSome => None
   | ("StartsUsing", _) => event.sourceId
   | _ => None
   }
@@ -70,7 +77,7 @@ let sandspoutWarning = ({state, event}: context<cast>): decision<Spheres.state> 
       "sandspout",
       ~options={severity: Info, durationMs: 6000.0, values: dict{"away": cast.away}},
     )
-    let rotated = event.abilityId != "91C1"
+    let rotated = cast.rotated
     switch state.patterns->Array.get(state.nextPattern) {
     | None => {state: {...state, rotated}, alerts: [fallback]}
     | Some(pattern) =>
@@ -156,11 +163,10 @@ let encounter = HuntCasts.encounter(
     bindAbility({
       id: "dustdevil",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["91C9", "91C5", "91CA", "91C6"]), source},
+      match: {abilityId: Many(dustdevils.keys), source},
       suppressMs: Fixed(1000.0),
       postRun: ({event}: context<cast>) => {
-        let key =
-          event.abilityId == "91C9" || event.abilityId == "91C5" ? "rotatingFront" : "rotatingRear"
+        let key = dustdevils.require(event.abilityId)
         {
           alerts: [
             authoredAlert("stayOutsideHitbox", ~options={durationMs: 16000.0}),
@@ -176,9 +182,9 @@ let encounter = HuntCasts.encounter(
     ),
     onCast(
       "sandburst",
-      {abilityId: Many(["994D", "994E"]), source: "Sand Sphere"},
+      {abilityId: Many(sandburstDelay.keys), source: "Sand Sphere"},
       callout("avoidSpheres", ~options={severity: Info, durationMs: 5000.0}),
-      ~delayMs=Computed(({event}: context<cast>) => event.abilityId == "994E" ? 0.0 : 2000.0),
+      ~delayMs=Computed(({event}: context<cast>) => sandburstDelay.require(event.abilityId)),
       ~suppressMs=1000.0,
     ),
     bindCastExtra({

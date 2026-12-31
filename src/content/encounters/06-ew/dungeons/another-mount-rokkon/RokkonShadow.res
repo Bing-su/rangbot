@@ -204,20 +204,22 @@ let doubleShadowInitial_condition = (context: context) =>
 let doubleShadowInitial_postRun = ({state, world, context}: context) =>
   groupTethers(state.shadow, world, context.options.stackOrder)
 
-let requestPosition = ({world, event}: Fight.query) =>
+type shadowCapture = {actor: Null.t<Evidence.reference>}
+type shadowPosition = Input.query<state, shadowCapture>
+let captureShadow = ({world, event}: shadowPosition) => {
+  actor: world.actor(Some(event.targetId)).reference,
+}
+let requestPosition = ({world, capture}: shadowPosition) =>
   Evidence.missingPositionRequest(
     Input.positionWorld(world),
-    [world.actor(Some(event.targetId)).reference],
+    [capture.actor],
     evidence,
     positionTiming,
   )
-let targetPosition = ({world, event, query}: Fight.query) =>
-  switch Evidence.inspect(Input.positionWorld(world), Some(Id(event.targetId)), evidence, query) {
-  | Available({sample}) => Some(sample)
-  | Missing(_) => None
-  }
-let oniClaw_request = requestPosition
-let oniClaw_postRun = (context: Fight.query): decision<state> =>
+let targetPosition = ({world, capture, query}: shadowPosition) =>
+  Evidence.sample(Input.positionWorld(world), capture.actor, evidence, query)
+
+let oniClaw_postRun = (context: shadowPosition): decision<state> =>
   switch targetPosition(context)->Option.flatMap(point =>
     Compass.bearingRadians(center, {x: point.x, y: point.y})
   ) {
@@ -285,8 +287,7 @@ let soldiersOfDeath_updateState = ({state}: context) => {
   ...state,
   shadow: {...state.shadow, soldiers: true},
 }
-let soldiersBlueAdd_request = requestPosition
-let soldiersBlueAdd_postRun = (context: Fight.query): decision<state> =>
+let soldiersBlueAdd_postRun = (context: shadowPosition): decision<state> =>
   switch targetPosition(context) {
   | None => {diagnostic: InsufficientEvidence}
   | Some(point) => {
@@ -350,7 +351,8 @@ let rules = (idFor: CriterionActions.idFor) => [
     eventKind: GainsEffect,
     match: {effectId: One("808"), count: One("257")},
     suppressMs: Fixed(1000.0),
-    request: oniClaw_request,
+    capture: captureShadow,
+    request: requestPosition,
     postRun: oniClaw_postRun,
   }),
   bindAbility({
@@ -393,7 +395,8 @@ let rules = (idFor: CriterionActions.idFor) => [
     id: "soldiers-blue-add",
     eventKind: GainsEffect,
     match: {effectId: One("808"), count: One("5E")},
-    request: soldiersBlueAdd_request,
+    capture: captureShadow,
+    request: requestPosition,
     postRun: soldiersBlueAdd_postRun,
   }),
   bindCountedEffect({

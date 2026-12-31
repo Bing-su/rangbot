@@ -517,3 +517,28 @@ Vitest.verify("one cast table supports batch, group and reader suppression indep
   equal(run.tick(140.0).alerts, [])
   equal(run.failures, [])
 })
+
+Vitest.verify(
+  "a partnership captured on cast keeps its partner while the live read follows a retether",
+  () => {
+    let partnership = Observation.partnerOf(Observation.player, [("00EC", "far")])
+    let rule =
+      ChargedAttack.attack->Observation.at(
+        AfterStart(100.0),
+        "partner-change",
+        ~capture=Observed(partnership),
+        ~read=Observed(partnership),
+        (_, first, last) =>
+          announce("pair", ~options={values: dict{"first": first.name, "last": last.name}}),
+      )
+    let run = start(ChargedAttack.initial, [rule])
+    run.log(50.0, "Tether 23:10000002:Buddy:10000001:Player:0000:0000:00EC:0000:0000:0000")->ignore
+    run.log(100.0, Input.cast("A003", boss, None, None))->ignore
+    run.log(150.0, "Tether 23:10000003:Alpha:10000001:Player:0000:0000:00EC:0000:0000:0000")->ignore
+    partial(
+      run.tick(200.0).alerts,
+      [{"messageKey": "pair", "values": {"first": "Buddy", "last": "Alpha"}}],
+    )
+    equal(run.failures, [])
+  },
+)

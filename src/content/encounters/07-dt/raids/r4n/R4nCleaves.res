@@ -17,7 +17,13 @@ type context<'event, 'capture> = {
   query: option<Evidence.outcome>,
 }
 
-let sparkAbilities = Many(["92BC", "92BD", "92BE", "92BF"])
+let sparkSides = matchAbility([
+  ("92BC", "right"),
+  ("92BD", "left"),
+  ("92BE", "right"),
+  ("92BF", "left"),
+])
+let previewDelayMs = 500.0
 let clones: extraControlMatch = {category: One("0197"), param1: Many(["11D6", "11D8"])}
 let cancelOnSpark: taskCancellation = {triggerId: One("sidewise-spark")}
 let lifetime = 7300.0
@@ -27,7 +33,10 @@ let cleaveKey = cleaves =>
   cleaves->Array.map((cleave: R4nState.cleave) => (cleave.id, cleave.generation))->encodeKey
 
 let sparkProgressKnown = (state: state, world: Evidence.world) =>
-  state.sparkCount >= 2 || state.sparkOpeningKnown || Option.isSome(world.combatStart())
+  switch state.spark {
+  | ConfirmedFirst | Later => true
+  | Unseen | UnconfirmedFirst => Option.isSome(world.combatStart())
+  }
 
 let calcDirections = (cleaves, world, query) => {
   let directions = cleaves->Array.filterMap(cleave =>
@@ -45,8 +54,6 @@ let requestHeading = (cleaves, world) =>
     Some("heading"),
   )
 
-let sparkSide = abilityId => abilityId == "92BC" || abilityId == "92BE" ? "right" : "left"
-
 let sparkCleaves = ({state, event, world}: context<ability, spark>) =>
   if state.cleaves->Array.length == 0 {
     []
@@ -54,7 +61,7 @@ let sparkCleaves = ({state, event, world}: context<ability, spark>) =>
     let collected = state.cleaves->Array.concat([
       {
         id: event.sourceId,
-        side: sparkSide(event.abilityId),
+        side: sparkSides.require(event.abilityId),
         generation: world.actor(Some(event.sourceId)).generation->Null.fromOption,
       },
     ])
@@ -109,7 +116,7 @@ let sparkPreview = (
     if !capture.sequenceKnown {
       {state: next, alerts: [authoredAlert("cloneSequenceUnknown", ~options)]}
     } else if state.cleaves->Array.length == 0 {
-      let key = sparkSide(event.abilityId) == "right" ? "global.goLeft" : "global.goRight"
+      let key = sparkSides.require(event.abilityId) == "right" ? "global.goLeft" : "global.goRight"
       {state: next, alerts: [authoredAlert(key, ~options)]}
     } else {
       switch calcDirections(sparkCleaves(context), world, query) {
@@ -125,34 +132,42 @@ let sparkPreview = (
     }
   }
 
+// Fivefold and the post-flight transition follow the second boss cleave.
+let sparkProgress = matchAbility(
+  [
+    ("92AA", R4nState.Later),
+    ...R4nBlasts.volleys->Array.map(((id, plan)) => (
+      id,
+      plan.count == 5 ? R4nState.Later : R4nState.ConfirmedFirst,
+    )),
+  ],
+)
+
+let recoverSpark = ({state, event}: context<ability, unit>) =>
+  switch (state.spark, sparkProgress.require(event.abilityId)) {
+  | (Later, _) => state
+  | (_, Later) => {...state, spark: Later, cleaves: []}
+  | (Unseen, ConfirmedFirst) => {...state, spark: ConfirmedFirst, cleaves: []}
+  | (UnconfirmedFirst, ConfirmedFirst) => {...state, spark: ConfirmedFirst}
+  | _ => state
+  }
+
 let rules = [
   bindAbility({
     id: "spark-counter",
     eventKind: StartsUsing,
-    match: {abilityId: sparkAbilities, source: boss},
+    match: {abilityId: Many(sparkSides.keys), source: boss},
     delayMs: Fixed(1000.0),
-    postRun: ({state}: stateContext) => {state: {...state, sparkCount: state.sparkCount + 1}},
+    postRun: ({state}: stateContext) => {
+      let spark = state.spark == Unseen ? R4nState.UnconfirmedFirst : R4nState.Later
+      {state: {...state, spark}}
+    },
   }),
   bindExecution({
     id: "spark-counter-recovery",
     eventKind: ActionExecution,
-    match: {
-      abilityId: Many(["92AD", "92B0", "9B4F", "9B55", "9B56", "9B57", "92AA"]),
-      source: boss,
-    },
-    updateState: ({state, event}: context<ability, unit>) => {
-      // Fivefold and the post-flight transition follow the second boss cleave.
-      let minimum = switch event.abilityId {
-      | "9B56" | "9B57" | "92AA" => 2
-      | _ => 1
-      }
-      {
-        ...state,
-        sparkCount: max(minimum, state.sparkCount),
-        sparkOpeningKnown: true,
-        cleaves: minimum > state.sparkCount ? [] : state.cleaves,
-      }
-    },
+    match: {abilityId: Many(sparkProgress.keys), source: boss},
+    updateState: recoverSpark,
   }),
   bindExtraControl({
     id: "clone-collect",
@@ -166,7 +181,7 @@ let rules = [
     match: clones,
     condition: ({state, world}: context<clone, unit>) =>
       !sparkProgressKnown(state, world) && state.cleaves->Array.length == 1,
-    delayMs: Fixed(500.0),
+    delayMs: Fixed(previewDelayMs),
     suppressMs: Fixed(1000.0),
     guard: ({event, state, world}: context<clone, unit>) =>
       state.cleaves->Array.some(cleave => world.actor(Some(event.id)).matches(cleave.id)),
@@ -179,14 +194,14 @@ let rules = [
     match: clones,
     condition: ({state, world}: context<clone, preview>) =>
       sparkProgressKnown(state, world) &&
-      (state.sparkCount < 2 || state.cleaves->Array.length == 2),
+      (state.spark != Later || state.cleaves->Array.length == 2),
     capture: ({state, nowMs}: context<clone, preview>) => {
       cleaves: cleaveKey(state.cleaves),
       count: state.cleaves->Array.length,
-      opening: state.sparkCount < 2,
-      dueAtMs: nowMs +. 500.0,
+      opening: state.spark != Later,
+      dueAtMs: nowMs +. previewDelayMs,
     },
-    delayMs: Fixed(500.0),
+    delayMs: Fixed(previewDelayMs),
     suppressMs: Fixed(1000.0),
     guard: ({state, capture}: context<clone, preview>) =>
       cleaveKey(state.cleaves->Array.slice(~end=capture.count)) == capture.cleaves,
@@ -198,12 +213,12 @@ let rules = [
   bindPositionCast({
     id: "sidewise-spark",
     eventKind: StartsUsing,
-    match: {abilityId: sparkAbilities, source: boss},
+    match: {abilityId: Many(sparkSides.keys), source: boss},
     capture: ({state, event, world, nowMs}: context<ability, spark>) => {
       cleaves: cleaveKey(state.cleaves),
       bossGeneration: world.actor(Some(event.sourceId)).generation->Option.getOr(-1.0),
       sequenceKnown: sparkProgressKnown(state, world) &&
-      (state.sparkCount < 2 || state.cleaves->Array.length == 4),
+      (state.spark != Later || state.cleaves->Array.length == 4),
       dueAtMs: nowMs,
     },
     guard: ({state, capture}: context<ability, spark>) =>

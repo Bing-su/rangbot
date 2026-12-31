@@ -316,3 +316,24 @@ check("zelenia-ex", "ignores a shade cast before recovering the boss's sixth Blo
     [{"messageKey": "bloom6Dodge"}],
   )
 })
+
+check(
+  "zelenia-ex",
+  "an incomplete Escelon pair expires and the second signal never extends the deadline",
+  () => {
+    let run = driver()
+    let near = Input.gain("B9A", boss, boss, Some("2F6"), None)
+    let far = Input.gain("B9A", boss, boss, Some("2F7"), None)
+    equal(run.log(100.0, near).alerts, [])
+    equal(run.log(30100.0, far).alerts, [])
+    partial(
+      run.log(60099.0, far).alerts,
+      [{"messageKey": "swapAfterFirstAndThird", "values": {"start": "far"}}],
+    )
+    equal(run.log(60100.0, near).alerts, [])
+    partial(
+      run.log(60200.0, far).alerts,
+      [{"messageKey": "swapAfterSecond", "values": {"start": "near"}}],
+    )
+  },
+)

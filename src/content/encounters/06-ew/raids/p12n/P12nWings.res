@@ -73,37 +73,40 @@ let warn = (safe): decision<state> =>
 
 let clear = ({state}: stateContext) => {...state, wings: empty()}
 
-let rules = source => [
-  bindAbility({
-    id: "clear-wings",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["82C1", "82C2"]), source},
-    updateState: clear,
-  }),
-  bindMarker({
-    id: "collect-wings",
-    eventKind: HeadMarker,
-    match: {markerId: Many(plan.keys)},
-    postRun: collect,
-  }),
-  bindExecution({
-    id: "second-wing",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["82C1", "82C2"]), source},
-    suppressMs: Fixed(5000.0),
-    postRun: ({state}: stateContext) => warn(state.wings.second),
-  }),
-  bindExecution({
-    id: "third-wing",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["82C3", "82C4"]), source},
-    suppressMs: Fixed(5000.0),
-    postRun: ({state}: stateContext) => warn(state.wings.third),
-  }),
-  bindExecution({
-    id: "complete-wings",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["82C5", "82C6"]), source},
-    updateState: clear,
-  }),
-]
+let rules = source => {
+  let firstWing: executionMatch = {abilityId: Many(["82C1", "82C2"]), source}
+  [
+    bindAbility({
+      id: "clear-wings",
+      eventKind: StartsUsing,
+      match: asCastMatch(firstWing),
+      updateState: clear,
+    }),
+    bindMarker({
+      id: "collect-wings",
+      eventKind: HeadMarker,
+      match: {markerId: Many(plan.keys)},
+      postRun: collect,
+    }),
+    bindExecution({
+      id: "second-wing",
+      eventKind: ActionExecution,
+      match: firstWing,
+      suppressMs: Fixed(5000.0),
+      postRun: ({state}: stateContext) => warn(state.wings.second),
+    }),
+    bindExecution({
+      id: "third-wing",
+      eventKind: ActionExecution,
+      match: {abilityId: Many(["82C3", "82C4"]), source},
+      suppressMs: Fixed(5000.0),
+      postRun: ({state}: stateContext) => warn(state.wings.third),
+    }),
+    bindExecution({
+      id: "complete-wings",
+      eventKind: ActionExecution,
+      match: {abilityId: Many(["82C5", "82C6"]), source},
+      updateState: clear,
+    }),
+  ]
+}

@@ -7,7 +7,8 @@ type cleave = Fight.cleave
 let boss = Fight.boss
 
 let cardinals = CompassGeometry.cardinals
-let feverDirections = Map.fromArray([("A70A", "N"), ("A70B", "S"), ("A70C", "W"), ("A70D", "E")])
+let hustleAbilities = Many(["A724", "A725", "A775", "A776"])
+let feverDirections = matchAbility([("A70A", "N"), ("A70B", "S"), ("A70C", "W"), ("A70D", "E")])
 let isBoss = (cleave: cleave) => cleave.id == "A724" || cleave.id == "A725"
 let bossSafe = (cleave: cleave) => cleave.id == "A725" ? "E" : "W"
 
@@ -61,7 +62,7 @@ let hustleSafe = (cleaves: array<cleave>, wave) => {
 }
 
 let rememberFever = ({state, event}: context) =>
-  switch feverDirections->Map.get(event.abilityId) {
+  switch feverDirections.get(event.abilityId) {
   | Some(direction) => {...state, fever: state.fever->Array.concat([direction])}
   | None => state
   }
@@ -128,7 +129,7 @@ let rules = [
   bindAbility({
     id: "fever-collect",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["A70A", "A70B", "A70C", "A70D"]), source: "Frogtourage"},
+    match: {abilityId: Many(feverDirections.keys), source: "Frogtourage"},
     updateState: rememberFever,
   }),
   bindAbility({
@@ -145,7 +146,7 @@ let rules = [
   }),
   onCast(
     "hustle-unknown",
-    {abilityId: Many(["A724", "A725", "A775", "A776"])},
+    {abilityId: hustleAbilities},
     callout("unknown", ~options=info),
     ~condition=unknownHustle,
     ~suppressMs=3000.0,
@@ -153,7 +154,7 @@ let rules = [
   bindAbility({
     id: "hustle",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["A724", "A725", "A775", "A776"])},
+    match: {abilityId: hustleAbilities},
     postRun: warnHustle,
   }),
 ]

@@ -4,7 +4,7 @@ open P7sState
 type event = {effectId: string, durationMs: float, markerId: string, targetId: string}
 type player = {matches: string => bool}
 type world = {player: player}
-type context = {state: state, event: event, world: world, nowMs: float}
+type context = {state: state, event: event, world: world}
 
 let spreadEffects = ["CEE", "D3F", "D40", "D41"]
 let purgationEffects = spreadEffects->Array.concat(["CEF", "D42", "D43", "D44"])
@@ -32,13 +32,14 @@ let personal = ({event, world}: context) => world.player.matches(event.targetId)
 let warnPurgation = effect => authoredAlert("purgation." ++ purgationLabel(effect), ~options=info)
 
 let markerReminder = ({state}: context): decision<state> =>
-  if state.inPurgation {
+  switch state.purgationIndex->Null.toOption {
+  | Some(next) =>
     // Each completed Holy III can advance past a reminder marker we missed.
-    let index = Math.Int.max(state.purgationIndex, state.purgationResolved)
+    let index = Math.Int.max(next, state.purgationResolved)
     let effect = state.purgation->Array.get(index)->Option.flatMap(Null.toOption)
     let alerts = effect->Option.mapOr([], effect => [warnPurgation(effect)])
-    {state: {...state, purgationIndex: index + 1}, alerts}
-  } else {
+    {state: {...state, purgationIndex: Null.make(index + 1)}, alerts}
+  | None =>
     switch state.bonds->Null.toOption {
     | None => {}
     | Some(bonds) =>
@@ -65,11 +66,8 @@ let warnBonds = ({state, event}: context): decision<state> => {
 
 let collectPurgation = (context: context) => {
   let {state, event} = context
-  let next = {
-    ...state,
-    inPurgation: true,
-    purgationIndex: state.inPurgation ? state.purgationIndex : 0,
-  }
+  // Even a party member's gain starts the sequence before my assignment is known.
+  let next = {...state, purgationIndex: Null.make(state.purgationIndex->Null.getOr(0))}
   let slot = purgationCutoffs->Array.findIndex(limit => event.durationMs < limit)
   if !personal(context) || slot < 0 {
     next
@@ -110,22 +108,12 @@ let warnOrder = ({state}: context): decision<state> =>
   }
 
 let remainingPurgation = ({state}: context) =>
-  state.inPurgation && state.purgationResolved < state.purgation->Array.length
+  state.purgationIndex->Null.toOption->Option.isSome &&
+    state.purgationResolved < state.purgation->Array.length
 
-let resolvePurgation = ({state, nowMs}: context) => {
-  let sameRound =
-    state.purgationResolvedAtMs
-    ->Null.toOption
-    ->Option.mapOr(false, elapsed => nowMs -. elapsed < purgationImpactGroupMs)
-  if sameRound {
-    state
-  } else {
-    {
-      ...state,
-      purgationResolved: state.purgationResolved + 1,
-      purgationResolvedAtMs: Null.make(nowMs),
-    }
-  }
+let resolvePurgation = ({state}: context) => {
+  ...state,
+  purgationResolved: state.purgationResolved + 1,
 }
 
 let rules = [
@@ -192,6 +180,7 @@ let rules = [
     eventKind: ActionExecution,
     match: {abilityId: Many(["781B", "781C"]), source},
     condition: remainingPurgation,
+    suppressMs: Fixed(purgationImpactGroupMs),
     updateState: resolvePurgation,
   }),
   bindMarkerObserver({

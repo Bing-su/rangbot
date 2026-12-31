@@ -426,3 +426,145 @@ check(
     },
   )
 )
+
+[(false, "83F9", "83FA"), (true, "8420", "8421")]->Array.forEach(((hard, opening, next)) =>
+  check("another-mount-rokkon", `counts Smokeater executions and restarts on ${opening}`, () => {
+    let run = createRun(~hard, ())
+    let hit = (id, actionSequence) =>
+      Input.action(id, shishio, Some({actionSequence: actionSequence}))
+    partial(
+      run.log(100.0, hit(opening, "A1")).alerts,
+      [{"messageKey": "number", "values": {"num": 1}}],
+    )
+    partial(
+      run.log(200.0, hit(next, "A2")).alerts,
+      [{"messageKey": "number", "values": {"num": 2}}],
+    )
+    equal(run.log(300.0, hit(next, "0000a2")).alerts, [])
+    partial(
+      run.log(400.0, hit(opening, "A3")).alerts,
+      [{"messageKey": "number", "values": {"num": 1}}],
+    )
+  })
+)
+
+check("another-mount-rokkon", "replaces only the retethered shadow's target", () => {
+  let run = createRun()
+  let tether = (id, target: Input.actor) =>
+    `Tether 23:${id}:Moko's Shadow:${target.id}:${target.name}:0000:0000:0011:0:0:0`
+  run.log(100.0, tether("40000010", tank))->ignore
+  run.log(200.0, tether("40000011", melee))->ignore
+  run.log(300.0, tether("40000010", healer))->ignore
+  partial(
+    run.session.sharedState,
+    {
+      "shadow": {
+        "tethers": [
+          {"sourceId": "40000011", "targetId": melee.id},
+          {"sourceId": "40000010", "targetId": healer.id},
+        ],
+      },
+    },
+  )
+})
+
+[("5E", "global.dirNE"), ("257", "northSouth")]->Array.forEach(((count, expected)) => {
+  let soldier: Input.actor = {id: "40000011", name: "Moko's Shadow"}
+  let add = "261 105:Add:40000011"
+  let observe = replace => {
+    let run = createRun()
+    run.log(100.0, add)->ignore
+    let request = run.request(
+      Some(run.log(200.0, Input.gain("808", moko, soldier, Some(count), None))),
+    )
+    if replace {
+      run.log(210.0, "261 105:Remove:40000011")->ignore
+      run.log(220.0, add)->ignore
+      run.log(230.0, "271 10F:40000011:0:00:00:-210:0:0")->ignore
+    }
+    run.reply(
+      240.0,
+      request,
+      PositionQuery.Positions({
+        positions: [{actorId: soldier.id, sampledAtMs: 205.0, x: -190.0, y: 0.0}],
+      }),
+    )
+  }
+  check("another-mount-rokkon", `uses the original shadow's position for ${count}`, () => {
+    partial(observe(false).alerts, [{"messageKey": expected}])
+  })
+  check("another-mount-rokkon", `rejects a replaced shadow during the ${count} query`, () => {
+    let result = observe(true)
+    equal(result.alerts, [])
+    equal(result.ruleTrace->Array.some(trace => trace.reason == "insufficientEvidence"), true)
+  })
+})
+
+check("another-mount-rokkon", "locks the first two distinct Haunting Thrall targets", () => {
+  let run = createRun()
+  let mark = (target: Input.actor) =>
+    `TargetIcon 1B:${target.id}:${target.name}:0000:0000:01D8:0000:0000:0000`
+  run.log(100.0, mark(tank))->ignore
+  equal(run.log(200.0, mark(tank)).alerts, [])
+  partial(run.log(300.0, mark(melee)).alerts, [{"messageKey": "ghost.spread"}])
+  equal(run.log(400.0, mark(healer)).alerts, [])
+})
+
+let observeStackFirst = (run: Driver.driver, source, stack, spread) => {
+  run.log(1000.0, Input.gain(stack, source, tank, Some("00"), Some(8.0)))->ignore
+  run.log(1100.0, Input.gain(stack, source, healer, Some("00"), Some(8.0)))->ignore
+  run.log(1200.0, Input.gain(spread, source, ranged, Some("00"), Some(13.0)))->ignore
+  partial(
+    EncounterScenario.at(run.tick(1500.0).alerts, 0),
+    {"messageKey": "groupSequence", "values": {"second": "spread"}},
+  )
+}
+
+check("another-mount-rokkon", "a new Sparks round retires the previous unspent follow-up", () => {
+  let run = createRun()
+  let sparks = Input.cast("8503", gorai, None, None)
+  run.log(100.0, sparks)->ignore
+  run.log(900.0, sparks)->ignore
+  observeStackFirst(run, gorai, "E17", "E18")
+  run.log(14000.0, sparks)->ignore
+  equal(run.log(15000.0, Input.action("8505", gorai, None)).alerts, [])
+})
+
+check(
+  "another-mount-rokkon",
+  "spends Invocation once even if the other impact arrives later",
+  () => {
+    let run = createRun()
+    observeStackFirst(run, moko, "E1B", "E1A")
+    partial(
+      run.log(9000.0, Input.action("85DC", moko, None)).alerts,
+      [{"messageKey": "group.spread"}],
+    )
+    equal(run.log(14000.0, Input.action("85DD", moko, None)).alerts, [])
+  },
+)
+
+check(
+  "another-mount-rokkon",
+  "Malformed ignores fourth tower effects before the three numbered assignments",
+  () => {
+    let run = createRun()
+    run.log(1000.0, Input.gain("E0D", gorai, tank, None, None))->ignore
+    run.log(2000.0, Input.cast("8518", gorai, None, Some({castTimeSeconds: 5.0})))->ignore
+    let gain = (time, id) => run.log(time, Input.gain(id, gorai, tank, None, None))->ignore
+    gain(30000.0, "E10")
+    gain(30010.0, "E14")
+    gain(30100.0, "E13")
+    gain(30200.0, "E0D")
+    gain(30300.0, "E0E")
+    equal(run.tick(30500.0).alerts, [])
+    let alerts = run.tick(30600.0).alerts
+    partial(alerts, [{"messageKey": "malformedOrder"}, {"messageKey": "malformedPartner"}])
+    partial(
+      alerts->Array.get(0)->Option.getOrThrow,
+      {
+        "values": {"first": "orange", "second": "orange", "third": "blue"},
+      },
+    )
+  },
+)

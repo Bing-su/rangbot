@@ -339,3 +339,17 @@ check("heritage-found", "consumes Atticus yells even when the impact is missing"
   partial(at(frames, 4).SessionFrame.alerts, [{"messageKey": "holdFirstForTwo", "dueMs": 400.0}])
   equal(current.alerts, [])
 })
+
+check("heritage-found", "a repeated Atticus follow-up line does not change the route", () => {
+  let {current} = runHunt(
+    "dt-hunt-atticus",
+    [
+      Replay.raw(breathYell(2.0, 100.0, "41EB", ())),
+      Replay.raw(breathYell(3.0, 150.0, "4201", ())),
+      Replay.raw(log(4.0, 200.0, Input.cast("985B", atticus, None, None))),
+      Replay.raw(breathYell(5.0, 300.0, "4201", ())),
+      Replay.raw(Driver.wire(Input.tick(6.0, 400.0))),
+    ],
+  )
+  partial(current.alerts, [{"messageKey": "holdFirstForTwo", "dueMs": 400.0}])
+})

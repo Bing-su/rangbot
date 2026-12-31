@@ -29,8 +29,16 @@ let knockbackDelay = context =>
   | _ => 15000.0
   }
 
+let fuses = matchEffects([("FB8", "shortFuse"), ("FB9", "longFuse")])
+let lariats = matchAbility([
+  ("9AE8", (Geometry.Right, Geometry.Right)),
+  ("9AE9", (Geometry.Right, Geometry.Left)),
+  ("9AEA", (Geometry.Left, Geometry.Left)),
+  ("9AEB", (Geometry.Left, Geometry.Right)),
+])
+
 let warnFuses = ({event}: context): decision<state> => {
-  alerts: [authoredAlert(event.effectId == "FB8" ? "shortFuse" : "longFuse", ~options=info)],
+  alerts: [authoredAlert(fuses.require(event.effectId), ~options=info)],
 }
 let warnFusefield = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.durationMs < 30000.0 ? "shortFuse" : "longFuse")],
@@ -39,7 +47,7 @@ let warnFusefield = ({event}: context): decision<state> => {
 let warnLariat = ({event}: context): decision<state> => {
   let safe =
     Geometry.actorDirection(event.x, event.y)->Option.flatMap(dir =>
-      Geometry.towerSafeSpots(dir, event.abilityId)
+      Geometry.towerSafeSpots(dir, lariats.require(event.abilityId))
     )
   switch safe {
   | Some(safe) => {
@@ -137,7 +145,7 @@ let rules = Fight.rules->Array.concat([
   bindEffect({
     id: "fuses",
     eventKind: GainsEffect,
-    match: {effectId: Many(["FB8", "FB9"])},
+    match: {effectId: Many(fuses.keys)},
     condition: Fight.personal,
     postRun: warnFuses,
   }),
@@ -151,7 +159,7 @@ let rules = Fight.rules->Array.concat([
   bindAbility({
     id: "towers-lariat",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9AE8", "9AE9", "9AEA", "9AEB"]), source: "Brute Bomber"},
+    match: {abilityId: Many(lariats.keys), source: "Brute Bomber"},
     postRun: warnLariat,
   }),
 ])

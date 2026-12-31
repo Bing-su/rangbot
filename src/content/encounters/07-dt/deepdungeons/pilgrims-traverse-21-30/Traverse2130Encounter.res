@@ -4,7 +4,13 @@ type cast = {abilityId: string, castTimeMs: float}
 type context = {event: cast}
 
 let source = "Forgiven Treachery"
-let grip: executionMatch = {abilityId: Many(["9E67", "AF7F"]), source}
+type gripMove = {initial: string, followup: string}
+let gripMoves = matchAbility([
+  ("9E67", {initial: "global.goLeft", followup: "rightBehindHand"}),
+  ("AF7F", {initial: "global.goRight", followup: "leftBehindHand"}),
+])
+
+let grip: executionMatch = {abilityId: Many(gripMoves.keys), source}
 let halo = matchAbility([
   ("9ADA", "middleOrOuter"),
   ("9ADB", "innerOrOuter"),
@@ -50,7 +56,7 @@ let encounter = casts(
       eventKind: StartsUsing,
       match: asCastMatch(grip),
       postRun: ({event}: context) => {
-        let key = event.abilityId == "9E67" ? "global.goLeft" : "global.goRight"
+        let key = gripMoves.require(event.abilityId).initial
         {alerts: [authoredAlert(key, ~options={durationMs: event.castTimeMs})]}
       },
     }),
@@ -59,7 +65,7 @@ let encounter = casts(
       eventKind: ActionExecution,
       match: grip,
       postRun: ({event}: context) => {
-        let key = event.abilityId == "9E67" ? "rightBehindHand" : "leftBehindHand"
+        let key = gripMoves.require(event.abilityId).followup
         {alerts: [authoredAlert(key, ~options={durationMs: 8000.0})]}
       },
     }),

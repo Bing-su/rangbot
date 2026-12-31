@@ -2,6 +2,8 @@ module Evidence = PositionEvidence
 module Compass = CompassGeometry
 
 type cleave = {...Evidence.reference, first: bool, side: string}
+type twilight = Gathering(array<cleave>) | AwaitingSpecial(string) | Finished
+type midnightOpening = {cardinals: bool, adds: string}
 type cannon = {...Evidence.reference, color: string}
 type sunriseDebuff = {color: string, long: bool}
 type sunrise = {
@@ -29,11 +31,19 @@ type swords = {
   side: Null.t<string>,
   bossId: string,
   tethers: array<tether>,
-  startAtMs: Null.t<float>,
-  startAnnounced: bool,
-  routeAtMs: Null.t<float>,
-  announced: bool,
+  pendingAtMs: Null.t<float>,
 }
+
+let swordRound = (~sequence, ~active, ~bossId): swords => {
+  sequence,
+  active,
+  bossId,
+  firstId: Null.null,
+  side: Null.null,
+  tethers: [],
+  pendingAtMs: Null.null,
+}
+
 type conductionPacket = {sourceId: string, targets: ActionTargets.t}
 type mine = {direction: string, hits: int, lastHitMs: Null.t<float>}
 type state = {
@@ -44,11 +54,8 @@ type state = {
   mustardHits: ActionTargets.group,
   kindlingHits: ActionTargets.group,
   aetherial: Null.t<string>,
-  twilightCleaves: array<cleave>,
-  twilightResolved: bool,
-  twilightSecond: Null.t<string>,
-  midnightCardinalsFirst: Null.t<bool>,
-  midnightFirst: Null.t<string>,
+  twilight: twilight,
+  midnightFirst: Null.t<midnightOpening>,
   midnightSecond: Null.t<string>,
   streamColor: Null.t<string>,
   streamSide: Null.t<string>,
@@ -70,27 +77,13 @@ type state = {
 
 let initialState = () => {
   sunrise: initialSunrise(),
-  swords: {
-    sequence: 0,
-    active: false,
-    firstId: Null.null,
-    side: Null.null,
-    bossId: "",
-    tethers: [],
-    startAtMs: Null.null,
-    startAnnounced: false,
-    routeAtMs: Null.null,
-    announced: false,
-  },
+  swords: swordRound(~sequence=0, ~active=false, ~bossId=""),
   phase: "door",
   sabbathSequence: 0,
   mustardHits: [],
   kindlingHits: [],
   aetherial: Null.null,
-  twilightCleaves: [],
-  twilightResolved: false,
-  twilightSecond: Null.null,
-  midnightCardinalsFirst: Null.null,
+  twilight: Gathering([]),
   midnightFirst: Null.null,
   midnightSecond: Null.null,
   streamColor: Null.null,

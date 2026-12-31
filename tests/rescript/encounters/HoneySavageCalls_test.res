@@ -441,3 +441,31 @@ verify(
     equal(result.session.contentFailures, [])
   },
 )
+
+verify(
+  "accepts the first laser target without carrying a suppressed row into the next wave",
+  () => {
+    let result = run([
+      line(100.0, marker("01D7", ())),
+      pause(200.0),
+      line(5099.0, marker("01D7", ())),
+      line(5100.0, marker("01D7", ~target=partner, ())),
+      pause(5200.0),
+    ])
+    partial(alerts(result, 3), [{"messageKey": "global.tankCleaveOnYou"}])
+    equal(keys(result), ["avoidCleave"])
+  },
+)
+
+verify("a new Beat cancels a pending spread without marking the next wave", () => {
+  let result = run([
+    line(100.0, marker("0203", ())),
+    line(150.0, cast("9C25", ())),
+    pause(200.0),
+    line(300.0, gain("F53", ())),
+    line(1100.0, marker("0203", ~target=partner, ())),
+    pause(1200.0),
+  ])
+  equal(alerts(result, 4), [])
+  equal(keys(result), ["global.getTowers"])
+})

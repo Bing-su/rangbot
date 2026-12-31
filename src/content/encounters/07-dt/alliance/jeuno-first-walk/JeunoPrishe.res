@@ -12,6 +12,8 @@ let chargedAttack = DecideAfter(
   (_, {key, delayMs}) => announce(key, ~options=Data.infoFor(11700.0 -. delayMs)),
 )
 
+let banishga = boss.casts([("9FFA", ())])
+
 let rules = [
   boss.cast("prishe-banishga", ["9FE7"], aoe(~options={durationMs: 3000.0}, ())),
   boss.casts([
@@ -40,10 +42,10 @@ let rules = [
     ("9FF7", longCharge("prishe-auroral-uppercut.midKnockback")),
     ("9FF8", longCharge("prishe-auroral-uppercut.bigKnockback")),
   ]).on("prishe-auroral-uppercut", chargedAttack),
-  boss.cast("prishe-banishga-iv", ["9FFA"], aoe(~options={durationMs: 3000.0}, ())),
+  onCast("prishe-banishga-iv", banishga.match, aoe(~options={durationMs: 3000.0}, ())),
   onActionExecution(
     "prishe-banishga-iv-orbs",
-    {source: boss.name, abilityId: One("9FFA")},
+    banishga.sameIdExecution,
     callout("prishe-banishga-iv-orbs.avoidOrbs", ~options=Data.alertFor(6000.0)),
     ~suppressMs=1000.0,
   ),

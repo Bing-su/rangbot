@@ -6,6 +6,7 @@ type abilityContext = {state: state, event: abilityEvent}
 type marchContext = {...targetedEffectContext, state: state}
 
 let isMarchTarget = (context: marchContext) => isEffectTarget((context :> targetedEffectContext))
+let stocks = matchAbility([("9B62", "out"), ("9B63", "in")])
 let firstStep = DawntrailMarch.longitudinal
 let sideStep = DawntrailMarch.lateral
 
@@ -24,10 +25,10 @@ let encounter = HuntCasts.encounter(
     bindExecution({
       id: "stock",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["9B62", "9B63"]), source: boss.name},
+      match: {abilityId: Many(stocks.keys), source: boss.name},
       updateState: ({state, event}: abilityContext) => {
         ...state,
-        stock: Null.make(event.abilityId == "9B62" ? "out" : "in"),
+        stock: Null.make(stocks.require(event.abilityId)),
       },
     }),
     bindEffect({

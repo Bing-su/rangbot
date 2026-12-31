@@ -4,16 +4,14 @@ module Mechanics = FinalVerseMechanics
 type blaze = {
   frontBack: string,
   mode: Mechanics.mode,
-  positions: array<CompassGeometry.point>,
-  leftRight: string,
+  origins: Mechanics.origins,
 }
 type state = {
   offerings: dict<float>,
   blaze: Null.t<blaze>,
   boundsCasts: int,
   walls: array<int>,
-  blade: Null.t<string>,
-  followup: Null.t<string>,
+  combo: Mechanics.combo,
   hellishEarth: bool,
   eruptions: int,
   sinBearer: bool,
@@ -30,17 +28,16 @@ let initialState = () => {
   blaze: Null.null,
   boundsCasts: 0,
   walls: [],
-  blade: Null.null,
-  followup: Null.null,
+  combo: Mechanics.emptyCombo,
   hellishEarth: false,
   eruptions: 0,
   sinBearer: false,
 }
 
-let blazeSide = (blaze, positions) =>
-  switch Mechanics.exaflareSide(positions, blaze.mode) {
-  | None => "unknown"
-  | Some(side) => (side == Mechanics.West) == (blaze.frontBack == "front") ? "left" : "right"
+let blazeSide = blaze =>
+  switch blaze.origins {
+  | Unavailable | Collecting(_) => "unknown"
+  | Resolved(side) => (side == Mechanics.West) == (blaze.frontBack == "front") ? "left" : "right"
   }
 
 let wallsNeeded = cast =>
@@ -83,35 +80,31 @@ let startBlaze = ({event, state}: context<cast>) => {
   let ability = event.abilityId
   let mode: Mechanics.mode = ability == "AC4F" || ability == "AC50" ? Abyssal : Scourging
   let frontBack = ability == "AC4F" || ability == "AEFD" ? "front" : "back"
-  {...state, blaze: Null.make({mode, frontBack, positions: [], leftRight: "unknown"})}
+  {...state, blaze: Null.make({mode, frontBack, origins: Collecting([])})}
 }
 
 let observeBlaze = ({event, state}: context<Mechanics.exaflare>): decision<state> =>
   switch state.blaze->Null.toOption {
   | None => {}
   | Some(blaze) =>
-    let needed = blaze.mode == Mechanics.Abyssal ? 4 : 6
-    switch Mechanics.newExaflarePoint(blaze.positions, event) {
-    | Some(point) if blaze.positions->Array.length < needed =>
-      let positions = blaze.positions->Array.concat([point])
-      if positions->Array.length < needed {
-        {state: {...state, blaze: Null.make({...blaze, positions})}}
-      } else {
-        let leftRight = blazeSide(blaze, positions)
-        let values = dict{"frontBack": blaze.frontBack, "leftRight": leftRight}
-        {
-          state: {...state, blaze: Null.make({...blaze, positions, leftRight})},
-          alerts: [authoredAlert("abyssalPreview", ~options={severity: Info, values})],
-        }
+    switch Mechanics.observeOrigin(blaze.origins, blaze.mode, event) {
+    | None => {}
+    | Some(origins) =>
+      let blaze = {...blaze, origins}
+      let next = {...state, blaze: Null.make(blaze)}
+      switch origins {
+      | Collecting(_) => {state: next}
+      | Resolved(_) | Unavailable =>
+        let values = dict{"frontBack": blaze.frontBack, "leftRight": blazeSide(blaze)}
+        {state: next, alerts: [authoredAlert("abyssalPreview", ~options={severity: Info, values})]}
       }
-    | _ => {}
     }
   }
 
 let dodgeBlaze = ({state}: stateContext): decision<state> => {
   let blaze = state.blaze->Null.toOption
   let frontBack = blaze->Option.mapOr("unknown", blaze => blaze.frontBack)
-  let leftRight = blaze->Option.mapOr("unknown", blaze => blaze.leftRight)
+  let leftRight = blaze->Option.mapOr("unknown", blazeSide)
   let values = dict{"frontBack": frontBack, "leftRight": leftRight}
   {
     state: {...state, blaze: Null.null},

@@ -20,6 +20,7 @@ type countedCast = {
 external bindCountedCast: countedCast => trigger = "%identity"
 
 let source = "Byakko"
+let highestStakesCast: castMatch = {abilityId: One("9C03"), source}
 let cast = castFrom(source)
 
 let encounter = define({
@@ -102,7 +103,7 @@ let encounter = define({
     bindCountedCast({
       id: "highest-stakes",
       eventKind: StartsUsing,
-      match: {abilityId: One("9C03"), source},
+      match: highestStakesCast,
       updateState: ({state}: stateContext) => {...state, stakeCount: state.stakeCount + 1},
       resolve: ({state}: stateContext) => dict{"num": state.stakeCount},
       alert: authoredAlert("stackNumber", ~options=info),
@@ -110,7 +111,7 @@ let encounter = define({
     bindAbility({
       id: "highest-stakes-cleanup",
       eventKind: StartsUsing,
-      match: {abilityId: One("9C03"), source},
+      match: highestStakesCast,
       delayMs: Fixed(20000.0),
       postRun: ({state}: stateContext) => {state: {...state, stakeCount: 0}},
     }),

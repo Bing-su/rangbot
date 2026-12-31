@@ -200,3 +200,14 @@ check(
     partial(run.log(1100.0, primary).alerts, [{"messageKey": "global.stackOnPlayer"}])
   },
 )
+
+verify("a Purge hit retires pending Interferon checks before another wave starts", () => {
+  let run = enter(None)
+  run.log(1000.0, interferon("40000001", "12842"))->ignore
+  run.log(1100.0, Input.action("8E1E", {id: "40000001", name: "Interferon R"}, None))->ignore
+  [2.0, 3.0, 4.0, 5.0, 6.0]->Array.forEach(suffix => {
+    run.log(1200.0, interferon("4000000" ++ Float.toString(suffix), "12843"))->ignore
+  })
+  equal(run.tick(1699.0).alerts, [])
+  partial(run.tick(1700.0).alerts, [{"messageKey": "interferonOrder", "dueMs": 1700.0}])
+})

@@ -23,13 +23,14 @@ let cardNumbers = Map.fromArray([
   ("43F2", 5),
   ("43F3", 6),
 ])
+type opening = {cardNumber: int, route: (string, string, string)}
 let firstDraw = matchAbility([
-  ("970A", 1),
-  ("970B", 2),
-  ("970C", 3),
-  ("970D", 4),
-  ("970E", 5),
-  ("970F", 6),
+  ("970A", {cardNumber: 1, route: ("SE", "SW", "N")}),
+  ("970B", {cardNumber: 2, route: ("N", "SE", "SW")}),
+  ("970C", {cardNumber: 3, route: ("NW", "NE", "S")}),
+  ("970D", {cardNumber: 4, route: ("NE", "S", "NW")}),
+  ("970E", {cardNumber: 5, route: ("SW", "N", "SE")}),
+  ("970F", {cardNumber: 6, route: ("S", "NW", "NE")}),
 ])
 let laterDraw = matchAbility([
   ("9710", 1),
@@ -39,15 +40,6 @@ let laterDraw = matchAbility([
   ("9714", 5),
   ("9715", 6),
 ])
-let threeCard = Map.fromArray([
-  ("970A", ["SE", "SW", "N"]),
-  ("970B", ["N", "SE", "SW"]),
-  ("970C", ["NW", "NE", "S"]),
-  ("970D", ["NE", "S", "NW"]),
-  ("970E", ["SW", "N", "SE"]),
-  ("970F", ["S", "NW", "NE"]),
-])
-
 let initialState = () => {
   cards: Dict.make(),
   conflicting: false,
@@ -117,6 +109,7 @@ let insufficient = (state: state): decision<state> => {
 }
 
 let revealFirst = ({state, event}: context<ability>): decision<state> => {
+  let draw = firstDraw.require(event.abilityId)
   let complete =
     !state.conflicting &&
     directions->Array.every(direction => state.cards->Dict.get(direction)->Option.isSome) &&
@@ -125,20 +118,18 @@ let revealFirst = ({state, event}: context<ability>): decision<state> => {
   if !complete {
     insufficient(state)
   } else if twoCardBoard(state.cards) {
-    switch directionAt(state.cards, firstDraw.get(event.abilityId)) {
+    switch directionAt(state.cards, Some(draw.cardNumber)) {
     | Some(first) => {state: {...state, draw: AwaitingSecond(first)}, alerts: [opening(first)]}
     | None => insufficient(state)
     }
   } else {
-    switch threeCard->Map.get(event.abilityId) {
-    | Some([first, second, third]) => {
-        state: {...state, draw: Following({next: second, last: third})},
-        alerts: [
-          opening(first),
-          silentAlert("three" ++ event.abilityId, {severity: Info, durationMs: 21000.0}),
-        ],
-      }
-    | _ => insufficient(state)
+    let (first, second, third) = draw.route
+    {
+      state: {...state, draw: Following({next: second, last: third})},
+      alerts: [
+        opening(first),
+        silentAlert("three" ++ event.abilityId, {severity: Info, durationMs: 21000.0}),
+      ],
     }
   }
 }

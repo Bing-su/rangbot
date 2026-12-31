@@ -8,6 +8,8 @@ type state = Fight.state
 
 let silkie = "Silkie"
 let silkenPuff = "Silken Puff"
+let puffEffects: effectMatch = {target: silkenPuff, effectId: Many(["CE9", "CEA", "CEB"])}
+let sudsEffects: effectMatch = {target: silkie, effectId: Many(["CE1", "CE2", "CE3"])}
 let ewer = "Eastern Ewer"
 let center: Compass.point = {x: -335.0, y: -155.0}
 
@@ -24,7 +26,8 @@ let freshPuff_updateState = ({state}: context) => {
 type capture = {round: int, actor: Null.t<Evidence.reference>}
 type puffContext = Input.query<state, capture>
 let puffEvidence: Evidence.options = {maxAgeMs: 1000.0}
-let silkenPuffGain_condition = ({state}: puffContext) => state.silkie.puffRound < 4
+let trackPuffs = (state: state) => state.silkie.puffRound < 4
+let silkenPuffGain_condition = ({state}: puffContext) => trackPuffs(state)
 let silkenPuffGain_updateState = ({state, event}: puffContext) => {
   ...state,
   silkie: {
@@ -70,7 +73,7 @@ let silkenPuffGain_postRun = ({capture, world, query, state, event}: puffContext
   }
 }
 
-let silkenPuffLoss_condition = ({state}: context) => state.silkie.puffRound < 4
+let silkenPuffLoss_condition = ({state}: context) => trackPuffs(state)
 let silkenPuffLoss_updateState = ({state, event}: context) => {
   let {puffs, pendingPuffs} = state.silkie
   let id = event.targetId
@@ -283,7 +286,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     bindEffectPosition({
       id: "silken-puff-gain",
       eventKind: GainsEffect,
-      match: {target: silkenPuff, effectId: Many(["CE9", "CEA", "CEB"])},
+      match: puffEffects,
       condition: silkenPuffGain_condition,
       delayMs: Fixed(200.0),
       updateState: silkenPuffGain_updateState,
@@ -295,7 +298,7 @@ let rules = (idFor: CriterionActions.idFor) => {
     bindEffect({
       id: "silken-puff-loss",
       eventKind: LosesEffect,
-      match: {target: silkenPuff, effectId: Many(["CE9", "CEA", "CEB"])},
+      match: puffEffects,
       condition: silkenPuffLoss_condition,
       updateState: silkenPuffLoss_updateState,
     }),
@@ -304,13 +307,13 @@ let rules = (idFor: CriterionActions.idFor) => {
     bindEffect({
       id: "silkie-suds-gain",
       eventKind: GainsEffect,
-      match: {effectId: Many(["CE1", "CE2", "CE3"]), target: silkie},
+      match: sudsEffects,
       updateState: silkieSudsGain_updateState,
     }),
     bindEffect({
       id: "silkie-suds-loss",
       eventKind: LosesEffect,
-      match: {effectId: Many(["CE1", "CE2", "CE3"]), target: silkie},
+      match: sudsEffects,
       condition: silkieSudsLoss_condition,
       updateState: silkieSudsLoss_updateState,
     }),

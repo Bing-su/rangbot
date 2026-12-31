@@ -6,19 +6,14 @@ type context = {state: Fight.state, event: event}
 let isEnemy = ({event}: context) => RegExp.test(/^4[0-9a-f]{7}$/i, event.id)
 let rememberPlacement = ({state, event}: context) => {
   // These mechanics use teleports, even when an actor later moves.
-  let placements = Dict.copy(state.placements)
-  placements->Dict.set(event.id, {x: event.x, y: event.y})
-  {...state, placements}
+  let point: CompassGeometry.point = {x: event.x, y: event.y}
+  {...state, placements: CombatContext.collect(state.placements, event.id, point)}
 }
 
 let clearPlacement = ({state, event}: context) =>
-  switch state.placements->Dict.get(event.id) {
-  | Some(_) =>
-    let placements = Dict.copy(state.placements)
-    placements->Dict.delete(event.id)
-    {...state, placements}
-  | None => state
-  }
+  state.placements->Dict.has(event.id)
+    ? {...state, placements: CombatContext.remove(state.placements, event.id)}
+    : state
 
 let actorLifecycle = ({event}: context) => event.change == "Add" || event.change == "Remove"
 

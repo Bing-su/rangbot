@@ -9,13 +9,13 @@ let guardianGolemToxicMinerals_condition = (context: context) => {
 }
 let guardianGolemToxicMinerals_delayMs = ({event}: context) =>
   ReactionTiming.remaining(event.durationMs, 19500.0)
-let towerManticoreHammer_postRun = ({event}: context) =>
-  announce(
-    event.abilityId == "A7BF" ? "global.rightThenLeft" : "global.leftThenRight",
-    ~options=info,
-  )
-let towerManticoreHammerFollowUp_postRun = ({event}: context) =>
-  announce(event.abilityId == "A7BF" ? "global.goLeft" : "global.goRight")
+let knuckles: castMatch = {abilityId: One("A7D4"), source: "Guardian Knight"}
+type hammer = {sequence: string, followup: string}
+let hammers = matchAbility([
+  ("A7BF", {sequence: "global.rightThenLeft", followup: "global.goLeft"}),
+  ("A7C0", {sequence: "global.leftThenRight", followup: "global.goRight"}),
+])
+let hammerHit: executionMatch = {source: "Tower Manticore", abilityId: Many(hammers.keys)}
 
 let rules = [
   onCast(
@@ -46,14 +46,10 @@ let rules = [
     {abilityId: One("A707"), source: "Guardian Weapon"},
     callout("global.awayFromFront"),
   ),
-  onCast(
-    "guardian-knight-buster-knuckles",
-    {abilityId: One("A7D4"), source: "Guardian Knight"},
-    callout("outThenIn"),
-  ),
+  onCast("guardian-knight-buster-knuckles", knuckles, callout("outThenIn")),
   onCast(
     "guardian-knight-earthquake",
-    {abilityId: One("A7D4"), source: "Guardian Knight"},
+    knuckles,
     callout("global.getIn"),
     ~delayMs=beforeCastEnds(0.0),
   ),
@@ -71,14 +67,15 @@ let rules = [
   bindAbility({
     id: "tower-manticore-hammer",
     eventKind: StartsUsing,
-    match: {source: "Tower Manticore", abilityId: Many(["A7BF", "A7C0"])},
-    postRun: towerManticoreHammer_postRun,
+    match: asCastMatch(hammerHit),
+    postRun: ({event}: context) =>
+      announce(hammers.require(event.abilityId).sequence, ~options=info),
   }),
   bindExecution({
     id: "tower-manticore-hammer-follow-up",
     eventKind: ActionExecution,
-    match: {source: "Tower Manticore", abilityId: Many(["A7BF", "A7C0"])},
+    match: hammerHit,
     suppressMs: Fixed(1000.0),
-    postRun: towerManticoreHammerFollowUp_postRun,
+    postRun: ({event}: context) => announce(hammers.require(event.abilityId).followup),
   }),
 ]

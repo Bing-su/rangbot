@@ -240,3 +240,44 @@ check(
     )
   },
 )
+
+check("thaleia", "an earlier Rhyton timeout cannot consume the next Sunbeam group", () => {
+  let run = start()
+  run.log(100.0, marker(second, "01D7"))->ignore
+  run.log(200.0, marker(third, "01D7"))->ignore
+  partial(run.log(300.0, marker(you, "01D7")).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  run.log(400.0, marker(second, "0158"))->ignore
+  run.log(500.0, marker(third, "0158"))->ignore
+  equal(run.tick(899.0).alerts, [])
+  partial(run.tick(900.0).alerts, [{"messageKey": "tankCleaves", "dueMs": 900.0}])
+})
+
+check("thaleia", "the third distinct target can still join at the exact fallback deadline", () => {
+  let run = start()
+  run.log(100.0, marker(second, "01D7"))->ignore
+  equal(run.log(200.0, marker(second, "01D7")).alerts, [])
+  equal(run.log(600.0, marker(third, "01D7")).alerts, [])
+  partial(run.log(600.0, marker(you, "01D7")).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  equal(run.tick(600.0).alerts, [])
+})
+
+check("thaleia", "a repeated second form replaces its slot but cannot supply the first", () => {
+  let run = start()
+  let cast = (at, id) => run.log(at, Input.cast(id, eulogia, None, None)).alerts
+  cast(100.0, "8A0E")->ignore
+  cast(200.0, "8A0B")->ignore
+  partial(cast(300.0, "8A12"), [{"messageKey": "formDirection.Inside"}])
+  cast(400.0, "8A0A")->ignore
+  cast(500.0, "8A0B")->ignore
+  cast(600.0, "8A0E")->ignore
+  partial(
+    cast(700.0, "8A12"),
+    [
+      {
+        "messageKey": "formSequence",
+        "values": {"form1": "Left", "form2": "Right", "form3": "Inside"},
+      },
+    ],
+  )
+  equal(run.failures, [])
+})

@@ -250,3 +250,18 @@ checkAsync(
     },
   )
 )
+
+check("zodiark-ex", "advances Styx once per cast regardless of target rows", () => {
+  let run = driver()
+  let styx = cast("67F3", ())
+  partial(run.log(100.0, styx).alerts, [{"messageKey": "styx", "values": {"count": 6}}])
+  [0.0, 1.0, 1.0]->Array.forEachWithIndex((targetIndex, index) => {
+    let row = Input.action(
+      "67F3",
+      boss,
+      Some({actionSequence: "A1", targetIndex, targetCount: 2.0}),
+    )
+    equal(run.log(5100.0 +. Int.toFloat(index), row).alerts, [])
+  })
+  partial(run.log(20100.0, styx).alerts, [{"messageKey": "styx", "values": {"count": 7}}])
+})

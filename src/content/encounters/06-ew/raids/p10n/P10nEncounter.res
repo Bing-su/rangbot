@@ -23,6 +23,10 @@ let announceStep = ({world: {player}}: roleContext): decision<state> => {
   {alerts: [alert]}
 }
 
+let meltdown: executionMatch = {abilityId: One("87A2"), source}
+
+let silkspit: markerMatch = {markerId: One("01CE")}
+
 let encounter = define({
   id: "ew-raid-p10n",
   zoneId: Zone("47D"),
@@ -31,14 +35,14 @@ let encounter = define({
     bindMarker({
       id: "silkspit-collect",
       eventKind: HeadMarker,
-      match: {markerId: One("01CE")},
+      match: silkspit,
       condition: (context: markerContext) => isTarget((context :> targetContext)),
       updateState: ({state}: markerContext) => {...state, silkspitOnSelf: true},
     }),
     bindMarker({
       id: "silkspit",
       eventKind: HeadMarker,
-      match: {markerId: One("01CE")},
+      match: silkspit,
       delayMs: Fixed(500.0),
       suppressMs: Fixed(500.0),
       postRun: ({state}: stateContext) => {
@@ -69,7 +73,7 @@ let encounter = define({
     bindExecution({
       id: "meltdown-assignment",
       eventKind: ActionExecution,
-      match: {abilityId: One("87A2"), source},
+      match: meltdown,
       updateState: ({state, event}: meltdownContext) => {
         ...state,
         pendingMeltdown: Null.make(ActionExecutions.actionExecutionKey(event)),
@@ -78,7 +82,7 @@ let encounter = define({
     bindAbility({
       id: "pandaemoniac-meltdown",
       eventKind: ActionEffect,
-      match: {abilityId: One("87A2"), source, targetIndex: 0},
+      match: {...asCastMatch(meltdown), targetIndex: 0},
       condition: ({state, event}: meltdownContext) =>
         state.pendingMeltdown->Null.toOption == Some(ActionExecutions.actionExecutionKey(event)),
       updateState: ({state}: meltdownContext) => {...state, pendingMeltdown: Null.null},

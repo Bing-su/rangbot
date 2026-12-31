@@ -3,6 +3,9 @@ open EncounterDefinition
 let source = "Narrow-rift"
 let cast = HuntCasts.from(source)
 
+let outThenIn = "6AC3"
+let inThenOut = "6AC4"
+
 let encounter = HuntCasts.encounter(
   ~id="ew-hunt-narrow-rift",
   ~zones=Zone("3C0"),
@@ -13,26 +16,26 @@ let encounter = HuntCasts.encounter(
     cast("empty-promise-circle", One("6B5F"), callout("global.getOut")),
     cast(
       "refrain-out-first",
-      One("6AC3"),
+      One(outThenIn),
       callout("outThenIn", ~options={severity: Info, speechKey: "global.outThenInSpeech"}),
     ),
     cast(
       "refrain-in-first",
-      One("6AC4"),
+      One(inThenOut),
       callout("inThenOut", ~options={severity: Info, speechKey: "global.inThenOutSpeech"}),
     ),
     HuntCasts.actionFrom(source, "vanishing-ray", "6AC5", getBehind()),
     HuntCasts.actionFrom(
       source,
       "refrain-in-second",
-      "6AC3",
+      outThenIn,
       callout("global.getIn", ~options=info),
       ~suppressMs=1000.0,
     ),
     HuntCasts.actionFrom(
       source,
       "refrain-out-second",
-      "6AC4",
+      inThenOut,
       callout("global.getOut", ~options=info),
       ~suppressMs=1000.0,
     ),

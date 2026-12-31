@@ -5,17 +5,14 @@ type context = Fight.context
 let boss = enemy(Fight.boss)
 let initialState = Fight.initialState
 
-let warnDeepCut = ({event, state, world}: context): decision<state> =>
-  switch state.firstDeepCut->Null.toOption {
-  | None => {state: {...state, firstDeepCut: Null.make(event.targetId)}}
-  | Some(first) =>
-    let targeted = world.player.matches(first) || world.player.matches(event.targetId)
-    let alert = authoredAlert(
-      targeted ? "global.tankCleaveOnYou" : "global.avoidTankCleave",
-      ~options=info,
-    )
-    {state: {...state, firstDeepCut: Null.null}, alerts: [alert]}
-  }
+let warnDeepCut = ({event, state, world}: context): decision<state> => {
+  let (firstDeepCut, alerts) = PairedTargetCleave.collect(
+    state.firstDeepCut,
+    event.targetId,
+    world.player.matches,
+  )
+  {state: {...state, firstDeepCut}, alerts}
+}
 
 let flip = boss.casts([("A780", "roleGroup"), ("A781", "lightParty")])
 type snap = {hits: int, direction: string}
@@ -45,7 +42,7 @@ let rules =
     bindMarker({
       id: "deep-cut",
       eventKind: HeadMarker,
-      match: {markerId: One("01D7")},
+      match: {markerId: One(PairedTargetCleave.deepCutMarker)},
       postRun: warnDeepCut,
     }),
     flip.on("flip", Decide((_, mechanic) => announce("stored." ++ mechanic, ~options=info))),

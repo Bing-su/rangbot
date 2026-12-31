@@ -4,6 +4,15 @@ type state = Fight.state
 type event = {abilityId: string, sourceId: string}
 type context = {event: event, state: state}
 
+type pawCast = {side: Fight.side, outsideFirst: bool}
+let pawCasts = matchAbility([
+  ("944D", {side: West, outsideFirst: true}),
+  ("944E", {side: West, outsideFirst: false}),
+  ("944F", {side: East, outsideFirst: false}),
+  ("9450", {side: East, outsideFirst: true}),
+])
+let crossings = matchAbility([("9457", Fight.West), ("982F", Fight.East)])
+
 let landingSide = (side: Fight.side, half: Fight.half) =>
   switch (side, half) {
   | (_, Fight.South) => side
@@ -13,8 +22,7 @@ let landingSide = (side: Fight.side, half: Fight.half) =>
 let direction = side => side == Fight.West ? "W" : "E"
 
 let warnPaw = ({event, state}: context): decision<state> => {
-  let side = event.abilityId == "944D" || event.abilityId == "944E" ? Fight.West : Fight.East
-  let outsideFirst = event.abilityId == "944D" || event.abilityId == "9450"
+  let {side, outsideFirst} = pawCasts.require(event.abilityId)
   let previous = state.paw->Null.toOption
   let paw: Fight.paw = {
     side,
@@ -35,7 +43,7 @@ let hasPaw = ({state}: context) => state.paw->Null.toOption->Option.isSome
 let rememberCrossing = ({event, state}: context) => {
   let previous = state.crossing->Null.toOption
   let crossing: Fight.leap = {
-    side: event.abilityId == "9457" ? Fight.West : Fight.East,
+    side: crossings.require(event.abilityId),
     half: previous->Option.mapOr(Null.null, crossing => crossing.half),
     resolved: previous->Option.mapOr(false, crossing => crossing.resolved),
   }
@@ -83,13 +91,13 @@ let rules = [
   bindAbility({
     id: "leaping-one-two-paw",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["944D", "944E", "944F", "9450"]), source: "Black Cat"},
+    match: {abilityId: Many(pawCasts.keys), source: "Black Cat"},
     postRun: warnPaw,
   }),
   bindAbility({
     id: "leaping-quadruple-crossing",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9457", "982F"]), source: "Black Cat"},
+    match: {abilityId: Many(crossings.keys), source: "Black Cat"},
     condition: hasPaw,
     updateState: rememberCrossing,
     alert: authoredAlert("proximity", ~options=info),

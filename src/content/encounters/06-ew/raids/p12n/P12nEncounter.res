@@ -93,6 +93,8 @@ let trackImpact = ({nowMs, state}: impactContext) =>
     }
   }
 
+let superchainCast: executionMatch = {abilityId: One("82BC"), source}
+
 let encounter = define({
   id: "ew-raid-p12n",
   zoneId: Zone("481"),
@@ -110,13 +112,13 @@ let encounter = define({
     bindAbility({
       id: "superchain-theory",
       eventKind: StartsUsing,
-      match: {abilityId: One("82BC"), source},
+      match: asCastMatch(superchainCast),
       postRun: superchain,
     }),
     bindExecution({
       id: "superchain-theory-impact",
       eventKind: ActionExecution,
-      match: {abilityId: One("82BC"), source},
+      match: superchainCast,
       updateState: trackImpact,
     }),
     bindAbility({

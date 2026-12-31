@@ -203,6 +203,8 @@ let waveCannonStacks_postRun = ({state, world}: context): Rules.decision => {
   }
 }
 
+let waveCannonStack: castMatch = {abilityId: One("5779"), source: omega}
+
 let rules = [
   bindEffect({
     id: "sniper-fodder-collect",
@@ -317,13 +319,13 @@ let rules = [
   bindAbility({
     id: "wave-cannon-stack-collector",
     eventKind: ActionEffect,
-    match: {abilityId: One("5779"), source: omega},
+    match: waveCannonStack,
     updateState: waveCannonStackCollector_updateState,
   }),
   bindAbility({
     id: "wave-cannon-stacks",
     eventKind: ActionEffect,
-    match: {abilityId: One("5779"), source: omega},
+    match: waveCannonStack,
     delayMs: Fixed(300.0),
     suppressMs: Fixed(1000.0),
     guard: TopPhases.through(P4),

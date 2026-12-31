@@ -2,7 +2,7 @@ type march = {id: string, direction: string, endsMs: float}
 type hydroCast = {actor: PositionEvidence.reference, abilityId: string}
 type hydroRoute = (string, string, string)
 type pendingHydro = {route: hydroRoute, expiresAtMs: float}
-type claw = {side: string, atMs: float}
+type claw = {safeSide: string, atMs: float}
 type state = {
   march: Null.t<march>,
   spinner: Null.t<StatusEffects.identity>,

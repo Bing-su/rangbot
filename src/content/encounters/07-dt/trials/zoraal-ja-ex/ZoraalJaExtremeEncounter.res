@@ -17,11 +17,16 @@ type vollokContext = {state: Data.state, event: Data.cast, context: config}
 module Circuit = ZoraalJaCircuit
 let boss = Circuit.boss.name
 let fang = "Fang"
+let knockaroundSword: castMatch = {abilityId: One("9393"), source: fang}
+let vollokSword: castMatch = {abilityId: One("9399"), source: fang}
 let initialState = Data.initialState
 let settings = ZoraalJaExtremeSettings.settings
+let drumId = "938F"
+let halfFull = matchAbility([("9368", ("west", "bossLeft")), ("9369", ("east", "bossRight"))])
+let halfFullCast: castMatch = {abilityId: Many(halfFull.keys), source: boss}
 let phases = matchAbility([
   ("9397", Data.Swords),
-  ("938F", Data.Knockaround),
+  (drumId, Data.Knockaround),
   ("938A", Data.Lines),
   ("93A2", Data.Arena),
 ])
@@ -123,7 +128,7 @@ let beforeHalfCircuit = ({state}: vollokContext) => state.phase == Swords && !st
 let afterHalfCircuit = ({state}: vollokContext) => state.phase == Swords && state.seenHalfCircuit
 
 let vollokHalfFull = ({state, event, context}: vollokContext): decision<Data.state> => {
-  let side = event.abilityId == "9368" ? "west" : "east"
+  let (side, _) = halfFull.require(event.abilityId)
   let next = {...state, vollokUnsafe: []}
   switch vollokMessage(state.vollokUnsafe, context.options.chasmVollokPriority, Some(side)) {
   | None => {state: next, diagnostic: InsufficientEvidence}
@@ -177,12 +182,11 @@ let warnTrack = ({state}: Data.castContext): decision<Data.state> => {
   {state: {...state, trackLayout: Track.emptyLayout(), trackSwords: []}, alerts: [cue]}
 }
 
-let drum = ({state, world}: playerContext): decision<Data.state> => {
-  let next = {...state, drumTargets: TargetWindow.closed, drumFar: Null.null}
-  switch TargetWindow.marked(state.drumTargets, world.player.id) {
-  | None => {state: next, diagnostic: InsufficientEvidence}
+let drum = (state: Data.state, marked): decision<Data.state> => {
+  switch marked {
+  | None => {diagnostic: InsufficientEvidence}
   | Some(onYou) => {
-      state: {...next, drumFar: Null.make(!onYou)},
+      state: {...state, drumFar: Null.make(!onYou)},
       alerts: [authoredAlert(onYou ? "enumOnYou" : "enumKnockback")],
     }
   }
@@ -224,24 +228,26 @@ let warnChains = ({state}: personalContext): decision<Data.state> => {
 
 let halfCircuit = Circuit.boss.casts([("93A0", Circuit.In), ("93A1", Circuit.Out)])
 
+let finishCircuit = (state: Data.state) => {
+  ...state,
+  seenHalfCircuit: true,
+  halfCircuitSide: Null.null,
+}
+
 // Recovery can invalidate the side before a pending circuit reads it.
 let warnCircuit = (state: Data.state, movement) =>
   announce(
     Circuit.message(movement, state.halfCircuitSide->Null.toOption),
-    ~state={...state, seenHalfCircuit: true, halfCircuitSide: Null.null},
+    ~state=finishCircuit(state),
   )
 
 let inLinePhase = ({state}: Data.castContext) => state.phase == Lines && state.seenHalfCircuit
 let warnMight = ({event}: Data.castContext): decision<Data.state> => {
-  alerts: [authoredAlert(event.abilityId == "9368" ? "bossLeft" : "bossRight")],
+  let (_, message) = halfFull.require(event.abilityId)
+  {alerts: [authoredAlert(message)]}
 }
 
-let recoverCircuit = ({state}: Data.context) => {
-  ...state,
-  phase: Lines,
-  seenHalfCircuit: true,
-  halfCircuitSide: Null.null,
-}
+let recoverCircuit = ({state}: Data.context) => finishCircuit({...state, phase: Lines})
 
 let rules =
   [phaseRule, onCast("actualize", {abilityId: One("9398"), source: boss}, aoe())]
@@ -257,13 +263,13 @@ let rules =
     bindAbility({
       id: "collect-vollok-swords",
       eventKind: StartsUsing,
-      match: {abilityId: One("9399"), source: fang},
+      match: vollokSword,
       updateState: collectVollok,
     }),
     bindAbility({
       id: "vollok-half-full",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["9368", "9369"]), source: boss},
+      match: halfFullCast,
       condition: beforeHalfCircuit,
       postRun: vollokHalfFull,
     }),
@@ -300,39 +306,25 @@ let rules =
       {abilityId: One("993E"), source: boss},
       tankBusterSwap(~options={swapWithoutTarget: true}, ()),
     ),
-    bindAbility({
-      id: "drum-of-vollok",
-      eventKind: StartsUsing,
-      match: {abilityId: One("938F"), source: boss},
-      updateState: ({state}: playerContext) => {
-        ...state,
-        drumTargets: TargetWindow.start(),
-        drumFar: Null.null,
-      },
-      delayMs: Fixed(300.0),
-      suppressMs: Fixed(1000.0),
-      postRun: drum,
-    }),
-    bindAbility({
-      id: "collect-drum-targets",
-      eventKind: StartsUsing,
-      match: {abilityId: One("938F"), source: boss},
-      updateState: ({state, event}: Data.castContext) => {
-        ...state,
-        drumTargets: TargetWindow.collect(state.drumTargets, event.targetId),
-      },
-    }),
+    Observation.onTargets(
+      "drum-of-vollok",
+      Casts({abilityId: One(drumId), source: boss}),
+      ~afterFirstMs=300.0,
+      ~suppressMs=1000.0,
+      ~onStart=(state: Data.state) => {...state, drumFar: Null.null},
+      drum,
+    ),
     bindAbility({
       id: "collect-knockaround-swords",
       eventKind: StartsUsing,
-      match: {abilityId: One("9393"), source: fang},
+      match: knockaroundSword,
       condition: inKnockaround,
       updateState: recordKnockaroundSword,
     }),
     bindAbility({
       id: "knockaround-spread",
       eventKind: StartsUsing,
-      match: {abilityId: One("9393"), source: fang},
+      match: knockaroundSword,
       condition: inKnockaround,
       delayMs: Fixed(200.0),
       suppressMs: Fixed(1000.0),
@@ -377,7 +369,7 @@ let rules =
     bindAbility({
       id: "might-of-vollok",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["9368", "9369"]), source: boss},
+      match: halfFullCast,
       condition: inLinePhase,
       postRun: warnMight,
     }),
@@ -390,7 +382,7 @@ let rules =
     bindAbility({
       id: "vollok-without-half-full",
       eventKind: StartsUsing,
-      match: {abilityId: One("9399"), source: fang},
+      match: vollokSword,
       condition: afterHalfCircuit,
       delayMs: Fixed(1000.0),
       suppressMs: Fixed(1000.0),

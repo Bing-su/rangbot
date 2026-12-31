@@ -17,12 +17,9 @@ type coilContext = {event: coil}
 let boss = "Lindwurm"
 let cast = castFrom(boss)
 let tiles = ["outW", "inW", "inE", "outE"]
-let projection = Map.fromArray([
-  ("408", "front"),
-  ("409", "right"),
-  ("40A", "back"),
-  ("40B", "left"),
-])
+let launches = matchEffects([("128B", "forward"), ("128C", "back")])
+let coils = matchAbility([("B11B", "NW"), ("B11C", "SE")])
+let projection = matchCounts([("408", "front"), ("409", "right"), ("40A", "back"), ("40B", "left")])
 let phaseTwoCancellation = {cancelOn: {triggerId: One("phase-two")}}
 let initialState = () => {firstHead: Null.null, blobs: 0}
 
@@ -150,21 +147,21 @@ let encounter = define({
     bindEffect({
       id: "launch",
       eventKind: GainsEffect,
-      match: {effectId: Many(["128B", "128C"])},
+      match: {effectId: Many(launches.keys)},
       condition: targetsPlayer,
       postRun: ({event}: effectContext) => {
-        let key = event.effectId == "128B" ? "forward" : "back"
+        let key = launches.require(event.effectId)
         {alerts: [authoredAlert(key, ~options={...info, durationMs: 7000.0})]}
       },
     }),
     bindExecution({
       id: "coil",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["B11B", "B11C"]), source: boss},
+      match: {abilityId: Many(coils.keys), source: boss},
       delayMs: Fixed(3000.0),
       task: phaseTwoCancellation,
       postRun: ({event}: coilContext) => {
-        let direction = event.abilityId == "B11B" ? "NW" : "SE"
+        let direction = coils.require(event.abilityId)
         {
           alerts: [
             authoredAlert("coil", ~options={durationMs: 6100.0, values: dict{"dir": direction}}),
@@ -175,10 +172,10 @@ let encounter = define({
     bindCountedEffect({
       id: "projection",
       eventKind: GainsEffect,
-      match: {effectId: One("808"), count: Many(["408", "409", "40A", "40B"])},
+      match: {effectId: One("808"), count: Many(projection.keys)},
       condition: targetsPlayer,
       postRun: ({event}: effectContext) =>
-        switch projection->Map.get(event.count) {
+        switch projection.get(event.count) {
         | None => {diagnostic: InsufficientEvidence}
         | Some(direction) => {
             alerts: [

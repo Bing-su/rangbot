@@ -296,3 +296,69 @@ These are proposals. None requires a new public method to begin testing.
 For each experiment, capture the current behavior through the normal driver first. Add a counterexample aimed at the proposed simplification. Compare the same inputs after the change, including what the next mechanic observes. Keep expected results independent of the implementation. [Development](development.md) describes the project checks.
 
 The final review question is simple. **If a new encounter changes one game rule, how many independent places must its author understand and edit?** A useful abstraction reduces that burden while keeping the evidence, timing and exceptions readable.
+
+## When is the authoring API complete?
+
+Treat completion as a decision to freeze the public surface for a trial. A mechanic may need a sophisticated model. Its author should still be able to read the boss declaration and the adjacent decision code to identify the source, the evidence retained, the decision time, the event that retires the evidence and the advice. Ordinary rules should require no knowledge of handler order, engine dictionaries or reset plumbing. Keep invalid combinations out of the types where practical. Keep encounter calculations callable as ordinary ReScript functions.
+
+### Classify before changing the API
+
+The audit at `6aef4b1e` found 374 decision points in 295 of 497 encounter source files. A point can be a collector, a consumer or a calculation. Several points can belong to one mechanic. Give each point one provisional disposition, the reason, a source anchor and an input that could disprove the choice.
+
+- **Direct** means an existing declaration owns the entire observation lifetime. The encounter still chooses advice.
+- **Combined** means an existing shared facility owns an identifiable part, such as query delivery or hit identity. Name the remaining local decision. A generic event callback alone does not qualify.
+- **Independent** means a local algorithm or state machine is the clearest owner. Explain why its transitions belong together. Check that it does not copy a general collection rule.
+- **Unresolved** means a specific contract or equivalence question is open. Record the distinguishing input. Resolve it into one of the first three dispositions before sign-off. A missing convenience method alone does not justify a new abstraction.
+
+| Audit axis          | Points | Contract to test                                        | Encounter decision                  |
+| ------------------- | -----: | ------------------------------------------------------- | ----------------------------------- |
+| Latest value        |     18 | Replace, read once or reuse                             | Meaning of the value                |
+| Target group        |     40 | First row, duplicates, close and suppression boundaries | Required membership                 |
+| Order and count     |     66 | Distinct steps, partial consumption and restart         | What advances a step                |
+| Actor relationships |     57 | Identity, reassignment and removal                      | Strategy for related actors         |
+| Timing              |     34 | Receipt, delivery, expiry and cancellation              | Deadlines and reasons to cancel     |
+| Space and queries   |     86 | Snapshot time and stale responses                       | Geometry and safe positions         |
+| Incomplete evidence |     22 | Missing, conflicting and confirmed observations         | When partial advice is safe         |
+| Phase and recovery  |     49 | Shared invalidation and mid-fight entry                 | Meaning of each transition          |
+| Revised advice      |      2 | Replace a pending task or retract delivered advice      | Which new evidence overturns a call |
+
+### Change one decision at a time
+
+Change a tell ID, switch a one-use assignment to repeated use, move a collection deadline or select a partner instead of the player. Each edit should change one authored policy. Add a second consumer without copying the collector. Change fallback advice or strategy without editing acquisition or engine code. Count independently maintained decisions, including duplicated constants and resets across files. Test expectations and translations are separate deliverables.
+
+First try existing composition. Normally require three independent uses of the same rule before expanding the shared API. Document any correctness or engine-boundary exception. Compare the simplest local version, the existing composition and the proposal. Keep the proposal only if it removes decisions, keeps ordinary callers readable and makes its cost worthwhile. Check which previous paths can be removed.
+
+### Acceptance trials
+
+| Trial                                                      | Distinguishing trace                                                                                                              |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| P9S Dualspell and Combination, P11S Divisive               | Change follow-up ID and source, omit the tell, then repeat the impact. Preserve fallback versus silence and suppression.          |
+| P6S spheres, R2S laser and spread, extreme Zoraal Ja drums | Send the first row, duplicates, an empty group and late targets across both deadlines. Check the next assignment.                 |
+| R4N blasts, R4S Witch Hunt, R7S stone                      | Consume one step, or invalidate the same fact through a different attack.                                                         |
+| P12S cleaves and R12S replication                          | Permute rows, conflict on an index and close an incomplete group. An absent assignment needs positive evidence of completeness.   |
+| Light Rampant, Omega clones and Dancing Mad towers         | Read after impact, change a weapon after capture and omit personal evidence. Check the retained fact and the general call.        |
+| Orthos Octuple and R12S Portent                            | Retract a contradicted Octuple route after delivery. Replace a pending Portent task before delivery and skip removed assignments. |
+
+Record baseline traces through the normal driver. Compare event filters, suppressed events, diagnostics, alert content and timing, cancellation, and the next read. In particular, a completed silent decision and missing evidence can emit the same empty output while spending different evidence. Exercise live input, replay and preview where they read the affected state.
+
+### Freeze and sign-off
+
+1. Classify every point and reserve whole encounter families before designing changes. Record which shared code the reserved cases already exercise. They test transfer to other callers, not statistical independence.
+2. Group unresolved cases by shared decision. Implement trials in batches, remove superseded paths and run the edit tests above.
+3. Freeze the API at a recorded revision. Try the reserved cases without changing it. If a required extension emerges, record the counterexample, reopen the design and reserve fresh cases for the next freeze.
+4. Sign off only when every point has a justified final disposition, all representative and reserved traces pass, and each single-policy edit has one owner. Require zero unintended behavior changes, duplicated general lifetime rules, mirrored manual and shared facts, unexplained manual implementations of supported rules, or required extensions during the frozen trial.
+
+Record unverified behavior explicitly. Classification alone proves neither parity nor readiness to freeze. There is no migration percentage target.
+
+### Scope of the first internal freeze
+
+The review of the original 374 points settled on 3 direct, 125 combined and 246 independent decisions. These counts describe ownership in the original inventory. They do not count migrations or test cases. The 43 reserved points across eight families had already informed the review at `8b178dde`. Replaying them at `c7e1c13d` checks regressions. A new claim about transfer needs fresh families, especially for revised advice, where both examples were used during design.
+
+Keep these boundaries when adding encounters to the [authoring API](content-authoring.md).
+
+- Use `partnerOf` for exclusive pairs. Joining A to C after A–B and C–D leaves B and D unpaired. A mechanic that allows multiple simultaneous partners needs a different relationship model.
+- Capture a partner's identity, name, role and link as data. Read the relationship again at delivery only if later changes should affect the call. Keep custom link values JSON-compatible.
+- Use `onTargets` when the first matching row opens one group and collection finishes before suppression expires. The declaration owns the first row and subsequent additions. The encounter decides what to say when membership is unknown. Overlapping groups need an explicit way to distinguish them.
+- Give each `onEach` reader its own consumption policy. When a reminder and an impact share a strategy, bind that strategy beside the boss's attack table, as in R2S.
+
+To challenge the boundary, reverse the internal target handlers and replay P6S, R2S and extreme Zoraal Ja. Then change only the P6S sphere ID in the declaration and the corresponding test inputs. The first row, late additions and the next window should still agree. If either edit needs a second production change, look for a duplicated decision before adding another API.

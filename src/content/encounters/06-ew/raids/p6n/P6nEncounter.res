@@ -5,6 +5,9 @@ type rotationContext = {event: rotation}
 let source = "Hegemone"
 let cast = castFrom(source)
 
+let rotation = matchMarkers([("00A7", "rotateLeft"), ("00A8", "rotateRight")])
+let glossomorph: effectMatch = {effectId: One("CF2")}
+
 let encounter = define({
   id: "ew-raid-p6n",
   zoneId: Zone("43B"),
@@ -17,7 +20,7 @@ let encounter = define({
     bindEffect({
       id: "glossomorph-duration",
       eventKind: GainsEffect,
-      match: {effectId: One("CF2")},
+      match: glossomorph,
       condition: isEffectTarget,
       postRun: ({event}: targetedEffectContext) => {
         let key = event.durationMs > 15000.0 ? "longParasite" : "shortParasite"
@@ -26,16 +29,16 @@ let encounter = define({
     }),
     EffectReminder.personal(
       "glossomorph-direction",
-      {effectId: One("CF2")},
+      glossomorph,
       callout("faceOutside"),
       ~at=BeforeExpiry(6000.0),
     ),
     bindMarker({
       id: "strophe-ixou",
       eventKind: HeadMarker,
-      match: {markerId: Many(["00A7", "00A8"])},
+      match: {markerId: Many(rotation.keys)},
       postRun: ({event}: rotationContext) => {
-        let key = event.markerId == "00A7" ? "rotateLeft" : "rotateRight"
+        let key = rotation.require(event.markerId)
         {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),

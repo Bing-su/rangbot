@@ -148,6 +148,7 @@ type context = {
   context: configuration,
 }
 
+let kyriosMarker = Int.toFloat(0x0017)
 let markerNumber = ({event, state}: context) =>
   Float.parseInt(event.markerId, ~radix=16) -. state.markerOffset->Null.toOption->Option.getOr(0.0)
 @send external toHex: (float, @as(16) _) => string = "toString"

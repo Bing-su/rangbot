@@ -25,7 +25,7 @@ type facingContext<'capture> = {
 let boss = "Howling Blade"
 let bossCast = castFrom(boss)
 let reign = Many(["A96D", "A96E", "A90F", "A910"])
-let shadows = Many(["A97E", "A3DE", "A97F", "A3DF"])
+let shadowRight = matchAbility([("A97E", true), ("A3DE", true), ("A97F", false), ("A3DF", false)])
 let bites = Many(["A97C", "A376", "A97D", "A377"])
 let cancelMoonlight: taskCancellation = {triggerId: One("moonlight-reset")}
 
@@ -77,7 +77,7 @@ let reignFacing = bindPositionCast({
 let moonlightQuadrants = (
   {state, event, world, capture, query}: facingContext<moonlightCapture>,
 ): decision<state> => {
-  let right = event.abilityId == "A97E" || event.abilityId == "A3DE"
+  let right = shadowRight.require(event.abilityId)
   switch Wolves.moonlightCleave(world, event.sourceId, query, right) {
   | None => {diagnostic: InsufficientEvidence}
   | Some(dir) =>
@@ -129,7 +129,7 @@ let encounter = define({
     bindExecution({
       id: "moonlight-count",
       eventKind: ActionExecution,
-      match: {abilityId: shadows, source: Wolves.moonlitShadow},
+      match: {abilityId: Many(shadowRight.keys), source: Wolves.moonlitShadow},
       updateState: ({state, world}: castContext) =>
         state.moonlightOrderKnown || Option.isSome(world.combatStart())
           ? {...state, moonlightOrderKnown: true, received: state.received + 1}
@@ -138,7 +138,7 @@ let encounter = define({
     bindPositionExecution({
       id: "moonlight-quadrants",
       eventKind: ActionExecution,
-      match: {abilityId: shadows, source: Wolves.moonlitShadow},
+      match: {abilityId: Many(shadowRight.keys), source: Wolves.moonlitShadow},
       condition: ({state}: facingContext<moonlightCapture>) =>
         state.moonlightOrderKnown && state.received <= 4,
       delayMs: Fixed(100.0),

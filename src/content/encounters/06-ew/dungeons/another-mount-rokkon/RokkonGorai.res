@@ -21,6 +21,14 @@ let towerByEffect = dict{
   "E13": {color: Blue, num: 3},
   "E14": {color: Blue, num: 4},
 }
+let malformedOrder = [1, 2, 3]
+let malformedEffects: effectMatch = {
+  effectId: Many(
+    towerByEffect
+    ->Dict.toArray
+    ->Array.filterMap(((id, tower)) => malformedOrder->Array.includes(tower.num) ? Some(id) : None),
+  ),
+}
 let towerColor = (effect: status) =>
   towerByEffect->Dict.get(effect.effectId)->Option.map(tower => tower.color)
 
@@ -77,7 +85,7 @@ let nextRousingTower = (state: state, nowMs) => {
 }
 
 let sortedTowers = (effects: array<status>) =>
-  [1, 2, 3]->Array.flatMap(num =>
+  malformedOrder->Array.flatMap(num =>
     effects->Array.filter(effect =>
       towerByEffect->Dict.get(effect.effectId)->Option.mapOr(false, tower => tower.num == num)
     )
@@ -263,7 +271,6 @@ let malformedStatus_updateState = ({state, event}: context) => {
   ...state,
   malformed: Stacks.collectStatus(state.malformed, event),
 }
-let malformedReincarnation_condition = malformedStatus_condition
 let malformedReincarnation_postRun = ({state, world}: context) => malformedSetup(state, world)
 let malformedFirstTower_postRun = ({state}: context): decision<state> =>
   directsFirstTower(state) ? nextMalformedTower(state, 4000.0) : {}
@@ -306,7 +313,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   bindEffect({
     id: "rousing-status",
     eventKind: GainsEffect,
-    match: {effectId: Many(["E0D", "E0E", "E0F", "E10", "E11", "E12", "E13", "E14"])},
+    match: {effectId: Many(Dict.keysToArray(towerByEffect))},
     condition: rousingStatus_condition,
     updateState: rousingStatus_updateState,
   }),
@@ -333,15 +340,15 @@ let rules = (idFor: CriterionActions.idFor) => [
   bindEffect({
     id: "malformed-status",
     eventKind: GainsEffect,
-    match: {effectId: Many(["E0D", "E0E", "E0F", "E11", "E12", "E13"])},
+    match: malformedEffects,
     condition: malformedStatus_condition,
     updateState: malformedStatus_updateState,
   }),
   bindEffect({
     id: "malformed-reincarnation",
     eventKind: GainsEffect,
-    match: {effectId: Many(["E0D", "E0E", "E0F", "E11", "E12", "E13"])},
-    condition: malformedReincarnation_condition,
+    match: malformedEffects,
+    condition: malformedStatus_condition,
     delayMs: Fixed(500.0),
     suppressMs: Fixed(1000.0),
     postRun: malformedReincarnation_postRun,

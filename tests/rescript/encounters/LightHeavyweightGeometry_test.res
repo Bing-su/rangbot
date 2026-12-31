@@ -24,7 +24,8 @@ check("r3s", "keeps unavailable or central positions unknown", () => {
           Compass.rotate8(direction, first -. 1.0),
           Compass.rotate8(direction, first +. 1.0),
         ]
-        let actual = Brute.towerSafeSpots(direction, id)->Option.getOrThrow
+        let swings = R3sEncounter.lariats.require(id)
+        let actual = Brute.towerSafeSpots(direction, swings)->Option.getOrThrow
         equal([actual.firstDir1, actual.firstDir2]->Set.fromArray, expected->Set.fromArray)
         equal(actual.secondDir, Compass.rotate8(direction, last))
         equal(actual.move, move)

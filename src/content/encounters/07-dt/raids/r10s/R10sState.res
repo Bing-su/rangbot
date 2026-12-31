@@ -9,22 +9,22 @@ type phase =
 let elementKey = (value: element) => (value :> string)
 let mechanicKey = (value: mechanic) => (value :> string)
 type snaking = {element: element, mechanic: mechanic}
+type dare = Ready | Solo(float) | Double(float) | ClosedUntil(float)
+type progress = Unseen | Opening | Tracking(int) | Unknown
 type state = {
   phase: phase,
-  dareCount: int,
+  dare: dare,
   waveDirection: string,
-  snakings: array<snaking>,
-  snakingRound: Null.t<int>,
-  snakingStarted: bool,
+  pendingSnake: Null.t<snaking>,
+  progress: progress,
   snakingDebuff: Null.t<element>,
 }
 let initialState = () => {
   phase: One,
-  dareCount: 0,
+  dare: Ready,
   waveDirection: "unknown",
-  snakings: [],
-  snakingRound: Null.null,
-  snakingStarted: false,
+  pendingSnake: Null.null,
+  progress: Unseen,
   snakingDebuff: Null.null,
 }
 

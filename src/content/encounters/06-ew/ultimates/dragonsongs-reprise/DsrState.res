@@ -33,6 +33,8 @@ type markedPlayer = {...player, mark: chainMark}
 type headedPoint = {...Compass.point, heading: float}
 type giga = {center?: headedPoint, first?: Compass.point, second?: Compass.point}
 type actorReference = Null.t<PositionEvidence.reference>
+type sword = {first: bool, name: string}
+type geirskogul = Idle | MoveAway | StackAndDodge
 type state = {
   phase: phase,
   markerOffset: Null.t<float>,
@@ -41,8 +43,7 @@ type state = {
   adelphelJumped: bool,
   brightwing: int,
   knights: dict<array<PositionEvidence.reference>>,
-  swordOne: Null.t<player>,
-  swordTwo: Null.t<player>,
+  pendingSword: Null.t<sword>,
   meteors: array<player>,
   dives: dict<dive>,
   previousDive: dict<side>,
@@ -50,8 +51,7 @@ type state = {
   eyeOfTyrant: int,
   pendingEye: int,
   inOut: move,
-  waitingGeirskogul: bool,
-  stackAfterGeirskogul: bool,
+  geirskogul: geirskogul,
   eyeDive: int,
   thunder: array<player>,
   doom: array<player>,
@@ -74,8 +74,7 @@ let initialState = (): state => {
   adelphelJumped: false,
   brightwing: 1,
   knights: dict{},
-  swordOne: Null.null,
-  swordTwo: Null.null,
+  pendingSword: Null.null,
   meteors: [],
   dives: dict{},
   previousDive: dict{},
@@ -83,8 +82,7 @@ let initialState = (): state => {
   eyeOfTyrant: 0,
   pendingEye: 0,
   inOut: Unknown,
-  waitingGeirskogul: false,
-  stackAfterGeirskogul: false,
+  geirskogul: Idle,
   eyeDive: 1,
   thunder: [],
   doom: [],

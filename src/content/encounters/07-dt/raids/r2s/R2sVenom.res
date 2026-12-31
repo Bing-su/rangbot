@@ -5,6 +5,12 @@ type context = Fight.context
 type venomContext = EffectReminder.context<state>
 type recipient = EffectReminder.recipient
 
+let poison: effectMatch = {effectId: One("F5E")}
+let alphaId = "F5C"
+let betaId = "F5D"
+let beeloved: effectMatch = {effectId: Many([alphaId, betaId])}
+let mergeWarning = EffectReminder.beforeExpiry(10000.0)
+
 let poisonMessage = (state: state, exploding) =>
   switch state.poison->Null.toOption {
   | None => "defamations"
@@ -75,18 +81,18 @@ let personalAssignment = (context: venomContext) =>
   }
 
 let warnPlayer = (context: venomContext): decision<state> => {
-  let partnerEffect = context.event.effectId == "F5C" ? "F5D" : "F5C"
+  let partnerEffect = context.event.effectId == alphaId ? betaId : alphaId
   let player = activeName(context.world, memberAt(context, partnerEffect))
   {alerts: [authoredAlert("mergePlayer", ~options={values: dict{"player": player}})]}
 }
 
 let warnOthers = (context: venomContext): decision<state> => {
-  let beta = memberAt(context, "F5D")
-  let betaId = beta->Option.map(member => member.effect.targetId)
-  if context.world.player.matches(betaId) {
+  let beta = memberAt(context, betaId)
+  let betaPlayerId = beta->Option.map(member => member.effect.targetId)
+  if context.world.player.matches(betaPlayerId) {
     {}
   } else {
-    let alpha = activeName(context.world, memberAt(context, "F5C"))
+    let alpha = activeName(context.world, memberAt(context, alphaId))
     let beta = activeName(context.world, beta)
     {
       alerts: [
@@ -105,7 +111,7 @@ let rules = [
   bindEffect({
     id: "poison-towers",
     eventKind: GainsEffect,
-    match: {effectId: One("F5E")},
+    match: poison,
     condition: newPoison,
     updateState: rememberPoison,
     delayMs: Computed(towerDelay),
@@ -115,7 +121,7 @@ let rules = [
   bindEffect({
     id: "poison-first",
     eventKind: GainsEffect,
-    match: {effectId: One("F5E")},
+    match: poison,
     delayMs: Fixed(20000.0),
     suppressMs: Fixed(poisonWaveMs),
     postRun: warnPoison("short"),
@@ -123,7 +129,7 @@ let rules = [
   bindEffect({
     id: "poison-second",
     eventKind: GainsEffect,
-    match: {effectId: One("F5E")},
+    match: poison,
     delayMs: Fixed(40000.0),
     suppressMs: Fixed(poisonWaveMs),
     postRun: warnPoison("long"),
@@ -131,15 +137,15 @@ let rules = [
   bindEffect({
     id: "beeloved-collect",
     eventKind: GainsEffect,
-    match: {effectId: Many(["F5C", "F5D"])},
+    match: beeloved,
     postRun: rememberVenom,
   }),
   bindEffect({
     id: "beeloved-player",
     eventKind: GainsEffect,
-    match: {effectId: Many(["F5C", "F5D"])},
+    match: beeloved,
     condition: EffectReminder.isTarget,
-    delayMs: EffectReminder.beforeExpiry(10000.0),
+    delayMs: mergeWarning,
     task: EffectReminder.replaceOnRefresh(),
     guard: personalAssignment,
     postRun: warnPlayer,
@@ -147,9 +153,9 @@ let rules = [
   bindEffect({
     id: "beeloved-others",
     eventKind: GainsEffect,
-    match: {effectId: One("F5C")},
+    match: {effectId: One(alphaId)},
     condition: context => !EffectReminder.isTarget(context),
-    delayMs: EffectReminder.beforeExpiry(10000.0),
+    delayMs: mergeWarning,
     task: EffectReminder.replaceOnRefresh(),
     guard: currentAssignment,
     postRun: warnOthers,

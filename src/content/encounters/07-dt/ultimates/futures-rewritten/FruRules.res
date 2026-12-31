@@ -1,4 +1,6 @@
 open EncounterDefinition
+let darkWaterId = "99D"
+let darkWater: effectMatch = {effectId: One(darkWaterId)}
 type decision = EncounterDefinition.decision<FruState.state>
 let alerts = (alerts): decision => {alerts: alerts}
 type defeatEvent = WasDefeated

@@ -229,7 +229,7 @@ let rules = [
   bindMarker({
     id: "path-marker-observed",
     eventKind: HeadMarker,
-    match: {markerId: Many(["02CB", "02CC", "02CD"])},
+    match: {markerId: Many(pathMarkers.keys)},
     condition: inP2,
     updateState: pathMarkerObserved_updateState,
   }),
@@ -243,7 +243,7 @@ let rules = [
   bindMarkerDecision({
     id: "path-tower-preview",
     eventKind: HeadMarker,
-    match: {markerId: Many(["02CB", "02CC", "02CD"])},
+    match: {markerId: Many(pathMarkers.keys)},
     condition: pathTowerPreview_condition,
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),

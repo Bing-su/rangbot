@@ -5,6 +5,8 @@ let catoblepasCast = castFrom(catoblepas)
 let amdusiasCast = castFrom("Amdusias")
 let griffinCast = castFrom("Thundergust Griffin")
 
+let ray: castMatch = {abilityId: One("AF19"), source: catoblepas}
+
 let encounter = casts(
   ~id="dt-dungeon-mistwake",
   ~zoneId="522",
@@ -13,15 +15,8 @@ let encounter = casts(
     catoblepasCast("thunder-ii", One("A943"), callout("spreadAwayFromRocks", ~options=info)),
     catoblepasCast("bedeviling-light", One("A942"), callout("hideBehindRock")),
     catoblepasCast("catoblepas-buster", One("A941"), tankBuster()),
-    onCast(
-      "ray-on-you",
-      {abilityId: One("AF19"), source: catoblepas},
-      callout("pointLaserAwayFromRocks"),
-      ~condition=isTarget,
-    ),
-    onCast("ray-stack", {abilityId: One("AF19"), source: catoblepas}, stack(), ~condition=context =>
-      !isTarget(context)
-    ),
+    onCast("ray-on-you", ray, callout("pointLaserAwayFromRocks"), ~condition=isTarget),
+    onCast("ray-stack", ray, stack(), ~condition=context => !isTarget(context)),
     catoblepasCast("petribreath", One("A947"), callout("awayFromFront")),
     amdusiasCast("concerto-behind", One("B118"), getBehind()),
     amdusiasCast("concerto-front", One("B11D"), callout("goFront")),

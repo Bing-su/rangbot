@@ -285,6 +285,10 @@ check("r6s", "waits for eight distinct second-wave tower locations", () => {
   })
   partial(run.log(400.0, effect("00020001", "60")).alerts, [{"messageKey": "towersSouth"}])
   equal(run.log(500.0, effect("00020001", "49")).alerts, [])
+  run.log(600.0, effect("00080004", "49"))->ignore
+  ["49", "4A", "4B", "4C", "51", "52", "53", "54"]->Array.forEach(location =>
+    equal(run.log(700.0, effect("00020001", location)).alerts, [])
+  )
 })
 
 check("r6s", "moves the Heating Up deadline on refresh and skips a cleared defamation", () => {

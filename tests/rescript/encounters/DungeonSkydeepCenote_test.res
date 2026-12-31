@@ -70,12 +70,17 @@ let position = (id, x, y) => `271 10F:${id}:0:00:00:${Float.toString(x)}:${Float
     let anchored = enter(None)
     anchored.log(16000.0, `SystemLogMessage 29:80000001:7DD:0:${seal}:0`)->ignore
     partial(anchored.log(17000.0, line).alerts, [{"messageKey": first}])
+    anchored.log(17500.0, `SystemLogMessage 29:80000001:7DD:0:${seal}:0`)->ignore
     partial(anchored.log(18000.0, line).alerts, [{"messageKey": later}])
+    anchored.log(19000.0, `SystemLogMessage 29:80000001:7DC:0:${seal}:0`)->ignore
+    partial(anchored.log(20000.0, line).alerts, [{"messageKey": first}])
   })
 )
 
 [
   ("8F47", "dodgeThenSides", "global.sides"),
+  ("8F48", "dodgeThenSides", "global.sides"),
+  ("8F49", "dodgeThenMiddle", "getMiddle"),
   ("8F4A", "dodgeThenMiddle", "getMiddle"),
 ]->Array.forEach(((id, dodge, move)) =>
   verify(

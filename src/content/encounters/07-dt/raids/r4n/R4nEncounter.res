@@ -6,28 +6,26 @@ let boss = R4nState.boss
 type huntContext = {event: Compass.point, state: state, nowMs: float}
 type stateContext = {state: state}
 
+let huntWindowMs = 15000.0
 let hunt = ({event, state, nowMs}: huntContext): decision<state> =>
-  if (
-    nowMs < state.witchUntilMs ||
-      (Math.abs(event.x -. 100.0) < 0.05 && Math.abs(event.y -. 100.0) < 0.05)
-  ) {
+  if Math.abs(event.x -. 100.0) < 0.05 && Math.abs(event.y -. 100.0) < 0.05 {
     {}
   } else {
-    let point: R4nState.markPoint = {x: event.x, y: event.y, atMs: nowMs}
-    switch state.witchFirst->Null.toOption {
-    | Some(first) if nowMs -. first.atMs < 15000.0 =>
-      switch R4nMechanics.witchHunt({x: first.x, y: first.y}, event) {
+    switch state.witch {
+    | CalledUntil(deadline) if nowMs < deadline => {}
+    | Waiting(first, deadline) if nowMs < deadline =>
+      switch R4nMechanics.witchHunt(first, event) {
       | None => {diagnostic: InsufficientEvidence}
       | Some(pattern) =>
         let key = pattern.outToIn ? "outToIn" : "inToOut"
         {
-          state: {...state, witchFirst: Null.null, witchUntilMs: nowMs +. 15000.0},
+          state: {...state, witch: CalledUntil(nowMs +. huntWindowMs)},
           alerts: [
             authoredAlert(key, ~options={severity: Info, values: dict{"dir": pattern.direction}}),
           ],
         }
       }
-    | _ => {state: {...state, witchFirst: Null.make(point)}}
+    | _ => {state: {...state, witch: Waiting({x: event.x, y: event.y}, nowMs +. huntWindowMs)}}
     }
   }
 
@@ -54,7 +52,7 @@ let encounter = define({
       id: "witch-hunt-reset",
       eventKind: StartsUsing,
       match: {abilityId: One("92B4"), source: boss},
-      updateState: ({state}: stateContext) => {...state, witchFirst: Null.null, witchUntilMs: 0.0},
+      updateState: ({state}: stateContext) => {...state, witch: Idle},
     }),
   ],
 })

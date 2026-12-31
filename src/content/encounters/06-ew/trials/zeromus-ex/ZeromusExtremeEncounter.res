@@ -11,21 +11,19 @@ type targetContext = {event: namedTarget, state: state, world: world}
 type playerContext = {state: state, world: world}
 type flowEvent = {location: string}
 type flowContext = {state: state, event: flowEvent}
-type sable = {...ActionExecutions.fields, target: string, targetId: string}
-type sableContext = {state: state, event: sable, world: world}
 type tether = {sourceId: string, targetId: string, source: string, target: string}
 type tetherContext = {event: tether, world: world}
 
 let boss = Data.boss
+let stackMarker = "003E"
+let darkMatterMarker = "016C"
+let noxMarker: markerMatch = {markerId: One("00C5")}
 let flow = matchLocations([("02", Data.North), ("03", Data.Middle), ("04", Data.South)])
 
-let sableKey = (event: sable) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
-
-let sableThread = ({state, event, world}: sableContext): decision<state> => {
+let sableThread = ({state, event, world}: ZeromusSableThread.context<state>) => {
   let count = state.sableCount == 1 ? 6.0 : 7.0
   let values = dict{"count": Numeric(count)}
-  let key = if world.player.matches(event.targetId) {
+  let key = if world.player.matches(Some(event.targetId)) {
     "lineStackOnYou"
   } else if event.target != "" {
     values->Dict.set("player", Text(event.target))
@@ -33,10 +31,7 @@ let sableThread = ({state, event, world}: sableContext): decision<state> => {
   } else {
     "lineStack"
   }
-  {
-    state: {...state, pendingSable: Null.null},
-    alerts: [authoredAlert(key)->withValues(values)],
-  }
+  authoredAlert(key)->withValues(values)
 }
 
 let darkMatter = ({state, event, world}: targetContext): decision<state> =>
@@ -127,39 +122,27 @@ let encounter = define({
     cue("big-bang-cue", "fight/opening/big-bang-1581", authoredAlert("global.spread")),
     cue("big-crunch-cue", "fight/opening/big-crunch-2880", authoredAlert("global.spread")),
     onGainsEffect("abyssal-nox", {effectId: One("6E9")}, callout("healToFull"), ~suppressMs=5000.0),
-    bindExecution({
-      id: "sable-thread-start",
-      eventKind: ActionExecution,
-      match: {abilityId: One("8AEF"), source: boss},
-      updateState: ({state, event}: sableContext) => {
-        ...state,
-        sableCount: state.sableCount + 1,
-        pendingSable: Null.make(sableKey(event)),
+    ...ZeromusSableThread.rules(
+      ~source=boss,
+      ~damage="8B38",
+      ~pending={
+        read: (state: state) => state.pendingSable,
+        write: (state, pendingSable) => {...state, pendingSable},
       },
-    }),
-    bindExecution({
-      id: "sable-thread-damage",
-      eventKind: ActionExecution,
-      match: {abilityId: One("8B38"), source: boss},
-      updateState: ({state}: Data.context) => {...state, pendingSable: Null.null},
-    }),
-    bindAbility({
-      id: "sable-thread",
-      eventKind: ActionEffect,
-      match: {abilityId: One("8AEF"), source: boss, targetIndex: 0},
-      condition: ({state, event}: sableContext) => state.pendingSable == Null.make(sableKey(event)),
-      postRun: sableThread,
-    }),
+      ~onStart=state => {...state, sableCount: state.sableCount + 1},
+      ~requireName=false,
+      sableThread,
+    ),
     bindMarker({
       id: "dark-matter-target",
       eventKind: HeadMarker,
-      match: {markerId: One("016C")},
+      match: {markerId: One(darkMatterMarker)},
       postRun: darkMatter,
     }),
     bindMarker({
       id: "dark-matter-others",
       eventKind: HeadMarker,
-      match: {markerId: One("016C")},
+      match: {markerId: One(darkMatterMarker)},
       delayMs: Fixed(500.0),
       suppressMs: Fixed(2000.0),
       postRun: ({state, world}: playerContext) => {
@@ -210,7 +193,7 @@ let encounter = define({
     bindMarker({
       id: "dark-beckons-target",
       eventKind: HeadMarker,
-      match: {markerId: One("003E")},
+      match: {markerId: One(stackMarker)},
       condition: ({state}: targetContext) => state.phase == Data.OnePhase,
       updateState: ({state, event, world}: targetContext) =>
         switch world.actor(Some(event.targetId)).id {
@@ -224,7 +207,7 @@ let encounter = define({
     bindMarker({
       id: "dark-beckons-stack",
       eventKind: HeadMarker,
-      match: {markerId: Many(["003E", "016C"])},
+      match: {markerId: Many([stackMarker, darkMatterMarker])},
       condition: ({state}: playerContext) =>
         state.phase == Data.OnePhase && state.beckons.target != Null.null,
       delayMs: Computed(
@@ -285,13 +268,13 @@ let encounter = define({
     bindMarker({
       id: "nox-target",
       eventKind: HeadMarker,
-      match: {markerId: One("00C5")},
+      match: noxMarker,
       postRun: nox,
     }),
     bindMarker({
       id: "nox-others",
       eventKind: HeadMarker,
-      match: {markerId: One("00C5")},
+      match: noxMarker,
       delayMs: Computed(
         ({state}: playerContext) => state.noxTargets->Array.length >= 2 ? 0.0 : 500.0,
       ),
@@ -353,7 +336,7 @@ let encounter = define({
     bindMarker({
       id: "umbral-rays",
       eventKind: HeadMarker,
-      match: {markerId: One("003E")},
+      match: {markerId: One(stackMarker)},
       condition: ({state}: Data.context) => state.phase == Data.TwoPhase,
       postRun: ({state}: Data.context) => consumeFlow(state, "global.stackMarker", "Stack"),
     }),

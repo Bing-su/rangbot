@@ -282,3 +282,18 @@ check("shaaloani", "Spit Tail captures the matching side before the next cast", 
   partial(at(frames, 7).SessionFrame.alerts, [{"messageKey": "side.right", "dueMs": 1500.0}])
   partial(current.alerts, [{"messageKey": "side.left", "dueMs": 2600.0}])
 })
+
+check("shaaloani", "a missed Spit Tail impact still spends its windup at cast time", () => {
+  let {current} = runHunt(
+    "dt-hunt-yehehetoauapyo",
+    [
+      Replay.raw(log(2.0, 100.0, Input.gain("FBF", yehehe, yehehe, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.gain("FBE", yehehe, yehehe, None, None))),
+      Replay.raw(log(4.0, 300.0, Input.cast("96EB", yehehe, None, None))),
+      Replay.raw(log(5.0, 3000.0, Input.cast("96EB", yehehe, None, None))),
+      Replay.raw(log(6.0, 4000.0, Input.action("96EB", yehehe, None))),
+      Replay.raw(Driver.wire(Input.tick(7.0, 5000.0))),
+    ],
+  )
+  partial(current.alerts, [{"messageKey": "side.left", "dueMs": 5000.0}])
+})

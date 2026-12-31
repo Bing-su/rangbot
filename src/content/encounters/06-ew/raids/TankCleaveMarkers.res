@@ -1,45 +1,36 @@
 open EncounterDefinition
+module Window = PersonalTargetWindow
 
-type batch = {startedAt: float, onSelf: bool}
-type timing = {collectMs: float, suppressMs: float}
-type state = {tankCleave: Null.t<batch>}
+type state = {tankCleave: Null.t<Window.window>}
 type markerContext = {state: state, event: targetEvent, world: targetWorld, nowMs: float}
 type warningContext = {state: state}
-
-let cleaveTiming = {collectMs: 300.0, suppressMs: 5000.0}
 let initialState = () => {tankCleave: Null.null}
 
-let collect = (previous, nowMs, onSelf, timing: timing) =>
-  switch previous->Null.toOption {
-  | Some(batch) if nowMs -. batch.startedAt < timing.suppressMs =>
-    if onSelf && !batch.onSelf && nowMs -. batch.startedAt <= timing.collectMs {
-      {...batch, onSelf}
-    } else {
-      batch
-    }
-  | _ => {startedAt: nowMs, onSelf}
-  }
-
-let update = ({state, event, world, nowMs}: markerContext) => {
-  tankCleave: Null.make(collect(state.tankCleave, nowMs, isTarget({event, world}), cleaveTiming)),
-}
-
-let warning = ({state}: warningContext): decision<state> => {
-  let onSelf = state.tankCleave->Null.mapOr(false, batch => batch.onSelf)
-  {alerts: [authoredAlert(onSelf ? "global.tankCleave" : "global.avoidTankCleave")]}
-}
-
-let rules = (id, markerId) => {
+let paired = (id, markerId, ~warningId, ~timing: Window.timing, warn) => {
   let match = {markerId: One(markerId)}
+  let updateState = ({state, event, world, nowMs}: markerContext) => {
+    let onSelf = isTarget({event, world})
+    {tankCleave: Null.make(Window.collect(state.tankCleave, nowMs, onSelf, timing))}
+  }
   [
-    bindMarker({id: id ++ "-collect", eventKind: HeadMarker, match, updateState: update}),
+    bindMarker({id: id ++ "-collect", eventKind: HeadMarker, match, updateState}),
     bindMarker({
-      id: id ++ "-warning",
+      id: warningId,
       eventKind: HeadMarker,
       match,
-      delayMs: Fixed(cleaveTiming.collectMs),
-      suppressMs: Fixed(cleaveTiming.suppressMs),
-      postRun: warning,
+      delayMs: Fixed(timing.collectMs),
+      suppressMs: Fixed(timing.suppressMs),
+      postRun: ({state}: warningContext) =>
+        warn(state.tankCleave->Null.mapOr(false, batch => batch.onSelf)),
     }),
   ]
 }
+
+let rules = (id, markerId) =>
+  paired(
+    id,
+    markerId,
+    ~warningId=id ++ "-warning",
+    ~timing={collectMs: 300.0, suppressMs: 5000.0},
+    onSelf => announce(onSelf ? "global.tankCleave" : "global.avoidTankCleave"),
+  )

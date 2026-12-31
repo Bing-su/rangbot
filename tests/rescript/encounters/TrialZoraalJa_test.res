@@ -305,3 +305,14 @@ check("zoraal-ja", "overlapping circuits each spend the latest unclaimed side at
   cast(499.0, "936B")
   partial(run.tick(500.0).alerts, [{"messageKey": "underLeft"}])
 })
+
+check("zoraal-ja", "Bitter Reaping opens even when its first target is not a player", () => {
+  let run = driver()
+  run.log(100.0, Input.cast("937A", boss, Some(boss), None))->ignore
+  run.log(299.0, Input.cast("937A", boss, Some(other), None))->ignore
+  partial(
+    run.tick(300.0).alerts,
+    [{"messageKey": "global.tankBusterOnPlayer", "dueMs": 300.0, "values": {"player": "Other"}}],
+  )
+  equal(run.failures, [])
+})

@@ -1,6 +1,7 @@
 type t<'value>
 type partnership<'value> = {
-  actor: WorldState.actor,
+  id: string,
+  role: Null.t<string>,
   name: string,
   link: 'value,
   others: array<(string, 'value)>,
@@ -53,17 +54,6 @@ let onEach: (
   ~cancelOn: EncounterDefinition.taskCancellation=?,
   decision<('attack, option<'value>)>,
 ) => EncounterDefinition.trigger
-let withAssignment: (
-  EncounterDefinition.castSource<'attack>,
-  EncounterDefinition.castSource<'value>,
-  access,
-) => (
-  string,
-  assignmentTrigger,
-  ~suppressMs: float=?,
-  ~cancelOn: EncounterDefinition.taskCancellation=?,
-  decision<('attack, option<'value>)>,
-) => EncounterDefinition.trigger
 let sequence: (EncounterDefinition.castSource<'value>, ~limit: int) => t<array<'value>>
 type rule<'value> = {
   consume: (string, decision<'value>) => EncounterDefinition.trigger,
@@ -78,3 +68,14 @@ let on: (t<'value>, ~afterFirstMs: float=?) => rule<'value>
 
 let onEffectLoss: (EncounterDefinition.enemy, string, ~read: t<'value>) => rule<'value>
 let show: (string, ~options: EncounterDefinition.calloutOptions=?) => guidance
+
+type targetSource = Casts(EncounterDefinition.castMatch) | Markers(EncounterDefinition.markerMatch)
+let onTargets: (
+  string,
+  targetSource,
+  ~afterFirstMs: float,
+  ~suppressMs: float,
+  ~cancelOn: EncounterDefinition.taskCancellation=?,
+  ~onStart: 'state => 'state=?,
+  ('state, option<bool>) => EncounterDefinition.decision<'state>,
+) => EncounterDefinition.trigger

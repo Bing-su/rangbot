@@ -2,6 +2,7 @@ open EncounterDefinition
 open! FruState
 
 // Signals are unique to their mechanic. The hits also admit a late join.
+let crystallizeEndHit = "9D28"
 let phases = matchAbility([
   ("9D49", Relativity),
   ("9D4A", Relativity),
@@ -10,7 +11,7 @@ let phases = matchAbility([
   ("9D36", Darklit),
   ("9D6D", Darklit),
   ("9D6A", Crystallize),
-  ("9D28", Done),
+  (crystallizeEndHit, Done),
   ("9D72", Done),
 ])
 let order = phase =>
@@ -26,7 +27,7 @@ let personalReminder = (phase, context: EffectReminder.context<state>) =>
   current(context.state) == Some(phase) && EffectReminder.isTarget(context)
 
 let advancesOracle = ({event, state}: context) =>
-  if event.abilityId == "9D28" && current(state) != Some(Crystallize) {
+  if event.abilityId == crystallizeEndHit && current(state) != Some(Crystallize) {
     false
   } else {
     switch (phases.get(event.abilityId), current(state)) {
@@ -44,7 +45,7 @@ let phaseHit = bindExecution({
   id: "oracle-phase-hit",
   eventKind: ActionExecution,
   match: {
-    abilityId: Many(["9D49", "9D4A", "9D4D", "9D68", "9D36", "9D6D", "9D6A", "9D72", "9D28"]),
+    abilityId: Many(phases.keys),
   },
   condition: advancesOracle,
   updateState: observeOracle,
@@ -55,7 +56,7 @@ let rules = [
   bindAbility({
     id: "oracle-phase-cast",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9D49", "9D4A", "9D4D", "9D68", "9D36", "9D6D", "9D6A", "9D72"])},
+    match: {abilityId: Many(phases.keys->Array.filter(id => id != crystallizeEndHit))},
     condition: advancesOracle,
     updateState: observeOracle,
   }),

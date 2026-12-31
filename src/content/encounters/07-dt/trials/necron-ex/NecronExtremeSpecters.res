@@ -10,6 +10,7 @@ type observation = {state: state, event: source, world: Evidence.world}
 let direction8 = CompassGeometry.direction8
 
 let rows = ["north", "middle", "south"]
+let specterCast: castMatch = {abilityId: One("AE3E")}
 let center: Compass.point = {x: 100.0, y: 100.0}
 let recent: Evidence.options = {maxAgeMs: 30000.0}
 let circleOptions: calloutOptions = {severity: Info, durationMs: 6500.0}
@@ -123,13 +124,13 @@ let rules = [
   bindAbility({
     id: "specter-count",
     eventKind: StartsUsing,
-    match: {abilityId: One("AE3E")},
+    match: specterCast,
     updateState: countSpecter,
   }),
   bindAbility({
     id: "specter-first",
     eventKind: StartsUsing,
-    match: {abilityId: One("AE3E")},
+    match: specterCast,
     condition: firstSpecter,
     delayMs: Fixed(1000.0),
     postRun: announceSafeRow,

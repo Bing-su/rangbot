@@ -224,3 +224,21 @@ verify("uses the remaining start duration when the player's side arrives late", 
     [{"messageKey": "swordsStart", "durationMs": 7000}],
   )
 })
+
+verify("a repeated side report cannot replay either sword instruction", () => {
+  let run = start()
+  reply(run, ())->ignore
+  let side = Raid.swordTower(Some(90.0))
+  run.log(200.0, side)->ignore
+  Raid.swordTethers(~waves=3, ())->Array.forEachWithIndex(((_, line), index) => {
+    let at = 300.0 +. Int.toFloat(index) *. 10.0
+    let frame = run.log(at, line)
+    switch index {
+    | 5 => partial(frame.alerts, [{"messageKey": "swordsStart"}])
+    | 17 => partial(frame.alerts, [{"messageKey": "swordsRoute"}])
+    | _ => equal(frame.alerts, [])
+    }
+    equal(run.log(at +. 1.0, side).alerts, [])
+  })
+  equal(run.failures, [])
+})

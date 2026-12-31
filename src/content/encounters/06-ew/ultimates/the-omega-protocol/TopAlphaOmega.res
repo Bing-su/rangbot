@@ -138,17 +138,21 @@ let flareDodge = ({localState, query}: flareContext) => {
   | _ => Rules.diagnostic(WaveCannonPositions)
   }
 }
+let flareCast: castMatch = {abilityId: One("7BAD"), source: alphaOmega}
+let waveCannonCast: castMatch = {abilityId: One("7BAC"), source: alphaOmega}
+let arrowHit = One("7BA3")
+
 let unlimitedWaveCannonDodges = bindFlare({
   id: "unlimited-wave-cannon-dodges",
   round: {startOn: One("unlimited-wave-cannon")},
   events: {
     startsUsing: [
       {
-        match: {abilityId: One("7BAD"), source: alphaOmega},
+        match: flareCast,
         preRun: ({event, localState}) => collectFlare(localState, event.sourceId),
       },
       {
-        match: {abilityId: One("7BAC"), source: alphaOmega},
+        match: waveCannonCast,
         preRun: collectEarlierFlares,
         delayMs: 1500.0,
         request: flarePositions,
@@ -192,13 +196,13 @@ let rules = [
   bindAbility({
     id: "cosmo-arrow-casters",
     eventKind: StartsUsing,
-    match: {abilityId: One("7BA3")},
+    match: {abilityId: arrowHit},
     updateState: cosmoArrowCasters_updateState,
   }),
   bindAbility({
     id: "cosmo-arrow-first",
     eventKind: StartsUsing,
-    match: {abilityId: One("7BA3")},
+    match: {abilityId: arrowHit},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(5000.0),
     postRun: cosmoArrowFirst_postRun,
@@ -206,7 +210,7 @@ let rules = [
   bindExecution({
     id: "cosmo-arrow-wait",
     eventKind: ActionExecution,
-    match: {abilityId: One("7BA3")},
+    match: {abilityId: arrowHit},
     condition: hasArrowOrder,
     suppressMs: Fixed(5000.0),
     postRun: cosmoArrowWait_postRun,
@@ -225,15 +229,11 @@ let rules = [
     match: {abilityId: One("7BA6"), source: alphaOmega},
     postRun: cosmoDive_postRun,
   }),
-  onCast(
-    "unlimited-wave-cannon",
-    {abilityId: One("7BAC"), source: alphaOmega},
-    callout("baitMiddle"),
-  ),
+  onCast("unlimited-wave-cannon", waveCannonCast, callout("baitMiddle")),
   bindAbility({
     id: "unlimited-wave-cannon-casters",
     eventKind: StartsUsing,
-    match: {abilityId: One("7BAD"), source: alphaOmega},
+    match: flareCast,
     updateState: unlimitedWaveCannonCasters_updateState,
   }),
   unlimitedWaveCannonDodges,

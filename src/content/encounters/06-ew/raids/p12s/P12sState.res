@@ -124,10 +124,11 @@ type engrave = {round: int, crystals: dict<string>, towers: dict<tower>, tetherS
 let newEngrave = round => {round, crystals: Dict.make(), towers: Dict.make(), tetherSide: Null.null}
 
 type glaukopis = {id: string, second: Null.t<ActionTargets.t>}
+type calibration = Unanchored | Expecting(float) | Calibrated(float)
+let graspMarker = Int.toFloat(0x01d4)
 type state = {
   phase: Null.t<string>,
-  expectedMarker: Null.t<float>,
-  markerOffset: Null.t<float>,
+  calibration: calibration,
   paradeigma: int,
   glaukopis: Null.t<glaukopis>,
   graspTarget: Null.t<string>,
@@ -143,8 +144,7 @@ type state = {
 
 let initialState = () => {
   phase: Null.null,
-  expectedMarker: Null.null,
-  markerOffset: Null.null,
+  calibration: Unanchored,
   paradeigma: 0,
   glaukopis: Null.null,
   graspTarget: Null.null,
@@ -159,7 +159,10 @@ let initialState = () => {
 }
 
 let markerId = (state: state, raw) =>
-  state.markerOffset->Null.toOption->Option.map(offset => Float.parseInt(raw, ~radix=16) -. offset)
+  switch state.calibration {
+  | Calibrated(offset) => Some(Float.parseInt(raw, ~radix=16) -. offset)
+  | Unanchored | Expecting(_) => None
+  }
 
 type snapshot = {x?: Compass.logCoordinate, y?: Compass.logCoordinate}
 type event = {

@@ -252,3 +252,28 @@ check(
     )
   },
 )
+
+check("p9s", "consumes only the latest Dualspell even when the symbol contradicts it", () => {
+  let fight = run()
+  fight.log(100.0, Input.cast("8154", boss, None, None))->ignore
+  fight.log(200.0, Input.cast("8185", boss, None, None))->ignore
+  partial(
+    fight.log(300.0, Input.action("8122", boss, None)).alerts,
+    [{"messageKey": "global.getOut"}],
+  )
+  partial(
+    fight.log(400.0, Input.action("8123", boss, None)).alerts,
+    [{"messageKey": "global.getIn"}],
+  )
+})
+
+check("p9s", "a suppressed Roundhouse leaves the new Combination for the next impact", () => {
+  let fight = run()
+  fight.log(100.0, Input.action("8238", boss, None))->ignore
+  fight.log(200.0, Input.cast("8169", boss, None, None))->ignore
+  equal(fight.log(300.0, Input.action("8239", boss, None)).alerts, [])
+  partial(
+    fight.log(15100.0, Input.action("8239", boss, None)).alerts,
+    [{"messageKey": "outAndFront"}],
+  )
+})

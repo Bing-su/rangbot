@@ -60,17 +60,19 @@ let isSafeCorner = (corner, actorDir, drawing) =>
 
 let clearDrawing = ({state, event}: placement) => {
   let id = event.id
-  if (
-    state.drawingPlacements->Dict.get(id)->Option.isNone &&
-      state.tethers->Dict.get(id)->Option.isNone
-  ) {
+  let painting = state.painting->Null.toOption
+  let hasTether = painting->Option.mapOr(false, active => active.tethers->Dict.has(id))
+  if !Dict.has(state.drawingPlacements, id) && !hasTether {
     state
   } else {
-    let drawingPlacements = Dict.copy(state.drawingPlacements)
-    let tethers = Dict.copy(state.tethers)
-    drawingPlacements->Dict.delete(id)
-    tethers->Dict.delete(id)
-    {...state, drawingPlacements, tethers}
+    {
+      ...state,
+      drawingPlacements: CombatContext.remove(state.drawingPlacements, id),
+      painting: state.painting->Null.map(active => {
+        ...active,
+        tethers: CombatContext.remove(active.tethers, id),
+      }),
+    }
   }
 }
 let enemyPlacement = ({event}: placement) => event.id->String.startsWith("4")
@@ -80,19 +82,16 @@ let rememberPlacement = ({state, event}: placement) => {
     Compass.bearingRadians(Fight.center, {x: event.x, y: event.y})
     ->Option.map(direction8)
     ->Null.fromOption
-  let drawingPlacements = Dict.copy(state.drawingPlacements)
-  drawingPlacements->Dict.set(event.id, direction)
-  {...state, drawingPlacements}
+  {...state, drawingPlacements: CombatContext.collect(state.drawingPlacements, event.id, direction)}
 }
 let lifecycle = ({event}: placement) => event.change == "Add" || event.change == "Remove"
 
 let startStyle = ({state, event}: context) => {
   ...state,
-  style: styles.get(event.abilityId)->Null.fromOption,
-  tethers: Dict.make(),
+  painting: Null.make({Fight.style: styles.require(event.abilityId), tethers: Dict.make()}),
 }
 let hasStyle = ({state, event}: context) =>
-  state.style->Null.toOption->Option.isSome && event.sourceId->String.startsWith("4")
+  state.painting->Null.toOption->Option.isSome && event.sourceId->String.startsWith("4")
 
 let findCorner = (state: state, style: Fight.style, tethers) => {
   let safe =
@@ -118,15 +117,14 @@ let findCorner = (state: state, style: Fight.style, tethers) => {
 }
 
 let warnStyle = ({state, event}: context): decision<state> =>
-  switch state.style->Null.toOption {
+  switch state.painting->Null.toOption {
   | None => {}
-  | Some(style) =>
-    let tethers = Dict.copy(state.tethers)
-    tethers->Dict.set(event.sourceId, event.id)
-    if tethers->Dict.keysToArray->Array.length < style.tetherCount {
-      {state: {...state, tethers}}
+  | Some({style, tethers}) =>
+    let tethers = CombatContext.collect(tethers, event.sourceId, event.id)
+    if Dict.size(tethers) < style.tetherCount {
+      {state: {...state, painting: Null.make({Fight.style, tethers})}}
     } else {
-      let next = {...state, style: Null.null, tethers: Dict.make()}
+      let next = {...state, painting: Null.null}
       switch findCorner(state, style, tethers) {
       | Some(dir) =>
         let start = opposite->Map.get(dir)->Option.getOr(dir)

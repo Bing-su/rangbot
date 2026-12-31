@@ -220,3 +220,32 @@ check(
     )
   },
 )
+
+check(
+  "occult-crescent-south-horn-tablet",
+  "only the latest Cometeor decides when two casts share a timestamp",
+  () => {
+    let run = pull()
+    run.log(1000.0, cast("A2E4", 10.0, ()))->ignore
+    run.log(1000.0, cast("A2E5", 10.0, ()))->ignore
+    partial(
+      run.tick(1500.0).alerts,
+      [{"messageKey": "tabletMovement.inKnockback", "dueMs": 1500.0}],
+    )
+  },
+)
+
+check(
+  "occult-crescent-south-horn-tablet",
+  "a replacement Cometeor at the deadline owns a fresh 500ms",
+  () => {
+    let run = pull()
+    run.log(1000.0, cast("A2E4", 10.0, ()))->ignore
+    run.log(1500.0, cast("A2E5", 10.0, ()))->ignore
+    equal(run.tick(1999.0).alerts, [])
+    partial(
+      run.tick(2000.0).alerts,
+      [{"messageKey": "tabletMovement.inKnockback", "dueMs": 2000.0}],
+    )
+  },
+)

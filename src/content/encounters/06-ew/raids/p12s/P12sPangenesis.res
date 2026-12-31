@@ -2,8 +2,12 @@ open EncounterDefinition
 module Fight = P12sState
 type state = Fight.state
 type context = Fight.context
-let tiltEffects = ["DF8", "DF9"]
-let shortRole = role => role == "shortLight" || role == "shortDark"
+let lightTilt = "DF8"
+type tilt = {color: string, shortRole: string, longRole: string}
+let light: tilt = {color: "light", shortRole: "shortLight", longRole: "longLight"}
+let dark: tilt = {color: "dark", shortRole: "shortDark", longRole: "longDark"}
+let tilts = matchEffects([(lightTilt, light), ("DF9", dark)])
+let shortRole = role => role == light.shortRole || role == dark.shortRole
 let roleFor = (genesis: Fight.genesis, player) =>
   genesis.assignments->Dict.get(player)->Option.map(assignment => assignment.role)
 let inGenesis = ({state}: context) => Fight.inPhase(state, "pangenesis")
@@ -40,7 +44,7 @@ let initialAssignment = (genesis: Fight.genesis, playerId, strategy) =>
       ]
     }
   | Some(role) =>
-    let long = role == "longLight" || role == "longDark"
+    let long = role == light.longRole || role == dark.longRole
     let key = long && strategy == "not" ? role ++ "Merge" : role
     [authoredAlert(key, ~options={durationMs: long ? 17000.0 : 12000.0})]
   }
@@ -68,11 +72,13 @@ let nextTower = (genesis: Fight.genesis, playerId, strategy) =>
 
 let roleFromEffect = (event: Fight.event, prior) =>
   switch event.effectId {
-  | "DF8" => Some(event.durationMs > 18000.0 ? "longLight" : "shortLight")
-  | "DF9" => Some(event.durationMs > 18000.0 ? "longDark" : "shortDark")
   | "E09" => Float.parseInt(event.count, ~radix=16) == 1.0 ? Some("one") : prior
   | "E22" => Some(prior->Option.getOr("not"))
-  | _ => prior
+  | _ =>
+    switch tilts.get(event.effectId) {
+    | Some(tilt) => Some(event.durationMs > 18000.0 ? tilt.longRole : tilt.shortRole)
+    | None => prior
+    }
   }
 
 let rememberAssignment = ({state, event, world}: context) =>
@@ -98,13 +104,12 @@ let warnInitial = ({state, world, context}: context): decision<state> =>
   | None => {}
   }
 
-let tilt = (event: Fight.event) => event.effectId == "DF8" ? "light" : "dark"
 let gainTilt = ({state, event}: context) => {
   ...state,
-  genesis: {...state.genesis, tilt: Null.make(tilt(event))},
+  genesis: {...state.genesis, tilt: Null.make(tilts.require(event.effectId).color)},
 }
 let loseTilt = ({state, event}: context) =>
-  state.genesis.tilt->Null.toOption == Some(tilt(event))
+  state.genesis.tilt->Null.toOption == Some(tilts.require(event.effectId).color)
     ? {...state, genesis: {...state.genesis, tilt: Null.null}}
     : state
 let rememberTower = ({state, event}: context) => {
@@ -138,7 +143,7 @@ let rules = [
   bindEffect({
     id: "pangenesis-assignments",
     eventKind: GainsEffect,
-    match: {effectId: Many(["E22", "E09"]->Array.concat(tiltEffects))},
+    match: {effectId: Many(["E22", "E09"]->Array.concat(tilts.keys))},
     condition: assigning,
     updateState: rememberAssignment,
   }),
@@ -154,14 +159,14 @@ let rules = [
   bindEffect({
     id: "pangenesis-tilt-gain",
     eventKind: GainsEffect,
-    match: {effectId: Many(["DF8", "DF9"])},
+    match: {effectId: Many(tilts.keys)},
     condition: personalGenesis,
     updateState: gainTilt,
   }),
   bindEffect({
     id: "pangenesis-tilt-lose",
     eventKind: LosesEffect,
-    match: {effectId: Many(["DF8", "DF9"])},
+    match: {effectId: Many(tilts.keys)},
     condition: personalGenesis,
     updateState: loseTilt,
   }),
@@ -183,7 +188,7 @@ let rules = [
   bindEffect({
     id: "pangenesis-next-tower",
     eventKind: GainsEffect,
-    match: {effectId: One("DF8")},
+    match: {effectId: One(lightTilt)},
     condition: nextAvailable,
     delayMs: Fixed(500.0),
     suppressMs: Fixed(3000.0),

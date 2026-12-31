@@ -239,3 +239,40 @@ check("occult-crescent-south-horn", "preserves Magitaur's seven-second Rune Axe 
   equal(run.tick(197999.0).alerts, [])
   partial(run.tick(198000.0).alerts, [{"dueMs": 198000.0, "messageKey": "runeAxeSquare"}])
 })
+
+check(
+  "occult-crescent-south-horn",
+  "spends a wedge only on the first Resounding Memory deadline",
+  () => {
+    let run = inZone()
+    let sisyphus = boss("Sisyphus")
+    run.log(100.0, director("32A"))->ignore
+    run.log(200.0, Input.cast("A3FA", sisyphus, None, None))->ignore
+    run.log(300.0, Input.cast("A3FC", sisyphus, None, None))->ignore
+    partial(
+      run.tick(600.0).alerts,
+      [{"messageKey": "memoryCombined", "values": {"place": "out", "wedge": "intercards"}}],
+    )
+    run.log(700.0, Input.cast("A3FD", sisyphus, None, None))->ignore
+    partial(
+      run.tick(1000.0).alerts,
+      [{"messageKey": "memoryCombined", "values": {"place": "in", "wedge": "unknown"}}],
+    )
+  },
+)
+
+[
+  ("A7BF", "global.rightThenLeft", "global.goLeft"),
+  ("A7C0", "global.leftThenRight", "global.goRight"),
+]->Array.forEach(((id, preview, followup)) =>
+  check(
+    "occult-crescent-south-horn",
+    `pairs the Manticore hammer preview and impact for ${id}`,
+    () => {
+      let run = inZone()
+      let tower = boss("Tower Manticore")
+      partial(run.log(100.0, Input.cast(id, tower, None, None)).alerts, [{"messageKey": preview}])
+      partial(run.log(2000.0, Input.action(id, tower, None)).alerts, [{"messageKey": followup}])
+    },
+  )
+)

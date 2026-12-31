@@ -248,7 +248,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   bindEffect({
     id: "second-brand-start",
     eventKind: GainsEffect,
-    match: {effectId: Many(["CC4", "CC5", "CC6", "CC7"])},
+    match: {effectId: Many(brandNumbers)},
     condition: secondBrandStart_condition,
     guard: secondBrandStart_guard,
     delayMs: Fixed(200.0),
@@ -293,7 +293,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   bindEffect({
     id: "fifth-brand-start",
     eventKind: GainsEffect,
-    match: {effectId: Many(["CC4", "CC5", "CC6", "CC7"])},
+    match: {effectId: Many(brandNumbers)},
     condition: fifthBrandStart_condition,
     guard: fifthBrandStart_guard,
     delayMs: Fixed(100.0),

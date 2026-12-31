@@ -19,14 +19,10 @@ let crystalKey = (value: crystal) => (value :> string)
 
 let source = "Hydaelyn"
 let cast = castFrom(source)
-let crystals = matchAbility([
-  ("659A", Groups),
-  ("6ED5", Groups),
-  ("659C", Spread),
-  ("659D", Spread),
-  ("659B", Stack),
-  ("659E", Stack),
-])
+let water = [("659A", Groups), ("6ED5", Groups)]
+let crystals = matchAbility(
+  [...water, ("659C", Spread), ("659D", Spread), ("659B", Stack), ("659E", Stack)],
+)
 let equinoxRows = Many([
   "opening/pull/first-mantle/highest-holy/equinox-2258",
   "opening/third-crystallize/equinox-3256",
@@ -146,7 +142,7 @@ let encounter = define({
     bindExecution({
       id: "parhelion-water",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["659A", "6ED5"]), source},
+      match: {abilityId: Many(water->Array.map(((id, _)) => id)), source},
       condition: ({state}: context) => state.parhelion,
       delayMs: Fixed(5000.0),
       task: {policy: KeepPending},

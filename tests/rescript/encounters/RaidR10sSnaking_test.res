@@ -266,3 +266,21 @@ check(
     equal(result.contentFailures, [])
   })
 )
+
+check("r10s-snaking", "late opening evidence cannot restore a round lost to repeated fire", () => {
+  let test = openingDriver()
+  test.log(100.0, mapEffect("02000100", ()))->ignore
+  test.log(200.0, mapEffect("08000400", ()))->ignore
+  test.log(300.0, cast("B5D9", ()))->ignore
+  partial(
+    test.log(400.0, mapEffect("00020001", ())).alerts,
+    [
+      {
+        "messageKey": "snakingPairUnknown",
+        "values": {"firstMechanic": "protean", "secondMechanic": "stack"},
+      },
+    ],
+  )
+  test.log(500.0, mapEffect("00800040", ()))->ignore
+  partial(test.log(600.0, mapEffect("02000100", ())).alerts, [{"messageKey": "snakingPairUnknown"}])
+})

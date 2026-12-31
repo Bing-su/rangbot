@@ -3,21 +3,15 @@ module Fight = R2sState
 type state = Fight.state
 type context = Fight.context
 
-let beatFromAbility = abilityId =>
-  switch abilityId {
-  | "9C24" => 1
-  | "9C25" => 2
-  | _ => 3
-  }
+let beats = matchAbility([("9C24", 1), ("9C25", 2), ("9C26", 3)])
 let beat = (state: state) => state.beat->Null.toOption->Option.getOr(0)
 
 // Each numbered Beat occurs once per pull. Duplicates cannot establish a new execution.
-let advancesBeat = ({event, state}: context) => beatFromAbility(event.abilityId) > beat(state)
+let advancesBeat = ({event, state}: context) => beats.require(event.abilityId) > beat(state)
 let observeBeat = ({event, state}: context) => {
   ...state,
-  beat: Null.make(beatFromAbility(event.abilityId)),
+  beat: Null.make(beats.require(event.abilityId)),
   oneHeartStart: false,
-  spreadTargets: TargetWindow.closed,
 }
 
 let heartTarget = (context: context) =>
@@ -35,24 +29,15 @@ let warnHeart = ({event, state}: context): decision<state> =>
   | _ => {}
   }
 
-let warnTankLaser = ({state, world}: context): decision<state> => {
-  let next = {...state, tankTargets: TargetWindow.closed}
-  let guidance: Observation.guidance = switch TargetWindow.marked(
-    state.tankTargets,
-    world.player.id,
-  ) {
-  | None => MissingEvidence
-  | Some(onYou) => Observation.show(onYou ? "global.tankCleaveOnYou" : "avoidCleave")
+let warnTankLaser = (_: state, marked): decision<state> =>
+  switch marked {
+  | None => {diagnostic: InsufficientEvidence}
+  | Some(onYou) => announce(onYou ? "global.tankCleaveOnYou" : "avoidCleave")
   }
-  Observation.outcome(guidance, ~state=next)
-}
 
-let warnSpread = ({state, world}: context): decision<state> => {
-  let next = {...state, spreadTargets: TargetWindow.closed, oneHeartStart: false}
-  let guidance: Observation.guidance = switch TargetWindow.marked(
-    state.spreadTargets,
-    world.player.id,
-  ) {
+let warnSpread = (state: state, marked): decision<state> => {
+  let next = {...state, oneHeartStart: false}
+  let guidance: Observation.guidance = switch marked {
   | None => MissingEvidence
   | Some(true) => Observation.show("avoidTowers")
   | Some(false) if state.oneHeartStart => Observation.show("global.getTowers")
@@ -65,14 +50,14 @@ let rules = [
   bindAbility({
     id: "beat-tracker",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9C24", "9C25", "9C26"])},
+    match: {abilityId: Many(beats.keys)},
     condition: advancesBeat,
     updateState: observeBeat,
   }),
   bindExecution({
     id: "beat-recovery",
     eventKind: ActionExecution,
-    match: {abilityId: Many(["9C24", "9C25", "9C26"])},
+    match: {abilityId: Many(beats.keys)},
     condition: advancesBeat,
     updateState: observeBeat,
   }),
@@ -87,43 +72,21 @@ let rules = [
     postRun: warnHeart,
   }),
   onHeadMarker("shared-buster", One("0103"), sharedTankBuster()),
-  bindMarker({
-    id: "tank-laser",
-    eventKind: HeadMarker,
-    match: {markerId: One("01D7")},
-    updateState: ({state}: context) => {...state, tankTargets: TargetWindow.start()},
-    delayMs: Fixed(100.0),
-    suppressMs: Fixed(5000.0),
-    postRun: warnTankLaser,
-  }),
-  bindMarker({
-    id: "tank-laser-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("01D7")},
-    updateState: ({state, event}: context) => {
-      ...state,
-      tankTargets: TargetWindow.collect(state.tankTargets, event.targetId),
-    },
-  }),
-  bindMarker({
-    id: "spread-towers",
-    eventKind: HeadMarker,
-    match: {markerId: One("0203")},
-    updateState: ({state}: context) => {...state, spreadTargets: TargetWindow.start()},
-    delayMs: Fixed(100.0),
-    suppressMs: Fixed(1000.0),
-    task: {cancelOn: {triggerId: Many(["beat-tracker", "beat-recovery"])}},
-    postRun: warnSpread,
-  }),
-  bindMarker({
-    id: "spread-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("0203")},
-    updateState: ({state, event}: context) => {
-      ...state,
-      spreadTargets: TargetWindow.collect(state.spreadTargets, event.targetId),
-    },
-  }),
+  Observation.onTargets(
+    "tank-laser",
+    Markers({markerId: One("01D7")}),
+    ~afterFirstMs=100.0,
+    ~suppressMs=5000.0,
+    warnTankLaser,
+  ),
+  Observation.onTargets(
+    "spread-towers",
+    Markers({markerId: One("0203")}),
+    ~afterFirstMs=100.0,
+    ~suppressMs=1000.0,
+    ~cancelOn={triggerId: Many(["beat-tracker", "beat-recovery"])},
+    warnSpread,
+  ),
   onHeadMarker("puddle", One("00EA"), callout("puddle"), ~condition=Fight.personal),
   onHeadMarker("party-stacks", One("0205"), callout("stacks", ~options=info), ~suppressMs=1000.0),
 ]

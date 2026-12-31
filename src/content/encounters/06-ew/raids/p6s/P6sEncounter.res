@@ -81,11 +81,9 @@ let choros = ({event, state}: context): decision<state> => {
   }
 }
 
-let sphereCast: castMatch = {abilityId: One("7880"), source}
-let warnSpheres = ({state, world}: context): decision<state> => {
-  let next = {...state, darkSpheres: TargetWindow.closed}
-  switch TargetWindow.marked(state.darkSpheres, world.player.id) {
-  | None => {state: next, diagnostic: InsufficientEvidence}
+let warnSpheres = (state: state, marked): decision<state> => {
+  switch marked {
+  | None => {diagnostic: InsufficientEvidence}
   | Some(spread) =>
     let alert = switch state.cachexiaSafeSide->Null.toOption {
     | None => authoredAlert(spread ? "global.spread" : "global.stackMarker")
@@ -95,7 +93,7 @@ let warnSpheres = ({state, world}: context): decision<state> => {
         ~options={values: dict{"side": sideLabel(side)}},
       )
     }
-    {state: next, alerts: [alert]}
+    {alerts: [alert]}
   }
 }
 
@@ -186,6 +184,8 @@ let transmissionReminder = ({event}: EffectReminder.context<state>): decision<st
 
 let onCachexia: taskCancellation = {triggerId: One("cachexia-start")}
 
+let darkDome: executionMatch = {abilityId: One("788B"), source}
+
 let rules = [
   onCast("raidwide", {abilityId: One("7860"), source}, aoe()),
   onCast("chelic-synergy", {abilityId: One("788A"), source}, sharedTankBuster()),
@@ -229,13 +229,8 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: countCells,
   }),
-  onCast("dark-dome-bait", {abilityId: One("788B"), source}, callout("baitCircles")),
-  onActionExecution(
-    "dark-dome-move",
-    {abilityId: One("788B"), source},
-    moveAway(),
-    ~suppressMs=1000.0,
-  ),
+  onCast("dark-dome-bait", asCastMatch(darkDome), callout("baitCircles")),
+  onActionExecution("dark-dome-move", darkDome, moveAway(), ~suppressMs=1000.0),
   bindExecution({
     id: "cachexia-start",
     eventKind: ActionExecution,
@@ -306,25 +301,13 @@ let rules = [
     task: {policy: ReplacePending},
     postRun: transmissionReminder,
   }),
-  bindAbility({
-    id: "dark-sphere",
-    eventKind: StartsUsing,
-    match: sphereCast,
-    updateState: ({state}: context) => {...state, darkSpheres: TargetWindow.start()},
-    delayMs: Fixed(500.0),
-    suppressMs: Fixed(1000.0),
-    postRun: warnSpheres,
-  }),
-  // The first cast opens the group. Later recipients only count until its warning fires.
-  bindAbility({
-    id: "collect-dark-sphere",
-    eventKind: StartsUsing,
-    match: sphereCast,
-    updateState: ({state, event}: context) => {
-      ...state,
-      darkSpheres: TargetWindow.collect(state.darkSpheres, event.targetId),
-    },
-  }),
+  Observation.onTargets(
+    "dark-sphere",
+    Casts({abilityId: One("7880"), source}),
+    ~afterFirstMs=500.0,
+    ~suppressMs=1000.0,
+    warnSpheres,
+  ),
 ]->Array.concat(P6sTiles.rules)
 
 let encounter = define({

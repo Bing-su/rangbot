@@ -3,6 +3,7 @@ module Data = P4sState
 
 let initialState = Data.initialState
 let kickRows = ["fight/acts/kothornos-kick-1-11633", "fight/acts/kothornos-kick-2-11735"]
+let kickLeadMs = 5300.0
 let unknownJump = ({state}: timelineContext<Data.state>) =>
   state->Option.mapOr(false, state => state.jumpSide == Null.null)
 
@@ -13,7 +14,7 @@ let knownJumps =
       let dir = index == 0 ? side == Data.E ? Data.W : Data.E : side
       bindTimelineCue({
         id: "kothornos-" ++ Int.toString(index) ++ "-" ++ Data.jumpKey(side),
-        beforeMs: 5300.0,
+        beforeMs: kickLeadMs,
         eventId: One(eventId),
         condition: ({state}: timelineContext<Data.state>) =>
           state->Option.mapOr(false, state => state.jumpSide == Null.make(side)),
@@ -47,8 +48,8 @@ let rules =
     }),
     bindTimelineCue({
       id: "unknown-kothornos",
-      beforeMs: 5300.0,
-      eventId: Many(["fight/acts/kothornos-kick-1-11633", "fight/acts/kothornos-kick-2-11735"]),
+      beforeMs: kickLeadMs,
+      eventId: Many(kickRows),
       condition: unknownJump,
       alert: authoredAlert("baitJump", ~options=info),
     }),

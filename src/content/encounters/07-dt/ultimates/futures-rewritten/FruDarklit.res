@@ -234,6 +234,8 @@ let darklitHallowedWings_postRun = ({event}: context) =>
     ~options={...info, values: dict{"dir": event.abilityId == "9D23" ? "E" : "W"}},
   )
 
+let chainTether: tetherMatch = {id: One("006E")}
+
 let rules = [
   bindEffect({
     id: "akh-rhai-move",
@@ -249,14 +251,14 @@ let rules = [
   bindEffect({
     id: "darklit-dark-water",
     eventKind: GainsEffect,
-    match: {effectId: One("99D")},
+    match: Rules.darkWater,
     condition: darklitDarkWater_condition,
     updateState: darklitDarkWater_updateState,
   }),
   bindTetherDecision({
     id: "darklit-stack-swaps",
     eventKind: Tether,
-    match: {id: One("006E")},
+    match: chainTether,
     condition: darklitStackSwaps_condition,
     delayMs: Fixed(2000.0),
     task: {cancelOn: endOracleMechanic},
@@ -265,7 +267,7 @@ let rules = [
   bindTetherDecision({
     id: "darklit-chains",
     eventKind: Tether,
-    match: {id: One("006E")},
+    match: chainTether,
     condition: darklitActive,
     postRun: darklitChains_postRun,
   }),

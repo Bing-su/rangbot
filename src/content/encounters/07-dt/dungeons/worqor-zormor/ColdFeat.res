@@ -59,24 +59,21 @@ let openingRoute = (round, tethered): route =>
   }
 
 let safeDirections = (state: state) => {
+  let {cleaves, tethers} = state.coldFeat
   let delayed =
-    state.tethers->Array.filterMap(actor =>
-      state.cleaves->Dict.get(actor)->Option.flatMap(Null.toOption)
-    )
+    tethers->Array.filterMap(actor => cleaves->Dict.get(actor)->Option.flatMap(Null.toOption))
   switch state.fluffleCount->Null.toOption {
   | Some(round)
-    if round != 0 &&
-    state.tethers->Array.length >= 2 &&
-    delayed->Array.length == state.tethers->Array.length =>
+    if round != 0 && tethers->Array.length >= 2 && delayed->Array.length == tethers->Array.length =>
     if round < 3 {
       openingRoute(
         round,
         Compass.intercardinals->Array.filter(direction => delayed->Array.includes(direction)),
       )
     } else {
-      let tethered = Set.fromArray(state.tethers)
+      let tethered = Set.fromArray(tethers)
       let immediate =
-        state.cleaves
+        cleaves
         ->Dict.toArray
         ->Array.filterMap(((actor, direction)) => tethered->Set.has(actor) ? None : Some(direction))
         ->Set.fromArray
@@ -118,11 +115,12 @@ let advice = (stage, directions) => {
 }
 
 let recordCleave = (state: state, sourceId, direction) => {
-  let cleaves = Dict.copy(state.cleaves)
+  let cleaves = Dict.copy(state.coldFeat.cleaves)
   cleaves->Dict.set(sourceId, Null.fromOption(direction))
-  {...state, cleaves}
+  {...state, coldFeat: {...state.coldFeat, cleaves}}
 }
 
+let coldFeatCast: castMatch = {abilityId: One("8DAA"), source: boss}
 let rules = [
   cast("frosting-fracas", One("8DB8"), aoe()),
   bindAbility({
@@ -132,9 +130,7 @@ let rules = [
     updateState: ({state}: stateContext) => {
       ...state,
       fluffleCount: state.fluffleCount->Null.map(count => count + 1),
-      cleaves: Dict.make(),
-      tethers: [],
-      followup: [],
+      coldFeat: WorqorState.emptyColdFeat(),
     },
   }),
   bindAbility({
@@ -169,30 +165,37 @@ let rules = [
     id: "cold-feat-tether",
     eventKind: Tether,
     match: {id: One("0110"), target: boss},
-    condition: ({event, state}: tetherContext) => !Array.includes(state.tethers, event.sourceId),
+    condition: ({event, state}: tetherContext) =>
+      !Array.includes(state.coldFeat.tethers, event.sourceId),
     updateState: ({event, state}: tetherContext) => {
       ...state,
-      tethers: state.tethers->Array.concat([event.sourceId]),
+      coldFeat: {
+        ...state.coldFeat,
+        tethers: state.coldFeat.tethers->Array.concat([event.sourceId]),
+      },
     },
   }),
   bindAbility({
     id: "cold-feat",
     eventKind: StartsUsing,
-    match: {abilityId: One("8DAA"), source: boss},
+    match: coldFeatCast,
     postRun: ({state}: stateContext) => {
       let {first, second} = safeDirections(state)
-      {state: {...state, followup: second}, alerts: [advice(Start, first)]}
+      {
+        state: {...state, coldFeat: {...state.coldFeat, followup: second}},
+        alerts: [advice(Start, first)],
+      }
     },
   }),
   bindAbility({
     id: "cold-feat-followup",
     eventKind: StartsUsing,
-    match: {abilityId: One("8DAA"), source: boss},
+    match: coldFeatCast,
     delayMs: Fixed(9500.0),
     task: {cancelOn: {triggerId: Many(["fluffle-up", "arena-opening"])}},
     postRun: ({state}: stateContext) => {
-      state: {...state, cleaves: Dict.make(), tethers: [], followup: []},
-      alerts: [advice(Move, state.followup)],
+      state: {...state, coldFeat: WorqorState.emptyColdFeat()},
+      alerts: [advice(Move, state.coldFeat.followup)],
     },
   }),
   cast(

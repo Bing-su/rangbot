@@ -54,7 +54,7 @@ check(
     )
     equal(run.log(301.0, Input.cast("7913", {...boss, id: "40000002"}, None, None)).alerts, [])
     partial(
-      run.log(1500.0, Input.cast("7912", boss, None, None)).alerts,
+      run.log(302.0, Input.cast("7912", boss, None, None)).alerts,
       [{"messageKey": "move.out"}],
     )
   },

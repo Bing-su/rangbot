@@ -43,3 +43,30 @@ check("p1s", "does not pair the next wave with a shackle whose counterpart was m
     [{"messageKey": "farShacklesOn", "values": {"far": "Other"}}],
   )
 })
+
+check("p1s", "distinguishes personal temperature from raid-wide chain colors", () => {
+  let run = enter()
+  let gain = (time, id, target, count) =>
+    run.log(time, Input.gain(id, boss, target, Some(count), Some(8.0))).alerts
+  equal(gain(100.0, "AB3", other, "00"), [])
+  partial(gain(200.0, "AB3", player, "00"), [{"messageKey": "hitByRed"}])
+  partial(gain(300.0, "AB4", player, "00"), [{"messageKey": "hitByBlue"}])
+  partial(gain(400.0, "893", other, "14C"), [{"messageKey": "standOnLight"}])
+  partial(gain(500.0, "893", other, "14B"), [{"messageKey": "standOnFire"}])
+})
+
+check("p1s", "pairs only the latest unexpired shackle of the opposite kind", () => {
+  let run = enter()
+  let close = (time, target) =>
+    run.log(time, Input.gain("AB6", boss, target, Some("00"), Some(12.0)))
+  close(100.0, player)->ignore
+  equal(close(200.0, other).alerts, [])
+  partial(
+    run.log(300.0, Input.gain("AB7", boss, player, Some("00"), Some(12.0))).alerts,
+    [
+      someObject({"messageKey": "farShacklesOnYou"}),
+      someObject({"messageKey": "closeShacklesOn", "values": {"close": "Other"}}),
+    ],
+  )
+  equal(close(400.0, other).alerts, [])
+})

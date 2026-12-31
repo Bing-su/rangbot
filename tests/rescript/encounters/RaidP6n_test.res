@@ -145,3 +145,15 @@ check(
     )
   },
 )
+
+check("p6n", "Synergy collects at the deadline and starts fresh at suppression expiry", () => {
+  let fight = enter()
+  let other = "TargetIcon 1B:10000002:Other:0000:0000:0157:0000:0000:0000"
+  let self = "TargetIcon 1B:10000001:Player:0000:0000:0157:0000:0000:0000"
+  fight.log(100.0, other)->ignore
+  equal(fight.log(400.0, self).alerts, [])
+  partial(fight.tick(400.0).alerts, [{"messageKey": "global.tankCleave"}])
+  equal(fight.log(5099.0, self).alerts, [])
+  fight.log(5100.0, other)->ignore
+  partial(fight.tick(5400.0).alerts, [{"messageKey": "global.avoidTankCleave"}])
+})

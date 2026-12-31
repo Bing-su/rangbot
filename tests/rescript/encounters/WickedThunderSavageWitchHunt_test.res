@@ -176,3 +176,17 @@ verify("cancels the entire Witch Hunt sequence after input loss", () => {
   )
   equal(result.session.alerts, [])
 })
+
+verify("Basic Witch Hunt consumes the burst before Electrifying Witch Hunt", () => {
+  let result = run(
+    [
+      line(100.0, burst(120.0)),
+      line(200.0, bait("2F6")),
+      line(300.0, cast("95DE")),
+      pause(500.0),
+      line(600.0, cast("95E5")),
+    ],
+    (),
+  )
+  partial(result.session.alerts, [{"messageKey": "spreadAvoid"}])
+})

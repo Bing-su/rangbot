@@ -652,3 +652,24 @@ check(
     equal(driver.failures, [])
   },
 )
+
+[true, false]->Array.forEach(playerFirst =>
+  check(
+    "leveling-dungeons",
+    "Scrapline rejects either mark exactly ten seconds old, player first=" ++
+    Bool.toString(playerFirst),
+    () => {
+      let run = enter("ew-dungeon-the-tower-of-babil", "3C9", "101C")
+      let personal = marker("00A2", player)
+      let boss = marker("0123", barnabas)
+      run.log(24300.0, playerFirst ? personal : boss)->ignore
+      run.log(33800.0, Input.cast("6246", barnabas, None, None))->ignore
+      run.log(34000.0, playerFirst ? boss : personal)->ignore
+      equal(run.tick(34300.0).alerts, [])
+      run.log(55501.0, playerFirst ? personal : boss)->ignore
+      run.log(65000.0, Input.cast("6246", barnabas, None, None))->ignore
+      run.log(65200.0, playerFirst ? boss : personal)->ignore
+      partial(run.tick(65500.0).alerts, [{"messageKey": "scraplineClose"}])
+    },
+  )
+)

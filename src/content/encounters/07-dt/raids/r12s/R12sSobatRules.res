@@ -4,7 +4,7 @@ module Geometry = R12sGeometry
 module Rules = R12sRules
 type context = Fight.context
 type state = Fight.state
-let turns = dict{"B521": 0.0, "B522": -4.0, "B523": -8.0, "B524": -12.0}
+let turns = matchAbility([("B521", 0.0), ("B522", -4.0), ("B523", -8.0), ("B524", -12.0)])
 
 let behindAlert = direction => {
   let key = Option.isNone(direction) ? "global.getBehind" : "getBehindDirection"
@@ -27,7 +27,7 @@ let doubleSobatTurn_postRun = ({event}: context): decision<state> => {
   switch (
     Fight.point(source.x, source.y),
     Fight.point(target.x, target.y),
-    turns->Dict.get(event.abilityId),
+    turns.get(event.abilityId),
   ) {
   | (Some(source), Some(target), Some(turn)) =>
     let direction =
@@ -62,7 +62,7 @@ let rules = [
   bindAbility({
     id: "double-sobat-turn",
     eventKind: ActionEffect,
-    match: {abilityId: Many(["B521", "B522", "B523", "B524"]), source: "Lindwurm"},
+    match: {abilityId: Many(turns.keys), source: "Lindwurm"},
     suppressMs: Fixed(1000.0),
     postRun: doubleSobatTurn_postRun,
   }),

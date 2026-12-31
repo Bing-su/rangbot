@@ -144,6 +144,9 @@ let vitrophyreMovement_postRun = ({state}: context) =>
       : "imageAvoidTethers",
   )
 
+let gravenTether: tetherMatch = {id: One("002D")}
+let waveCannon: executionMatch = {source: image, abilityId: One("BAA8")}
+
 let rules = [
   bindMarker({
     id: "revolting-ruin-cleave",
@@ -175,7 +178,7 @@ let rules = [
   bindPositionTetherDecision({
     id: "graven-image-personal-tether",
     eventKind: Tether,
-    match: {id: One("002D")},
+    match: gravenTether,
     condition: personalTether,
     capture: captureImageTether,
     delayMs: Fixed(100.0),
@@ -185,7 +188,7 @@ let rules = [
   bindPositionTether({
     id: "graven-image-ice-tether",
     eventKind: Tether,
-    match: {id: One("002D")},
+    match: gravenTether,
     condition: gravenImageIceTether_condition,
     capture: captureImageTether,
     delayMs: Fixed(2000.0),
@@ -195,7 +198,7 @@ let rules = [
   bindPositionTether({
     id: "graven-image-tether-reminder",
     eventKind: Tether,
-    match: {id: One("002D")},
+    match: gravenTether,
     condition: gravenImageTetherReminder_condition,
     capture: captureImageTether,
     delayMs: Fixed(5600.0),
@@ -212,14 +215,14 @@ let rules = [
   bindAbility({
     id: "wave-cannon-targets",
     eventKind: ActionEffect,
-    match: {source: image, abilityId: One("BAA8")},
+    match: asCastMatch(waveCannon),
     condition: inP1,
     updateState: waveCannonTargets_updateState,
   }),
   bindExecution({
     id: "wave-cannon-towers",
     eventKind: ActionExecution,
-    match: {source: image, abilityId: One("BAA8")},
+    match: waveCannon,
     condition: inP1,
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),

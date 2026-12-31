@@ -211,15 +211,20 @@ let rules = [
 In [R2S](../src/content/encounters/07-dt/raids/r2s/R2sEncounter.res), Beeline and Twist need a reminder and a call at impact. Both may read the assignment repeatedly.
 
 ```rescript
-let react = attacks->Observation.withAssignment(assignments, Repeat)
+let followup = (id, trigger, key, severity) =>
+  Observation.onEach(id, attacks, ~latest=assignments, ~access=Repeat, ~trigger, ((attack, assignment)) => {
+    let move = assignment->Option.getOr("none")
+    Observation.show(key ++ "." ++ attack.direction ++ "." ++ move, ~options={severity: severity})
+  })
+
 let rules = [
   assignments.on("store", Decide((_, move) => announce("stored." ++ move, ~options=info))),
-  react("attack-reminder", OnCast(AfterStart(1500.0)), followup("reminder", Info)),
-  react("attack-resolve", OnImpact, followup("resolve", Alert)),
+  followup("attack-reminder", OnCast(AfterStart(1500.0)), "reminder", Info),
+  followup("attack-resolve", OnImpact, "resolve", Alert),
 ]
 ```
 
-`withAssignment` fixes the attack table, assignment table and access policy. Each call to the returned function defines an independent reader. With `Once`, the preview and the impact can each spend the same assignment once. Use separate `onEach` declarations when readers need different access policies.
+Each `onEach` declaration defines an independent reader. With `Once`, the preview and the impact can each spend the same assignment once.
 
 Collection updates the reader’s memory even during suppression. Only the reaction can cancel pending work by trigger ID. Use the authored reader ID for cancellation. Diagnostic traces use the expanded event handler ID. If a cast is both the assignment and the attack, the reader sees the new assignment.
 
@@ -285,7 +290,7 @@ let rule = Observation.on(assignment, ~afterFirstMs=500.0).oncePerPhase(
 )
 ```
 
-For `Observation.on(Observation.pair(a, b))`, only `a` starts the window. At delivery both inputs must be available unless wrapped in `Observation.optional`. With `Observation.at`, the cast supplies the timing, so neither input starts a window. Pass `Observed(assignment)` to capture or read the pair together. Keep the two inputs separate if they must be sampled at different times.
+For `Observation.on(Observation.pair(a, b))`, only `a` starts the window. At delivery both inputs must be available unless wrapped in `Observation.optional`. With `Observation.at`, the cast supplies the timing, so neither input starts a window. Pass `Observed(assignment)` to capture or read the pair together. A partnership contains the partner ID, name, nullable role, link and other participants as data. Capture fixes these at cast start. A live read resolves them at delivery. Choose JSON-compatible link values for capture. Keep the two inputs separate if they must be sampled at different times.
 
 A mechanic that also requires the partner's color can group both colors. A tether change before delivery changes whose color is read.
 
@@ -458,7 +463,19 @@ If the player's first hit arrives after the second attack, it still gets number 
 
 For a fixed number of marked players, use `EncounterActors.addDistinctPlayer`. It returns the updated list only for a new player ID. Clear incomplete lists when the mechanic resolves.
 
-For markers or casts that arrive together over a short interval, see [Dark Sphere](../src/content/encounters/06-ew/raids/p6s/P6sEncounter.res). Declare the delayed rule first and open a `TargetWindow` in its `updateState`. The following collector adds each target, including the first. At the deadline, read `TargetWindow.marked` with the current player ID and close the window. Also close it when canceling the call. An unknown player or empty list yields `None`. Use this pattern only when the mechanic allows a decision from the observed recipients at the deadline.
+For a short burst of markers or casts, declare one recipient window. [Dark Sphere](../src/content/encounters/06-ew/raids/p6s/P6sEncounter.res) reads the player ID at delivery so it can use an identity established after the first cast.
+
+```rescript
+Observation.onTargets(
+  "dark-sphere",
+  Casts({abilityId: One("7880"), source}),
+  ~afterFirstMs=500.0,
+  ~suppressMs=1000.0,
+  warnSpheres,
+)
+```
+
+Use `Markers({markerId: One("01D7")})` for head markers. The first row starts both clocks and counts toward the distinct player IDs. Collection must finish before suppression ends. Late rows cannot open the next window. Use `~onStart` for encounter state changes on admission and `~cancelOn` to cancel a pending call. The callback receives the current state and `option<bool>`. An unknown player or empty list yields `None`. Only infer a miss when the mechanic allows a decision from the observed recipients at the deadline.
 
 When a call depends on who **missed** an attack, collect the full target list as in [Glaukopis](../src/content/encounters/06-ew/raids/p12s/P12sTankCleaves.res). Start an `ActionTargets` collection on `ActionExecution` before processing the first target. Feed each `ActionEffect` through `ActionTargets.read` and save the result of `ActionTargets.observe`. A direct hit can be checked with `ActionTargets.includes` immediately. Require `ActionTargets.complete` before inferring a miss. The encounter owns the collection deadline and reset.
 

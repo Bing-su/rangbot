@@ -211,3 +211,18 @@ verify(
     equal(run.tick(24900.0).alerts, [])
   },
 )
+
+[
+  ("944D", "W", "outsideInside"),
+  ("944E", "W", "insideOutside"),
+  ("944F", "E", "insideOutside"),
+  ("9450", "E", "outsideInside"),
+]->Array.forEach(((id, direction, key)) =>
+  verify("pairs leap direction with paw order for " ++ id, () => {
+    let run = start("paw-" ++ id)
+    partial(
+      move(run, 100.0, id, cat).alerts,
+      [{"messageKey": key, "values": {"direction": direction}}],
+    )
+  })
+)

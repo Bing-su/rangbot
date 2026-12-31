@@ -221,18 +221,18 @@ let warnHero = (input: hero): decision<state> => {
 let trackingTethers = ({state}: context) => state.phase == "twofold"
 let rememberTarget = (context: context) => {
   ...context.state,
-  twofoldYou: Null.make(Fight.personal(context)),
+  twofold: {...context.state.twofold, you: Null.make(Fight.personal(context))},
 }
 let captureStart = ({event, world}: tether): tetherCapture => {
   you: world.player.matches(event.targetId),
 }
 let capturePass = ({state}: tether): tetherCapture => {
-  you: state.twofoldYou->Null.toOption == Some(true),
+  you: state.twofold.you->Null.toOption == Some(true),
 }
 let inTwofold = ({state}: tether) => state.phase == "twofold"
 let firstTether = (context: tether) =>
-  inTwofold(context) && context.state.twofoldYou->Null.toOption->Option.isNone
-let twofoldActive = (context: tether) => inTwofold(context) && context.state.twofoldWave < 3
+  inTwofold(context) && context.state.twofold.you->Null.toOption->Option.isNone
+let twofoldActive = (context: tether) => inTwofold(context) && context.state.twofold.wave < 3
 let requestTarget = ({event, world}: tether) => requestPoints(world, [Some(event.targetId)])
 let requestPlayer = ({world}: tether) => requestPoints(world, [world.player.id])
 
@@ -246,19 +246,19 @@ let warnTwofold = (context: tether): decision<state> => {
       you && target.y >= 94.0
         ? authoredAlert("tetherYou", ~options=info)
         : twofoldCall(you, dir, baitDirection(world, context.query))
-    {state: {...state, twofoldSide: Null.make(dir)}, alerts: [warning]}
+    {state: {...state, twofold: {...state.twofold, side: Null.make(dir)}}, alerts: [warning]}
   | None => {diagnostic: InsufficientEvidence}
   }
 }
 
 let warnPass = (context: tether): decision<state> => {
   let {state, world, capture} = context
-  let next = {...state, twofoldWave: state.twofoldWave + 1}
+  let next = {...state, twofold: {...state.twofold, wave: state.twofold.wave + 1}}
   let dir =
-    state.twofoldSide
+    state.twofold.side
     ->Null.toOption
     ->Option.flatMap(side =>
-      steps->Map.get(side)->Option.flatMap(directions => directions->Array.get(state.twofoldWave))
+      steps->Map.get(side)->Option.flatMap(directions => directions->Array.get(state.twofold.wave))
     )
   switch dir {
   | Some(dir) => {
@@ -291,9 +291,7 @@ let warnCircuit = (context: Fight.extra): decision<state> => {
     {
       state: {
         ...state,
-        circuitStart: Null.make(start),
-        circuitPlatform: Null.make(current),
-        circuitWave: 0,
+        circuit: Null.make({Fight.start, platform: Null.make(current), wave: 0}),
       },
       alerts: [authoredAlert("circuit", ~options={...info, values})],
     }
@@ -320,20 +318,25 @@ let warnBarrage = (context: positioned): decision<state> => {
   let {state, world} = context
   let current = localPlatform(world, context.query)
   let side = beamSide(state.barrage, current, world, context.query)
+  // A missed platform costs the next step. Keep the order and advance the wave.
   let next = {
     ...state,
     barrage: [],
-    circuitPlatform: current->Null.fromOption,
-    circuitWave: state.circuitWave + 1,
+    circuit: state.circuit->Null.map(order => {
+      ...order,
+      platform: current->Null.fromOption,
+      wave: order.wave + 1,
+    }),
   }
-  switch (
-    side,
-    state.circuitClock->Null.toOption,
-    state.circuitStart->Null.toOption,
-    state.circuitPlatform->Null.toOption,
-  ) {
-  | (Some(side), Some(clock), Some(start), Some(previous)) =>
-    let mechanic = circuitStep(clock, previous, start, state.circuitWave)
+  let prior =
+    state.circuit
+    ->Null.toOption
+    ->Option.flatMap(order =>
+      order.platform->Null.toOption->Option.map(previous => (order, previous))
+    )
+  switch (side, state.circuitClock->Null.toOption, prior) {
+  | (Some(side), Some(clock), Some((order, previous))) =>
+    let mechanic = circuitStep(clock, previous, order.start, order.wave)
     let alert =
       mechanic == "Sides"
         ? authoredAlert(side == "Left" ? "leftSide" : "rightSide", ~options=info)
@@ -346,6 +349,8 @@ let warnBarrage = (context: positioned): decision<state> => {
   }
 }
 
+let twofoldLink: tetherMatch = {id: One("0054")}
+let barrageCast: castMatch = {abilityId: One("A476"), source: fang}
 let rules = [
   bindMarker({
     id: "uv-target",
@@ -392,7 +397,7 @@ let rules = [
   bindPositionTether({
     id: "twofold-start",
     eventKind: Tether,
-    match: {id: One("0054")},
+    match: twofoldLink,
     condition: firstTether,
     task: {cancelOn: R8sPhases.cancelPhaseWork},
     capture: captureStart,
@@ -403,7 +408,7 @@ let rules = [
   bindTether({
     id: "twofold-target",
     eventKind: Tether,
-    match: {id: One("0054")},
+    match: twofoldLink,
     condition: trackingTethers,
     updateState: rememberTarget,
   }),
@@ -438,14 +443,14 @@ let rules = [
   bindAbility({
     id: "circuit-barrage-collect",
     eventKind: StartsUsing,
-    match: {abilityId: One("A476"), source: fang},
+    match: barrageCast,
     condition: newBarrage,
     updateState: rememberBarrage,
   }),
   bindPositionCast({
     id: "circuit-barrage",
     eventKind: StartsUsing,
-    match: {abilityId: One("A476"), source: fang},
+    match: barrageCast,
     condition: barrageReady,
     suppressMs: Fixed(1000.0),
     task: {cancelOn: R8sPhases.cancelCircuit},

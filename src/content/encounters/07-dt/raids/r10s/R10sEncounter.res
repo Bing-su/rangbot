@@ -7,14 +7,16 @@ let snakingTriggers = R10sSnaking.rules
 let waveTriggers = R10sWaves.rules
 
 let phaseOrder: array<Fight.phase> = [One, Snaking, ArenaSplit, XtremeSnaking]
-let phases: Map.t<string, Fight.phase> = Map.fromArray([
+let splitCast = "B5D4"
+let splitHit = "B5BF"
+let phases = matchAbility([
   ("B381", Fight.Snaking),
-  ("B5D4", Fight.ArenaSplit),
-  ("B5BF", Fight.ArenaSplit),
+  (splitCast, Fight.ArenaSplit),
+  (splitHit, Fight.ArenaSplit),
   ("B5AE", Fight.XtremeSnaking),
 ])
 let observePhase = ({event, state}: context) =>
-  switch phases->Map.get(event.abilityId) {
+  switch phases.get(event.abilityId) {
   | Some(phase) if phaseOrder->Array.indexOf(phase) > phaseOrder->Array.indexOf(state.phase) => {
       ...state,
       phase,
@@ -22,19 +24,41 @@ let observePhase = ({event, state}: context) =>
   | _ => state
   }
 
-let diversDareCollect_updateState = ({state}: context) => {...state, dareCount: state.dareCount + 1}
-let diversDare_postRun = ({state}: context): decision<state> => {
-  let solo = state.dareCount == 1
-  {
-    state: {...state, dareCount: 0},
-    alerts: [
-      authoredAlert(
-        solo ? "global.aoe" : "global.bigAoe",
-        ~options={severity: solo ? Info : Alert},
-      ),
-    ],
-  }
+let dare: abilitySourceMatch = {
+  abilityId: Many(["B5B8", "B5B9"]),
+  sources: Many(["Red Hot", "Deep Blue"]),
 }
+type dareContext = {state: state, nowMs: float}
+
+// Count cast rows, including two identical rows. The first cast sets both deadlines.
+let acceptDare = ({state, nowMs}: dareContext) =>
+  switch state.dare {
+  | Ready | Solo(_) => true
+  | Double(_) => false
+  | ClosedUntil(nextMs) => nowMs >= nextMs
+  }
+
+let collectDare = ({state, nowMs}: dareContext) => {
+  let dare: Fight.dare = switch state.dare {
+  | Solo(nextMs) => Double(nextMs)
+  | Ready | ClosedUntil(_) => Solo(nowMs +. 1000.0)
+  | Double(_) => state.dare
+  }
+  {...state, dare}
+}
+
+let warnDare = ({state}: dareContext): decision<state> =>
+  switch state.dare {
+  | Solo(nextMs) =>
+    announce("global.aoe", ~state={...state, dare: ClosedUntil(nextMs)}, ~options=info)
+  | Double(nextMs) =>
+    announce(
+      "global.bigAoe",
+      ~state={...state, dare: ClosedUntil(nextMs)},
+      ~options={severity: Alert},
+    )
+  | Ready | ClosedUntil(_) => {diagnostic: InsufficientEvidence}
+  }
 
 let flameFloaterOrder_postRun = ({event}: context): decision<state> => {
   alerts: [authoredAlert("baitOrder" ++ event.effectId, ~options=info)],
@@ -79,21 +103,29 @@ let pyrotationStack_postRun = ({event, state, world}: context): decision<state> 
   }
 }
 
+let takeOff = matchCounts([
+  ("3ED", #HealerGroups),
+  ("3EE", #Spread),
+  ("3EF", #WaterStack),
+  ("3F0", #AvoidWater),
+])
 let sickestTakeOffDebuff_postRun = ({event, state}: context): decision<state> => {
-  let key = switch event.count {
-  | "3ED" => "global.healerGroups"
-  | "3EE" => "global.spread"
-  | "3F0" =>
+  let key = switch takeOff.require(event.count) {
+  | #HealerGroups => "global.healerGroups"
+  | #Spread => "global.spread"
+  | #AvoidWater =>
     state.snakingDebuff->Null.toOption == Some(Fight.Fire) ? "avoidWaterPlayers" : "global.spread"
-  | _ => "waterStack"
+  | #WaterStack => "waterStack"
   }
   {alerts: [authoredAlert(key, ~options={...info, durationMs: 9000.0})]}
 }
 
 let fire = ({state}: context) => state.snakingDebuff->Null.toOption == Some(Fight.Fire)
+let alleyOop = matchAbility([("B5E0", #Reverse), ("B5DD", #DoubleDip)])
+let alleyAttack: executionMatch = {abilityId: Many(alleyOop.keys), source: "Deep Blue"}
 let alleyOopFirstHit_condition = context => !fire(context)
 let alleyOopFirstHit_postRun = ({event, state}: context): decision<state> => {
-  let reverse = event.abilityId == "B5E0"
+  let reverse = alleyOop.require(event.abilityId) == #Reverse
   let key = switch state.phase {
   | ArenaSplit => reverse ? "splitReverse" : "splitDoubleDip"
   | Snaking => "proteanMove"
@@ -105,7 +137,7 @@ let alleyOopFirstHit_postRun = ({event, state}: context): decision<state> => {
 let alleyOopSecondHit_condition = (context: context) =>
   !fire(context) && context.state.phase != ArenaSplit
 let alleyOopSecondHit_postRun = ({event, state}: context): decision<state> => {
-  let move = state.phase == Snaking || event.abilityId == "B5DD"
+  let move = state.phase == Snaking || alleyOop.require(event.abilityId) == #DoubleDip
   {alerts: [authoredAlert(move ? "moveAway" : "stay", ~options=info)]}
 }
 let xtremeSpectacular_delayMs = ({event}: context) => event.castTimeMs
@@ -123,9 +155,9 @@ let deepImpact_postRun = ({state, world}: context): decision<state> => {
   }
 }
 let hotAerial_condition = fire
-let xtremeWaveTethers_condition = localTarget
+let waveTethers = matchMarkers([("027C", "redTether"), ("027B", "blueTether")])
 let xtremeWaveTethers_postRun = ({event}: context): decision<state> => {
-  alerts: [authoredAlert(event.markerId == "027C" ? "redTether" : "blueTether", ~options=info)],
+  alerts: [authoredAlert(waveTethers.require(event.markerId), ~options=info)],
 }
 
 let rules =
@@ -133,23 +165,19 @@ let rules =
     observeCastAndExecution({
       id: "phase-tracker",
       source: "Red Hot",
-      castAbilityId: Many(["B381", "B5D4", "B5AE"]),
-      actionAbilityId: Many(["B381", "B5BF", "B5AE"]),
+      castAbilityId: Many(phases.keys->Array.filter(id => id != splitHit)),
+      actionAbilityId: Many(phases.keys->Array.filter(id => id != splitCast)),
       updateState: observePhase,
-    }),
-    bindAbilitySources({
-      id: "divers-dare-collect",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["B5B8", "B5B9"]), sources: Many(["Red Hot", "Deep Blue"])},
-      updateState: diversDareCollect_updateState,
     }),
     bindAbilitySources({
       id: "divers-dare",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["B5B8", "B5B9"]), sources: Many(["Red Hot", "Deep Blue"])},
+      match: dare,
+      condition: acceptDare,
+      updateState: collectDare,
       delayMs: Fixed(100.0),
-      suppressMs: Fixed(1000.0),
-      postRun: diversDare_postRun,
+      task: {policy: KeepPending},
+      postRun: warnDare,
     }),
   ]
   ->Array.concat(snakingTriggers)
@@ -191,20 +219,20 @@ let rules =
     bindCountedEffect({
       id: "sickest-take-off-debuff",
       eventKind: GainsEffect,
-      match: {effectId: One("808"), count: Many(["3ED", "3EE", "3EF", "3F0"])},
+      match: {effectId: One("808"), count: Many(takeOff.keys)},
       postRun: sickestTakeOffDebuff_postRun,
     }),
     bindAbility({
       id: "alley-oop-first-hit",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["B5E0", "B5DD"]), source: "Deep Blue"},
+      match: asCastMatch(alleyAttack),
       condition: alleyOopFirstHit_condition,
       postRun: alleyOopFirstHit_postRun,
     }),
     bindExecution({
       id: "alley-oop-second-hit",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["B5E0", "B5DD"]), source: "Deep Blue"},
+      match: alleyAttack,
       condition: alleyOopSecondHit_condition,
       postRun: alleyOopSecondHit_postRun,
     }),
@@ -235,13 +263,13 @@ let rules =
     bindMarker({
       id: "xtreme-wave-tethers",
       eventKind: HeadMarker,
-      match: {markerId: Many(["027C", "027B"])},
-      condition: xtremeWaveTethers_condition,
+      match: {markerId: Many(waveTethers.keys)},
+      condition: localTarget,
       postRun: xtremeWaveTethers_postRun,
     }),
     onCast(
       "flame-floater-split",
-      {abilityId: One("B5D4"), source: "Red Hot"},
+      {abilityId: One(splitCast), source: "Red Hot"},
       callout("flameFloaterSplit"),
     ),
   ])

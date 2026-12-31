@@ -624,3 +624,54 @@ check(
     },
   )
 })
+
+check(
+  "another-aloalo-island",
+  "uses distinct missile targets even when two missiles tether the same player",
+  () => {
+    let run = createRun(false)
+    let link = (source, target: Input.actor) =>
+      `Tether 23:${source}:Surprising Missile:${target.id}:${target.name}:0000:0000:0011:0:0:0`
+    run.log(100.0, link("40000010", self))->ignore
+    equal(run.log(200.0, link("40000011", self)).alerts, [])
+    partial(run.log(300.0, link("40000012", healer)).alerts, [{"messageKey": "missileSpread"}])
+    equal(run.tick(700.0).alerts, [])
+  },
+)
+
+check(
+  "another-aloalo-island",
+  "Saturate clears the first crystal layout before the second cast",
+  () => {
+    let run = createRun(false)
+    let crystal = id =>
+      `AddCombatant 03:${id}:Spring Crystal:00:64:0000:00::12607:16538:100:100:0:0:0:0:10:15:0:0`
+    run.log(100.0, Input.cast("8AA8", ketuduke, None, None))->ignore
+    run.log(200.0, crystal("40000010"))->ignore
+    partial(run.session.sharedState, {"ketuduke": {"crystals": [{"id": "40000010"}]}})
+    run.log(300.0, Input.cast("8AAB", ketuduke, None, None))->ignore
+    run.log(400.0, Input.cast("8AA8", ketuduke, None, None))->ignore
+    run.log(500.0, crystal("40000011"))->ignore
+    partial(
+      run.session.sharedState,
+      {"ketuduke": {"crystalRound": 2, "crystals": [{"id": "40000011"}]}},
+    )
+  },
+)
+
+[(false, "8BB9", "8BCA"), (true, "8BCA", "8BB9")]->Array.forEach(((hard, id, other)) =>
+  check("another-aloalo-island", `pairs Bubble Shower and Crab Dribble only for ${id}`, () => {
+    let run = createRun(hard)
+    let snipper: Input.actor = {id: "40000008", name: "Aloalo Snipper"}
+    partial(
+      run.log(100.0, Input.cast(id, snipper, None, None)).alerts,
+      [{"messageKey": "backThenFront"}],
+    )
+    equal(run.log(200.0, Input.action(other, snipper, None)).alerts, [])
+    partial(
+      run.log(500.0, Input.action(id, snipper, None)).alerts,
+      [{"messageKey": "global.goFront"}],
+    )
+    equal(run.failures, [])
+  })
+)

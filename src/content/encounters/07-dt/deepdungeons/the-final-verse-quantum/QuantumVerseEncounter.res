@@ -14,8 +14,8 @@ let eater = Mechanics.eater
 let lashings = grief.casts([("AC7D", "left"), ("AC7E", "right")])
 let castEater = castFrom(eater)
 let comboState: Mechanics.comboState<state> = {
-  read: state => {blade: state.blade, followup: state.followup},
-  update: (state, combo) => {...state, blade: combo.blade, followup: combo.followup},
+  read: state => state.combo,
+  update: (state, combo) => {...state, combo},
 }
 
 let bladeAndFollowup = Mechanics.comboTriggers(

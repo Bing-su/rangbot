@@ -2,10 +2,13 @@ open EncounterDefinition
 module Compass = CompassGeometry
 
 type bubbles = {west: array<string>, east: array<string>}
+type progress = Unobserved | Opening | Repeat
+let observeSeal = progress => progress == Unobserved ? Opening : progress
+
 type state = {
   bubbles: Null.t<bubbles>,
-  firstMirror: Null.t<bool>,
-  firstThunder: Null.t<bool>,
+  mirror: progress,
+  thunder: progress,
   seenShatter: bool,
 }
 type context<'event> = {event: 'event, state: state}
@@ -18,13 +21,17 @@ let featherRay = "Feather Ray"
 let firearms = "Firearms"
 let maulskull = "Maulskull"
 let maulCast = castFrom(maulskull)
-let maulwork = Many(["8F47", "8F48", "8F49", "8F4A"])
-let middleShatter = abilityId => abilityId == "8F47" || abilityId == "8F48"
+let current = matchAbility([("8F80", #West), ("8F81", #East)])
+type shatter = {preview: string, followup: string}
+let sides = {preview: "dodgeThenSides", followup: "global.sides"}
+let middle = {preview: "dodgeThenMiddle", followup: "getMiddle"}
+let shatter = matchAbility([("8F47", sides), ("8F48", sides), ("8F49", middle), ("8F4A", middle)])
+let maulwork: executionMatch = {abilityId: Many(shatter.keys), source: maulskull}
 
 let initialState = () => {
   bubbles: Null.null,
-  firstMirror: Null.null,
-  firstThunder: Null.null,
+  mirror: Unobserved,
+  thunder: Unobserved,
   seenShatter: false,
 }
 
@@ -51,10 +58,12 @@ let addBubble = ({event, state}: context<Compass.point>) => {
 }
 
 let rollingCurrent = ({event, state}: context<ability>): decision<state> => {
-  let occupied =
-    state.bubbles->Null.mapOr([], bubbles =>
-      event.abilityId == "8F80" ? bubbles.west : bubbles.east
-    )
+  let occupied = state.bubbles->Null.mapOr([], bubbles =>
+    switch current.require(event.abilityId) {
+    | #West => bubbles.west
+    | #East => bubbles.east
+    }
+  )
   let safe = Compass.intercardinals->Array.filter(direction => !Array.includes(occupied, direction))
   let alert = switch safe {
   | [direction] => authoredAlert("safeBubbleCell", ~options={values: dict{"direction": direction}})
@@ -64,25 +73,25 @@ let rollingCurrent = ({event, state}: context<ability>): decision<state> => {
 }
 
 let announceMirror = ({state}: stateContext): decision<state> => {
-  let message = switch state.firstMirror->Null.toOption {
-  | None => "northWatchOrb"
-  | Some(true) => "northAwayFromOrb"
-  | Some(false) => "nearNorthOrb"
+  let message = switch state.mirror {
+  | Unobserved => "northWatchOrb"
+  | Opening => "northAwayFromOrb"
+  | Repeat => "nearNorthOrb"
   }
   {
-    state: {...state, firstMirror: Null.make(false)},
+    state: {...state, mirror: Repeat},
     alerts: [authoredAlert(message, ~options={...info, durationMs: 8000.0})],
   }
 }
 
 let announceThunder = ({state}: stateContext): decision<state> => {
-  let message = switch state.firstThunder->Null.toOption {
-  | None => "global.stackMarker"
-  | Some(true) => "stackThree"
-  | Some(false) => "stackFive"
+  let message = switch state.thunder {
+  | Unobserved => "global.stackMarker"
+  | Opening => "stackThree"
+  | Repeat => "stackFive"
   }
   {
-    state: {...state, firstThunder: Null.make(false)},
+    state: {...state, thunder: Repeat},
     alerts: [authoredAlert(message, ~options=info)],
   }
 }
@@ -138,7 +147,7 @@ let encounter = define({
     bindAbility({
       id: "rolling-current",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["8F80", "8F81"]), source: featherRay},
+      match: {abilityId: Many(current.keys), source: featherRay},
       postRun: rollingCurrent,
     }),
     bindSystemLog({
@@ -147,9 +156,9 @@ let encounter = define({
       match: {id: Many(["7DC", "7DD"]), param1: Many(["13A8", "13A9"])},
       updateState: ({event, state}: context<ceremony>) =>
         if event.param1 == "13A8" {
-          {...state, firstMirror: Null.make(state.firstMirror->Null.getOr(true))}
+          {...state, mirror: observeSeal(state.mirror)}
         } else {
-          {...state, firstThunder: Null.make(state.firstThunder->Null.getOr(true))}
+          {...state, thunder: observeSeal(state.thunder)}
         },
     }),
     onCast("dynamic-dominance", {abilityId: One("8E60"), source: firearms}, aoe()),
@@ -186,20 +195,20 @@ let encounter = define({
     bindExecution({
       id: "maulwork",
       eventKind: ActionExecution,
-      match: {abilityId: maulwork, source: maulskull},
+      match: maulwork,
       postRun: ({event}: context<ability>) => {
-        let key = middleShatter(event.abilityId) ? "dodgeThenSides" : "dodgeThenMiddle"
+        let key = shatter.require(event.abilityId).preview
         {alerts: [authoredAlert(key, ~options={...info, durationMs: 9000.0})]}
       },
     }),
     bindExecution({
       id: "shatter-followup",
       eventKind: ActionExecution,
-      match: {abilityId: maulwork, source: maulskull},
+      match: maulwork,
       delayMs: Fixed(10000.0),
       task: {cancelOn: DungeonArena.cancelOnOpening},
       postRun: ({event, state}: context<ability>) => {
-        let key = middleShatter(event.abilityId) ? "global.sides" : "getMiddle"
+        let key = shatter.require(event.abilityId).followup
         {state: {...state, seenShatter: true}, alerts: [authoredAlert(key)]}
       },
     }),

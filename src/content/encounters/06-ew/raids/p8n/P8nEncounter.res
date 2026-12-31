@@ -96,10 +96,14 @@ let cthonicVent = bindPositionCast({
   task: {cancelOn: {triggerId: One("finish-vent-wave")}},
 })
 
+let torchCast: castMatch = {abilityId: One("78F8"), source}
+
+let petrifaction: executionMatch = {abilityId: One("78FC"), source: "Gorgon"}
+
 let torchFlame = bindPositionCast({
   id: "torch-flame",
   eventKind: StartsUsing,
-  match: {abilityId: One("78F8"), source},
+  match: torchCast,
   delayMs: Fixed(500.0),
   suppressMs: Fixed(1000.0),
   guard: ({state, world}: torchQueryContext) =>
@@ -149,13 +153,13 @@ let encounter = define({
     cast("flameviper", One("7908"), tankCleave()),
     onCast(
       "petrifaction",
-      {abilityId: One("78FC"), source: "Gorgon"},
+      asCastMatch(petrifaction),
       callout("global.lookAway", ~options=info),
       ~suppressMs=1000.0,
     ),
     onActionExecution(
       "gorgon-add",
-      {abilityId: One("78FC"), source: "Gorgon"},
+      petrifaction,
       callout("global.killAdds", ~options=info),
       ~suppressMs=1000.0,
     ),
@@ -190,7 +194,7 @@ let encounter = define({
     bindAbility({
       id: "collect-torch",
       eventKind: StartsUsing,
-      match: {abilityId: One("78F8"), source},
+      match: torchCast,
       updateState: collectTorch,
     }),
     torchFlame,

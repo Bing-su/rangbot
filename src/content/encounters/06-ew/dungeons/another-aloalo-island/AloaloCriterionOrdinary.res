@@ -1,4 +1,9 @@
 open EncounterDefinition
+let bubbleShower = (idFor: CriterionActions.idFor): executionMatch => {
+  abilityId: One(idFor("8BB9")),
+  source: "Aloalo Snipper",
+}
+
 let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "kiwakin-sharp-strike",
@@ -13,12 +18,12 @@ let rules = (idFor: CriterionActions.idFor) => [
   onCast("snipper-water-iii", {abilityId: One(idFor("8C64")), source: "Aloalo Snipper"}, stack()),
   onCast(
     "snipper-bubble-shower",
-    {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
+    asCastMatch(bubbleShower(idFor)),
     callout("backThenFront", ~options=info),
   ),
   onActionExecution(
     "snipper-crab-dribble",
-    {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
+    bubbleShower(idFor),
     callout("global.goFront", ~options=info),
     ~suppressMs=5000.0,
   ),

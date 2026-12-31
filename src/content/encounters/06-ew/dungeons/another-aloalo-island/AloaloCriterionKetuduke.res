@@ -32,12 +32,12 @@ let fettersWarning = (ketuduke: ketuduke, spread) =>
   }
 
 let hydroPosition = (ketuduke: ketuduke, world: Input.world, spread) =>
-  switch ketuduke.buff->Null.toOption {
+  switch ketuduke.assignment->Null.toOption {
   | None => []
-  | Some(buff) =>
+  | Some({buff, partner}) =>
     let grouping = spread ? "spread" : "stack"
     let values = dict{"buff": Fight.buffKey(buff), "grouping": grouping}
-    let key = switch ketuduke.buffPartner->Null.toOption {
+    let key = switch partner->Null.toOption {
     | Some(partner)
       if !Evidence.standardParty(world) ||
       world.player.isRole("dps") != Evidence.isDps(world, partner.id) =>
@@ -54,9 +54,10 @@ let hydroPosition = (ketuduke: ketuduke, world: Input.world, spread) =>
   }
 
 type outcome = {ketuduke: ketuduke, alerts: array<authoredAlert>}
+let clearNet = (ketuduke: ketuduke) => {...ketuduke, net: [], assignment: Null.null}
 let bubbles = (ketuduke: ketuduke, world: Input.world): outcome =>
   switch ketuduke.net->Array.find(effect => world.player.matches(effect.id)) {
-  | None => {ketuduke: {...ketuduke, net: [], buff: Null.null, buffPartner: Null.null}, alerts: []}
+  | None => {ketuduke: clearNet(ketuduke), alerts: []}
   | Some(effect) =>
     let buff: Fight.buff = effect.effectId == "ECC" ? Fetters : Bubble
     let partner =
@@ -76,8 +77,7 @@ let bubbles = (ketuduke: ketuduke, world: Input.world): outcome =>
       ketuduke: {
         ...ketuduke,
         net: [],
-        buff: Null.make(buff),
-        buffPartner: partner->Null.fromOption,
+        assignment: Null.make({Fight.buff, partner: partner->Null.fromOption}),
       },
       alerts,
     }
@@ -166,7 +166,7 @@ let springCrystalsSecond_postRun = ({state}: context): decision<state> =>
 
 let bubbleNetStart_updateState = ({state}: context) => {
   ...state,
-  ketuduke: {...state.ketuduke, net: [], buff: Null.null, buffPartner: Null.null},
+  ketuduke: clearNet(state.ketuduke),
 }
 let bubbleNetCollect_updateState = ({state, event}: context) => {
   ...state,

@@ -57,39 +57,50 @@ let changeDoorPhase = ({state, event}: context) =>
   | None => state
   }
 
-let missingMarker = ({state}: context) => state.expectedMarker->Null.toOption->Option.isNone
+let missingMarker = ({state}: context) => state.calibration == Unanchored
 let expectDoorMarker = ({state, event}: context) => {
-  let marker = event.abilityId == "82E8" ? 0x01a9 : 0x01aa
-  {...state, expectedMarker: Null.make(Int.toFloat(marker))}
+  let marker = P12sWings.calibration.require(event.abilityId)
+  {...state, calibration: Expecting(Int.toFloat(marker))}
 }
-let expectFinalMarker = ({state}: context) => {
-  ...state,
-  expectedMarker: Null.make(Int.toFloat(0x01d4)),
-}
-
-let learnOffset = ({state, event}: context) =>
-  switch (state.markerOffset->Null.toOption, state.expectedMarker->Null.toOption) {
-  | (None, Some(expected)) => {
-      ...state,
-      markerOffset: Null.make(Float.parseInt(event.markerId, ~radix=16) -. expected),
-    }
-  | _ => state
+let expectFinalMarker = ({state}: context) =>
+  switch state.calibration {
+  | Calibrated(_) => state
+  | Unanchored | Expecting(_) => {...state, calibration: Expecting(Fight.graspMarker)}
   }
 
+let learnOffset = ({state, event}: context) =>
+  switch state.calibration {
+  | Expecting(expected) => {
+      ...state,
+      calibration: Calibrated(Float.parseInt(event.markerId, ~radix=16) -. expected),
+    }
+  | Unanchored | Calibrated(_) => state
+  }
+
+type finalPhase = Gaiaochos | Classical | Caloric | Pangenesis
+let gaiaochosId = "8326"
+let classicalId = "8331"
+let caloricId = "8338"
+let finalPhases = matchAbility([
+  (gaiaochosId, Gaiaochos),
+  (classicalId, Classical),
+  (caloricId, Caloric),
+  ("833F", Pangenesis),
+])
+
 let changeFinalPhase = ({state, event}: context) =>
-  switch event.abilityId {
-  | "8326" =>
+  switch finalPhases.require(event.abilityId) {
+  | Gaiaochos =>
     let gaiaochos = Fight.newGaiaochos(state.gaiaochos.round + 1)
     {...state, gaiaochos, phase: Null.make(gaiaochos.round == 1 ? "gaiaochos1" : "gaiaochos2")}
-  | "8331" =>
+  | Classical =>
     let classical = Fight.newClassical(state.classical.round + 1)
     {...state, classical, phase: Null.make(classical.round == 1 ? "classical1" : "classical2")}
-  | "8338" =>
+  | Caloric =>
     let caloric = Fight.newCaloric(state.caloric.round + 1)
     let caloric = caloric.round == 1 ? {...caloric, beacons: state.caloric.beacons} : caloric
     {...state, phase: Null.make("caloric"), caloric}
-  | "833F" => {...state, phase: Null.make("pangenesis"), genesis: Fight.newGenesis()}
-  | _ => state
+  | Pangenesis => {...state, phase: Null.make("pangenesis"), genesis: Fight.newGenesis()}
   }
 
 let lifecycle = [
@@ -102,7 +113,7 @@ let lifecycle = [
   bindAbility({
     id: "athena-first-wing-marker",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["82E7", "82E8"]), source: athena},
+    match: {abilityId: Many(P12sWings.calibration.keys), source: athena},
     condition: missingMarker,
     updateState: expectDoorMarker,
   }),
@@ -116,7 +127,7 @@ let lifecycle = [
   bindAbility({
     id: "pallas-phase",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["8326", "8331", "8338", "833F"]), source: pallas},
+    match: {abilityId: Many(finalPhases.keys), source: pallas},
     updateState: changeFinalPhase,
   }),
 ]

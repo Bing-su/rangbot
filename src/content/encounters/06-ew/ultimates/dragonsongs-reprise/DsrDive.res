@@ -223,16 +223,17 @@ let diveTowerWave_postRun = ({state, world} as context: context): Rules.decision
   }
 }
 let singleDarkdragonTower_postRun = ({state} as context: context): Rules.decision => {
-  let stackAfterGeirskogul = mineNumber(context)->Option.isSome && state.diveWave == 2
-  let alerts = stackAfterGeirskogul ? [] : [authoredAlert("singleTower.text", ~options=info)]
-  {state: {...state, waitingGeirskogul: true, stackAfterGeirskogul}, alerts}
+  let stack = mineNumber(context)->Option.isSome && state.diveWave == 2
+  let alerts = stack ? [] : [authoredAlert("singleTower.text", ~options=info)]
+  {state: {...state, geirskogul: stack ? StackAndDodge : MoveAway}, alerts}
 }
-let geirskogulMove_condition = ({state}: context) => state.waitingGeirskogul
+let geirskogulMove_condition = ({state}: context) => state.geirskogul != Idle
 let geirskogulMove_postRun = ({state}: context): Rules.decision => {
-  let alert = state.stackAfterGeirskogul
-    ? authoredAlert("geirskogul.stackInOut", ~options={...info, values: moveValue(state.inOut)})
-    : authoredAlert("global.moveAway", ~options=info)
-  {state: {...state, waitingGeirskogul: false, stackAfterGeirskogul: false}, alerts: [alert]}
+  let alert =
+    state.geirskogul == StackAndDodge
+      ? authoredAlert("geirskogul.stackInOut", ~options={...info, values: moveValue(state.inOut)})
+      : authoredAlert("global.moveAway", ~options=info)
+  {state: {...state, geirskogul: Idle}, alerts: [alert]}
 }
 
 let rules = [

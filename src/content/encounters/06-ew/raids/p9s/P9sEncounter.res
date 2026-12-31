@@ -2,17 +2,51 @@ open EncounterDefinition
 module Cut = P9sLimitCut
 type state = Cut.state
 type context = Cut.context
-type combination = {facing: Cut.facing, message: string}
-let boss = Cut.boss
+let boss = enemy(Cut.boss)
 let initialState = Cut.initialState
 
-let partnersCasts = ["8154", "8184"]
-let combinationCasts = matchAbility([
-  ("8167", {facing: Cut.Front, message: "outThenBack"}),
-  ("8168", {facing: Cut.Front, message: "inThenBack"}),
-  ("8169", {facing: Cut.Rear, message: "outThenFront"}),
-  ("816A", {facing: Cut.Rear, message: "inThenFront"}),
+type formation = Partners | Protean
+type symbol = Ice | PartnersOut | ProteanOut
+let dualspell = boss.casts([
+  ("8154", Partners),
+  ("8184", Partners),
+  ("8155", Protean),
+  ("8185", Protean),
 ])
+let symbols = boss.casts([("8122", PartnersOut), ("8123", Ice), ("815C", ProteanOut)])
+
+let warnSymbol = ((symbol, formation)) => {
+  let key = switch (symbol, formation) {
+  | (Ice, Some(Partners)) => "inPartners"
+  | (Ice, Some(Protean)) => "inProtean"
+  | (Ice, None) => "global.getIn"
+  | (PartnersOut, Some(Partners)) => "outPartners"
+  | (ProteanOut, Some(Protean)) => "outProtean"
+  | _ => "global.getOut"
+  }
+  Observation.show(key)
+}
+
+type facing = Front | Rear
+type combination = {facing: facing, message: string}
+type range = In | Out
+let combination = boss.casts([
+  ("8167", {facing: Front, message: "outThenBack"}),
+  ("8168", {facing: Front, message: "inThenBack"}),
+  ("8169", {facing: Rear, message: "outThenFront"}),
+  ("816A", {facing: Rear, message: "inThenFront"}),
+])
+let roundhouse = boss.casts([("8238", In), ("8239", Out)])
+
+let warnRoundhouse = ((range, move)) => {
+  let out = range == Out
+  let key = switch move {
+  | Some({facing: Front}) => out ? "outAndBack" : "inAndBack"
+  | Some({facing: Rear}) => out ? "outAndFront" : "inAndFront"
+  | None => out ? "global.getOut" : "global.getIn"
+  }
+  Observation.show(key)
+}
 
 let unknownOffset = ({state}: context) => state.offset->Null.toOption->Option.isNone
 let rememberOffset = ({state, event}: context) => {
@@ -37,45 +71,6 @@ let warnDuality = ({state, world}: context): decision<state> => {
   {state: {...state, busterOnYou: false}, alerts: [alert]}
 }
 
-let warnDualspell = ({state, event}: context): decision<state> => {
-  let partners = partnersCasts->Array.includes(event.abilityId)
-  let dualspell = partners ? Cut.Partners : Cut.Protean
-  let key = partners ? "partnersDonut" : "proteanDonut"
-  {
-    state: {...state, dualspell: Null.make(dualspell)},
-    alerts: [authoredAlert(key, ~options={severity: Info, durationMs: 5000.0})],
-  }
-}
-
-let warnSymbol = ({state, event}: context): decision<state> => {
-  let ice = event.abilityId == "8123"
-  let key = switch state.dualspell->Null.toOption {
-  | Some(Cut.Partners) if event.abilityId != "815C" => ice ? "inPartners" : "outPartners"
-  | Some(Cut.Protean) if event.abilityId != "8122" => ice ? "inProtean" : "outProtean"
-  | _ => ice ? "global.getIn" : "global.getOut"
-  }
-  {state: {...state, dualspell: Null.null}, alerts: [authoredAlert(key)]}
-}
-
-let warnCombination = ({state, event}: context): decision<state> =>
-  switch combinationCasts.get(event.abilityId) {
-  | Some(move) => {
-      state: {...state, combination: Null.make(move.facing)},
-      alerts: [authoredAlert(move.message)],
-    }
-  | None => {}
-  }
-
-let warnRoundhouse = ({state, event}: context): decision<state> => {
-  let out = event.abilityId == "8239"
-  let key = switch state.combination->Null.toOption {
-  | Some(Cut.Front) => out ? "outAndBack" : "inAndBack"
-  | Some(Cut.Rear) => out ? "outAndFront" : "inAndFront"
-  | None => out ? "global.getOut" : "global.getIn"
-  }
-  {state: {...state, combination: Null.null}, alerts: [authoredAlert(key)]}
-}
-
 let rules = [
   bindMarkerObserver({
     id: "marker-offset",
@@ -92,54 +87,60 @@ let rules = [
   bindAbility({
     id: "duality-of-death",
     eventKind: StartsUsing,
-    match: {abilityId: One("8151"), source: boss},
+    match: {abilityId: One("8151"), source: boss.name},
     postRun: warnDuality,
   }),
-  onCast("raidwide", {abilityId: Many(["814C", "8186"]), source: boss}, aoe()),
+  onCast("raidwide", {abilityId: Many(["814C", "8186"]), source: boss.name}, aoe()),
   onActionExecution(
     "soul-surge",
-    {abilityId: Many(["8118", "8119", "817B", "811A"]), source: boss},
+    {abilityId: Many(["8118", "8119", "817B", "811A"]), source: boss.name},
     aoe(),
   ),
-  bindAbility({
-    id: "dualspell",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(partnersCasts->Array.concat(["8155", "8185"])), source: boss},
-    postRun: warnDualspell,
-  }),
-  bindExecution({
-    id: "dualspell-symbol",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["8122", "8123", "815C"]), source: boss},
-    postRun: warnSymbol,
-  }),
+  dualspell.on(
+    "dualspell",
+    Decide(
+      (_, formation) => {
+        let key = formation == Partners ? "partnersDonut" : "proteanDonut"
+        announce(key, ~options={severity: Info, durationMs: 5000.0})
+      },
+    ),
+  ),
+  Observation.onEach(
+    "dualspell-symbol",
+    symbols,
+    ~latest=dualspell,
+    ~access=Once,
+    ~trigger=OnImpact,
+    warnSymbol,
+  ),
   onCast(
     "ascendant-fist",
-    {abilityId: One("816F"), source: boss},
+    {abilityId: One("816F"), source: boss.name},
     tankBusterSwap(~options={swapWithoutTarget: true}, ()),
   ),
   onCast(
     "rockbreaker",
-    {abilityId: One("815F"), source: boss},
+    {abilityId: One("815F"), source: boss.name},
     callout("knockbackIntoWall", ~options=info),
   ),
-  onCast("demolish", {abilityId: One("816D"), source: boss}, callout("global.healerGroups")),
-  onCast("charybdis", {abilityId: One("8170"), source: boss}, callout("getMiddle")),
-  bindAbility({
-    id: "combination",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(combinationCasts.keys), source: boss},
-    postRun: warnCombination,
-  }),
-  bindExecution({
-    id: "roundhouse",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["8238", "8239"]), source: boss},
-    suppressMs: Fixed(15000.0),
-    postRun: warnRoundhouse,
-  }),
-  onCast("front-firestrikes", {abilityId: One("878E"), source: boss}, callout("chargeStay")),
-  onCast("rear-firestrikes", {abilityId: One("878F"), source: boss}, callout("chargeRunThrough")),
+  onCast("demolish", {abilityId: One("816D"), source: boss.name}, callout("global.healerGroups")),
+  onCast("charybdis", {abilityId: One("8170"), source: boss.name}, callout("getMiddle")),
+  combination.on("combination", Decide((_, move) => announce(move.message))),
+  Observation.onEach(
+    "roundhouse",
+    roundhouse,
+    ~latest=combination,
+    ~access=Once,
+    ~trigger=OnImpact,
+    ~suppressMs=15000.0,
+    warnRoundhouse,
+  ),
+  onCast("front-firestrikes", {abilityId: One("878E"), source: boss.name}, callout("chargeStay")),
+  onCast(
+    "rear-firestrikes",
+    {abilityId: One("878F"), source: boss.name},
+    callout("chargeRunThrough"),
+  ),
 ]->Array.concat(Cut.rules)
 
 let encounter = define({

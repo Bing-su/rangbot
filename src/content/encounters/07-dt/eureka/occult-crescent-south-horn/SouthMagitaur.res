@@ -12,8 +12,15 @@ let daggerPattern = y =>
   | _ => None
   }
 
+let tankBaits = matchAbility([("A241", "magitaurTanksNear"), ("A242", "magitaurTanksFar")])
+let criticalBlows = matchAbility([("A247", #Out), ("A24B", #In)])
+let canisters = matchAbility([
+  ("A25A", "magitaurYellowCanisters"),
+  ("A25B", "magitaurBlueCanisters"),
+])
+
 let magitaurAutoAttackBait_postRun = ({event}: context) =>
-  announce(event.abilityId == "A241" ? "magitaurTanksNear" : "magitaurTanksFar")
+  announce(tankBaits.require(event.abilityId))
 let magitaurDaggerFormation_condition = ({event}: context) => daggerPattern(event.y)->Option.isSome
 let magitaurDaggerFormation_postRun = ({event, context}: context): decision<state> => {
   let letters = daggerPattern(event.y) == Some(Letters)
@@ -30,7 +37,7 @@ let magitaurDaggerFormation_postRun = ({event, context}: context): decision<stat
   }
 }
 let magitaurCriticalBlow_postRun = ({event, state, nowMs}: context): decision<state> => {
-  if event.abilityId == "A247" {
+  if criticalBlows.require(event.abilityId) == #Out {
     announce("magitaurOut")
   } else {
     switch state.rune->Null.toOption {
@@ -49,10 +56,7 @@ let magitaurForkedFury_postRun = ({world}: context) =>
   | Some(_) => announce("magitaurFuryParty")
   }
 let magitaurCanisterColor_postRun = ({event}: context) =>
-  announce(
-    event.abilityId == "A25A" ? "magitaurYellowCanisters" : "magitaurBlueCanisters",
-    ~options=info,
-  )
+  announce(canisters.require(event.abilityId), ~options=info)
 let magitaurCanisterRaidwide_delayMs = Rules.beforeCastEnds(5000.0)
 let resetLance = ({state}: context) => {...state, lancelight: initialLancelight()}
 let magitaurLancepointPrey_postRun = ({event}: context): decision<state> => {
@@ -94,7 +98,7 @@ let rules = [
   bindExecution({
     id: "magitaur-auto-attack-bait",
     eventKind: ActionExecution,
-    match: {source: magitaur, abilityId: Many(["A241", "A242"])},
+    match: {source: magitaur, abilityId: Many(tankBaits.keys)},
     postRun: magitaurAutoAttackBait_postRun,
   }),
   bindCastExtra({
@@ -108,7 +112,7 @@ let rules = [
   bindAbility({
     id: "magitaur-critical-blow",
     eventKind: StartsUsing,
-    match: {source: magitaur, abilityId: Many(["A247", "A24B"])},
+    match: {source: magitaur, abilityId: Many(criticalBlows.keys)},
     postRun: magitaurCriticalBlow_postRun,
   }),
   bindAbility({
@@ -120,12 +124,12 @@ let rules = [
   bindAbility({
     id: "magitaur-canister-color",
     eventKind: StartsUsing,
-    match: {source: magitaur, abilityId: Many(["A25A", "A25B"])},
+    match: {source: magitaur, abilityId: Many(canisters.keys)},
     postRun: magitaurCanisterColor_postRun,
   }),
   onCast(
     "magitaur-canister-raidwide",
-    {source: magitaur, abilityId: Many(["A25A", "A25B"])},
+    {source: magitaur, abilityId: Many(canisters.keys)},
     aoe(),
     ~delayMs=Computed(magitaurCanisterRaidwide_delayMs),
   ),

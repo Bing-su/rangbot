@@ -11,6 +11,13 @@ let atChamber = (key, num, ~options: calloutOptions={}, ()) =>
   authoredAlert(key, ~options)->withValues(dict{"number": Numeric(Int.toFloat(num))})
 
 type outcome = {statice: Fight.statice, alerts: array<authoredAlert>}
+let availableChamber = (statice: Fight.statice) =>
+  switch statice.chamber {
+  | Available(num) => Some(num)
+  | Unassigned | ReservedForPop(_) => None
+  }
+let setChamber = (state: state, chamber) => {...state, statice: {...state.statice, chamber}}
+
 let loadedBullet = (statice: Fight.statice, action, dud): outcome =>
   switch statice.bullets->Null.toOption {
   | Some(loaded) if loaded->Array.length < 8 =>
@@ -38,7 +45,7 @@ let loadedBullet = (statice: Fight.statice, action, dud): outcome =>
       switch (bullets->Array.get(0), safe) {
       | (Some(first), [chamber]) if first.dud != dud =>
         let trapshooting: array<Fight.grouping> = first.dud ? [Stack, Spread] : [Spread, Stack]
-        {statice: {...next, trapshooting, chamber: Null.make(chamber)}, alerts: []}
+        {statice: {...next, trapshooting, chamber: Available(chamber)}, alerts: []}
       | _ => {statice: next, alerts: []}
       }
     }
@@ -51,8 +58,7 @@ let trickReloadStart_updateState = ({state}: context) => {
     ...state.statice,
     bullets: Null.make([]),
     trapshooting: [],
-    chamber: Null.null,
-    popChamber: Null.null,
+    chamber: Unassigned,
   },
 }
 let trickReloadBullet_postRun = ({state, event}: context): decision<state> => {
@@ -64,7 +70,7 @@ let trickReloadComplete_postRun = ({state}: context): decision<state> =>
   | None => {}
   | Some(bullets) =>
     let next = {...state, statice: {...state.statice, bullets: Null.null}}
-    if Option.isSome(state.statice.chamber->Null.toOption) {
+    if Option.isSome(availableChamber(state.statice)) {
       {state: next}
     } else {
       let firstDud = bullets->Array.slice(~start=1, ~end=7)->Array.find(bullet => bullet.dud)
@@ -91,36 +97,34 @@ let trapshooting_postRun = ({state}: context): decision<state> =>
     }
   }
 let triggerHappy_postRun = ({state}: context): decision<state> =>
-  switch state.statice.chamber->Null.toOption {
+  switch availableChamber(state.statice) {
   | None => {}
   | Some(num) => {
-      state: {...state, statice: {...state.statice, chamber: Null.null}},
+      state: setChamber(state, Unassigned),
       alerts: [atChamber("number", num, ())],
     }
   }
 let balloonReminder_postRun = ({state}: context): decision<state> =>
-  switch state.statice.chamber->Null.toOption {
+  switch availableChamber(state.statice) {
   | None => {}
   | Some(num) => {
-      state: {
-        ...state,
-        statice: {...state.statice, chamber: Null.null, popChamber: Null.make(num)},
-      },
+      state: setChamber(state, ReservedForPop(num)),
       alerts: [atChamber("safeSoon", num, ~options=info, ())],
     }
   }
-let pop_postRun = ({state}: context): decision<state> => {
-  let alert = switch state.statice.popChamber->Null.toOption {
-  | None => authoredAlert("global.knockback")
-  | Some(num) => atChamber("knockbackToNumber", num, ())
+let pop_postRun = ({state}: context): decision<state> =>
+  switch state.statice.chamber {
+  | ReservedForPop(num) => {
+      state: setChamber(state, Unassigned),
+      alerts: [atChamber("knockbackToNumber", num, ())],
+    }
+  | Unassigned | Available(_) => {alerts: [authoredAlert("global.knockback")]}
   }
-  {state: {...state, statice: {...state.statice, popChamber: Null.null}}, alerts: [alert]}
-}
 let guideStaticeMarch = ({state, event}: EffectReminder.context<state>): decision<state> =>
-  switch (marchDirection->Dict.get(event.effectId), state.statice.chamber->Null.toOption) {
+  switch (marchDirection->Dict.get(event.effectId), availableChamber(state.statice)) {
   | (None, _) => {}
   | (Some(direction), Some(chamber)) => {
-      state: {...state, statice: {...state.statice, chamber: Null.null}},
+      state: setChamber(state, Unassigned),
       alerts: [
         authoredAlert("faceToNumber", ~options={durationMs: 5000.0})->withValues(
           dict{"direction": Text(direction), "number": Numeric(Int.toFloat(chamber))},

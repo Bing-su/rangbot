@@ -86,6 +86,8 @@ let topazStones = ({state}: stateContext): decision<state> => {
   }
 }
 
+let stoneHit: executionMatch = {abilityId: One("76DE"), source}
+
 let encounter = define({
   id: "ew-raid-p5n",
   zoneId: Zone("439"),
@@ -112,13 +114,13 @@ let encounter = define({
     bindExecution({
       id: "topaz-stones",
       eventKind: ActionExecution,
-      match: {abilityId: One("76DE"), source},
+      match: stoneHit,
       postRun: topazStones,
     }),
     bindExecution({
       id: "clear-topaz-stones",
       eventKind: ActionExecution,
-      match: {abilityId: One("76DE"), source},
+      match: stoneHit,
       delayMs: Fixed(9000.0),
       postRun: ({state}: stateContext) => {state: {...state, stoneCount: 0}},
     }),

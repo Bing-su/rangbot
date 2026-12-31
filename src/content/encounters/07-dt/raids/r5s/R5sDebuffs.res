@@ -91,18 +91,21 @@ let warnBeta = ({event}: context): decision<state> => {
   alerts: [mergeAlert(betaMerge(event.durationMs), event.durationMs)],
 }
 
+let burn: effectMatch = {effectId: One("116D")}
+let alpha = "116E"
+let beta = "116F"
 let rules = [
   bindEffect({
     id: "burn-first",
     eventKind: GainsEffect,
-    match: {effectId: One("116D")},
+    match: burn,
     condition: EffectReminder.isTarget,
     postRun: warnBurn,
   }),
   bindEffect({
     id: "burn-reminder",
     eventKind: GainsEffect,
-    match: {effectId: One("116D")},
+    match: burn,
     condition: EffectReminder.isTarget,
     delayMs: Computed(burnReminderDelay),
     task: EffectReminder.replaceOnRefresh(),
@@ -111,19 +114,19 @@ let rules = [
   bindEffect({
     id: "wavelength-alpha-order",
     eventKind: GainsEffect,
-    match: {effectId: One("116E")},
+    match: {effectId: One(alpha)},
     postRun: warnAlpha,
   }),
   bindEffect({
     id: "wavelength-beta-order",
     eventKind: GainsEffect,
-    match: {effectId: One("116F")},
+    match: {effectId: One(beta)},
     condition: Fight.personal,
     postRun: warnBeta,
   }),
   EffectReminder.personal(
     "wavelength-reminder",
-    {effectId: Many(["116E", "116F"])},
+    {effectId: Many([alpha, beta])},
     callout("merge"),
     ~at=BeforeExpiry(5000.0),
   ),

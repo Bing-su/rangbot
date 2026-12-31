@@ -1,14 +1,14 @@
 module Compass = CompassGeometry
 type cloud = {id: string, angle: float, explosions: int, waitingForMove: bool}
 type style = {red: string, blue: string, tetherCount: int}
+type painting = {style: style, tethers: dict<string>}
+type towers = FirstWave | SecondWave(array<string>) | Complete
 type state = {
   tint: Null.t<string>,
-  style: Null.t<style>,
-  tethers: dict<string>,
+  painting: Null.t<painting>,
   drawingPlacements: dict<Null.t<string>>,
   cloud: Null.t<cloud>,
-  firstTowersGone: bool,
-  towers: array<string>,
+  towers: towers,
 }
 type event = {
   abilityId: string,
@@ -31,12 +31,10 @@ type context = {state: state, event: event, world: world}
 
 let initialState = () => {
   tint: Null.null,
-  style: Null.null,
-  tethers: Dict.make(),
+  painting: Null.null,
   drawingPlacements: Dict.make(),
   cloud: Null.null,
-  firstTowersGone: false,
-  towers: [],
+  towers: FirstWave,
 }
 let boss = "Sugar Riot"
 let personal = ({event, world}: context) => world.player.matches(event.targetId)

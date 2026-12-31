@@ -325,3 +325,23 @@ check("enuo", "Deep Freeze resolves identity at delivery and forgets an unknown 
   run.log(350.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
   partial(run.tick(400.0).alerts, [{"messageKey": "awayFromFlares"}])
 })
+
+check("enuo", "does not count a heading correction at the same portal twice", () => {
+  let run = driver()
+  run.log(100.0, extra("C30D", "40000010", 100.0, 90.0, ()))->ignore
+  run.log(200.0, extra("C30D", "40000010", 100.0, 90.0, ~heading=Math.Constants.pi, ()))->ignore
+  partial(run.tick(600.0).alerts, [{"messageKey": "awayFromPortal", "values": {"direction": "N"}}])
+})
+
+[("0194", 13800.0), ("0195", 13300.0)]->Array.forEach(((id, durationMs)) =>
+  check("enuo", `uses the personal chase deadline for tether ${id}`, () => {
+    let run = driver()
+    let tether = (target: Input.actor) =>
+      `Tether 23:40000001:Enuo:${target.id}:${target.name}:0000:0000:${id}:0:0:0`
+    equal(run.log(100.0, tether(other)).alerts, [])
+    partial(
+      run.log(200.0, tether(player)).alerts,
+      [{"messageKey": "chasingPuddle", "durationMs": durationMs, "countdownMs": durationMs}],
+    )
+  })
+)

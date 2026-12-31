@@ -65,8 +65,8 @@ type crossPersonal = {
 type personal = {first: crossPersonal, third: crossPersonal}
 type shrieks = {first: dict<string>, third: dict<string>}
 type truthSample = {atMs: float, real: bool}
-type manaCharge = {real: bool, observedAtMs: float}
-type mana = {started: bool, releasedAfterMs: Null.t<float>, charged: dict<manaCharge>}
+type magicTell = {real: bool, observedAtMs: float}
+type mana = {started: bool, releasedAfterMs: Null.t<float>, charged: dict<magicTell>}
 type wound = | @as("purple") Purple | @as("blue") Blue
 let woundKey = (value: wound) => (value :> string)
 type deathOrField = | @as("death") Death | @as("field") Field
@@ -93,8 +93,8 @@ type pathOfLight = {
   secondMarks: array<string>,
 }
 type fireMarker = | @as("spread") Spread | @as("stack") Stack
-type magic = {tells: dict<bool>, tellTimes: dict<float>, fireMarker: Null.t<fireMarker>}
-let initialMagic = (): magic => {tells: dict{}, tellTimes: dict{}, fireMarker: Null.null}
+type magic = {tells: dict<magicTell>, fireMarker: Null.t<fireMarker>}
+let initialMagic = (): magic => {tells: dict{}, fireMarker: Null.null}
 let hasOnlyIceTell = (magic: magic) =>
   magic.tells->Dict.has("ice") &&
   !(magic.tells->Dict.has("fire")) &&

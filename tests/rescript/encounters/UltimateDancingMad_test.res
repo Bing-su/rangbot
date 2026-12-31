@@ -306,6 +306,22 @@ checkAsync(
 
 check(
   "dancing-mad",
+  "clears even a revised ice tell at the end of the 200ms Mystery Magic window",
+  () => {
+    let run = enter()
+    run.log(100.0, mark("02A4", ()))->ignore
+    run.log(110.0, mark("02A6", ()))->ignore
+    let cast = Input.cast("BA94", kefka, None, None)
+    partial(EncounterScenario.at(run.log(200.0, cast).alerts, 0), {"messageKey": "magicAvoidBoth"})
+    run.log(399.0, mark("02A3", ()))->ignore
+    run.tick(400.0)->ignore
+    run.log(401.0, mark("02A6", ()))->ignore
+    equal(run.log(500.0, cast).alerts, [])
+  },
+)
+
+check(
+  "dancing-mad",
   "removes a lost Double-trouble Trap before the original 3.9-second warning",
   () => {
     let run = enter()

@@ -13,6 +13,7 @@ type mantleContext = {state: state, event: holyMarker}
 let source = "Hydaelyn"
 let cast = castFrom(source)
 let echo = "Echo of Hydaelyn"
+let crystals = matchAbility([("659C", Spread), ("659E", PartyStack)])
 let resetCrystal = (): state => {crystal: Null.null}
 
 let resolveMantle = (state: state, position): decision<state> => {
@@ -45,10 +46,10 @@ let encounter = define({
     bindExecution({
       id: "crystallize",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["659C", "659E"]), source},
+      match: {abilityId: Many(crystals.keys), source},
       suppressMs: Fixed(1000.0),
       postRun: ({event}: crystalContext) => {
-        let crystal = event.abilityId == "659C" ? Spread : PartyStack
+        let crystal = crystals.require(event.abilityId)
         {
           state: {crystal: Null.make(crystal)},
           alerts: [

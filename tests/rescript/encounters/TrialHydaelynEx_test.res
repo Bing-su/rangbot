@@ -162,3 +162,26 @@ check(
     )
   },
 )
+
+check(
+  "hydaelyn-ex",
+  "previews Equinox without spending the crystal needed by the next cast",
+  () => {
+    let run = createDriver(registration("ew-trial-hydaelyn-ex"), "hydaelyn-ex", None, None)
+    run.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0.0, "zoneId": "3E4"}))->ignore
+    run.log(11000.0, Input.cast("65C1", boss, None, None))->ignore
+    run.log(44800.0, Input.action("6598", boss, None))->ignore
+    run.log(107300.0, Input.action("6F11", boss, None))->ignore
+    run.log(116600.0, Input.action("659E", boss, None))->ignore
+    run.tick(122299.0)->ignore
+    partial(run.tick(122300.0).alerts, [{"messageKey": "equinox.stack"}])
+    partial(
+      run.log(123000.0, Input.cast("68C8", boss, None, None)).alerts,
+      [{"messageKey": "combo", "values": {"crystal": "stack"}}],
+    )
+    partial(
+      run.log(130000.0, Input.cast("68C8", boss, None, None)).alerts,
+      [{"messageKey": "move.stack"}],
+    )
+  },
+)

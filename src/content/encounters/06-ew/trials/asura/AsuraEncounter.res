@@ -4,11 +4,11 @@ module Compass = CompassGeometry
 
 type icon = | @as("out") Out | @as("in") In | @as("sides") Sides
 type khadga = {startedAtMs: float, side: Null.t<string>}
+type iconPhase = Opening(int) | Jump
 type state = {
   image: Null.t<Evidence.reference>,
   icon: Null.t<icon>,
-  openingReleases: int,
-  sawJump: bool,
+  iconPhase: iconPhase,
   khadga: Null.t<khadga>,
 }
 type markerCapture = {actor: Null.t<Evidence.reference>, startedAtMs: Null.t<float>}
@@ -101,7 +101,7 @@ let khadgaMarker = bindPositionMarker({
     },
 })
 
-let markJump = ({state}: stateContext) => {...state, sawJump: true}
+let markJump = ({state}: stateContext) => {...state, iconPhase: Jump}
 
 let encounter = define({
   id: "ew-trial-asura",
@@ -109,8 +109,7 @@ let encounter = define({
   initialState: () => {
     image: Null.null,
     icon: Null.null,
-    openingReleases: 0,
-    sawJump: false,
+    iconPhase: Opening(0),
     khadga: Null.null,
   },
   triggers: [
@@ -137,7 +136,7 @@ let encounter = define({
         switch iconForCast.get(event.abilityId) {
         | None => {}
         | Some(icon) =>
-          let prefix = state.sawJump ? "jump." : "icon."
+          let prefix = state.iconPhase == Jump ? "jump." : "icon."
           let key = prefix ++ iconKey(icon)
           {
             state: {...state, icon: Null.make(icon)},
@@ -159,11 +158,10 @@ let encounter = define({
       eventKind: ActionExecution,
       match: {abilityId: One("8CB1"), source, phase: "fight/opening"},
       updateState: ({state}: stateContext) => {
-        if state.sawJump {
-          state
-        } else {
-          let openingReleases = state.openingReleases + 1
-          {...state, openingReleases, sawJump: openingReleases == 3}
+        switch state.iconPhase {
+        | Jump => state
+        | Opening(2) => {...state, iconPhase: Jump}
+        | Opening(count) => {...state, iconPhase: Opening(count + 1)}
         }
       },
     }),
@@ -183,7 +181,7 @@ let encounter = define({
       delayMs: Fixed(2000.0),
       postRun: ({event, state}: abilityContext) =>
         switch iconForCast.get(event.abilityId) {
-        | Some(icon) if !state.sawJump => {
+        | Some(icon) if state.iconPhase != Jump => {
             state: {...state, icon: Null.null},
             alerts: [iconReminder(icon, "N")],
           }
@@ -203,7 +201,7 @@ let encounter = define({
           Compass.bearingRadians(center, {x: event.x, y: event.y}),
         ) {
         | (Some(icon), Some(bearing)) => {
-            state: {...state, icon: Null.null, sawJump: true},
+            state: {...state, icon: Null.null, iconPhase: Jump},
             alerts: [iconReminder(icon, direction4(bearing))],
           }
         | _ => {diagnostic: InsufficientEvidence}

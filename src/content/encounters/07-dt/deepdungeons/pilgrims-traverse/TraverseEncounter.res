@@ -33,8 +33,10 @@ let encounter = define({
     DeepDungeonRules.duplicateItem("duplicate-pomander", One("1C36"), (_, number) =>
       pomanders->Map.get(number)
     ),
-    DeepDungeonRules.duplicateItem("duplicate-incense", Many(["23F8", "282F"]), (id, number) =>
-      incense->Map.get(id)->Option.flatMap(items => items->Map.get(number))
+    DeepDungeonRules.duplicateItem(
+      "duplicate-incense",
+      Many(incense->Map.keys->Array.fromIterator),
+      (id, number) => incense->Map.get(id)->Option.flatMap(items => items->Map.get(number)),
     ),
     DeepDungeonRules.passage,
   ],

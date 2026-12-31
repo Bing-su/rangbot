@@ -21,14 +21,21 @@ let tetraImpact = matchAbility([
   ("7D4C", "Left"),
   ("7D4D", "Right"),
 ])
-let frostCasts = Many(["7BD7", "7BD8", "7BD9", "7BDA"])
+let landMove = matchAbility([("801A", "Out"), ("8018", "In")])
+let safeEnd = matchAbility([
+  ("7BD7", "Back"),
+  ("7BD8", "Back"),
+  ("7BD9", "Front"),
+  ("7BDA", "Front"),
+])
+let safeSide = matchAbility([("7BE0", "Left"), ("7BE1", "Right")])
 
 let givingLand = ({state, event, nowMs}: Data.abilityContext): decision<state> => {
-  let out = event.abilityId == "801A"
+  let move = landMove.require(event.abilityId)
   let message = switch state.march->Null.toOption {
   | Some(march) if march.endsMs > nowMs && march.endsMs -. nowMs <= 10000.0 =>
-    "march" ++ march.direction ++ (out ? "Out" : "In")
-  | _ => out ? "global.getOut" : "global.getIn"
+    "march" ++ march.direction ++ move
+  | _ => "global.get" ++ move
   }
   {alerts: [authoredAlert(message)]}
 }
@@ -60,7 +67,7 @@ let nophicaMechanics = [
   bindAbility({
     id: "giving-land",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["801A", "8018"]), source: nophica},
+    match: {abilityId: Many(landMove.keys), source: nophica},
     postRun: givingLand,
   }),
 ]
@@ -160,9 +167,8 @@ let haloneMechanics = [
 let attachedFrost = ({state, event, nowMs}: Data.abilityContext): decision<state> =>
   switch state.claw->Null.toOption {
   | Some(claw) if nowMs -. claw.atMs < 10000.0 =>
-    let safeSide = claw.side == "Left" ? "Right" : "Left"
-    let safeEnd = event.abilityId == "7BD7" || event.abilityId == "7BD8" ? "Back" : "Front"
-    {state: {...state, claw: Null.null}, alerts: [authoredAlert("frost" ++ safeEnd ++ safeSide)]}
+    let message = "frost" ++ safeEnd.require(event.abilityId) ++ claw.safeSide
+    {state: {...state, claw: Null.null}, alerts: [authoredAlert(message)]}
   | _ => {diagnostic: InsufficientEvidence}
   }
 
@@ -170,16 +176,16 @@ let menphinaMechanics = [
   bindAbility({
     id: "waxing-claw",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["7BE0", "7BE1"]), source: menphina},
+    match: {abilityId: Many(safeSide.keys), source: menphina},
     updateState: ({state, event, nowMs}: Data.abilityContext) => {
-      let side = event.abilityId == "7BE0" ? "Right" : "Left"
-      {...state, claw: Null.make({Data.side, atMs: nowMs})}
+      let safeSide = safeSide.require(event.abilityId)
+      {...state, claw: Null.make({Data.safeSide, atMs: nowMs})}
     },
   }),
   bindAbility({
     id: "attached-midnight-frost",
     eventKind: StartsUsing,
-    match: {abilityId: frostCasts, source: menphina},
+    match: {abilityId: Many(safeEnd.keys), source: menphina},
     delayMs: Fixed(300.0),
     postRun: attachedFrost,
   }),

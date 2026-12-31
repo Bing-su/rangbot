@@ -1,7 +1,7 @@
 open EncounterDefinition
 
-type shackle = {id: string, name: string, expiresAtMs: float}
-type state = {close: Null.t<shackle>, far: Null.t<shackle>}
+type shackle = {isClose: bool, id: string, name: string, expiresAtMs: float}
+type state = {pending: Null.t<shackle>}
 type player = {
   matches: string => bool,
   isRole: string => bool,
@@ -9,11 +9,12 @@ type player = {
   isJob: string => bool,
 }
 type world = {player: player}
-type effect = {targetId: string, target: string, effectId: string, count: string, durationMs: float}
+type effect = {targetId: string, target: string, effectId: string, durationMs: float}
 type context = {event: effect, world: world, state: state, nowMs: float}
 
 let source = "Erichthonios"
-let initialState = () => {close: Null.null, far: Null.null}
+let initialState = () => {pending: Null.null}
+let closeShackle = matchEffects([("AB6", true), ("AB7", false)])
 let fourfold = matchEffects([
   ("B45", "fourfoldClose1"),
   ("B46", "fourfoldClose2"),
@@ -42,14 +43,13 @@ let pairedShackles = (close: shackle, far: shackle, durationMs, world: world) =>
 }
 
 let shackle = ({event, state, world, nowMs}: context): decision<state> => {
-  let isClose = event.effectId == "AB6"
+  let isClose = closeShackle.require(event.effectId)
   let recipient = {
+    isClose,
     id: event.targetId,
     name: name(event.target),
     expiresAtMs: nowMs +. event.durationMs,
   }
-  let close = isClose ? Null.make(recipient) : state.close
-  let far = isClose ? state.far : Null.make(recipient)
   let durationMs = Math.max(1.0, event.durationMs -. 2000.0)
   let alerts = if world.player.matches(recipient.id) {
     [
@@ -61,24 +61,19 @@ let shackle = ({event, state, world, nowMs}: context): decision<state> => {
   } else {
     []
   }
-  let next = switch (close->Null.toOption, far->Null.toOption) {
-  | (Some(close), Some(far)) if close.expiresAtMs > nowMs && far.expiresAtMs > nowMs =>
+  let next = switch state.pending->Null.toOption {
+  | Some(previous)
+    if previous.isClose != isClose &&
+    previous.expiresAtMs > nowMs &&
+    recipient.expiresAtMs > nowMs =>
+    let (close, far) = isClose ? (recipient, previous) : (previous, recipient)
     alerts->Array.push(pairedShackles(close, far, durationMs, world))
     initialState()
-  | _ => {
-      close: isClose ? Null.make(recipient) : Null.null,
-      far: isClose ? Null.null : Null.make(recipient),
-    }
+  | _ => {pending: Null.make(recipient)}
   }
   {state: next, alerts}
 }
 
-let warnFireOrIce = ({event}: context): decision<state> => {
-  alerts: [authoredAlert(event.effectId == "AB3" ? "hitByRed" : "hitByBlue")],
-}
-let warnFireOrLight = ({event}: context): decision<state> => {
-  alerts: [authoredAlert(event.count == "14C" ? "standOnLight" : "standOnFire")],
-}
 let warnTime = ({event, world}: context): decision<state> => {
   let cue = world.player.matches(event.targetId)
     ? authoredAlert("oppositeParty")
@@ -142,19 +137,8 @@ let rules = [
     callout("bottomFirst", ~options=info),
   ),
   onCast("intemperate-top", {abilityId: One("6620"), source}, callout("topFirst", ~options=info)),
-  bindEffect({
-    id: "hot-cold-spell",
-    eventKind: GainsEffect,
-    match: {effectId: Many(["AB3", "AB4"])},
-    condition: personal,
-    postRun: warnFireOrIce,
-  }),
-  bindEffect({
-    id: "powerful-fire-light",
-    eventKind: GainsEffect,
-    match: {effectId: One("893")},
-    postRun: warnFireOrLight,
-  }),
+  ErichthoniosEffects.intemperance("hot-cold-spell", ~red="hitByRed", ~blue="hitByBlue"),
+  ErichthoniosEffects.aetherchain("powerful-fire-light"),
   bindEffect({
     id: "shackles-of-time",
     eventKind: GainsEffect,
@@ -164,13 +148,13 @@ let rules = [
   bindEffect({
     id: "aetherial-shackles",
     eventKind: GainsEffect,
-    match: {effectId: Many(["AB6", "AB7"])},
+    match: {effectId: Many(closeShackle.keys)},
     postRun: shackle,
   }),
   bindEffect({
     id: "fourfold-shackles",
     eventKind: GainsEffect,
-    match: {effectId: Many(["B45", "B46", "B47", "B6B", "B48", "B49", "B4A", "B6C"])},
+    match: {effectId: Many(fourfold.keys)},
     condition: personal,
     postRun: warnFourfold,
   }),

@@ -301,3 +301,32 @@ verify("drops an incomplete Witch Hunt pair before the next wave", () => {
     )
   })
 )
+
+verify(
+  "Witch Hunt expires an incomplete pair and starts suppression at the successful pair",
+  () => {
+    let fight = Fixture.driver("r4n-witch")
+    equal(fight.log(100.0, witch(95.0, 95.0)).alerts, [])
+    equal(fight.log(15100.0, witch(80.0, 80.0)).alerts, [])
+    partial(fight.log(15200.0, witch(120.0, 80.0)).alerts, [{"messageKey": "inToOut"}])
+    equal(fight.log(30199.0, witch(80.0, 80.0)).alerts, [])
+    equal(fight.log(30200.0, witch(95.0, 95.0)).alerts, [])
+    partial(fight.log(30300.0, witch(105.0, 95.0)).alerts, [{"messageKey": "outToIn"}])
+  },
+)
+
+verify(
+  "the first hit closes an incomplete blast sequence without discarding the next known side",
+  () => {
+    let fight = Fixture.driver("r4n-partial")
+    fight.log(100.0, cast("9B4F"))->ignore
+    fight.log(200.0, gain("2D3"))->ignore
+    fight.log(300.0, gain("2D4"))->ignore
+    partial(
+      fight.log(400.0, hit("92AF")).alerts,
+      [{"messageKey": "global.dirN", "severity": "alert"}],
+    )
+    equal(fight.log(500.0, gain("2D3")).alerts, [])
+    equal(fight.log(1600.0, hit("92AF")).alerts, [])
+  },
+)

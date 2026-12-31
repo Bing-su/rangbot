@@ -93,6 +93,15 @@ let heavenTrial = ({state, event}: namedContext): decision<state> => {
   {state: {...state, smelting: false}, alerts: state.smelting ? [] : [stack]}
 }
 
+let farIsOrange = matchAbility([("73AA", false), ("73AB", true)])
+let hearthIsOrange = matchAbility([
+  ("73CA", false),
+  ("73CC", false),
+  ("73CB", true),
+  ("741B", true),
+])
+let lineAttack: executionMatch = {abilityId: One("73AC"), source: "Nald"}
+
 let confirmColor = (state, orange, nowMs) => {
   ...state,
   arrow: false,
@@ -100,7 +109,7 @@ let confirmColor = (state, orange, nowMs) => {
 }
 
 let farAbove = ({state, event, nowMs}: abilityContext): decision<state> => {
-  let orange = event.abilityId == "73AB"
+  let orange = farIsOrange.require(event.abilityId)
   let alerts = switch (orange, state.arrow) {
   | (false, true) => [authoredAlert("dropMarkerOutside")]
   | (false, false) => [authoredAlert("ignoreFakeStack", ~options=info)]
@@ -111,7 +120,7 @@ let farAbove = ({state, event, nowMs}: abilityContext): decision<state> => {
 }
 
 let hearthAbove = ({state, event, nowMs}: abilityContext): decision<state> => {
-  let orange = event.abilityId == "73CB" || event.abilityId == "741B"
+  let orange = hearthIsOrange.require(event.abilityId)
   let alert = switch (orange, state.arrow) {
   | (true, true) => authoredAlert("outIgnoreArrow", ~options=flamesInfo)
   | (true, false) => authoredAlert("global.getOut", ~options=flamesInfo)
@@ -240,20 +249,20 @@ let encounter = define({
     bindAbility({
       id: "far-above-deep-below",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["73AA", "73AB"]), source: naldthal},
+      match: {abilityId: Many(farIsOrange.keys), source: naldthal},
       postRun: farAbove,
     }),
     bindAbility({
       id: "hearth-above-flight-below",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["73CA", "73CC", "73CB", "741B"]), source: naldthal},
+      match: {abilityId: Many(hearthIsOrange.keys), source: naldthal},
       postRun: hearthAbove,
     }),
     // Nald's first hit starts the wait for Nald'thal's color, regardless of target order.
     bindExecution({
       id: "far-flung-fire",
       eventKind: ActionExecution,
-      match: {abilityId: One("73AC"), source: "Nald"},
+      match: lineAttack,
       updateState: ({state, event}: lineStart) => {
         ...state,
         line: Null.make({key: ActionExecutions.actionExecutionKey(event), primary: Null.null}),
@@ -265,7 +274,7 @@ let encounter = define({
     bindAbility({
       id: "far-flung-fire-primary",
       eventKind: ActionEffect,
-      match: {abilityId: One("73AC"), source: "Nald", targetIndex: 0},
+      match: {...asCastMatch(lineAttack), targetIndex: 0},
       updateState: collectPrimary,
     }),
     naldthalCast("blue-quadrant", Many(["73BF", "741D"]), callout("blueQuadrant", ~options=flames)),

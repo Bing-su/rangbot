@@ -390,15 +390,30 @@ check(
   "field-hunts",
   "Sally consumes an overflowing sequence without reusing its last three casts",
   () => {
-    let run = start(registration("dt-hunt-sally"), "sally", "4A8", Some("en"))
+    let sally = registration("dt-hunt-sally")
+    let run = start(sally, "sally", "4A8", Some("en"))
+    let other = start(sally, "sally", "4A8", Some("en"))
     let boss = actor("Sally the Sweeper", ())
     let observe = (time, id) => run.log(time, Input.cast(id, boss, None, None))
     ["9636", "9637", "9636", "9637", "9638"]->Array.forEachWithIndex((id, index) => {
       equal(observe(100.0 +. Int.toFloat(index), id).alerts, [])
     })
+    other.log(150.0, Input.cast("9636", boss, None, None))->ignore
     let overflow = observe(200.0, "9639")
     equal(overflow.alerts, [])
     partial(overflow.ruleTrace, [{"reason": "insufficientEvidence"}])
+    other.log(210.0, Input.cast("9637", boss, None, None))->ignore
+    other.log(220.0, Input.cast("9638", boss, None, None))->ignore
+    partial(
+      other.log(230.0, Input.cast("963B", boss, None, None)).alerts,
+      [
+        {
+          "messageKey": "modelSequence",
+          "values": {"first": "cardinals", "second": "in", "third": "out"},
+        },
+      ],
+    )
+    equal(other.failures, [])
     observe(300.0, "9638")->ignore
     observe(400.0, "9637")->ignore
     observe(500.0, "9637")->ignore
@@ -436,4 +451,23 @@ check("field-hunts", "each smog deadline consumes the stock available then", () 
     [{"messageKey": "smogSequence", "values": {"stock": "in"}}],
   )
   partial(current.alerts, [{"messageKey": "smogSequence", "values": {"stock": "out"}}])
+})
+
+check("field-hunts", "keeps repeated Raintriller steps but spends the song once", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-raintriller",
+    [
+      Replay.raw(rainYell(2.0, 100.0, "4581", ())),
+      Replay.raw(rainYell(3.0, 150.0, "4581", ())),
+      Replay.raw(cast(4.0, 200.0, "9B45", "빗물흥얼이", ())),
+      Replay.raw(Driver.wire(Input.tick(5.0, 700.0))),
+      Replay.raw(cast(6.0, 20000.0, "9B45", "빗물흥얼이", ())),
+      Replay.raw(Driver.wire(Input.tick(7.0, 20500.0))),
+    ],
+  )
+  partial(
+    at(frames, 4).SessionFrame.alerts,
+    [{"messageKey": "songSequence", "values": {"first": "in", "second": "in", "third": "out"}}],
+  )
+  partial(current.alerts, [{"messageKey": "songUnknown"}])
 })

@@ -3,6 +3,8 @@ open EncounterDefinition
 let boss = "Twintania's Clone"
 let cast = castFrom(boss)
 
+let dive: executionMatch = {abilityId: One("7AEF"), source: boss}
+
 let encounter = OrthosFloor.restarting(
   ~id="ew-deep-dungeon-eureka-orthos-31-40",
   ~zoneId="44E",
@@ -55,12 +57,8 @@ let encounter = OrthosFloor.restarting(
       ~condition=isTarget,
     ),
     cast("twister", One("7AEC"), callout("twisters"), ~at=BeforeCastEnd(1000.0)),
-    cast("twisting-dive", One("7AEF"), callout("divebomb")),
-    onActionExecution(
-      "twisting-dive-twisters",
-      {abilityId: One("7AEF"), source: boss},
-      callout("twisters"),
-    ),
+    onCast("twisting-dive", asCastMatch(dive), callout("divebomb")),
+    onActionExecution("twisting-dive-twisters", dive, callout("twisters")),
     cast("turbine", One("7AEB"), knockback()),
   ],
 )

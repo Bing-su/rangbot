@@ -1,4 +1,14 @@
 open EncounterDefinition
+let splittingCry = (idFor: CriterionActions.idFor): executionMatch => {
+  abilityId: One(idFor("841B")),
+  source: "Shishio",
+}
+
+let azureAuspice = (idFor: CriterionActions.idFor): executionMatch => {
+  abilityId: One(idFor("85D4")),
+  source: "Moko the Restless",
+}
+
 let rules = (idFor: CriterionActions.idFor) => [
   onCast(
     "shishu-raiko-disciples-of-levin",
@@ -23,10 +33,10 @@ let rules = (idFor: CriterionActions.idFor) => [
     knockback(),
   ),
   onCast("shishio-enkyo", {abilityId: One(idFor("841A")), source: "Shishio"}, aoe()),
-  onCast("shishio-splitting-cry", {abilityId: One(idFor("841B")), source: "Shishio"}, tankBuster()),
+  onCast("shishio-splitting-cry", asCastMatch(splittingCry(idFor)), tankBuster()),
   onActionExecution(
     "shishio-splitter",
-    {abilityId: One(idFor("841B")), source: "Shishio"},
+    splittingCry(idFor),
     callout("goFrontOrSides", ~options=info),
     ~suppressMs=5000.0,
   ),
@@ -134,14 +144,10 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One(idFor("85D1")), source: "Moko the Restless"},
     callout("mokoScarletAuspice"),
   ),
-  onCast(
-    "moko-azure-auspice",
-    {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
-    callout("mokoAzureAuspice"),
-  ),
+  onCast("moko-azure-auspice", asCastMatch(azureAuspice(idFor)), callout("mokoAzureAuspice")),
   onActionExecution(
     "moko-azure-auspice-followup",
-    {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
+    azureAuspice(idFor),
     callout("mokoAzureAuspiceFollowup", ~options=info),
     ~suppressMs=1000.0,
   ),

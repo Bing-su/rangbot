@@ -225,3 +225,30 @@ check(
     },
   )
 )
+
+check("zeromus-ex", "a stale primary cannot spend a newer pending Sable Thread", () => {
+  let run = enter()
+  let (oldPrimary, oldSecondary) = Input.twoTargetRows("8AEF", boss, "A1")
+  let (primary, secondary) = Input.twoTargetRows("8AEF", boss, "A2")
+  run.log(1000.0, oldSecondary)->ignore
+  run.log(2000.0, secondary)->ignore
+  equal(run.log(2100.0, oldPrimary).alerts, [])
+  partial(
+    run.log(2200.0, primary).alerts,
+    [{"messageKey": "lineStackOn", "values": {"count": 7.0, "player": "First Player"}}],
+  )
+})
+
+check("zeromus", "a stale primary cannot spend a newer pending Sable Thread", () => {
+  let run = createDriver(registration("ew-trial-zeromus"), "zeromus", None, None)
+  run.next(Driver.wire(Input.zone(1.0, 0.0, "490")))->ignore
+  let (oldPrimary, oldSecondary) = Input.twoTargetRows("8AEF", boss, "A1")
+  let (primary, secondary) = Input.twoTargetRows("8AEF", boss, "A2")
+  run.log(1000.0, oldSecondary)->ignore
+  run.log(2000.0, secondary)->ignore
+  equal(run.log(2100.0, oldPrimary).alerts, [])
+  partial(
+    run.log(2200.0, primary).alerts,
+    [{"messageKey": "sableThread", "values": {"player": "First Player"}}],
+  )
+})

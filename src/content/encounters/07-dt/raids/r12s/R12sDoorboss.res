@@ -200,7 +200,7 @@ let captureCurtain = ({nowMs}: curtainContext): curtainCapture => {
 let curtainRelease = bindEffectPosition({
   id: "curtain-release",
   eventKind: LosesEffect,
-  match: {effectId: One("1291")},
+  match: {effectId: One(Rules.alphaChainId)},
   condition: curtainCondition,
   capture: captureCurtain,
   postRun: ({context, state, capture}: curtainContext) => {
@@ -218,7 +218,7 @@ let curtainRelease = bindEffectPosition({
 let curtainDirection = bindEffectPositionDecision({
   id: "curtain-direction",
   eventKind: LosesEffect,
-  match: {effectId: One("1291")},
+  match: {effectId: One(Rules.alphaChainId)},
   condition: curtainCondition,
   capture: captureCurtain,
   guard: ({context, state}: curtainContext) =>
@@ -280,7 +280,7 @@ let rules = [
     id: "curtain-chains",
     eventKind: GainsEffect,
     condition: curtainChains_condition,
-    match: {effectId: One("1291")},
+    match: {effectId: One(Rules.alphaChainId)},
     postRun: curtainChains_postRun,
   }),
   curtainRelease,

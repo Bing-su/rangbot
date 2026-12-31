@@ -13,46 +13,41 @@ let phases = matchAbility([
 let cancelPhaseWork: taskCancellation = {triggerId: Many(["phase", "phase-two"])}
 let cancelCircuit: taskCancellation = {triggerId: Many(["phase", "phase-two", "circuit-end"])}
 
-let clearTwofold = (state: R8sState.state) => {
+let enterPhase = (state: R8sState.state, phase) => {
   ...state,
-  twofoldYou: Null.null,
-  twofoldSide: Null.null,
-  twofoldWave: 0,
+  phase,
+  twofold: R8sState.emptyTwofold(),
+  circuit: Null.null,
 }
 
 let changePhase = ({state, event}: context) => {
-  let moonlight = event.abilityId == "A3C1" ? Null.make(0) : Null.null
+  let phase = phases.require(event.abilityId)
+  let moonlight = phase == "moonlight" ? Null.make(0) : Null.null
   {
-    ...clearTwofold(state),
-    phase: phases.get(event.abilityId)->Option.getOr(state.phase),
+    ...enterPhase(state, phase),
     group: 0,
     element: Null.null,
     predation: 0,
     surges: 0,
     firstTarget: Null.null,
     markerWave: 0,
-    spread: false,
-    stack: Null.null,
+    assignment: Closed,
     shadowCount: moonlight,
     cleaves: Dict.make(),
     dash: moonlight,
     barrage: [],
-    circuitStart: Null.null,
-    circuitPlatform: Null.null,
-    circuitWave: 0,
   }
 }
 
 let enterTwo = ({state}: context) => {
-  ...clearTwofold(state),
-  phase: "two",
+  ...enterPhase(state, "two"),
+  assignment: Closed,
   platforms: Null.make(state.platforms->Null.toOption->Option.getOr(5)),
   purgeTarget: Null.null,
 }
 let inChampion = ({state}: context) => state.phase == "champion"
 let endCircuit = ({state}: context) => {
-  ...clearTwofold(state),
-  phase: "two",
+  ...enterPhase(state, "two"),
   beams: [],
   barrage: [],
   uv: false,

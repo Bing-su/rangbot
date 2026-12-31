@@ -402,3 +402,44 @@ check("r10s", "calls the second Alley-oop hit once across target rows", () => {
   partial(run.log(200.0, secondary).alerts, [{"messageKey": "moveAway"}])
   equal(run.log(210.0, primary).alerts, [])
 })
+
+check("r10s", "a late second Dare does not turn the next solo wave into a double", () => {
+  let run = driver()
+  run.log(100.0, cast("B5B8", ()))->ignore
+  partial(run.tick(200.0).alerts, [{"messageKey": "global.aoe"}])
+  equal(run.log(201.0, cast("B5B9", ~source=blue, ())).alerts, [])
+  run.log(1100.0, cast("B5B8", ()))->ignore
+  partial(run.tick(1200.0).alerts, [{"messageKey": "global.aoe"}])
+})
+
+[("136E", "136F"), ("136F", "136E")]->Array.forEach(((old, current)) =>
+  check(
+    "r10s",
+    "a late loss of " ++ old ++ " preserves the new " ++ current ++ " assignment",
+    () => {
+      let run = driver()
+      run.log(100.0, gain(old, ()))->ignore
+      run.log(200.0, gain(current, ()))->ignore
+      run.log(300.0, lose(old, ()))->ignore
+      run.log(400.0, lose(current, ~targetId="10FF0002", ()))->ignore
+      if current == "136E" {
+        partial(run.log(500.0, cast("B5C4", ())).alerts, [{"messageKey": "baitHotAerial"}])
+      } else {
+        equal(run.log(500.0, cast("B5C9", ())).alerts, [])
+      }
+    },
+  )
+)
+
+check("r10s", "identical Dare rows count twice without moving either deadline", () => {
+  let run = driver()
+  let hit = cast("B5B8", ())
+  run.log(100.0, hit)->ignore
+  run.log(100.0, hit)->ignore
+  run.log(180.0, hit)->ignore
+  partial(run.tick(200.0).alerts, [{"messageKey": "global.bigAoe", "dueMs": 200.0}])
+  run.log(1099.0, hit)->ignore
+  run.log(1100.0, hit)->ignore
+  partial(run.tick(1200.0).alerts, [{"messageKey": "global.aoe", "dueMs": 1200.0}])
+  equal(run.failures, [])
+})

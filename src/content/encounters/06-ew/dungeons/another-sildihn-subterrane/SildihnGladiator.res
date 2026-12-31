@@ -244,6 +244,10 @@ let visageDodge_postRun = ({state}: context): decision<state> => {
   }
 }
 
+let spreadFirst = "BBC"
+let soakFirst = "BBD"
+let screamEffects: effectMatch = {effectId: Many([spreadFirst, soakFirst])}
+
 let screamAssignment_updateState = ({state, event}: context) => {
   let assignment: Fight.scream = {name: event.target, effect: event.effectId}
   {
@@ -265,7 +269,7 @@ let screamPreview_postRun = ({state, world}: context): option<decision<state>> =
         ->Dict.toArray
         ->Array.find(((id, other)) => id != mine && other.effect == assignment.effect)
         ->Option.mapOr("???", ((_, other)) => other.name)
-      let key = assignment.effect == "BBC" ? "screamSpreadFirst" : "screamSoakFirst"
+      let key = assignment.effect == spreadFirst ? "screamSpreadFirst" : "screamSoakFirst"
       {
         alerts: [
           authoredAlert(
@@ -282,8 +286,8 @@ let screamAssignment = (effect, context: context) =>
   context.state.gladiator.scream
   ->Dict.get(context.event.targetId)
   ->Option.mapOr(false, assignment => assignment.effect == effect)
-let screamSoakSecond_condition = screamAssignment("BBC", _)
-let screamSpreadSecond_condition = screamAssignment("BBD", _)
+let screamSoakSecond_condition = screamAssignment(spreadFirst, _)
+let screamSpreadSecond_condition = screamAssignment(soakFirst, _)
 
 let rules = (idFor: CriterionActions.idFor) => {
   let firstRush = [idFor("7658"), idFor("7659"), idFor("765A")]
@@ -400,13 +404,13 @@ let rules = (idFor: CriterionActions.idFor) => {
     bindEffect({
       id: "scream-assignment",
       eventKind: GainsEffect,
-      match: {effectId: Many(["BBC", "BBD"])},
+      match: screamEffects,
       updateState: screamAssignment_updateState,
     }),
     bindEffectDecision({
       id: "scream-preview",
       eventKind: GainsEffect,
-      match: {effectId: Many(["BBC", "BBD"])},
+      match: screamEffects,
       delayMs: Fixed(8000.0),
       suppressMs: Fixed(1000.0),
       postRun: screamPreview_postRun,

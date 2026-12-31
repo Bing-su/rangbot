@@ -9,13 +9,13 @@ type phase =
   | @as("bloom5") Bloom5
   | @as("bloom6") Bloom6
 type bait = | @as("near") Near | @as("far") Far
+type baitWindow = Idle | Waiting(bait, float) | CalledUntil(float)
 type tile = | @as("red") Red | @as("grey") Grey
 type half = | @as("north") North | @as("south") South
 type pose = {x: float, y: float, heading: float}
 type state = {
   phase: phase,
-  baits: array<bait>,
-  baitsUntilMs: float,
+  escelon: baitWindow,
   tiles: dict<tile>,
   bloom4Half: Null.t<half>,
   chakram: Null.t<pose>,
@@ -33,8 +33,7 @@ type markerContext = {state: state, event: marker, world: world}
 
 let initialState = () => {
   phase: Phase1,
-  baits: [],
-  baitsUntilMs: 0.0,
+  escelon: Idle,
   tiles: Dict.make(),
   bloom4Half: Null.null,
   chakram: Null.null,

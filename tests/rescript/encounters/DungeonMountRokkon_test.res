@@ -40,6 +40,7 @@ check("mount-rokkon", "needs distinct shaking locations before calling a safe Ta
       `257|2021-04-26T14:21:48.0400000-04:00|800375A5|00020001|${location}|0|0|0123456789abcdef`,
     )->ignore
   }
+  shake(950.0, "38")->ignore
   run.log(1000.0, Input.cast("8394", yozakura, None, None))->ignore
   shake(4000.0, "37")->ignore
   shake(4001.0, "37")->ignore
@@ -89,12 +90,19 @@ check(
   "consumes each summon on either Gorai follow-up before giving the next instruction",
   () => {
     let run = createRun()
+    run.log(500.0, Input.cast("84D5", gorai, None, None))->ignore
     run.log(1000.0, Input.cast("84D7", gorai, None, None))->ignore
     partial(
       run.log(2000.0, Input.cast("84D8", gorai, None, None)).alerts,
       [{"messageKey": "avoidExpandingRocksAndLines"}],
     )
     equal(run.log(3000.0, Input.cast("84D9", gorai, None, None)).alerts, [])
+    run.log(3500.0, Input.cast("84D5", gorai, None, None))->ignore
+    equal(run.log(3600.0, Input.cast("84D9", moko, None, None)).alerts, [])
+    partial(
+      run.log(3700.0, Input.cast("84D9", gorai, None, None)).alerts,
+      [{"messageKey": "getMiddle"}],
+    )
     run.log(4000.0, Input.cast("84D6", gorai, None, None))->ignore
     partial(
       run.log(5000.0, Input.cast("84D9", gorai, None, None)).alerts,
@@ -134,3 +142,14 @@ check(
     equal(run.tick(3500.0).alerts, [])
   },
 )
+
+check("mount-rokkon", "a single Kasumi abandons an unfinished pair", () => {
+  let run = createRun()
+  run.log(100.0, Input.cast("858C", moko, None, None))->ignore
+  run.log(200.0, Input.gain("B9A", moko, moko, Some("249"), None))->ignore
+  run.log(3000.0, Input.cast("8587", moko, None, None))->ignore
+  partial(
+    run.log(3100.0, Input.gain("B9A", moko, moko, Some("248"), None)).alerts,
+    [{"messageKey": "kasumiDirection", "values": {"direction": "back"}}],
+  )
+})

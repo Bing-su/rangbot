@@ -14,11 +14,16 @@ let canDispel = ({world}: context) =>
 let dispel = ({event}: context): decision<state> => {
   alerts: [authoredAlert("dispel", ~options={severity: Info, values: dict{"name": event.target}})],
 }
-let berserkerDispel_condition = canDispel
-let garulaDispel_condition = canDispel
-let berserkerDispel_postRun = dispel
-let garulaDispel_postRun = dispel
+let dispelRule = (id, target, effectId) =>
+  bindEffect({
+    id,
+    eventKind: GainsEffect,
+    match: {effectId: One(effectId), target},
+    condition: canDispel,
+    postRun: dispel,
+  })
 
+let memory = matchAbility([("A3FC", "out"), ("A3FD", "in")])
 let sisyphusThunderousWedge_postRun = ({event, state}: context): decision<state> => {
   let wedge: Fight.wedge = switch event.heading {
   | Compass.Measured(heading) =>
@@ -34,7 +39,7 @@ let sisyphusThunderousWedge_postRun = ({event, state}: context): decision<state>
 }
 let sisyphusResoundingMemory_postRun = ({event, state}: context): decision<state> => {
   let values = dict{
-    "place": event.abilityId == "A3FC" ? "out" : "in",
+    "place": memory.require(event.abilityId),
     "wedge": Fight.wedgeKey(state.sisyphusWedge),
   }
   {
@@ -44,20 +49,8 @@ let sisyphusResoundingMemory_postRun = ({event, state}: context): decision<state
 }
 
 let rules = [
-  bindEffect({
-    id: "berserker-dispel",
-    eventKind: GainsEffect,
-    match: {effectId: One("3D"), target: "Crescent Berserker"},
-    condition: berserkerDispel_condition,
-    postRun: berserkerDispel_postRun,
-  }),
-  bindEffect({
-    id: "garula-dispel",
-    eventKind: GainsEffect,
-    match: {effectId: One("489"), target: "Neo Garula"},
-    condition: garulaDispel_condition,
-    postRun: garulaDispel_postRun,
-  }),
+  dispelRule("berserker-dispel", "Crescent Berserker", "3D"),
+  dispelRule("garula-dispel", "Neo Garula", "489"),
   bindAbility({
     id: "sisyphus-thunderous-wedge",
     eventKind: StartsUsing,
@@ -68,7 +61,7 @@ let rules = [
   bindAbility({
     id: "sisyphus-resounding-memory",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["A3FC", "A3FD"]), source: "Sisyphus"},
+    match: {abilityId: Many(memory.keys), source: "Sisyphus"},
     task: {cancelOn: {triggerId: Many(["critical-encounter", "arena-unsealed"])}},
     delayMs: Fixed(300.0),
     postRun: sisyphusResoundingMemory_postRun,

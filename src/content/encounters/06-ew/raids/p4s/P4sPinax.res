@@ -181,20 +181,22 @@ let warnActing = ({event}: Data.context): decision<state> => {
   {alerts: [authoredAlert("acting", ~options={...info, values: dict{"actingRole": actingRole}})]}
 }
 
+let bloodrake: castMatch = {abilityId: One("69D8"), source}
+
 let rules =
   [
     onCast("decollation", {abilityId: One("6A09"), source}, aoe()),
     bindAbility({
       id: "bloodrake",
       eventKind: StartsUsing,
-      match: {abilityId: One("69D8"), source},
+      match: bloodrake,
       updateState: startBloodrake,
       response: aoe(),
     }),
     bindAbility({
       id: "bloodrake-role",
       eventKind: ActionEffect,
-      match: {abilityId: One("69D8"), source},
+      match: bloodrake,
       condition: checkingBloodrake,
       postRun: bloodrakeRole,
     }),

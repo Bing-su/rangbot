@@ -12,9 +12,9 @@ type twilight = Fight.captured<twilightCapture>
 type midnight = Fight.captured<midnightCapture>
 type second = Fight.captured<sequenceCapture>
 
-let midnightAlert = (cardinals, adds, mech) =>
-  switch (cardinals->Null.toOption, adds->Null.toOption) {
-  | (Some(cardinals), Some(adds)) =>
+let midnightAlert = (evidence: option<Fight.midnightOpening>, mech) =>
+  switch evidence {
+  | Some({cardinals, adds}) =>
     let safe = cardinals == (adds == "wings") ? "Cardinals" : "Intercards"
     authoredAlert(
       "midnightCombo",
@@ -23,18 +23,32 @@ let midnightAlert = (cardinals, adds, mech) =>
   | _ => authoredAlert("starMechanic" ++ mech)
   }
 
-let collectingTwilight = ({state}: context) => state.phase == "twilight" && !state.twilightResolved
+let twilightMarkers: extraControlMatch = {
+  category: One("0197"),
+  param1: Many(["11D6", "11D7", "11D8", "11D9"]),
+}
+let gathering = (state: state) =>
+  state.phase == "twilight" &&
+    switch state.twilight {
+    | Gathering(_) => true
+    | AwaitingSpecial(_) | Finished => false
+    }
+let cleaves = (state: state) =>
+  switch state.twilight {
+  | Gathering(entries) => entries
+  | AwaitingSpecial(_) | Finished => []
+  }
 let rememberTwilight = ({state, event, world}: context) => {
   let actor = world.actor(Some(event.id))
   switch actor.id {
-  | Some(id) if !(state.twilightCleaves->Array.some(cleave => actor.matches(cleave.id))) =>
+  | Some(id) if !(cleaves(state)->Array.some(cleave => actor.matches(cleave.id))) =>
     let cleave: Fight.cleave = {
       id,
       generation: actor.generation->Null.fromOption,
       first: event.param1 == "11D6" || event.param1 == "11D8",
       side: event.param1 == "11D6" || event.param1 == "11D7" ? "right" : "left",
     }
-    {...state, twilightCleaves: state.twilightCleaves->Array.concat([cleave])}
+    {...state, twilight: Gathering(cleaves(state)->Array.concat([cleave]))}
   | _ => state
   }
 }
@@ -42,10 +56,9 @@ let captureTwilight = ({state, nowMs}: twilight): twilightCapture => {
   sequence: state.sabbathSequence,
   dueAtMs: nowMs +. 100.0,
 }
-let twilightReady = ({state}: twilight) =>
-  state.phase == "twilight" && !state.twilightResolved && state.twilightCleaves->Array.length == 4
+let twilightReady = ({state}: twilight) => gathering(state) && cleaves(state)->Array.length == 4
 let currentTwilight = ({state, capture}: twilight) =>
-  state.phase == "twilight" && state.sabbathSequence == capture.sequence && !state.twilightResolved
+  gathering(state) && state.sabbathSequence == capture.sequence
 
 let asReference = (cleave: Fight.cleave): Evidence.reference => {
   id: cleave.id,
@@ -53,14 +66,14 @@ let asReference = (cleave: Fight.cleave): Evidence.reference => {
 }
 let requestTwilight = ({state, world}: twilight) =>
   ReplicaPosition.replicaRequest(
-    state.twilightCleaves->Array.map(cleave => Null.make(asReference(cleave))),
+    cleaves(state)->Array.map(cleave => Null.make(asReference(cleave))),
     Fight.evidenceWorld(world),
     Some("position"),
   )
 
 let warnTwilight = (context: twilight): decision<state> => {
   let {state, world, capture} = context
-  let placed = state.twilightCleaves->Array.filterMap(cleave =>
+  let placed = cleaves(state)->Array.filterMap(cleave =>
     ReplicaPosition.replicaPoint(
       asReference(cleave),
       Fight.evidenceWorld(world),
@@ -80,9 +93,7 @@ let warnTwilight = (context: twilight): decision<state> => {
   let second = Replicas.twilightSafe(placed, false)
   let next = {
     ...state,
-    twilightResolved: true,
-    twilightCleaves: [],
-    twilightSecond: second->Null.fromOption,
+    twilight: second->Option.mapOr(Fight.Finished, dir => Fight.AwaitingSpecial(dir)),
   }
   let expiresAtMs = capture.dueAtMs +. 9000.0
   switch (first, second) {
@@ -139,8 +150,10 @@ let resolveMidnight = (context: midnight): decision<state> => {
   | Some(direction) => {
       state: {
         ...state,
-        midnightCardinalsFirst: Null.make(Replicas.isCardinal(direction)),
-        midnightFirst: Null.make(event.param1 == "11D3" ? "wings" : "gun"),
+        midnightFirst: Null.make({
+          Fight.cardinals: Replicas.isCardinal(direction),
+          adds: event.param1 == "11D3" ? "wings" : "gun",
+        }),
       },
     }
   | None => {diagnostic: InsufficientEvidence}
@@ -154,27 +167,29 @@ let resolveSecond = ({state, event}: second): decision<state> => {
 
 let warnFirstBurst = ({state, event}: context): decision<state> => {
   let mech = event.abilityId == "962B" ? "partners" : "spread"
-  {alerts: [midnightAlert(state.midnightCardinalsFirst, state.midnightFirst, mech)]}
+  {alerts: [midnightAlert(state.midnightFirst->Null.toOption, mech)]}
 }
 let warnSecondBurst = ({state, event}: context): decision<state> => {
   let mech = event.abilityId == "962B" ? "spread" : "partners"
-  let cardinals =
-    state.midnightCardinalsFirst->Null.toOption->Option.map(value => !value)->Null.fromOption
-  {alerts: [midnightAlert(cardinals, state.midnightSecond, mech)]}
+  let second = switch (state.midnightFirst->Null.toOption, state.midnightSecond->Null.toOption) {
+  | (Some(first), Some(adds)) => Some({Fight.cardinals: !first.cardinals, adds})
+  | _ => None
+  }
+  {alerts: [midnightAlert(second, mech)]}
 }
 
 let rules = [
   bindExtraControl({
     id: "twilight-collect",
     eventKind: ActorControlExtra,
-    match: {category: One("0197"), param1: Many(["11D6", "11D7", "11D8", "11D9"])},
-    condition: collectingTwilight,
+    match: twilightMarkers,
+    condition: ({state}: context) => gathering(state),
     updateState: rememberTwilight,
   }),
   bindExtraPosition({
     id: "twilight-directions",
     eventKind: ActorControlExtra,
-    match: {category: One("0197"), param1: Many(["11D6", "11D7", "11D8", "11D9"])},
+    match: twilightMarkers,
     capture: captureTwilight,
     condition: twilightReady,
     delayMs: Fixed(100.0),

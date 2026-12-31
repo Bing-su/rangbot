@@ -519,3 +519,43 @@ check(
     },
   )
 )
+
+check("cloud-of-darkness-chaotic", "accepts a new side sampled exactly at Looming Chaos", () => {
+  let {run, cloud, west, cast, mark, replyWest} = tileDriver()
+  replyWest()->ignore
+  run.log(8100.0, Input.cast("A2CB", cloud, None, None))->ignore
+  run.log(8100.0, `271 10F:${player.id}:0:00:00:90:100:0`)->ignore
+  run.log(8200.0, Input.action("9E08", cloud, None))->ignore
+  run.log(8300.0, cast(west, 90.0))->ignore
+  run.log(8400.0, mark(west, "00EF"))->ignore
+  partial(run.tick(10300.0).alerts, [{"messageKey": "thirdArtStart", "values": {"first": "right"}}])
+})
+
+check("cloud-of-darkness-chaotic", "only an admitted Blade spends the last boss follow-up", () => {
+  let run = driver()
+  let cast = id => Input.cast(id, boss, None, None)
+  run.log(100.0, cast("9E53"))->ignore
+  run.log(200.0, cast("9E54"))->ignore
+  partial(
+    run.log(300.0, cast("9DFD")).alerts,
+    [
+      {
+        "messageKey": "bladeCombo",
+        "dueMs": 300.0,
+        "durationMs": 7000.0,
+        "values": {"direction": "left", "followup": "aero"},
+      },
+    ],
+  )
+  run.log(500.0, cast("9E53"))->ignore
+  equal(run.log(2299.0, cast("9DFB")).alerts, [])
+  partial(
+    run.log(2300.0, cast("9DFF")).alerts,
+    [{"messageKey": "bladeCombo", "values": {"direction": "out", "followup": "death"}}],
+  )
+  run.log(2400.0, Input.cast("9E54", {id: "40000002", name: "Other"}, None, None))->ignore
+  partial(run.log(4300.0, cast("9DFB")).alerts, [{"messageKey": "blade.right"}])
+  run.log(4400.0, cast("9E54"))->ignore
+  run.log(4500.0, wipe)->ignore
+  partial(run.log(4600.0, cast("9DFD")).alerts, [{"messageKey": "blade.left"}])
+})

@@ -205,7 +205,7 @@ let rules = [
   bindAbility({
     id: "classical-location",
     eventKind: StartsUsing,
-    match: {abilityId: One("8331"), source: pallas},
+    match: {abilityId: One(P12sCommon.classicalId), source: pallas},
     delayMs: Fixed(8500.0),
     task: {policy: KeepPending, cancelOn: {triggerId: One("pallas-phase")}},
     postRun: warnSpot,

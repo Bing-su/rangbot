@@ -13,13 +13,14 @@ let beeline = {initial: "global.sides", direction: "middle"}
 let twist = {initial: "getUnder", direction: "out"}
 let attacks = boss.casts([("9186", beeline), ("9B0C", beeline), ("9187", twist), ("9B0D", twist)])
 
-let followup = (key, severity) =>
-  ((attack, assignment)) => {
+let followup = (id, trigger, key, severity) =>
+  Observation.onEach(id, attacks, ~latest=assignments, ~access=Repeat, ~trigger, ((
+    attack,
+    assignment,
+  )) => {
     let move = assignment->Option.getOr("none")
     Observation.show(key ++ "." ++ attack.direction ++ "." ++ move, ~options={severity: severity})
-  }
-
-let react = attacks->Observation.withAssignment(assignments, Repeat)
+  })
 
 let rules = [
   ...R2sHearts.rules,
@@ -27,8 +28,8 @@ let rules = [
   boss.cast("raidwide", ["9183", "9C24", "9C25", "9C26", "918F"], aoe()),
   attacks.on("attack", Decide((_, attack) => announce(attack.initial))),
   assignments.on("store", Decide((_, move) => announce("stored." ++ move, ~options=info))),
-  react("attack-reminder", OnCast(AfterStart(1500.0)), followup("reminder", Info)),
-  react("attack-resolve", OnImpact, followup("resolve", Alert)),
+  followup("attack-reminder", OnCast(AfterStart(1500.0)), "reminder", Info),
+  followup("attack-resolve", OnImpact, "resolve", Alert),
   boss.cast("loveseeker", ["9B7D"], callout("global.getOut")),
   boss.cast(
     "centerstage",

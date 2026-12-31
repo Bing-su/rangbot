@@ -5,12 +5,12 @@ type state = Fight.state
 type context = Fight.context
 type weapon = Fight.weapon
 
-let weaponType = (param): Fight.weaponKind =>
-  switch param {
-  | "11D1" => HealerGroups
-  | "11D2" => Stack
-  | _ => Protean
-  }
+let weapons = Map.fromArray([
+  ("11D1", Fight.HealerGroups),
+  ("11D2", Fight.Stack),
+  ("11D3", Fight.Protean),
+])
+let weaponType = param => weapons->Map.get(param)->Option.getOrThrow
 
 let faces = (weapon: weapon, x, y) => {
   // Weapon axes are undirected. Either end can point toward the next target.
@@ -46,7 +46,7 @@ let weaponAt = (world: Fight.world, event: Fight.event): option<weapon> =>
 
 let weaponMatch = {
   category: One("0197"),
-  param1: Many(["11D1", "11D2", "11D3"]),
+  param1: Many(weapons->Map.keys->Array.fromIterator),
 }
 
 let earlyWeapon = bindExtraControl({

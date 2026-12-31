@@ -114,15 +114,22 @@ let resolveClones = (state: state, mist): decision<state> => {
   }
 }
 
+type cloneAttack = {rotation: float, waitForMist: bool}
+let cloneAttacks = matchAbility([
+  ("9B2C", {rotation: 6.0, waitForMist: false}),
+  ("9B2E", {rotation: 2.0, waitForMist: false}),
+  ("9BD8", {rotation: 6.0, waitForMist: true}),
+  ("9BDA", {rotation: 2.0, waitForMist: true}),
+])
 let rememberClone = ({event, state, world}: context): decision<state> =>
   switch (Geometry.actorDirection(event.x, event.y), world.actor(Some(event.sourceId)).id) {
   | (Some(dir), Some(id)) =>
     let earlier = state.clones->Array.filter(clone => clone.id != id)
-    let rotatesLeft = event.abilityId == "9B2C" || event.abilityId == "9BD8"
-    let clone: Geometry.clone = {id, cleave: Geometry.rotate8(dir, rotatesLeft ? 6.0 : 2.0)}
+    let attack = cloneAttacks.require(event.abilityId)
+    let clone: Geometry.clone = {id, cleave: Geometry.rotate8(dir, attack.rotation)}
     let clones = earlier->Array.concat([clone])
     let next = {...state, clones}
-    if clones->Array.length != 2 || event.abilityId == "9BD8" || event.abilityId == "9BDA" {
+    if clones->Array.length != 2 || attack.waitForMist {
       {state: next}
     } else {
       let resolution = resolveClones(next, None)
@@ -156,7 +163,7 @@ let rules = [
   bindAbility({
     id: "tag-team-clone",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9B2C", "9B2E", "9BD8", "9BDA"]), source: "Brute Distortion"},
+    match: {abilityId: Many(cloneAttacks.keys), source: "Brute Distortion"},
     postRun: rememberClone,
   }),
   bindCastExtra({

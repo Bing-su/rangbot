@@ -307,17 +307,19 @@ let warnTorches = (context: spatial<torchCapture>): decision<state> => {
   }
 }
 
+let torchCast: castMatch = {abilityId: One("7927"), source}
+
 let rules = [
   bindAbility({
     id: "torch-collect",
     eventKind: StartsUsing,
-    match: {abilityId: One("7927"), source},
+    match: torchCast,
     updateState: rememberTorch,
   }),
   bindPositionCast({
     id: "torch-safety",
     eventKind: StartsUsing,
-    match: {abilityId: One("7927"), source},
+    match: torchCast,
     delayMs: Fixed(500.0),
     suppressMs: Fixed(1000.0),
     guard: inDoor,

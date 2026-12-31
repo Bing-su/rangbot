@@ -89,10 +89,9 @@ let safeSpots = (swords: Fight.swords, count) =>
 
 let announce = (state: state): decision<state> => {
   let swords = state.swords
-  let route = swords.routeAtMs->Null.toOption->Option.isSome
-  let at = route ? swords.routeAtMs : swords.startAtMs
-  switch at->Null.toOption {
-  | Some(atMs) if !swords.announced && (route || !swords.startAnnounced) =>
+  switch swords.pendingAtMs->Null.toOption {
+  | Some(atMs) =>
+    let route = swords.tethers->Array.length == 18
     let spots = safeSpots(swords, route ? 18 : 6)
     switch (spots, swords.side->Null.toOption) {
     | (Some(spots), Some(side)) =>
@@ -108,7 +107,7 @@ let announce = (state: state): decision<state> => {
             dict{"side": Text(side), "order": Text(order), "first": Numeric(Int.toFloat(first))},
           )
         {
-          state: {...state, swords: {...swords, startAnnounced: true, announced: route}},
+          state: {...state, swords: {...swords, pendingAtMs: Null.null}},
           alerts: [alert],
         }
       | _ => {state, diagnostic: InsufficientEvidence}
@@ -119,20 +118,13 @@ let announce = (state: state): decision<state> => {
   }
 }
 
-let startSwords = ({state, event, world}: context) => {
+let startSwords = ({state, event, world}: discovery) => {
   ...state,
-  swords: {
-    sequence: state.swords.sequence + 1,
-    active: true,
-    firstId: Null.null,
-    side: Null.null,
-    bossId: world.actor(Some(event.sourceId)).id->Option.getOr(""),
-    tethers: [],
-    startAtMs: Null.null,
-    startAnnounced: false,
-    routeAtMs: Null.null,
-    announced: false,
-  },
+  swords: Fight.swordRound(
+    ~sequence=state.swords.sequence + 1,
+    ~active=true,
+    ~bossId=world.actor(Some(event.sourceId)).id->Option.getOr(""),
+  ),
 }
 
 let captureDiscovery = ({state}: discovery): sequence => {sequence: state.swords.sequence}
@@ -184,10 +176,12 @@ let rememberTether = ({state, event, world, nowMs}: context): decision<state> =>
     } else {
       let tether: Fight.tether = {sourceId, targetId, id: event.id, time: event.time}
       let tethers = swords.tethers->Array.concat([tether])
-      let length = tethers->Array.length
-      let startAtMs = length == 6 ? Null.make(nowMs) : swords.startAtMs
-      let routeAtMs = length == 18 ? Null.make(nowMs) : swords.routeAtMs
-      announce({...state, swords: {...swords, tethers, startAtMs, routeAtMs}})
+      // The complete route supersedes an opening still waiting for a side or NPC reply.
+      let pendingAtMs = switch tethers->Array.length {
+      | 6 | 18 => Null.make(nowMs)
+      | _ => swords.pendingAtMs
+      }
+      announce({...state, swords: {...swords, tethers, pendingAtMs}})
     }
   | _ => {}
   }
@@ -195,16 +189,11 @@ let rememberTether = ({state, event, world, nowMs}: context): decision<state> =>
 let endSwords = ({state}: context) => {...state, swords: {...state.swords, active: false}}
 
 let rules = [
-  bindAbility({
-    id: "swords-start",
-    eventKind: StartsUsing,
-    match: {abilityId: One("9616"), source: "Wicked Thunder"},
-    updateState: startSwords,
-  }),
   bindPositionCast({
     id: "swords-discover",
     eventKind: StartsUsing,
     match: {abilityId: One("9616"), source: "Wicked Thunder"},
+    updateState: startSwords,
     capture: captureDiscovery,
     request: requestDiscovery,
     task: {key: _ => "swords-discovery"},

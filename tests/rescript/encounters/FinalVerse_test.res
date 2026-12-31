@@ -128,6 +128,31 @@ module Normal = {
       )
     },
   )
+  Vitest.verify(
+    "a front hit closes an incomplete blaze and a new wave discards the old evidence",
+    () => {
+      let run = start()
+      run.log(100.0, action("AC2B", grief))->ignore
+      run.log(200.0, exaflare(-618.0, -288.0))->ignore
+      run.log(300.0, action("AC2A", grief))->ignore
+      run.log(400.0, exaflare(-612.0, -294.0))->ignore
+      run.log(500.0, exaflare(-606.0, -300.0))->ignore
+      equal(run.log(600.0, exaflare(-599.0, -306.0)).alerts, [])
+      matches(
+        run.log(700.0, cast("AC2F", grief)).alerts,
+        [{"messageKey": "abyssalDodge", "values": {"frontBack": "front", "leftRight": "unknown"}}],
+      )
+      run.log(2000.0, action("AC2D", grief))->ignore
+      run.log(2100.0, exaflare(-618.0, -288.0))->ignore
+      run.log(2200.0, exaflare(-612.0, -294.0))->ignore
+      run.log(2300.0, exaflare(-606.0, -300.0))->ignore
+      equal(run.log(2400.0, exaflare(-599.0, -306.0)).alerts, [])
+      matches(
+        run.log(2500.0, action("AC2C", grief)).alerts,
+        [{"messageKey": "abyssalPreview", "values": {"frontBack": "back", "leftRight": "right"}}],
+      )
+    },
+  )
   [(-595.0, "NNW"), (-605.0, "NNE")]->Array.forEach(((x, safe)) =>
     Vitest.verify(
       "The Final Verse resolves wall rotation from the second distinct bearing for " ++ safe,
@@ -363,6 +388,7 @@ module Quantum = {
       )
       let values = {"frontBack": "back", "leftRight": "right"}
       matches(listen(800.0, -582.0, -291.0), [{"messageKey": "abyssalPreview", "values": values}])
+      equal(listen(850.0, -600.0, -310.0), [])
       matches(
         run.log(900.0, cast("AC56", grief)).alerts,
         [{"messageKey": "abyssalDodge", "durationMs": 14000, "values": values}],

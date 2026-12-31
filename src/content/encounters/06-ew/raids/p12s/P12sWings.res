@@ -4,7 +4,24 @@ type state = Fight.state
 type context = Fight.context
 
 let athena = Fight.athena
-let firstCasts = ["82E7", "82E8", "82E1", "82E2"]
+// Only lower openings can calibrate the door boss's first marker.
+type wingStart = Below(int) | Above
+let openings = [
+  ("82E7", ("left", Below(0x01aa))),
+  ("82E8", ("right", Below(0x01a9))),
+  ("82E1", ("left", Above)),
+  ("82E2", ("right", Above)),
+]
+let opening = matchAbility(openings)
+let calibration = matchAbility(
+  openings->Array.filterMap(entry =>
+    switch entry {
+    | (id, (_, Below(marker))) => Some((id, marker))
+    | (_, (_, Above)) => None
+    }
+  ),
+)
+let firstCasts = opening.keys
 let middleCasts = ["82E3", "82E4", "82E9", "82EA"]
 let finalCasts = ["82E5", "82E6", "82EB", "82EC"]
 let safeSide = leftAttack => leftAttack ? "right" : "left"
@@ -29,8 +46,8 @@ let collectWing = (wing: Fight.wing, mark) => {
 }
 
 let warnFirst = ({state, event}: context): decision<state> => {
-  let side = safeSide(event.abilityId == "82E8" || event.abilityId == "82E2")
-  let startsAbove = event.abilityId == "82E1" || event.abilityId == "82E2"
+  let (side, start) = opening.require(event.abilityId)
+  let startsAbove = start == Above
   let wing = {...Fight.newWing(), first: Null.make(side), startsAbove}
   let alert = switch state.chain.twoA->Null.toOption {
   | Some(twoA) if Fight.inPhase(state, "superchain2a") =>

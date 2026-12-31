@@ -59,21 +59,23 @@ let firstBait = (bait, strategy, role) =>
   }
 
 let waitingForBait = ({state, nowMs}: escelonContext) =>
-  state.baits->Array.length < 2 || nowMs >= state.baitsUntilMs
+  switch state.escelon {
+  | CalledUntil(deadline) => nowMs >= deadline
+  | Idle | Waiting(_) => true
+  }
 let warnEscelon = ({state, event, context, world, nowMs}: escelonContext): decision<Data.state> => {
   let bait = event.count == "2F6" ? Data.Near : Data.Far
-  let first = nowMs < state.baitsUntilMs ? state.baits->Array.get(0) : None
-  switch first {
-  | None => {state: {...state, baits: [bait], baitsUntilMs: nowMs +. 30000.0}}
-  | Some(first) =>
+  switch state.escelon {
+  | Waiting(first, deadline) if nowMs < deadline =>
     let start = firstBait(first, context.options.escelonsFall, world.player.role())
     let key = first == bait ? "swapAfterFirstAndThird" : "swapAfterSecond"
     {
-      state: {...state, baits: [first, bait]},
+      state: {...state, escelon: CalledUntil(deadline)},
       alerts: [
         authoredAlert(key, ~options={...info, durationMs: 19000.0, values: dict{"start": start}}),
       ],
     }
+  | _ => {state: {...state, escelon: Waiting(bait, nowMs +. 30000.0)}}
   }
 }
 

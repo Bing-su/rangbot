@@ -21,7 +21,7 @@ let iceAndThunder = (ice, thunder) =>
 let fireMovement = ({tells, fireMarker}: magic) =>
   switch (tells->Dict.get("fire"), fireMarker->Null.toOption) {
   // A false fire tell reverses the stack/spread interpretation of the player mark.
-  | (Some(real), Some(marker)) => Some((marker == Spread) == real ? "spread" : "stack")
+  | (Some({real}), Some(marker)) => Some((marker == Spread) == real ? "spread" : "stack")
   | _ => None
   }
 let mysteryMagicTells_condition = ({state}: context) => state.phase == P1 || state.phase == P4
@@ -30,9 +30,8 @@ let mysteryMagicTells_updateState = ({state, event, nowMs}: context) =>
   | None => state
   | Some((element, real)) =>
     let element = magicKey(element)
-    let tells = Input.collect(state.magic.tells, element, real)
-    let tellTimes = Input.collect(state.magic.tellTimes, element, nowMs)
-    {...state, magic: {...state.magic, tells, tellTimes}}
+    let tells = Input.collect(state.magic.tells, element, {real, observedAtMs: nowMs})
+    {...state, magic: {...state.magic, tells}}
   }
 let mysteryMagicFireMarker_updateState = ({state, event}: context) => {
   ...state,
@@ -42,22 +41,24 @@ let mysteryMagicFireMarker_updateState = ({state, event}: context) => {
   },
 }
 
+let realTell = (magic: magic, element) =>
+  magic.tells->Dict.get(element)->Option.map(tell => tell.real)
 let mysteryMagicIceFire_postRun = ({state}: context) =>
-  switch (state.magic.tells->Dict.get("ice"), fireMovement(state.magic)) {
+  switch (realTell(state.magic, "ice"), fireMovement(state.magic)) {
   | (Some(ice), Some(fire)) =>
     let values = dict{"fire": fire, "ice": ice ? "avoid" : "inCone"}
     Some(announce("magicIceFire", ~options={...info, values}))
   | _ => None
   }
 let mysteryMagicIceThunder_postRun = ({state}: context) =>
-  switch (state.magic.tells->Dict.get("ice"), state.magic.tells->Dict.get("thunder")) {
+  switch (realTell(state.magic, "ice"), realTell(state.magic, "thunder")) {
   | (Some(ice), Some(thunder)) => Some(announce(iceAndThunder(ice, thunder), ~options=info))
   | _ => None
   }
 let mysteryMagicIcePuddles_condition = ({state} as context: context) =>
   inP1(context) && hasOnlyIceTell(state.magic)
 let mysteryMagicIcePuddles_postRun = ({state}: context) => {
-  let ice = state.magic.tells->Dict.get("ice") == Some(true) ? "avoid" : "inCone"
+  let ice = realTell(state.magic, "ice") == Some(true) ? "avoid" : "inCone"
   let alert = switch state.image.tether->Null.toOption {
   | Some(Unknown) => authoredAlert("magicIcePuddles", ~options={...info, values: dict{"ice": ice}})
   | tether =>
@@ -70,7 +71,7 @@ let mysteryMagicIcePuddles_postRun = ({state}: context) => {
   Rules.alerts([alert])
 }
 let mysteryMagicFireThunder_postRun = ({state}: context) =>
-  switch (fireMovement(state.magic), state.magic.tells->Dict.get("thunder")) {
+  switch (fireMovement(state.magic), realTell(state.magic, "thunder")) {
   | (Some(fire), Some(thunder)) =>
     let values = dict{"fire": fire, "thunder": thunder ? "avoid" : "inLine"}
     let alert = switch state.towers.gaze->Null.toOption {
@@ -88,11 +89,14 @@ let mysteryMagicClearTells_postRun = ({state}: context): Rules.decision => {
   state: {...state, magic: initialMagic()},
 }
 
+let magicId = "BA94"
+let magicCast: castMatch = {source: kefka, abilityId: One(magicId)}
+
 let rules = [
   bindMarker({
     id: "mystery-magic-tells",
     eventKind: HeadMarker,
-    match: {markerId: Many(["02A1", "02A2", "02A3", "02A4", "02A5", "02A6"])},
+    match: {markerId: Many(markers.keys)},
     condition: mysteryMagicTells_condition,
     updateState: mysteryMagicTells_updateState,
   }),
@@ -107,14 +111,14 @@ let rules = [
   bindAbilityDecision({
     id: "mystery-magic-ice-fire",
     eventKind: StartsUsing,
-    match: {source: kefka, abilityId: One("BA94")},
+    match: magicCast,
     condition: inP1,
     postRun: mysteryMagicIceFire_postRun,
   }),
   bindAbilityDecision({
     id: "mystery-magic-ice-thunder",
     eventKind: StartsUsing,
-    match: {source: kefka, abilityId: One("BA94")},
+    match: magicCast,
     postRun: mysteryMagicIceThunder_postRun,
   }),
   bindAbility({
@@ -127,14 +131,14 @@ let rules = [
   bindAbilityDecision({
     id: "mystery-magic-fire-thunder",
     eventKind: StartsUsing,
-    match: {source: kefka, abilityId: One("BA94")},
+    match: magicCast,
     condition: inP1,
     postRun: mysteryMagicFireThunder_postRun,
   }),
   bindAbilitySources({
     id: "mystery-magic-clear-tells",
     eventKind: StartsUsing,
-    match: {sources: Many([kefka, neoExdeath]), abilityId: Many(["BA94", "C622", "BB14"])},
+    match: {sources: Many([kefka, neoExdeath]), abilityId: Many([magicId, "C622", "BB14"])},
     delayMs: Fixed(200.0),
     task: {cancelOn: endKefkaPhase},
     postRun: mysteryMagicClearTells_postRun,

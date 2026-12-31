@@ -3,40 +3,35 @@ module Fight = R4sState
 type state = Fight.state
 type context = Fight.context
 
-let phases = Map.fromArray([
+let phases = matchAbility([
   ("95F2", "crosstail"),
   ("9623", "twilight"),
   ("9AB9", "midnight"),
   ("9622", "sunrise"),
 ])
 let phaseOrder = ["door", "crosstail", "twilight", "midnight", "sunrise"]
-let conversions = Map.fromArray([
+let conversions = matchAbility([
   ("9602", "fireLeft"),
   ("9603", "iceLeft"),
   ("9604", "fireRight"),
   ("9605", "iceRight"),
 ])
-let swordSafe = Map.fromArray([
+let swordSafe = matchAbility([
   ("95F9", "swordSidesBack"),
   ("95FA", "swordFrontBack"),
   ("95FB", "swordFrontSides"),
 ])
 
 let advancesPhase = ({state, event}: context) =>
-  phases
-  ->Map.get(event.abilityId)
-  ->Option.mapOr(false, phase =>
+  phases.get(event.abilityId)->Option.mapOr(false, phase =>
     phaseOrder->Array.indexOf(phase) > phaseOrder->Array.indexOf(state.phase)
   )
 let observePhase = ({state, event}: context) => {
   ...state,
-  phase: phases->Map.get(event.abilityId)->Option.getOr(state.phase),
+  phase: phases.get(event.abilityId)->Option.getOr(state.phase),
   sunrise: Fight.initialSunrise(),
   sabbathSequence: state.sabbathSequence + 1,
-  twilightCleaves: [],
-  twilightResolved: false,
-  twilightSecond: Null.null,
-  midnightCardinalsFirst: Null.null,
+  twilight: Gathering([]),
   midnightFirst: Null.null,
   midnightSecond: Null.null,
 }
@@ -129,18 +124,19 @@ let warnMustardFollowup = ({state, world}: context): decision<state> => {
 
 let warnSpecial = ({state, event}: context): decision<state> => {
   let safe = event.abilityId == "9610" ? "Sides" : "Middle"
-  let alert = switch state.twilightSecond->Null.toOption {
-  | Some(dir) => authoredAlert("twilightSpecial", ~options={values: dict{"dir": dir, "safe": safe}})
-  | None => authoredAlert("special" ++ safe)
+  let alert = switch state.twilight {
+  | AwaitingSpecial(dir) =>
+    authoredAlert("twilightSpecial", ~options={values: dict{"dir": dir, "safe": safe}})
+  | Gathering(_) | Finished => authoredAlert("special" ++ safe)
   }
   {
-    state: {...state, twilightSecond: Null.null, twilightResolved: true, twilightCleaves: []},
+    state: {...state, twilight: Finished},
     alerts: [alert],
   }
 }
 
 let warnConversion = ({state, event}: context): decision<state> =>
-  switch conversions->Map.get(event.abilityId) {
+  switch conversions.get(event.abilityId) {
   | None => {diagnostic: InsufficientEvidence}
   | Some(effect) =>
     let alerts =
@@ -171,7 +167,7 @@ let partyJob = ({world}: context) => {
 }
 let inCrosstail = ({state}: context) => state.phase == "crosstail"
 let warnSword = ({event}: context): decision<state> =>
-  switch swordSafe->Map.get(event.abilityId) {
+  switch swordSafe.get(event.abilityId) {
   | Some(safe) => {alerts: [authoredAlert(safe)]}
   | None => {diagnostic: InsufficientEvidence}
   }
@@ -180,14 +176,14 @@ let rules = [
   bindAbility({
     id: "wall-phase",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["95F2", "9623", "9AB9", "9622"]), source: "Wicked Thunder"},
+    match: {abilityId: Many(phases.keys), source: "Wicked Thunder"},
     condition: advancesPhase,
     updateState: observePhase,
   }),
   bindExecution({
     id: "wall-phase-recovery",
     eventKind: ActionExecution,
-    match: {abilityId: Many(["95F2", "9623", "9AB9", "9622"]), source: "Wicked Thunder"},
+    match: {abilityId: Many(phases.keys), source: "Wicked Thunder"},
     condition: advancesPhase,
     updateState: observePhase,
   }),
@@ -228,7 +224,7 @@ let rules = [
   bindAbility({
     id: "aetherial-conversion",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9602", "9603", "9604", "9605"]), source: "Wicked Thunder"},
+    match: {abilityId: Many(conversions.keys), source: "Wicked Thunder"},
     postRun: warnConversion,
   }),
   bindAbility({
@@ -270,13 +266,13 @@ let rules = [
   ),
   onCast(
     "sword-quiver-raidwide",
-    {abilityId: Many(["95F9", "95FA", "95FB"]), source: "Wicked Thunder"},
+    {abilityId: Many(swordSafe.keys), source: "Wicked Thunder"},
     bigAoe(),
   ),
   bindExecution({
     id: "sword-quiver-safe",
     eventKind: ActionExecution,
-    match: {abilityId: Many(["95F9", "95FA", "95FB"]), source: "Wicked Thunder"},
+    match: {abilityId: Many(swordSafe.keys), source: "Wicked Thunder"},
     postRun: warnSword,
   }),
 ]

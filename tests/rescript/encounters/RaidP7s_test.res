@@ -75,6 +75,16 @@ check("p7s", "preserves the Purgation order and marks an absent effect as unknow
   partial(run.log(446500.0, marker("00A6")).alerts, [{"messageKey": "purgation.stack"}])
 })
 
+let enterPurgation = () => {
+  let run = enter()
+  run.log(79000.0, marker("013E"))->ignore
+  run.log(397000.0, Input.gain("CEE", boss, player, Some("00"), Some(10.0)))->ignore
+  run.log(397001.0, Input.gain("D42", boss, player, Some("00"), Some(25.0)))->ignore
+  run.log(397002.0, Input.gain("D40", boss, player, Some("00"), Some(40.0)))->ignore
+  run.log(397003.0, Input.gain("D44", boss, player, Some("00"), Some(55.0)))->ignore
+  run
+}
+
 [(true, true), (false, true), (false, false)]->Array.forEach(((firstMarker, firstRow)) =>
   check(
     "p7s",
@@ -82,12 +92,7 @@ check("p7s", "preserves the Purgation order and marks an absent effect as unknow
         firstMarker,
       )} firstRow=${Driver.text(firstRow)}`,
     () => {
-      let run = enter()
-      run.log(79000.0, marker("013E"))->ignore
-      run.log(397000.0, Input.gain("CEE", boss, player, Some("00"), Some(10.0)))->ignore
-      run.log(397001.0, Input.gain("D42", boss, player, Some("00"), Some(25.0)))->ignore
-      run.log(397002.0, Input.gain("D40", boss, player, Some("00"), Some(40.0)))->ignore
-      run.log(397003.0, Input.gain("D44", boss, player, Some("00"), Some(55.0)))->ignore
+      let run = enterPurgation()
       run.tick(397500.0)->ignore
       if firstMarker {
         run.log(401500.0, marker("00A6"))->ignore
@@ -116,17 +121,20 @@ check("p7s", "preserves the Purgation order and marks an absent effect as unknow
 )
 
 check("p7s", "uses Aero III for a Purgation round without its reminder or Holy III", () => {
-  let run = enter()
-  run.log(79000.0, marker("013E"))->ignore
-  run.log(397000.0, Input.gain("CEE", boss, player, Some("00"), Some(10.0)))->ignore
-  run.log(397001.0, Input.gain("D42", boss, player, Some("00"), Some(25.0)))->ignore
-  run.log(397002.0, Input.gain("D40", boss, player, Some("00"), Some(40.0)))->ignore
-  run.log(397003.0, Input.gain("D44", boss, player, Some("00"), Some(55.0)))->ignore
+  let run = enterPurgation()
   run.log(407500.0, Input.action("781B", boss, Some({targetIndex: 1.0, targetCount: 4.0})))->ignore
   partial(run.log(416500.0, marker("00A6")).alerts, [{"messageKey": "purgation.stack"}])
   run.log(422500.0, Input.action("781C", boss, None))->ignore
   run.log(422501.0, Input.action("781B", boss, None))->ignore
   partial(run.log(431500.0, marker("00A6")).alerts, [{"messageKey": "purgation.spread"}])
+})
+
+check("p7s", "groups Purgation hits until exactly one second after the first impact", () => {
+  let run = enterPurgation()
+  run.log(407500.0, Input.action("781C", boss, None))->ignore
+  run.log(408499.0, Input.action("781B", boss, None))->ignore
+  run.log(408500.0, Input.action("781C", boss, Some({actionSequence: "70000002"})))->ignore
+  partial(run.log(416500.0, marker("00A6")).alerts, [{"messageKey": "purgation.spread"}])
 })
 
 [(3.0, 100.0), (150.0, 200.0)]->Array.forEach(((finalOffset, warningOffset)) =>
@@ -235,3 +243,13 @@ check("p7s", "keeps the Fruit 4 fallback on the first collection-closing tether'
     },
   )
 )
+
+check("p7s", "another player's Purgation starts the order before my first assignment", () => {
+  let run = enter()
+  run.log(100.0, marker("013E"))->ignore
+  run.log(1000.0, Input.gain("CEC", boss, player, Some("00"), Some(8.0)))->ignore
+  run.log(2000.0, Input.gain("CEE", boss, other, Some("00"), Some(8.0)))->ignore
+  equal(run.log(4000.0, marker("00A6")).alerts, [])
+  run.log(5000.0, Input.gain("CEF", boss, player, Some("00"), Some(20.0)))->ignore
+  partial(run.log(19000.0, marker("00A6")).alerts, [{"messageKey": "purgation.stack"}])
+})

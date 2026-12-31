@@ -281,6 +281,8 @@ let warnSoakOrBait = ({state, event, world}: context): decision<state> =>
   | _ => {}
   }
 
+let secondSpread: effectMatch = {effectId: One("DFA")}
+
 let rules = [
   bindExecution({
     id: "engrave-round",
@@ -328,7 +330,7 @@ let rules = [
   bindEffect({
     id: "engrave-two-spread-reminder",
     eventKind: GainsEffect,
-    match: {effectId: One("DFA")},
+    match: secondSpread,
     condition: personalReminder(2, _),
     task: currentMark,
     guard: EffectReminder.isActive,
@@ -338,7 +340,7 @@ let rules = [
   bindEffect({
     id: "engrave-two-spread",
     eventKind: GainsEffect,
-    match: {effectId: One("DFA")},
+    match: secondSpread,
     condition: personalReminder(2, _),
     task: currentMark,
     guard: EffectReminder.isActive,

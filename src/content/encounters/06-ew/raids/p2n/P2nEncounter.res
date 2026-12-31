@@ -36,6 +36,8 @@ let spokenCataract = ({event, query}: cataractContext): decision<state> =>
   | _ => {diagnostic: InsufficientEvidence}
   }
 
+let coherenceStack = One("6D14")
+
 let encounter = define({
   id: "ew-raid-p2n",
   zoneId: Zone("3EC"),
@@ -77,7 +79,7 @@ let encounter = define({
     bindExecution({
       id: "coherence-assignment",
       eventKind: ActionExecution,
-      match: {abilityId: One("6D14")},
+      match: {abilityId: coherenceStack},
       updateState: ({state, event}: coherenceContext) => {
         hasCoherenceFlare: false,
         pendingStack: state.hasCoherenceFlare ? Null.null : Null.make(coherenceKey(event)),
@@ -86,7 +88,7 @@ let encounter = define({
     bindAbility({
       id: "coherence-stack",
       eventKind: ActionEffect,
-      match: {abilityId: One("6D14"), targetIndex: 0},
+      match: {abilityId: coherenceStack, targetIndex: 0},
       condition: ({state, event}: coherenceContext) =>
         state.pendingStack->Null.toOption == Some(coherenceKey(event)),
       postRun: ({event}: coherenceContext) => {

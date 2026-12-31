@@ -21,6 +21,8 @@ let stopForPyretic = ({event}: gainContext): decision<unit> => {
   {alerts: [authoredAlert("stopEverything", ~options)]}
 }
 
+let blows = matchAbility([("A93B", 3.0), ("A93C", 4.0)])
+
 let encounter = casts(
   ~id="dt-deep-dungeon-pilgrims-traverse-81-90",
   ~zoneId="509",
@@ -71,9 +73,9 @@ let encounter = casts(
     bindAbility({
       id: "triple-quadruple-blow",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["A93B", "A93C"]), source: humbaba},
+      match: {abilityId: Many(blows.keys), source: humbaba},
       postRun: ({event}: castContext) => {
-        let count = event.abilityId == "A93B" ? 3.0 : 4.0
+        let count = blows.require(event.abilityId)
         let alert =
           authoredAlert("blowsThenBehind", ~options=info)->withValues(dict{"count": Numeric(count)})
         {alerts: [alert]}

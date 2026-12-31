@@ -34,10 +34,10 @@ let cloneSafeSpots = (mine: clone, other: clone, mist): option<cloneSpots> => {
   }
 }
 
-let towerSafeSpots = (boss, abilityId): option<towerSpots> => {
-  let firstRight = abilityId == "9AE8" || abilityId == "9AE9"
-  let secondRight = abilityId == "9AE8" || abilityId == "9AEB"
-  let firstSafe = rotate8(boss, firstRight ? 2.0 : 6.0)
+type swing = Left | Right
+
+let towerSafeSpots = (boss, (firstSwing, secondSwing)): option<towerSpots> => {
+  let firstSafe = rotate8(boss, firstSwing == Right ? 2.0 : 6.0)
   let earlier = rotate8(firstSafe, -1.0)
   let later = rotate8(firstSafe, 1.0)
   let first =
@@ -49,8 +49,8 @@ let towerSafeSpots = (boss, abilityId): option<towerSpots> => {
     Some({
       firstDir1,
       firstDir2,
-      secondDir: rotate8(boss, secondRight ? 6.0 : 2.0),
-      move: firstRight == secondRight,
+      secondDir: rotate8(boss, secondSwing == Right ? 6.0 : 2.0),
+      move: firstSwing == secondSwing,
     })
   | _ => None
   }

@@ -249,7 +249,7 @@ let rules = [
   bindAbility({
     id: "aktanthai",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["6A0C", "6EB4", "6EB5", "6EB6", "6EB7", "6A36"]), source},
+    match: {abilityId: Many(acts.keys), source},
     updateState: newAct,
   }),
   bindCombatantName({

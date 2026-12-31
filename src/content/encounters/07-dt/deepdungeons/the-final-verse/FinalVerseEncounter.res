@@ -1,33 +1,26 @@
 open EncounterDefinition
 module Mechanics = FinalVerseMechanics
 
+type walls = Awaiting | First(int) | Announced
 type state = {
-  blade: Null.t<string>,
-  followup: Null.t<string>,
+  combo: Mechanics.combo,
   abyssalFrontBack: Null.t<string>,
-  abyssalLeftRight: Null.t<string>,
-  collectingExaflares: bool,
-  exaflares: array<CompassGeometry.point>,
-  firstWall: Null.t<int>,
-  wallResolved: bool,
+  origins: Mechanics.origins,
+  walls: walls,
 }
 type context<'event> = {event: 'event, state: state}
 type cast = {abilityId: string, castTimeMs: float}
 
 let initialState = () => {
-  blade: Null.null,
-  followup: Null.null,
+  combo: Mechanics.emptyCombo,
   abyssalFrontBack: Null.null,
-  abyssalLeftRight: Null.null,
-  collectingExaflares: false,
-  exaflares: [],
-  firstWall: Null.null,
-  wallResolved: false,
+  origins: Unavailable,
+  walls: Awaiting,
 }
 
 let comboState: Mechanics.comboState<state> = {
-  read: state => {blade: state.blade, followup: state.followup},
-  update: (state, combo) => {...state, blade: combo.blade, followup: combo.followup},
+  read: state => state.combo,
+  update: (state, combo) => {...state, combo},
 }
 
 let bladeAndFollowup = Mechanics.comboTriggers(
@@ -59,23 +52,24 @@ let abyssalPreview = (frontBack, leftRight) =>
   | _ => []
   }
 
+let abyssalSide = (origins: Mechanics.origins) =>
+  switch origins {
+  | Resolved(West) => Some("right")
+  | Resolved(East) => Some("left")
+  | Collecting(_) | Unavailable => None
+  }
+
 let resolveExaflares = ({event, state}: context<Mechanics.exaflare>): decision<state> =>
-  switch Mechanics.newExaflarePoint(state.exaflares, event) {
+  switch Mechanics.observeOrigin(state.origins, Abyssal, event) {
   | None => {}
-  | Some(point) =>
-    let exaflares = state.exaflares->Array.concat([point])
-    let next = {...state, exaflares}
-    if exaflares->Array.length < 4 {
-      {state: next}
-    } else {
-      switch Mechanics.exaflareSide(exaflares, Abyssal) {
-      | None => {state: {...next, abyssalLeftRight: Null.null}, diagnostic: InsufficientEvidence}
-      | Some(side) =>
-        let leftRight = side == Mechanics.West ? "right" : "left"
-        {
-          state: {...next, abyssalLeftRight: Null.make(leftRight)},
-          alerts: abyssalPreview(state.abyssalFrontBack->Null.toOption, Some(leftRight)),
-        }
+  | Some(origins) =>
+    let next = {...state, origins}
+    switch origins {
+    | Collecting(_) => {state: next}
+    | Unavailable => {state: next, diagnostic: InsufficientEvidence}
+    | Resolved(_) => {
+        state: next,
+        alerts: abyssalPreview(state.abyssalFrontBack->Null.toOption, abyssalSide(origins)),
       }
     }
   }
@@ -88,16 +82,17 @@ let observeWall = ({event, state}: context<CompassGeometry.point>): decision<sta
     | None => {}
     | Some(bearing) =>
       let current = Mechanics.wallSector(bearing)
-      switch state.firstWall->Null.toOption {
-      | None => {state: {...state, firstWall: Null.make(current)}}
-      | Some(first) if first == current => {}
-      | Some(first) =>
+      switch state.walls {
+      | Announced => {}
+      | Awaiting => {state: {...state, walls: First(current)}}
+      | First(first) if first == current => {}
+      | First(first) =>
         let direction =
           Mechanics.wallDodge(first, current)->Option.mapOr("Unknown", dodge =>
             Mechanics.direction(dodge.safe)
           )
         {
-          state: {...state, wallResolved: true},
+          state: {...state, walls: Announced},
           alerts: [
             authoredAlert(
               "dodgeWalls",
@@ -115,10 +110,14 @@ let positionTriggers = [
     eventKind: ActionExecution,
     match: {abilityId: Many(["AC2A", "AC2C"]), source: Mechanics.grief},
     postRun: ({event, state}: context<cast>) => {
+      let origins = switch state.origins {
+      | Collecting(_) => Mechanics.Unavailable
+      | other => other
+      }
       let frontBack = event.abilityId == "AC2A" ? "front" : "back"
       {
-        state: {...state, abyssalFrontBack: Null.make(frontBack), collectingExaflares: false},
-        alerts: abyssalPreview(Some(frontBack), state.abyssalLeftRight->Null.toOption),
+        state: {...state, abyssalFrontBack: Null.make(frontBack), origins},
+        alerts: abyssalPreview(Some(frontBack), abyssalSide(state.origins)),
       }
     },
   }),
@@ -128,9 +127,7 @@ let positionTriggers = [
     match: {abilityId: Many(["AC2B", "AC2D"]), source: Mechanics.grief},
     updateState: ({state}: context<cast>) => {
       ...state,
-      collectingExaflares: true,
-      abyssalLeftRight: Null.null,
-      exaflares: [],
+      origins: Collecting([]),
     },
   }),
   bindCastExtra({
@@ -138,7 +135,10 @@ let positionTriggers = [
     eventKind: AbilityExtra,
     match: {id: One("AC2E")},
     condition: ({state}: context<Mechanics.exaflare>) =>
-      state.collectingExaflares && state.exaflares->Array.length < 4,
+      switch state.origins {
+      | Collecting(_) => true
+      | _ => false
+      },
     postRun: resolveExaflares,
   }),
   bindAbility({
@@ -148,14 +148,12 @@ let positionTriggers = [
     suppressMs: Fixed(1000.0),
     postRun: ({state}: context<cast>) => {
       let frontBack = state.abyssalFrontBack->Null.toOption->Option.getOr("unknown")
-      let leftRight = state.abyssalLeftRight->Null.toOption->Option.getOr("unknown")
+      let leftRight = abyssalSide(state.origins)->Option.getOr("unknown")
       {
         state: {
           ...state,
           abyssalFrontBack: Null.null,
-          abyssalLeftRight: Null.null,
-          collectingExaflares: false,
-          exaflares: [],
+          origins: Unavailable,
         },
         alerts: [
           authoredAlert(
@@ -173,14 +171,14 @@ let positionTriggers = [
     id: "bounds-of-sin-walls",
     eventKind: StartsUsingExtra,
     match: {id: One("AC33")},
-    condition: ({state}: context<CompassGeometry.point>) => !state.wallResolved,
+    condition: ({state}: context<CompassGeometry.point>) => state.walls != Announced,
     postRun: observeWall,
   }),
   bindExecution({
     id: "bounds-of-sin-walls-cleanup",
     eventKind: ActionExecution,
     match: {abilityId: One("AC34"), source: Mechanics.eater},
-    updateState: ({state}: context<cast>) => {...state, firstWall: Null.null, wallResolved: false},
+    updateState: ({state}: context<cast>) => {...state, walls: Awaiting},
   }),
 ]
 

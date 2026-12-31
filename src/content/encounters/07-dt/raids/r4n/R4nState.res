@@ -1,24 +1,22 @@
-type markPoint = {x: float, y: float, atMs: float}
+type hunt = Idle | Waiting(CompassGeometry.point, float) | CalledUntil(float)
 type cleave = {...PositionEvidence.reference, side: R4nMechanics.side}
 let reference = (value: cleave) => (value :> PositionEvidence.reference)
 
+type blastPlan = {count: int, durationMs: float}
+type spark = Unseen | UnconfirmedFirst | ConfirmedFirst | Later
 type state = {
-  expectedBlasts: int,
+  collecting: Null.t<blastPlan>,
   blasts: array<R4nMechanics.direction>,
-  sparkCount: int,
-  sparkOpeningKnown: bool,
+  spark: spark,
   cleaves: array<cleave>,
-  witchFirst: Null.t<markPoint>,
-  witchUntilMs: float,
+  witch: hunt,
 }
 
 let initialState = () => {
-  expectedBlasts: 0,
+  collecting: Null.null,
   blasts: [],
-  sparkCount: 0,
-  sparkOpeningKnown: false,
+  spark: Unseen,
   cleaves: [],
-  witchFirst: Null.null,
-  witchUntilMs: 0.0,
+  witch: Idle,
 }
 let boss = "Wicked Thunder"

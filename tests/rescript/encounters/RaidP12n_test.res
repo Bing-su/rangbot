@@ -315,3 +315,12 @@ check(
     )
   },
 )
+
+check("p12n", "missing the first wing never shifts the remaining marker slots", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("82C1", boss, None, None))->ignore
+  equal(run.log(200.0, marker("01B1")).alerts, [])
+  equal(run.log(300.0, marker("01A8")).alerts, [])
+  partial(run.log(500.0, Input.action("82C1", boss, None)).alerts, [{"messageKey": "leftFlank"}])
+  partial(run.log(3000.0, Input.action("82C3", boss, None)).alerts, [{"messageKey": "rightFlank"}])
+})

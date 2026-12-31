@@ -110,3 +110,14 @@ check("r8s-pack", "separates Predation and Purge pairs even though they share ma
     [{"messageKey": "purge", "values": {"first": "Other", "second": "Another"}}],
   )
 })
+
+check("r8s-pack", "counts one long surge per second and ignores short pops", () => {
+  let run = pack()
+  let long = Input.gain("B7D", boss, player, Some("00"), Some(3.96))
+  run.log(1000.0, Input.gain("B7D", boss, player, Some("00"), Some(0.96)))->ignore
+  partial(run.session.sharedState, {"surges": 0})
+  run.log(2000.0, long)->ignore
+  run.log(2999.0, long)->ignore
+  partial(run.session.sharedState, {"surges": 1})
+  partial(run.log(3000.0, long).sharedState, {"surges": 2})
+})

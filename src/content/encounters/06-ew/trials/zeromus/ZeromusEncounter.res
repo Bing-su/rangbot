@@ -1,10 +1,6 @@
 open EncounterDefinition
 
 type state = {pendingSable: Null.t<string>}
-type threadedTarget = {...ActionExecutions.fields, target: string}
-type thread = {state: state, event: threadedTarget}
-type threadStart = {event: ActionExecutions.fields}
-
 let empty = () => {pendingSable: Null.null}
 
 let source = "Zeromus"
@@ -27,32 +23,13 @@ let encounter = define({
       callout("avoidGlowingCircles", ~options=info),
       ~suppressMs=5000.0,
     ),
-    bindExecution({
-      id: "sable-thread-start",
-      eventKind: ActionExecution,
-      match: {abilityId: One("8AEF"), source},
-      updateState: ({event}: threadStart) => {
-        pendingSable: Null.make(ActionExecutions.actionExecutionKey(event)),
-      },
-    }),
-    bindExecution({
-      id: "sable-thread-damage",
-      eventKind: ActionExecution,
-      match: {abilityId: One("8AEE"), source},
-      updateState: _ => empty(),
-    }),
-    bindAbility({
-      id: "sable-thread",
-      eventKind: ActionEffect,
-      match: {abilityId: One("8AEF"), source, targetIndex: 0},
-      condition: ({state, event}: thread) =>
-        event.target != "" &&
-          state.pendingSable->Null.toOption ==
-            Some(ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))),
-      updateState: _ => empty(),
-      alert: authoredAlert("sableThread"),
-      resolve: ({event}: thread) => dict{"player": event.target},
-    }),
+    ...ZeromusSableThread.rules(
+      ~source,
+      ~damage="8AEE",
+      ~pending={read: state => state.pendingSable, write: (_, key) => {pendingSable: key}},
+      ~requireName=true,
+      ({event}) => authoredAlert("sableThread", ~options={values: dict{"player": event.target}}),
+    ),
     onCast(
       "visceral-whirl-ne",
       {abilityId: One("8AFB")},

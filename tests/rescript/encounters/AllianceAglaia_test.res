@@ -147,3 +147,13 @@ check("aglaia", "keeps the stack generic when only a secondary target is known",
   run.log(91100.0, secondary)->ignore
   partial(run.tick(91600.0).alerts, [{"messageKey": "lineStack"}])
 })
+
+check("aglaia", "Far-flung Fire accepts a color exactly one second old at delivery", () => {
+  let run = pull()
+  run.log(90000.0, Input.cast("73AB", naldthal, None, None))->ignore
+  run.log(90500.0, Input.action("73AC", nald, Some({target: me, actionSequence: "A1"})))->ignore
+  partial(run.tick(91000.0).alerts, [{"messageKey": "lineStackOn"}])
+  run.log(92000.0, Input.cast("73AB", naldthal, None, None))->ignore
+  run.log(92501.0, Input.action("73AC", nald, Some({target: me, actionSequence: "A2"})))->ignore
+  equal(run.tick(93001.0).alerts, [])
+})

@@ -688,3 +688,12 @@ check(
     equal(run.log(8700.0, Input.action("7BA4", alphaOmega, None)).alerts, [])
   },
 )
+
+check("top", "uses the first observed marker as Kyrios and retains its offset until wipe", () => {
+  let run = start()
+  let mark = id => `TargetIcon 1B:10000001:Player:0000:0000:${id}:0000:0000:0000`
+  partial(run.log(100.0, mark("0117")).alerts, [{"messageKey": "laserOnYou"}])
+  equal(run.log(200.0, mark("0217")).alerts, [])
+  run.log(300.0, "Director 21:80000000:4000000F:00:00:00:00")->ignore
+  partial(run.log(400.0, mark("0217")).alerts, [{"messageKey": "laserOnYou"}])
+})

@@ -77,40 +77,39 @@ let warnPop = (severity, ready) =>
     }
 
 let stackingPhase = ({state}: context) => state.phase == "rage" || state.phase == "moonlight"
-let rememberStack = (context: context) => {
-  let {event, state} = context
-  if event.markerId == "005D" {
-    let target: Fight.named = {id: event.targetId, name: event.target}
-    {...state, stack: Null.make(target)}
-  } else {
-    {...state, spread: state.spread || Fight.personal(context)}
+let rememberStack = ({event, state} as context: context) => {
+  let assignment = switch state.assignment {
+  | PersonalSpread => Fight.PersonalSpread
+  | _ if event.markerId == "005D" => StackOn({id: event.targetId, name: event.target})
+  | _ if Fight.personal(context) => PersonalSpread
+  | Closed => Waiting
+  | current => current
   }
+  {...state, assignment}
 }
 
 let warnStackSpread = ({state, world}: context): decision<state> => {
   let first = state.markerWave == 0
   let behind = !first && state.phase == "rage"
-  let next = {...state, markerWave: state.markerWave + 1, spread: false, stack: Null.null}
-  if state.spread {
+  let next = {...state, markerWave: state.markerWave + 1, assignment: Closed}
+  switch state.assignment {
+  | PersonalSpread =>
     let key = first ? "spreadStack" : behind ? "spreadBehind" : "global.spread"
     {state: next, alerts: [authoredAlert(key, ~options=info)]}
-  } else {
-    switch state.stack->Null.toOption {
-    | None => {state: next}
-    | Some(target) =>
-      let you = world.player.matches(target.id)
-      let key = if first {
-        you ? "selfSpread" : "stackSpread"
-      } else if behind {
-        you ? "selfBehind" : "stackBehind"
-      } else if you {
-        "global.stackOnYou"
-      } else {
-        "global.stackOnPlayer"
-      }
-      let options = you ? info : {...info, values: dict{"player": target.name}}
-      {state: next, alerts: [authoredAlert(key, ~options)]}
+  | Closed | Waiting => {state: next}
+  | StackOn(target) =>
+    let you = world.player.matches(target.id)
+    let key = if first {
+      you ? "selfSpread" : "stackSpread"
+    } else if behind {
+      you ? "selfBehind" : "stackBehind"
+    } else if you {
+      "global.stackOnYou"
+    } else {
+      "global.stackOnPlayer"
     }
+    let options = you ? info : {...info, values: dict{"player": target.name}}
+    {state: next, alerts: [authoredAlert(key, ~options)]}
   }
 }
 
@@ -245,7 +244,8 @@ let rules = [
     id: "stack-spread-collect",
     eventKind: HeadMarker,
     match: {markerId: Many(markers)},
-    condition: stackingPhase,
+    // Only the scheduled rule can open a wave. Late rows during suppression stay closed.
+    condition: ({state}: context) => state.assignment != Closed,
     updateState: rememberStack,
   }),
   bindMarker({
@@ -253,6 +253,7 @@ let rules = [
     eventKind: HeadMarker,
     match: {markerId: Many(markers)},
     condition: stackingPhase,
+    updateState: rememberStack,
     task: {cancelOn: R8sPhases.cancelCircuit},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),

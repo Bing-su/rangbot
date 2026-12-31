@@ -150,6 +150,7 @@ let weaponRules = [
   }),
 ]
 
+let domination = One("B7B9")
 let collectDomination = ({state, event}: context<heading>) =>
   switch Compass.direction8(Compass.headingBearingRadians(event.heading)) {
   | "N" | "S" => {...state, vertical: state.vertical + 1}
@@ -165,7 +166,7 @@ let announceDomination = ({state}: stateContext): decision<state> => {
   } else {
     "unknownAvoid"
   }
-  {alerts: [authoredAlert(key, ~options=info)]}
+  {state: {...state, vertical: 0, horizontal: 0}, alerts: [authoredAlert(key, ~options=info)]}
 }
 
 let avalanche = (id, abilityId, key) =>
@@ -196,13 +197,13 @@ let encounter = define({
     bindCastExtra({
       id: "domination-collect",
       eventKind: StartsUsingExtra,
-      match: {id: One("B7B9")},
+      match: {id: domination},
       updateState: collectDomination,
     }),
     bindAbility({
       id: "domination-call",
       eventKind: StartsUsing,
-      match: {abilityId: One("B7B9"), source: boss},
+      match: {abilityId: domination, source: boss},
       delayMs: Fixed(500.0),
       suppressMs: Fixed(1000.0),
       postRun: announceDomination,

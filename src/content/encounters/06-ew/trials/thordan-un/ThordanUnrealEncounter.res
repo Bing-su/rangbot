@@ -37,6 +37,7 @@ let rotate8 = CompassGeometry.rotate8
 let boss = "King Thordan"
 let cast = castFrom(boss)
 let knights = Many(["Ser Adelphel", "Ser Janlenoux"])
+let bladedanceCast: abilitySourceMatch = {abilityId: One("89D5"), sources: knights}
 let sortedDirections = ["E", "N", "NE", "NW", "S", "SE", "SW", "W"]
 let tripleThrust: abilitySourceMatch = {
   abilityId: One("89B7"),
@@ -265,13 +266,13 @@ let encounter = define({
     bindAbilitySources({
       id: "bladedance-targets",
       eventKind: StartsUsing,
-      match: {abilityId: One("89D5"), sources: knights},
+      match: bladedanceCast,
       updateState: selectDanceTarget,
     }),
     bindAbilitySources({
       id: "bladedance-warning",
       eventKind: StartsUsing,
-      match: {abilityId: One("89D5"), sources: knights},
+      match: bladedanceCast,
       delayMs: Fixed(500.0),
       suppressMs: Fixed(5000.0),
       postRun: ({state}: stateContext) => {

@@ -87,37 +87,40 @@ let removedCloud = ({event, state}: context) =>
   state.cloud->Null.toOption->Option.mapOr(false, cloud => cloud.id == event.id)
 let clearCloud = ({state}: context) => {...state, cloud: Null.null}
 
-let firstTowersActive = ({state}: context) => !state.firstTowersGone
-let clearFirstTowers = ({state}: context) => {...state, firstTowersGone: true}
+let firstTowersActive = ({state}: context) => state.towers == FirstWave
+let clearFirstTowers = ({state}: context) => {...state, towers: Fight.SecondWave([])}
 let nextTower = ({state, event}: context) =>
-  state.firstTowersGone &&
-  state.towers->Array.length < 8 &&
-  !(state.towers->Array.includes(event.location))
-
-let warnSecondTowers = ({state, event}: context): decision<state> => {
-  let towers = state.towers->Array.concat([event.location])
-  let next = {...state, towers}
-  if towers->Array.length < 8 {
-    {state: next}
-  } else {
-    let countIn = region =>
-      towers
-      ->Array.filter(location => region->Array.includes(HexFields.hexKey(location)))
-      ->Array.length
-    let nw = countIn(northwest)
-    let ne = countIn(northeast)
-    let key = if nw + ne == 0 {
-      "towersSouth"
-    } else if nw == 4 {
-      "towersNW"
-    } else if ne == 4 {
-      "towersNE"
-    } else {
-      "unknown"
-    }
-    {state: next, alerts: [authoredAlert(key, ~options=info)]}
+  switch state.towers {
+  | SecondWave(towers) => !Array.includes(towers, event.location)
+  | FirstWave | Complete => false
   }
-}
+
+let warnSecondTowers = ({state, event}: context): decision<state> =>
+  switch state.towers {
+  | FirstWave | Complete => {}
+  | SecondWave(previous) =>
+    let towers = previous->Array.concat([event.location])
+    if towers->Array.length < 8 {
+      {state: {...state, towers: SecondWave(towers)}}
+    } else {
+      let countIn = region =>
+        towers
+        ->Array.filter(location => region->Array.includes(HexFields.hexKey(location)))
+        ->Array.length
+      let nw = countIn(northwest)
+      let ne = countIn(northeast)
+      let key = if nw + ne == 0 {
+        "towersSouth"
+      } else if nw == 4 {
+        "towersNW"
+      } else if ne == 4 {
+        "towersNE"
+      } else {
+        "unknown"
+      }
+      {state: {...state, towers: Complete}, alerts: [authoredAlert(key, ~options=info)]}
+    }
+  }
 
 let rules = [
   bindCombatant({

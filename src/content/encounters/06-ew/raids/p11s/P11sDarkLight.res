@@ -14,7 +14,7 @@ let phase = (state: state) =>
 let announceAssignment = ((partner, myColor): assignment): Observation.guidance => {
   let color = (myColor :> string)
   let distance = partner.link == Near ? "Near" : "Far"
-  let role = partner.actor.role(None)->Option.getOr("unknown")
+  let role = partner.role->Null.toOption->Option.getOr("unknown")
   let own = authoredAlert(
     color ++ distance,
     ~options={

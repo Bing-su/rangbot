@@ -4,24 +4,12 @@ type state = Fight.state
 type context = Fight.context
 let source = Fight.source
 
-let imperfect = Map.fromArray([("D02", "alpha"), ("D03", "beta"), ("D04", "gamma")])
-let perfected = Map.fromArray([("D05", "alpha"), ("D06", "beta"), ("D07", "gamma")])
-let splices = Map.fromArray([("D11", "solo"), ("D12", "multi"), ("D13", "super")])
-let assignmentEffects = ["D02", "D03", "D04", "D11", "D12", "D13"]
-let conceptEffects =
-  assignmentEffects->Array.concat([
-    "D05",
-    "D06",
-    "D07",
-    "D09",
-    "D0A",
-    "D0B",
-    "D0C",
-    "D0D",
-    "D0E",
-    "D0F",
-    "D10",
-  ])
+let imperfect = matchEffects([("D02", "alpha"), ("D03", "beta"), ("D04", "gamma")])
+let perfected = matchEffects([("D05", "alpha"), ("D06", "beta"), ("D07", "gamma")])
+let splices = matchEffects([("D11", "solo"), ("D12", "multi"), ("D13", "super")])
+let assignmentEffects = imperfect.keys->Array.concat(splices.keys)
+let primalEffects = ["D09", "D0A", "D0B", "D0C", "D0D", "D0E", "D0F", "D10"]
+let conceptEffects = assignmentEffects->Array.concat(perfected.keys)->Array.concat(primalEffects)
 let letters = ["alpha", "beta", "gamma"]
 let channel: mapMatch = {flags: One("00020001")}
 
@@ -145,12 +133,12 @@ let resetConcepts = ({state}: context) => {...state, concepts: Dict.make(), colo
 
 let collectConcept = ({state, event}: context) => {
   let previous = state.concepts->Dict.get(event.targetId)->Option.getOr({name: event.target})
-  let person = switch splices->Map.get(event.effectId) {
+  let person = switch splices.get(event.effectId) {
   | Some(splice) => {...previous, name: event.target, splice}
   | None =>
-    let concept = switch imperfect->Map.get(event.effectId) {
+    let concept = switch imperfect.get(event.effectId) {
     | Some(letter) => (event.durationMs > 10000.0 ? "long-" : "short-") ++ letter
-    | None => perfected->Map.get(event.effectId)->Option.getOr("primal")
+    | None => perfected.get(event.effectId)->Option.getOr("primal")
     }
     {...previous, name: event.target, concept}
   }

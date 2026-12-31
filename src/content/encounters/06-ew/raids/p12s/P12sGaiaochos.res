@@ -134,7 +134,7 @@ let warnBlow = ({state, world}: context): decision<state> => {
 let rules = [
   onCast(
     "gaiaochos-aoe",
-    {abilityId: One("8326"), source: pallas},
+    {abilityId: One(P12sCommon.gaiaochosId), source: pallas},
     bigAoe(~options={severity: Alert}, ()),
   ),
   onCast(

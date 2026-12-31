@@ -163,3 +163,20 @@ let exaflareSide = (positions: array<CompassGeometry.point>, mode) => {
   let reachesEast = positions->Array.filter(point => point.x > eastEdge)->Array.length >= needed
   reachesWest == reachesEast ? None : Some(reachesWest ? West : East)
 }
+
+// Only a completed side survives the collection window. A contradictory set closes it too.
+type origins = Unavailable | Collecting(array<CompassGeometry.point>) | Resolved(side)
+let observeOrigin = (origins, mode, event) =>
+  switch origins {
+  | Unavailable | Resolved(_) => None
+  | Collecting(points) =>
+    newExaflarePoint(points, event)->Option.map(point => {
+      let points = points->Array.concat([point])
+      let needed = mode == Abyssal ? 4 : 6
+      if points->Array.length < needed {
+        Collecting(points)
+      } else {
+        exaflareSide(points, mode)->Option.mapOr(Unavailable, side => Resolved(side))
+      }
+    })
+  }

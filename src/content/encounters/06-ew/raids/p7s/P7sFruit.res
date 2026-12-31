@@ -197,7 +197,6 @@ let collectTarget = ({localState, event, world}: tetherContext) =>
   | Some(id) if localState->Dict.get(targetKey(id)) != Some(1.0) =>
     let next = Dict.copy(localState)
     next->Dict.set(targetKey(id), 1.0)
-    next->Dict.set("targetCount", localState->Dict.get("targetCount")->Option.getOr(0.0) +. 1.0)
     next
   | _ => localState
   }
@@ -222,9 +221,9 @@ let untetheredCallout = ({state, localState, world}: tetherContext) =>
   | Some(id) if localState->Dict.get(targetKey(id)) == Some(1.0) => None
   | Some(_) =>
     // The fourth Fruit has six assigned players. Famine has four.
-    switch (state.harvest->Null.toOption, localState->Dict.get("targetCount")) {
-    | (Some(Famine), Some(4.0)) => Some(authoredAlert("famineNoTether"))
-    | (None, Some(6.0)) => Some(authoredAlert("noTether", ~options=info))
+    switch (state.harvest->Null.toOption, Dict.size(localState)) {
+    | (Some(Famine), 4) => Some(authoredAlert("famineNoTether"))
+    | (None, 6) => Some(authoredAlert("noTether", ~options=info))
     | _ => None
     }
   }
@@ -239,11 +238,9 @@ let finishCollection = (context: tetherContext, deadline): tetherDecision => {
     if alert->Option.isNone && deadline == Warn {
       {}
     } else {
-      let next = Dict.copy(localState)
-      next->Dict.set("closed", 1.0)
       let alerts = alert->Option.mapOr([], value => [value])
       let diagnostic = world.player.id->Option.isNone ? Some(InsufficientEvidence) : None
-      {localState: next, alerts, ?diagnostic}
+      {localState: dict{"closed": 1.0}, alerts, ?diagnostic}
     }
   }
 }

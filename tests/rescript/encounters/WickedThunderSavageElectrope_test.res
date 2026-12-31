@@ -271,3 +271,16 @@ verify("Witchgleam still warns before the spread when both are due together", ()
     ],
   )
 })
+
+verify("preserves Witchgleam hits across a refresh and counts the next hit at 1000ms", () => {
+  let result = run([
+    line(100.0, condenser(20.0)),
+    line(1000.0, hit()),
+    line(1200.0, condenser(40.0)),
+    line(1999.0, hit()),
+    line(2000.0, hit()),
+    line(3000.0, cast("95CE")),
+    pause(6000.0),
+  ])
+  partial(result.session.alerts, [{"messageKey": "condenserReminder", "values": {"stacks": 3}}])
+})

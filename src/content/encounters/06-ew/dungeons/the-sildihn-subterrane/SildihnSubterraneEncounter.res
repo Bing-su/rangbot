@@ -4,6 +4,11 @@ let silkie = "Silkie"
 let silkieCast = castFrom(silkie)
 let gladiator = "Gladiator of Sil'dih"
 let gladiatorCast = castFrom(gladiator)
+let rings = enemy(gladiator).casts([
+  ("763F", "outsideInner"),
+  ("7640", "outsideMiddle"),
+  ("7641", "outsideOuter"),
+])
 let shadowcaster = "Shadowcaster Zeless Gah"
 let shadowCast = castFrom(shadowcaster)
 let thorne = "Thorne Knight"
@@ -56,12 +61,10 @@ let encounter = define({
       callout("bigWindCircle"),
       ~delayMs=Fixed(7000.0),
     ),
-    gladiatorCast("ring-of-might-inner", One("763F"), callout("outsideInner")),
-    gladiatorCast("ring-of-might-middle", One("7640"), callout("outsideMiddle")),
-    gladiatorCast("ring-of-might-outer", One("7641"), callout("outsideOuter")),
+    rings.on("ring-of-might", Decide((_, message) => announce(message))),
     onActionExecution(
       "ring-of-might-followup",
-      {abilityId: Many(["763F", "7640", "7641"]), source: gladiator},
+      rings.sameIdExecution,
       callout("global.getIn", ~options=info),
       ~suppressMs=1000.0,
     ),

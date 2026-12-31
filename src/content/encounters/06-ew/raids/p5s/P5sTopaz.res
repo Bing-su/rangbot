@@ -138,18 +138,20 @@ let warnCluster = (context: routeContext): decision<state> => {
   }
 }
 
+let rubyHit: castMatch = {abilityId: One("76FE"), source}
+
 let rules = [
   bindAbility({
     id: "ruby-one-collect",
     eventKind: ActionEffect,
-    match: {abilityId: One("76FE"), source},
+    match: rubyHit,
     condition: collectingRuby,
     updateState: collectRuby,
   }),
   bindAbility({
     id: "ruby-one",
     eventKind: ActionEffect,
-    match: {abilityId: One("76FE"), source},
+    match: rubyHit,
     condition: collectingRuby,
     delayMs: Fixed(300.0),
     task: {policy: KeepPending},

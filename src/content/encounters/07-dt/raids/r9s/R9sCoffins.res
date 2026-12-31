@@ -63,9 +63,15 @@ let coffinfiller_updateState = ({event, state}: context) => {
   {...state, coffins: state.coffins->Array.concat([lane])}
 }
 
+type halfMoon = {big: bool, firstRight: bool}
+let halfMoons = matchAbility([
+  ("B377", {big: false, firstRight: true}),
+  ("B379", {big: true, firstRight: true}),
+  ("B37B", {big: false, firstRight: false}),
+  ("B37D", {big: true, firstRight: false}),
+])
 let halfMoon_postRun = ({event, state}: context): decision<state> => {
-  let big = event.id == "B379" || event.id == "B37D"
-  let firstRight = event.id == "B377" || event.id == "B379"
+  let {big, firstRight} = halfMoons.require(event.id)
   let next = {...state, coffins: []}
   if state.coffins->Array.length < 2 {
     let alert = if big {
@@ -107,7 +113,7 @@ let rules = [
   bindCastExtra({
     id: "half-moon",
     eventKind: StartsUsingExtra,
-    match: {id: Many(["B377", "B379", "B37B", "B37D"])},
+    match: {id: Many(halfMoons.keys)},
     delayMs: Fixed(300.0),
     postRun: halfMoon_postRun,
   }),

@@ -486,3 +486,51 @@ check("p12s", "collects one tower partner at the first third-round deadline", ()
   )
   equal(run.tick(800.0).alerts, [])
 })
+
+["DF8", "DF9"]->Array.forEach(lost =>
+  check("p12s", "resolves the next tower after losing " ++ lost ++ " during a dark tilt", () => {
+    let run = setup()
+    run.log(100.0, Input.cast("8338", pallas, None, None))->ignore
+    run.log(2000.0, Input.cast("833F", pallas, None, None))->ignore
+    run.log(2100.0, Input.gain("E22", pallas, player, Some("00"), Some(20.0)))->ignore
+    run.log(2110.0, Input.gain("DF8", pallas, player, Some("00"), Some(20.0)))->ignore
+    run.tick(2600.0)->ignore
+    run.log(3000.0, Input.action("8344", pallas, Some({target: player})))->ignore
+    run.log(3100.0, Input.gain("DF9", pallas, player, Some("00"), Some(15.0)))->ignore
+    run.log(3200.0, Input.gain("DF8", pallas, buddy, Some("00"), Some(15.0)))->ignore
+    run.log(
+      3300.0,
+      `StatusRemove 1E:${lost}:Effect:0.00:40000002:Pallas Athena:10000001:Player:00:50000:50000`,
+    )->ignore
+    if lost == "DF8" {
+      partial(run.tick(3700.0).alerts, [{"messageKey": "lightTowerSwitch"}])
+    } else {
+      equal(run.tick(3700.0).alerts, [])
+    }
+  })
+)
+
+check("p12s", "replaces an unobserved wing anchor with the final phase Grasp anchor", () => {
+  let run = setup()
+  run.log(50.0, mark("0123", ()))->ignore
+  run.log(100.0, Input.cast("82E8", athena, None, None))->ignore
+  run.log(10000.0, Input.cast("8682", pallas, None, None))->ignore
+  run.log(10100.0, mark("02D4", ()))->ignore
+  partial(
+    run.log(11000.0, Input.cast("831A", pallas, None, None)).alerts,
+    [{"messageKey": "tankBusterCleavesOnYou"}],
+  )
+})
+
+check("p12s", "keeps a learned wing offset when a different marker precedes Grasp", () => {
+  let run = setup()
+  run.log(100.0, Input.cast("82E8", athena, None, None))->ignore
+  run.log(200.0, mark("02A9", ~target=athena, ()))->ignore
+  run.log(10000.0, Input.cast("8682", pallas, None, None))->ignore
+  run.log(10050.0, mark("0272", ~target=buddy, ()))->ignore
+  run.log(10100.0, mark("02D4", ()))->ignore
+  partial(
+    run.log(11000.0, Input.cast("831A", pallas, None, None)).alerts,
+    [{"messageKey": "tankBusterCleavesOnYou"}],
+  )
+})

@@ -8,6 +8,7 @@ type state = Fight.state
 type context = Fight.context
 
 let tablet = "Demon Tablet"
+let cometeor = enemy(tablet).casts([("A2E4", Fight.Out), ("A2E5", Fight.InKnockback)])
 let centerY = 379.0
 let meteorNpcId = 2014582.0
 let statueNpcId = 2014581.0
@@ -81,7 +82,7 @@ let receivedPoints = outcome =>
 let findMeteor = bindPositionCastDecision({
   id: "tablet-meteor-position",
   eventKind: StartsUsing,
-  match: {source: tablet, abilityId: Many(["A2E4", "A2E5"])},
+  match: cometeor.match,
   capture: captureWindow,
   task: {key: _ => "meteor", policy: ReplacePending},
   request: ({nowMs, state}: positionContext) =>

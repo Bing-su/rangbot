@@ -10,10 +10,10 @@ type world = {
   combatStart: unit => option<combatStart>,
 }
 type element = | @as("fire") Fire | @as("water") Water
+type snaking = Unseen | Opening | Round(int) | Unknown
 type state = {
   wave: Null.t<Wave.cardinal>,
-  snakingCount: Null.t<int>,
-  snakingStarted: bool,
+  snaking: snaking,
   snakeMid: Null.t<element>,
 }
 type context<'event> = {event: 'event, state: state, world: world}
@@ -23,24 +23,23 @@ type cast = {castTimeMs: float}
 type mist = {id: string}
 type pattern = {location: string}
 type shift = {x: float, y: float}
-type stateContext = {state: state}
 
+let snakingStart = One("B5A1")
 let redHot = "Red Hot"
 let hotCast = castFrom(redHot)
-let snakeMarkers = Many(["027B", "027C", "0295", "0296"])
+let snakeMarkers = matchMarkers([("027B", Water), ("027C", Fire), ("0295", Water), ("0296", Fire)])
 
 let initialState = () => {
   wave: Null.null,
-  snakingCount: Null.null,
-  snakingStarted: false,
+  snaking: Unseen,
   snakeMid: Null.null,
 }
 
-let seekDirection = (round, element, middle) =>
-  switch (round->Null.toOption, middle->Null.toOption) {
-  | (None, _) | (Some(3), None) => "unknown"
-  | (Some(3), Some(middle)) if element == middle => "middle"
-  | (Some(round), _) =>
+let seekDirection = (snaking, element, middle) =>
+  switch (snaking, middle->Null.toOption) {
+  | (Unseen | Opening | Unknown, _) | (Round(3), None) => "unknown"
+  | (Round(3), Some(middle)) if element == middle => "middle"
+  | (Round(round), _) =>
     let index = round + (element == Fire ? 4 : 0)
     CompassGeometry.directions8->Array.get(index)->Option.getOr("unknown")
   }
@@ -73,17 +72,20 @@ let swell = ({event, state}: context<shift>): decision<state> =>
     }
   }
 
+let beforeMarkers = ({state}: context<'event>) =>
+  state.snaking == Unseen || state.snaking == Opening
+
+let markOpening = (context: context<'event>) =>
+  beforeMarkers(context) ? {...context.state, snaking: Opening} : context.state
+
 let countSnake = ({state, world}: context<marker>) => {
-  let count = switch state.snakingCount->Null.toOption {
-  | Some(_) as count => count
-  | None if !state.snakingStarted && Option.isSome(world.combatStart()) => Some(-1)
-  | None => None
+  let snaking = switch state.snaking {
+  | Unseen if Option.isSome(world.combatStart()) => Round(0)
+  | Opening => Round(0)
+  | Round(n) if n < 3 => Round(n + 1)
+  | Unseen | Round(_) | Unknown => Unknown
   }
-  let next = switch count {
-  | Some(count) if count < 3 => Null.make(count + 1)
-  | _ => Null.null
-  }
-  {...state, snakingStarted: true, snakingCount: next}
+  {...state, snaking}
 }
 
 let encounter = define({
@@ -129,18 +131,17 @@ let encounter = define({
     bindAbility({
       id: "spectacular",
       eventKind: StartsUsing,
-      match: {abilityId: One("B5A1"), source: redHot},
-      updateState: ({state}: context<cast>) =>
-        state.snakingStarted ? state : {...state, snakingCount: Null.make(-1)},
+      match: {abilityId: snakingStart, source: redHot},
+      updateState: markOpening,
       delayMs: Computed(({event}: context<cast>) => event.castTimeMs),
       alert: authoredAlert("spectacular"),
     }),
     bindExecution({
       id: "snaking-recovery",
       eventKind: ActionExecution,
-      match: {abilityId: One("B5A1"), source: redHot},
-      condition: ({state}: stateContext) => !state.snakingStarted,
-      updateState: ({state}: stateContext) => {...state, snakingCount: Null.make(-1)},
+      match: {abilityId: snakingStart, source: redHot},
+      condition: beforeMarkers,
+      updateState: markOpening,
     }),
     hotCast("hot-aerial", One("B58A"), callout("towers", ~options={...info, durationMs: 12000.0})),
     bindExtraControl({
@@ -166,7 +167,7 @@ let encounter = define({
     bindMarker({
       id: "snaking-count",
       eventKind: HeadMarker,
-      match: {markerId: snakeMarkers},
+      match: {markerId: Many(snakeMarkers.keys)},
       suppressMs: Fixed(3000.0),
       updateState: countSnake,
     }),
@@ -183,11 +184,11 @@ let encounter = define({
     bindMarker({
       id: "snaking-bait",
       eventKind: HeadMarker,
-      match: {markerId: snakeMarkers},
+      match: {markerId: Many(snakeMarkers.keys)},
       condition: isPersonal,
       postRun: ({state, event}: context<marker>) => {
-        let element = event.markerId == "027C" || event.markerId == "0296" ? Fire : Water
-        let dir = seekDirection(state.snakingCount, element, state.snakeMid)
+        let element = snakeMarkers.require(event.markerId)
+        let dir = seekDirection(state.snaking, element, state.snakeMid)
         let element = element == Fire ? "fire" : "water"
         {
           alerts: [

@@ -352,3 +352,12 @@ check("r11n", "does not infer a weapon order from unrelated tethers", () => {
     },
   )
 )
+
+check("r11n", "Domination consumes the headings even when they precede the cast", () => {
+  let run = driver()
+  run.log(100.0, "263 107:40000002:B7B9:100:100:0:0")->ignore
+  run.log(200.0, Input.cast("B7B9", boss, None, None))->ignore
+  partial(run.tick(700.0).alerts, [{"messageKey": "northSouth"}])
+  run.log(1600.0, Input.cast("B7B9", boss, None, None))->ignore
+  partial(run.tick(2100.0).alerts, [{"messageKey": "unknownAvoid"}])
+})

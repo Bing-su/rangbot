@@ -1,13 +1,14 @@
 open EncounterDefinition
 
-let missile = (context: HuntMarkerTarget.context) => {
-  let keys: HuntMarkerTarget.keys = if context.event.abilityId == "6B7D" {
-    {self: "missileOnYou", other: "missileOther", unknown: "missileUnknown"}
-  } else {
-    {self: "ringOnYou", other: "ringOther", unknown: "ringUnknown"}
-  }
-  HuntMarkerTarget.announce(context, keys)
-}
+let markers = matchAbility([
+  (
+    "6B7D",
+    {HuntMarkerTarget.self: "missileOnYou", other: "missileOther", unknown: "missileUnknown"},
+  ),
+  ("6B7E", {HuntMarkerTarget.self: "ringOnYou", other: "ringOther", unknown: "ringUnknown"}),
+])
+let missile = (context: HuntMarkerTarget.context) =>
+  HuntMarkerTarget.announce(context, markers.require(context.event.abilityId))
 
 let encounter = casts(
   ~id="ew-hunt-minerva",
@@ -15,7 +16,7 @@ let encounter = casts(
   [
     onCastResult(
       "ballistic-missile",
-      {abilityId: Many(["6B7D", "6B7E"]), source: "Minerva"},
+      {abilityId: Many(markers.keys), source: "Minerva"},
       ~condition=HuntMarkerTarget.inCombat,
       missile,
     ),

@@ -99,7 +99,7 @@ let rules = [
   bindMarkerDecision({
     id: "ultima-blaster-number",
     eventKind: HeadMarker,
-    match: {markerId: Many(["0150", "0151", "0152", "0153", "01B5", "01B6", "01B7", "01B8"])},
+    match: {markerId: Many(markers)},
     condition: ultimaBlasterNumber_condition,
     postRun: ultimaBlasterNumber_postRun,
   }),

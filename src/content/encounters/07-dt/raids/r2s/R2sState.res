@@ -1,8 +1,6 @@
 type state = {
   beat: Null.t<int>,
   oneHeartStart: bool,
-  tankTargets: TargetWindow.t,
-  spreadTargets: TargetWindow.t,
   poison: Null.t<string>,
   venom: array<EncounterDefinition.EffectReminder.recipient>,
 }
@@ -20,8 +18,6 @@ type context = {state: state, event: event, world: world}
 let initialState = () => {
   beat: Null.null,
   oneHeartStart: false,
-  tankTargets: TargetWindow.closed,
-  spreadTargets: TargetWindow.closed,
   poison: Null.null,
   venom: [],
 }

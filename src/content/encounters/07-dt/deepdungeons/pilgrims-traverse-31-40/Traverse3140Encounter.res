@@ -10,6 +10,8 @@ let soldierCast = castFrom(soldierstone)
 let pegasus = castFrom("Traverse Pegasus")
 let petulance = castFrom("Forgiven Petulance")
 
+let blessings = matchAbility([("A48B", "knockbacks"), ("A48C", "raidwides")])
+
 let encounter = casts(
   ~id="dt-deep-dungeon-pilgrims-traverse-31-40",
   ~zoneId="504",
@@ -44,9 +46,9 @@ let encounter = casts(
     bindAbility({
       id: "blown-blessing",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["A48B", "A48C"]), source},
+      match: {abilityId: Many(blessings.keys), source},
       postRun: ({event}: context) => {
-        let key = event.abilityId == "A48B" ? "knockbacks" : "raidwides"
+        let key = blessings.require(event.abilityId)
         {alerts: [authoredAlert(key, ~options={severity: Info, durationMs: 18000.0})]}
       },
     }),

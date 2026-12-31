@@ -19,6 +19,7 @@ type effect = {effectId: string, targetId: string, effect: string}
 type effectContext = {state: state, event: effect, world: world}
 
 let source = "Sephirot"
+let earthShakerMarker: markerMatch = {markerId: One("0028")}
 let cast = castFrom(source)
 let forceMight = "3ED"
 let forceMagic = "3EE"
@@ -272,7 +273,7 @@ let encounter = define({
     bindMarker({
       id: "earth-shaker-collect",
       eventKind: HeadMarker,
-      match: {markerId: One("0028")},
+      match: earthShakerMarker,
       updateState: ({state, world, event, nowMs}: markerContext) => {
         let onSelf = personal(event.targetId, world)
         let shaker = Window.collect(state.shaker, nowMs, onSelf, shakerTiming)->Null.make
@@ -282,7 +283,7 @@ let encounter = define({
     bindMarker({
       id: "earth-shaker",
       eventKind: HeadMarker,
-      match: {markerId: One("0028")},
+      match: earthShakerMarker,
       delayMs: Fixed(shakerTiming.collectMs),
       suppressMs: Fixed(shakerTiming.suppressMs),
       postRun: ({event, state, world}: markerContext) => {

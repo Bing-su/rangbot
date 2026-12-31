@@ -19,8 +19,6 @@ let observePhase = ({event, state}: context) =>
       ...state,
       phase,
       tethers: [],
-      heartbreakerKnown: state.heartbreakerKnown ||
-      (phase == Ecliptic && state.heartbreakerCount == 0),
     }
   | _ => state
   }
@@ -175,20 +173,21 @@ let fourWayFireball_postRun = (context: context): decision<state> => {
   alerts: [authoredAlert("fourWay" ++ fireballPosition(context))],
 }
 
-let heartbreaker_updateState = ({state, world}: context) => {
-  ...state,
-  heartbreakerCount: state.heartbreakerCount + 1,
-  heartbreakerKnown: state.heartbreakerKnown ||
-  (state.heartbreakerCount == 0 && Option.isSome(world.combatStart())),
-}
-let heartbreaker_postRun = ({state}: context): decision<state> => {
-  if !state.heartbreakerKnown {
-    {alerts: [authoredAlert("heartbreakerUnknown", ~options=info)]}
-  } else if state.heartbreakerCount > 3 {
-    {}
-  } else {
-    let values = dict{"count": Numeric(Int.toFloat(state.heartbreakerCount + 4))}
-    {alerts: [authoredAlert("heartbreaker", ~options=info)->withValues(values)]}
+let heartbreaker = ({state, world}: context): decision<state> => {
+  let stack = (count): decision<state> => {
+    let values = dict{"count": Numeric(Int.toFloat(count))}
+    {
+      state: {...state, heartbreaker: Fight.Stack(count)},
+      alerts: [authoredAlert("heartbreaker", ~options=info)->withValues(values)],
+    }
+  }
+  // A late Ecliptic signal cannot recover the number of towers already missed.
+  switch state.heartbreaker {
+  | Unseen if state.phase == Ecliptic || Option.isSome(world.combatStart()) => stack(5)
+  | Unseen | Unknown =>
+    announce("heartbreakerUnknown", ~options=info, ~state={...state, heartbreaker: Unknown})
+  | Stack(count) if count < 7 => stack(count + 1)
+  | Stack(_) => {}
   }
 }
 
@@ -371,8 +370,7 @@ let rules =
       id: "heartbreaker",
       eventKind: StartsUsing,
       match: {abilityId: One("B45D"), source: "The Tyrant"},
-      updateState: heartbreaker_updateState,
-      postRun: heartbreaker_postRun,
+      postRun: heartbreaker,
     }),
   ])
 

@@ -67,7 +67,7 @@ let warnSwap = ({state, world}: context): decision<state> =>
   }
 
 let graspMarker = ({state, event}: context) =>
-  Fight.markerId(state, event.markerId) == Some(Int.toFloat(0x01d4))
+  Fight.markerId(state, event.markerId) == Some(Fight.graspMarker)
 let rememberGrasp = ({state, event, world}: context) => {
   ...state,
   graspTarget: world.actor(Some(event.targetId)).id->Null.fromOption,

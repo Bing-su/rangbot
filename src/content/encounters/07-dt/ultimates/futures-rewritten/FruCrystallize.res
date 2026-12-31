@@ -9,7 +9,7 @@ let effects: matchTable<crystallizeEffect> = matchEffects([
   ("CC0", Blue),
   ("99E", Ice),
   ("99F", Wind),
-  ("99D", Water),
+  (Rules.darkWaterId, Water),
   ("996", Unholy),
   ("99C", Eruption),
 ])
@@ -224,14 +224,14 @@ let rules = [
   bindEffectDecision({
     id: "crystallize-collect-effects",
     eventKind: GainsEffect,
-    match: {effectId: Many(["CBF", "CC0", "99E", "99F", "99D", "996", "99C"])},
+    match: {effectId: Many(effects.keys)},
     condition: crystallizeActive,
     postRun: crystallizeCollectEffects_postRun,
   }),
   bindEffect({
     id: "crystallize-initial-debuff",
     eventKind: GainsEffect,
-    match: {effectId: Many(["CBF", "CC0", "99E", "99F", "99D", "996", "99C"])},
+    match: {effectId: Many(effects.keys)},
     condition: crystallizeActive,
     suppressMs: Fixed(1000.0),
     delayMs: Fixed(400.0),

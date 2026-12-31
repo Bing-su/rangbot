@@ -6,6 +6,16 @@ let drowsie = "Drowsie"
 let ivy = "Ihuykatumu Ivy"
 let apollyon = "Apollyon"
 
+let locust: executionMatch = {abilityId: One("8DF7"), source: apollyon}
+let windwhistle = (id, delayMs) =>
+  onActionExecution(
+    id,
+    {abilityId: One("8E07"), source: apollyon},
+    callout("avoidWhirlwindLines", ~options=info),
+    ~task={cancelOn: DungeonArena.cancelOnOpening},
+    ~delayMs,
+  )
+
 let encounter = define({
   id: "dt-dungeon-ihuykatumu",
   zoneId: Zone("48F"),
@@ -49,14 +59,10 @@ let encounter = define({
     ),
     onCast("blade", {abilityId: Many(["8DFB", "8E04"]), source: apollyon}, tankBuster()),
     onCast("high-wind", {abilityId: One("8DF5"), source: apollyon}, aoe()),
-    onActionExecution(
-      "swarming-locust-first",
-      {abilityId: One("8DF7"), source: apollyon},
-      callout("awayFromThirdJump"),
-    ),
+    onActionExecution("swarming-locust-first", locust, callout("awayFromThirdJump")),
     onActionExecution(
       "swarming-locust-second",
-      {abilityId: One("8DF7"), source: apollyon},
+      locust,
       callout("awayFromThirdJump"),
       ~task={cancelOn: DungeonArena.cancelOnOpening},
       ~delayMs=7500.0,
@@ -67,26 +73,8 @@ let encounter = define({
       {abilityId: One("8E05"), source: apollyon},
       callout("inThenFollowJump", ~options={severity: Info, durationMs: 8000.0}),
     ),
-    onActionExecution(
-      "windwhistle-first",
-      {abilityId: One("8E07"), source: apollyon},
-      callout("avoidWhirlwindLines", ~options=info),
-      ~task={cancelOn: DungeonArena.cancelOnOpening},
-      ~delayMs=7000.0,
-    ),
-    onActionExecution(
-      "windwhistle-second",
-      {abilityId: One("8E07"), source: apollyon},
-      callout("avoidWhirlwindLines", ~options=info),
-      ~task={cancelOn: DungeonArena.cancelOnOpening},
-      ~delayMs=15000.0,
-    ),
-    onActionExecution(
-      "windwhistle-third",
-      {abilityId: One("8E07"), source: apollyon},
-      callout("avoidWhirlwindLines", ~options=info),
-      ~task={cancelOn: DungeonArena.cancelOnOpening},
-      ~delayMs=23000.0,
-    ),
+    windwhistle("windwhistle-first", 7000.0),
+    windwhistle("windwhistle-second", 15000.0),
+    windwhistle("windwhistle-third", 23000.0),
   ],
 })

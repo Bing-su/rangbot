@@ -10,13 +10,9 @@ type limitCut = {
   dashIndex: int,
   towerIndex: int,
 }
-type dualspell = | @as("partners") Partners | @as("protean") Protean
-type facing = | @as("front") Front | @as("rear") Rear
 type state = {
   offset: Null.t<float>,
   busterOnYou: bool,
-  dualspell: Null.t<dualspell>,
-  combination: Null.t<facing>,
   limitCut: limitCut,
 }
 type event = {
@@ -59,8 +55,6 @@ let newLimitCut = chimeric => {
 let initialState = () => {
   offset: Null.null,
   busterOnYou: false,
-  dualspell: Null.null,
-  combination: Null.null,
   limitCut: newLimitCut(false),
 }
 
@@ -232,6 +226,8 @@ let defamationDelay = ({state, event}: context) =>
 let defamationMarker = (context: context) =>
   personal(context) && markerNumber(context.state, context.event.markerId) == Int.toFloat(0x014a)
 
+let firstDash: executionMatch = {abilityId: One("817D"), source: boss}
+
 let rules = [
   bindCombatantName({
     id: "limit-cut-orb",
@@ -248,7 +244,7 @@ let rules = [
   bindAbility({
     id: "limit-cut-rotation",
     eventKind: StartsUsing,
-    match: {abilityId: One("817D"), source: boss},
+    match: asCastMatch(firstDash),
     delayMs: Fixed(1500.0),
     task: {policy: ReplacePending, cancelOn: {triggerId: One("chimeric")}},
     postRun: warnRotation,
@@ -264,7 +260,7 @@ let rules = [
   bindExecution({
     id: "first-dash",
     eventKind: ActionExecution,
-    match: {abilityId: One("817D"), source: boss},
+    match: firstDash,
     condition: shouldWarnFirst,
     postRun: warnFirstDash,
   }),

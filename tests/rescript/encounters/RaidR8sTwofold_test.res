@@ -123,7 +123,7 @@ check(
     run.log(500.0, Input.cast("A471", boss, None, None))->ignore
     partial(
       run.session.sharedState,
-      {"twofoldSide": Null.null, "twofoldWave": 0.0, "twofoldYou": Null.null},
+      {"twofold": {"side": Null.null, "wave": 0.0, "you": Null.null}},
     )
     run.log(600.0, point(other.id, 75.0, 110.0))->ignore
     partial(
@@ -194,7 +194,7 @@ check("r8s-twofold", "a position reply from an earlier Twofold cannot set the ne
     }),
   )
   equal(reply.alerts, [])
-  partial(run.session.sharedState, {"twofoldSide": Null.null, "twofoldYou": Null.null})
+  partial(run.session.sharedState, {"twofold": {"side": Null.null, "you": Null.null}})
 })
 
 check("r8s-twofold", "a delayed target row cannot advance the pass wave twice", () => {
@@ -202,8 +202,27 @@ check("r8s-twofold", "a delayed target row cannot advance the pass wave twice", 
   let (first, late) = Input.twoTargetRows("A472", boss, "1234")
   run.log(200.0, point(player.id, 75.0, 110.0))->ignore
   run.log(300.0, first)->ignore
-  partial(run.session.sharedState, {"twofoldWave": 1})
+  partial(run.session.sharedState, {"twofold": {"wave": 1}})
   run.log(1900.0, point(player.id, 75.0, 110.0))->ignore
   run.log(2000.0, late)->ignore
-  partial(run.session.sharedState, {"twofoldWave": 1})
+  partial(run.session.sharedState, {"twofold": {"wave": 1}})
 })
+
+check(
+  "r8s-twofold",
+  "clears the tether and wave on phase two while retaining the platform count",
+  () => {
+    let (run, boss) = driver(~start=false, ())
+    run.log(100.0, Input.cast("AA0A", boss, None, None))->ignore
+    run.log(200.0, Input.cast("A471", boss, None, None))->ignore
+    run.log(300.0, point(player.id, 115.0, 85.0))->ignore
+    run.log(400.0, tether(player.id))->ignore
+    run.log(500.0, Input.action("A472", boss, None))->ignore
+    partial(run.session.sharedState, {"twofold": {"wave": 1}, "platforms": 4})
+    run.log(2000.0, Input.action("A82D", boss, Some({actionSequence: "12"})))->ignore
+    partial(
+      run.session.sharedState,
+      {"twofold": {"wave": 0, "side": Null.null, "you": Null.null}, "platforms": 4},
+    )
+  },
+)

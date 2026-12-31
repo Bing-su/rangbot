@@ -535,10 +535,7 @@ check("r8s", "cancels the previous Circuit order timer and accepts a new order",
   run.log(1900.0, position(player.id, 100.0, 117.5))->ignore
   run.log(2000.0, "263 107:40000010:A47A:100:117.5:0:0")->ignore
   run.log(2050.0, Input.cast("A477", boss, None, None))->ignore
-  partial(
-    run.session.sharedState,
-    {"barrage": [], "circuitStart": Null.null, "circuitPlatform": Null.null, "circuitWave": 0.0},
-  )
+  partial(run.session.sharedState, {"barrage": [], "circuit": Null.null})
   equal(run.tick(2100.0).alerts, [])
   run.log(2200.0, "263 107:40000010:A47A:100:117.5:0:0")->ignore
   partial(
@@ -572,7 +569,7 @@ check("r8s", "does not collect Circuit barrage actors after Quake ends the mecha
     let frame = run.log(400.0, Input.cast("A476", {id, name: "Gleaming Fang"}, None, None))
     equal(frame.positionRequests, [])
   })
-  partial(run.session.sharedState, {"phase": "two", "barrage": []})
+  partial(run.session.sharedState, {"phase": "two", "barrage": [], "circuit": Null.null})
 })
 
 check("r8s", "includes the Fang instruction observed during the Hero's Blow delay", () => {
@@ -686,3 +683,84 @@ check("r8s", "keeps Hero's Blow acquisition open after a pre-cast reply", () => 
     equal(run.failures, [])
   })
 )
+
+check("r8s", "counts Decay casts independently of their target rows", () => {
+  let run = driver()
+  let wolf: Input.actor = {id: "40000010", name: "Wolf of Wind"}
+  let decay = Input.cast("A3B4", wolf, None, None)
+  run.log(100.0, decay)->ignore
+  [0.0, 1.0]->Array.forEach(targetIndex => {
+    run.log(
+      200.0,
+      Input.action("A3B4", wolf, Some({targetIndex, targetCount: 2.0, actionSequence: "AA"})),
+    )->ignore
+  })
+  partial(run.session.sharedState, {"decayCount": 1})
+  partial(run.log(300.0, decay).sharedState, {"decayCount": 2})
+})
+
+check("r8s", "does not carry a late personal spread into the next Rage stack", () => {
+  let run = driver()
+  let stack = "TargetIcon 1B:10FF0002:Other:0000:0000:005D:0000:0000:0000"
+  let spread = "TargetIcon 1B:10FF0001:Player:0000:0000:008B:0000:0000:0000"
+  run.log(100.0, Input.cast("A3CB", boss, None, None))->ignore
+  run.log(200.0, stack)->ignore
+  run.log(300.0, spread)->ignore
+  partial(run.tick(300.0).alerts, [{"messageKey": "spreadStack"}])
+  run.log(301.0, spread)->ignore
+  run.log(1200.0, stack)->ignore
+  partial(run.tick(1300.0).alerts, [{"messageKey": "stackBehind", "values": {"player": "Other"}}])
+})
+
+check("r8s", "a replacement Moonlit Shadow cannot fill the original cleave slot", () => {
+  let run = driver()
+  let clone: Input.actor = {id: "40000010", name: "Moonlit Shadow"}
+  let add = "261 105:Add:40000010"
+  run.log(100.0, Input.cast("A3C1", boss, None, None))->ignore
+  run.log(150.0, add)->ignore
+  run.log(200.0, Input.action("A3E0", clone, None))->ignore
+  let request = run.request(Some(run.tick(300.0)))
+  run.log(350.0, "261 105:Remove:40000010")->ignore
+  run.log(360.0, add)->ignore
+  run.log(370.0, position(clone.id, 115.0, 100.0))->ignore
+  run.reply(
+    400.0,
+    request,
+    PositionQuery.Positions({
+      positions: [{actorId: clone.id, sampledAtMs: 310.0, x: 100.0, y: 85.0}],
+    }),
+  )->ignore
+  equal(
+    run.session.sharedState->Option.flatMap(state => state->Dict.get("cleaves")),
+    Some(Dict.make()),
+  )
+})
+
+check("r8s", "rejects a new boss generation during Hero's Blow acquisition", () => {
+  let run = driver()
+  let add = "261 105:Add:40000001"
+  run.log(100.0, add)->ignore
+  run.log(200.0, Input.cast("A45F", boss, None, None))->ignore
+  let request = run.request(Some(run.tick(500.0)))
+  run.log(510.0, "261 105:Remove:40000001")->ignore
+  run.log(520.0, add)->ignore
+  let result = run.reply(
+    530.0,
+    request,
+    PositionQuery.Positions({
+      positions: [{actorId: boss.id, sampledAtMs: 505.0, x: 100.0, y: 117.5, heading: 0.0}],
+    }),
+  )
+  equal(result.alerts, [])
+  equal(run.session.logRuleTasks, [])
+})
+
+check("r8s", "a phase change abandons an open spread before Moonlight starts", () => {
+  let run = driver()
+  run.log(100.0, Input.cast("A3CB", boss, None, None))->ignore
+  run.log(1100.0, "TargetIcon 1B:10FF0001:Player:0000:0000:008B:0000:0000:0000")->ignore
+  run.log(1150.0, Input.cast("A3C1", boss, None, None))->ignore
+  equal(run.tick(1200.0).alerts, [])
+  run.log(2100.0, "TargetIcon 1B:10FF0002:Other:0000:0000:005D:0000:0000:0000")->ignore
+  partial(run.tick(2200.0).alerts, [{"messageKey": "stackSpread", "values": {"player": "Other"}}])
+})

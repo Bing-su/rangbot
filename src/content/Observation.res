@@ -250,7 +250,8 @@ let byTarget = entries => {
 
 type tether = {id: string, sourceId: string, targetId: string, source: string, target: string}
 type partnership<'value> = {
-  actor: WorldState.actor,
+  id: string,
+  role: Null.t<string>,
   name: string,
   link: 'value,
   others: array<(string, 'value)>,
@@ -267,23 +268,30 @@ let column = (memory, prefix) =>
 let actorOf = (partnership: t<partnership<_>>): subject =>
   registry => {
     let read = partnership(registry, Sample)
-    (memory, world) => read(memory, world)->Option.flatMap(pair => pair.actor.id)
+    (memory, world) => read(memory, world)->Option.map(pair => pair.id)
   }
 
 let partnerOf = (subject, entries) => {
   let links = matchTethers(entries)
   let match: tetherMatch = {id: Many(links.keys)}
   let write = (prefix, memory, event: tether, world: WorldState.queries) => {
-    let record = (id, name, buddy, buddyName) => {
+    let detach = id =>
+      Dict.get(memory, prefix ++ "buddy/" ++ id)->Option.forEach(previous => {
+        memory->Dict.delete(prefix ++ "buddy/" ++ previous)
+        memory->Dict.delete(prefix ++ "name/" ++ previous)
+        memory->Dict.delete(prefix ++ "link/" ++ previous)
+      })
+    let record = (id, name, buddy) => {
       memory->Dict.set(prefix ++ "buddy/" ++ id, buddy)
-      memory->Dict.set(prefix ++ "buddyName/" ++ id, buddyName)
       memory->Dict.set(prefix ++ "name/" ++ id, name)
       memory->Dict.set(prefix ++ "link/" ++ id, event.id)
     }
     switch (world.actor(Some(event.sourceId)).id, world.actor(Some(event.targetId)).id) {
-    | (Some(a), Some(b)) =>
-      record(a, event.source, b, event.target)
-      record(b, event.target, a, event.source)
+    | (Some(a), Some(b)) if a != b =>
+      detach(a)
+      detach(b)
+      record(a, event.source, b)
+      record(b, event.target, a)
     | _ => ()
     }
   }
@@ -295,8 +303,9 @@ let partnerOf = (subject, entries) => {
           id == me || id == buddy ? None : Some((name, link(id)))
         )
       {
-        actor: world.actor(Some(buddy)),
-        name: memory->Dict.get(prefix ++ "buddyName/" ++ me)->Option.getOrThrow,
+        id: buddy,
+        role: world.actor(Some(buddy)).role(None)->Null.fromOption,
+        name: memory->Dict.get(prefix ++ "name/" ++ buddy)->Option.getOrThrow,
         link: link(me),
         others,
       }
@@ -305,12 +314,14 @@ let partnerOf = (subject, entries) => {
 }
 
 type targetedPlayers = {me: string, targets: array<string>}
+let addTarget = (prefix, memory, event: targetEvent) =>
+  EncounterActors.playerId(Some(event.targetId))->Option.forEach(id =>
+    memory->Dict.set(prefix ++ id, id)
+  )
+
 let castTargets = (boss: enemy, abilityId) => {
   let match: castMatch = {source: boss.name, abilityId: One(abilityId)}
-  let write = (prefix, memory, event: targetEvent, _) =>
-    EncounterActors.playerId(Some(event.targetId))->Option.forEach(id =>
-      memory->Dict.set(prefix ++ id, id)
-    )
+  let write = (prefix, memory, event, _) => addTarget(prefix, memory, event)
   let read = (prefix, memory, world: WorldState.queries) =>
     world.player.id->Option.map(me => {
       me,
@@ -482,10 +493,6 @@ let onEach = (
   }
 }
 
-let withAssignment = (casts, latest, access) =>
-  (id, trigger, ~suppressMs=?, ~cancelOn=?, decide) =>
-    onEach(id, casts, ~latest, ~access, ~trigger, ~suppressMs?, ~cancelOn?, decide)
-
 let sequence = (casts, ~limit) => {
   if limit < 1 {
     JsError.throwWithMessage("An observed sequence needs a positive limit")
@@ -538,3 +545,67 @@ let onEffectLoss = (boss: enemy, effectId, ~read: t<_>) => {
 }
 
 let show = (key, ~options=?): guidance => Show([authoredAlert(key, ~options?)])
+
+type targetSource = Casts(castMatch) | Markers(markerMatch)
+type targetResult<'state> = {...EncounterDefinition.decision<'state>, localState: memory}
+type targetRule<'state, 'match> = {
+  match: 'match,
+  delayMs: float,
+  suppressMs: float,
+  task: pendingTask<context<'state, targetEvent>>,
+  preRun: context<'state, targetEvent> => memory,
+  updateState?: context<'state, targetEvent> => 'state,
+  postRun: context<'state, targetEvent> => targetResult<'state>,
+}
+external packTargets: targetRule<'state, 'match> => handler = "%identity"
+
+let onTargets = (id, source, ~afterFirstMs, ~suppressMs, ~cancelOn=?, ~onStart=?, decide) => {
+  if afterFirstMs >= suppressMs {
+    JsError.throwWithMessage("Target collection must finish before suppression ends")
+  }
+  let install = (kind, match) => {
+    // Admission owns the first row. Only rows inside this window can amend it.
+    let first = ({event}: context<_, targetEvent>) => {
+      let memory = dict{"open": "1"}
+      addTarget("", memory, event)
+      memory
+    }
+    let collect = ({event, localState}: context<_, targetEvent>) => {
+      let memory = Dict.copy(localState)
+      addTarget("", memory, event)
+      memory
+    }
+    let postRun = ({state, localState, world}: context<_, targetEvent>) => {
+      let marked =
+        world.player.id
+        ->Option.filter(_ => Dict.size(localState) > 1)
+        ->Option.map(id => Dict.has(localState, id))
+      let {?alerts, ?diagnostic, ?state, ?retract}: EncounterDefinition.decision<_> = decide(
+        state,
+        marked,
+      )
+      {localState: dict{}, ?alerts, ?diagnostic, ?state, ?retract}
+    }
+    let reaction = packTargets({
+      match,
+      delayMs: afterFirstMs,
+      suppressMs,
+      task: {cancelOn: ?cancelOn},
+      preRun: first,
+      updateState: ?(onStart->Option.map(f => ({state}: context<_, _>) => f(state))),
+      postRun,
+    })
+    let later = packPassive({
+      match,
+      condition: ({localState}) => Dict.has(localState, "open"),
+      collect,
+    })
+    let events = dict{}
+    events->Dict.set(kind, [later, reaction])
+    bind({id, condition: _ => true, events})
+  }
+  switch source {
+  | Casts(match) => install("StartsUsing", match)
+  | Markers(match) => install("headMarker", match)
+  }
+}

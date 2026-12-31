@@ -12,6 +12,8 @@ let gusion = castFrom("Invoked Gusion")
 let acheron = castFrom("Invoked Acheron")
 let destrudo = castFrom("Invoked Destrudo")
 
+let blows = matchAbility([("AD33", 3.0), ("AD34", 4.0)])
+
 let encounter = casts(
   ~id="dt-deep-dungeon-pilgrims-traverse-91-100",
   ~zoneId="50A",
@@ -41,9 +43,9 @@ let encounter = casts(
     bindAbility({
       id: "triple-quadruple-skull-dasher",
       eventKind: StartsUsing,
-      match: {abilityId: Many(["AD33", "AD34"]), source: warg},
+      match: {abilityId: Many(blows.keys), source: warg},
       postRun: ({event}: context) => {
-        let count = event.abilityId == "AD33" ? 3.0 : 4.0
+        let count = blows.require(event.abilityId)
         let alert =
           authoredAlert("blowsThenOutOfMelee", ~options=info)->withValues(
             dict{"count": Numeric(count)},

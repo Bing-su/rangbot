@@ -38,12 +38,8 @@ let lateAssignment = (cross: grandCross, raidwide) => {
 }
 let releasedElement = (state: state, element) => {
   let {charged, releasedAfterMs} = state.grandCross.mana
-  switch (
-    charged->Dict.get(element),
-    state.magic.tells->Dict.get(element),
-    state.magic.tellTimes->Dict.get(element),
-  ) {
-  | (Some(stored), Some(displayed), Some(time))
+  switch (charged->Dict.get(element), state.magic.tells->Dict.get(element)) {
+  | (Some(stored), Some({real: displayed, observedAtMs: time}))
     if time > stored.observedAtMs &&
       releasedAfterMs
       ->Null.toOption
@@ -110,9 +106,9 @@ let grandCrossManaCharge_updateState = ({state}: context) =>
 let grandCrossManaCharge_postRun = ({state, event}: context): option<Rules.decision> => {
   let element = event.effectId == "5CC" ? "ice" : "thunder"
   let mana = state.grandCross.mana
-  switch (state.magic.tells->Dict.get(element), state.magic.tellTimes->Dict.get(element)) {
-  | (Some(real), Some(observedAtMs)) if !(mana.charged->Dict.has(element)) =>
-    let charged = Input.collect(mana.charged, element, {real, observedAtMs})
+  switch state.magic.tells->Dict.get(element) {
+  | Some(tell) if !(mana.charged->Dict.has(element)) =>
+    let charged = Input.collect(mana.charged, element, tell)
     Some({state: updateMana(state, {...mana, charged})})
   | _ => None
   }
@@ -125,7 +121,7 @@ let grandCrossChargedCast_postRun = ({state, event}: context) => {
   ->Dict.get(isIce ? "ice" : "thunder")
   ->Option.map(tell => {
     let inward = isIce ? "crossIntoIce" : "crossIntoThunder"
-    announce(tell ? "crossAvoidTell" : inward, ~options=info)
+    announce(tell.real ? "crossAvoidTell" : inward, ~options=info)
   })
 }
 let grandCrossReleasePreparation_updateState = ({state, nowMs}: context) =>

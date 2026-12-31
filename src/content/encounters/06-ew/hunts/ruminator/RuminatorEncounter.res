@@ -4,11 +4,8 @@ type direction = | @as("in") In | @as("out") Out
 type resolution = Advance(direction) | Reversal
 type impact = {abilityId: string, direction: direction}
 type trace = {opening: direction, directions: Null.t<array<direction>>}
-type state = {
-  trace: Null.t<trace>,
-  remainingImpacts: array<impact>,
-  uncertainImpact: bool,
-}
+type sequence = Idle | Tracing(trace) | Resolving({remaining: array<impact>, uncertain: bool})
+type state = {sequence: sequence}
 
 type castEvent = {abilityId: string}
 type actionEvent = ActionExecutions.fields
@@ -47,28 +44,20 @@ let followUp = (resolution, direction) => {
   {abilityId, direction}
 }
 
-let initialState = () => {
-  trace: Null.null,
-  remainingImpacts: [],
-  uncertainImpact: false,
-}
+let initialState = () => {sequence: Idle}
 
 let inCombat = (context: context<'event>) =>
   ObservedCombat.observedInCombat(context.world.combatState(None))
 
 let startTrace = ({event}: context<castEvent>) => {
   let opening = event.abilityId == "68FA" ? Out : In
-  {
-    remainingImpacts: [],
-    uncertainImpact: false,
-    trace: Null.make({opening, directions: Null.make([])}),
-  }
+  {sequence: Tracing({opening, directions: Null.make([])})}
 }
 
 let collectIndicator = ({event, state}: context<castEvent>) =>
-  switch state.trace->Null.toOption {
-  | None => state
-  | Some(trace) =>
+  switch state.sequence {
+  | Idle | Resolving(_) => state
+  | Tracing(trace) =>
     switch trace.directions->Null.toOption {
     | None => state
     | Some(directions) =>
@@ -77,12 +66,15 @@ let collectIndicator = ({event, state}: context<castEvent>) =>
         directions->Array.length < indicatorCount &&
           (directions->Array.length > 0 || direction == trace.opening)
       let directions = ordered ? Null.make(directions->Array.concat([direction])) : Null.null
-      {...state, trace: Null.make({...trace, directions})}
+      {sequence: Tracing({...trace, directions})}
     }
   }
 
-let resolveImpacts = (trace, abilityId, resolution) => {
-  let directions = trace->Null.toOption->Option.flatMap(trace => trace.directions->Null.toOption)
+let resolveImpacts = (sequence, abilityId, resolution) => {
+  let directions = switch sequence {
+  | Tracing(trace) => trace.directions->Null.toOption
+  | Idle | Resolving(_) => None
+  }
   // Advance IDs corroborate Trace's opening. The source conflicts on the Reversal IDs.
   switch (directions, resolution) {
   | (Some([first, second, third, fourth]), Some(resolution)) =>
@@ -107,10 +99,10 @@ let startSequence = (context: context<castEvent>): decision<state> => {
   let {event, state} = context
   let resolution = resolutions.get(event.abilityId)
   let announce = inCombat(context)
-  switch resolveImpacts(state.trace, event.abilityId, resolution) {
+  switch resolveImpacts(state.sequence, event.abilityId, resolution) {
   | None =>
-    let key = switch (state.trace->Null.toOption, resolution) {
-    | (Some(trace), Some(Advance(opening))) if trace.opening == opening => directionKey(opening)
+    let key = switch (state.sequence, resolution) {
+    | (Tracing(trace), Some(Advance(opening))) if trace.opening == opening => directionKey(opening)
     | _ => "global.dirUnknown"
     }
     {
@@ -138,11 +130,7 @@ let startSequence = (context: context<castEvent>): decision<state> => {
       []
     }
     {
-      state: {
-        trace: Null.null,
-        remainingImpacts: impactArray(impacts),
-        uncertainImpact: false,
-      },
+      state: {sequence: Resolving({remaining: impactArray(impacts), uncertain: false})},
       alerts,
     }
   }
@@ -150,27 +138,31 @@ let startSequence = (context: context<castEvent>): decision<state> => {
 
 let advanceSequence = (context: context<actionEvent>): decision<state> => {
   let {event, state} = context
-  let observed = {...state, trace: Null.null}
-  // A resolution effect can establish the opening impact when its cast was missing.
-  let impacts =
-    resolveImpacts(state.trace, event.abilityId, resolutions.get(event.abilityId))
-    ->Option.map(impactArray)
-    ->Option.getOr(state.remainingImpacts)
+  let (impacts, uncertain) = switch state.sequence {
+  | Resolving({remaining, uncertain}) => (remaining, uncertain)
+  | Idle => ([], false)
+  | Tracing(_) =>
+    // An impact can establish the opening when the resolution cast was missing.
+    let order = resolveImpacts(state.sequence, event.abilityId, resolutions.get(event.abilityId))
+    (order->Option.mapOr([], impactArray), false)
+  }
   let matches = (impact: impact) => impact.abilityId == event.abilityId
   let index = impacts->Array.findIndex(matches)
   if index < 0 {
-    {state: {...observed, remainingImpacts: [], uncertainImpact: false}}
+    {state: initialState()}
   } else {
     let remaining = impacts->Array.slice(~start=index + 1)
     // After a gap, keep the possible later impacts until an observed ID fixes the position.
-    let uncertainImpact = (index > 0 || state.uncertainImpact) && remaining->Array.some(matches)
+    let uncertainImpact = (index > 0 || uncertain) && remaining->Array.some(matches)
     let alerts = switch remaining->Array.get(0) {
     | Some(next) if !uncertainImpact && inCombat(context) => [
         authoredAlert(directionKey(next.direction), ~options=info),
       ]
     | _ => []
     }
-    {state: {...observed, remainingImpacts: remaining, uncertainImpact}, alerts}
+    let sequence =
+      remaining->Array.length == 0 ? Idle : Resolving({remaining, uncertain: uncertainImpact})
+    {state: {sequence: sequence}, alerts}
   }
 }
 

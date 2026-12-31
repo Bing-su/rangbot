@@ -401,3 +401,14 @@ check("r7s", "does not assign puddles before player identity is known", () => {
     equal(run.log(100.0, seed(id)).alerts, [])
   )
 })
+
+check("r7s", "paired weapons clear a stored single Stoneringer before Smash", () => {
+  let run = driver(~job=19.0, ())
+  run.log(100.0, cast("A55D"))->ignore
+  run.log(200.0, cast("A5A0"))->ignore
+  run.log(300.0, cast("A5A3"))->ignore
+  partial(
+    run.log(400.0, cast("A55F")).alerts,
+    [{"messageKey": "smashTank", "values": {"stone": "Unknown"}}],
+  )
+})

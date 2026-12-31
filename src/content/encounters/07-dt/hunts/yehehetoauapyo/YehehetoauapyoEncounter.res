@@ -12,6 +12,12 @@ type effectContext = {event: effectEvent, state: state}
 let boss = enemy("Yehehetoaua'pyo")
 let initialState = () => {windups: [], followup: Null.null}
 
+let windups: matchTable<turn> = matchEffects([
+  ("FBD", (Left: turn)),
+  ("FBF", Left),
+  ("FBE", Right),
+  ("FC0", Right),
+])
 let cleaves = boss.casts([
   ("96E8", {left: ("back", "left"), right: ("back", "right"), unknown: ("back", "unknown")}),
   ("96E9", {left: ("front", "right"), right: ("front", "left"), unknown: ("front", "unknown")}),
@@ -67,9 +73,9 @@ let encounter = HuntCasts.encounter(
     bindEffect({
       id: "windup",
       eventKind: GainsEffect,
-      match: {effectId: Many(["FBD", "FBF", "FBE", "FC0"]), target: boss.name},
+      match: {effectId: Many(windups.keys), target: boss.name},
       updateState: ({state, event}: effectContext) => {
-        let turn: turn = event.effectId == "FBD" || event.effectId == "FBF" ? Left : Right
+        let turn = windups.require(event.effectId)
         {...state, windups: state.windups->Array.concat([turn])}
       },
     }),

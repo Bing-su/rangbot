@@ -117,6 +117,8 @@ let clearCoherence = ({state}: context) => {
   coherenceDecidedUntilMs: Null.null,
 }
 
+let markOfTheTides: effectMatch = {effectId: One("AD0")}
+
 let rules = [
   bindMarkerObserver({
     id: "kampeos-harma",
@@ -147,7 +149,7 @@ let rules = [
   bindEffect({
     id: "mark-of-the-tides",
     eventKind: GainsEffect,
-    match: {effectId: One("AD0")},
+    match: markOfTheTides,
     condition: newMark,
     updateState: recordMark,
     delayMs: Computed(markBatchDelay),
@@ -157,7 +159,7 @@ let rules = [
   bindEffect({
     id: "mark-of-the-tides-move",
     eventKind: GainsEffect,
-    match: {effectId: One("AD0")},
+    match: markOfTheTides,
     condition: EffectReminder.isTarget,
     delayMs: EffectReminder.beforeExpiry(6000.0),
     guard: EffectReminder.isActive,

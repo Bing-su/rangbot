@@ -116,3 +116,22 @@ check("the-sildihn-subterrane", "a new seal invalidates only the preceding catap
   partial(run.tick(7700.0).alerts, [{"messageKey": "standOnBlue", "dueMs": 7700.0}])
   equal(run.failures, [])
 })
+
+[("763F", "outsideInner"), ("7640", "outsideMiddle"), ("7641", "outsideOuter")]->Array.forEach(((
+  id,
+  key,
+)) =>
+  check("the-sildihn-subterrane", `pairs the ${id} ring with a shared follow-up cooldown`, () => {
+    let run = createRun()
+    let boss: Input.actor = {id: "40000002", name: "Gladiator of Sil'dih"}
+    partial(run.log(100.0, Input.cast(id, boss, None, None)).alerts, [{"messageKey": key}])
+    equal(run.log(200.0, Input.action(id, geryon, None)).alerts, [])
+    partial(run.log(500.0, Input.action(id, boss, None)).alerts, [{"messageKey": "global.getIn"}])
+    equal(run.log(1499.0, Input.action("7640", boss, None)).alerts, [])
+    partial(
+      run.log(1500.0, Input.action("7641", boss, None)).alerts,
+      [{"messageKey": "global.getIn"}],
+    )
+    equal(run.failures, [])
+  })
+)

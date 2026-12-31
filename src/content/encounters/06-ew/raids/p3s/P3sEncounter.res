@@ -191,6 +191,8 @@ let warnDeathsToll = ({state, event}: context): decision<state> =>
     }
   }
 
+let deathsTollEffect: effectMatch = {effectId: One("ACA")}
+
 let rules =
   [
     bindMarkerObserver({
@@ -239,13 +241,13 @@ let rules =
     bindEffect({
       id: "observe-deaths-toll",
       eventKind: GainsEffect,
-      match: {effectId: One("ACA")},
+      match: deathsTollEffect,
       updateState: trackDeathsToll,
     }),
     bindEffect({
       id: "personal-deaths-toll",
       eventKind: GainsEffect,
-      match: {effectId: One("ACA")},
+      match: deathsTollEffect,
       condition: needsDeathsToll,
       delayMs: Fixed(15500.0),
       task: {policy: KeepPending},

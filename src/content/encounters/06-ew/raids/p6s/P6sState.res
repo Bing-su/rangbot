@@ -20,7 +20,6 @@ type state = {
   predationSide: Null.t<side>,
   predationDurationMs: Null.t<float>,
   predationCount: int,
-  darkSpheres: TargetWindow.t,
 }
 
 let source = "Hegemone"
@@ -38,5 +37,4 @@ let initialState = () => {
   predationSide: Null.null,
   predationDurationMs: Null.null,
   predationCount: 0,
-  darkSpheres: TargetWindow.closed,
 }

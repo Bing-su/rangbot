@@ -23,6 +23,7 @@ type marker = {markerId: string, targetId: string}
 type personalMarker = {event: marker, world: targetWorld}
 
 let source = "Barbariccia"
+let boldBoulderCast: castMatch = {abilityId: One("759B"), source}
 let cast = castFrom(source)
 let chains = matchMarkers([
   ("016F", "circle"),
@@ -213,7 +214,7 @@ let encounter = define({
     bindAbility({
       id: "bold-boulder",
       eventKind: StartsUsing,
-      match: {abilityId: One("759B"), source},
+      match: boldBoulderCast,
       condition: personal,
       updateState: ({state}: personalCast) => {...state, flareOnYou: true},
       alert: authoredAlert("flareOnYou", ~options=info),
@@ -221,7 +222,7 @@ let encounter = define({
     bindAbility({
       id: "trample",
       eventKind: StartsUsing,
-      match: {abilityId: One("759B"), source},
+      match: boldBoulderCast,
       delayMs: Fixed(500.0),
       suppressMs: Fixed(1000.0),
       postRun: ({state}: context) => {

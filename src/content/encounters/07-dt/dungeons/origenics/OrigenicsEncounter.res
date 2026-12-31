@@ -6,6 +6,7 @@ type cage = {y: option<Compass.logCoordinate>}
 type cagesContext = {event: cage, state: state}
 
 let ambrose = Many(["Ambrose the Undeparted", "Ambrose The Undeparted"])
+let cageCast: abilitySourceMatch = {abilityId: One("8E4C"), sources: ambrose}
 let cageLanes = ["north", "middle", "south"]
 let cast = (id, ability, response) =>
   bindAbilitySources({
@@ -54,13 +55,13 @@ let encounter = define({
     bindAbilitySourcesDecision({
       id: "psychokinesis-cages",
       eventKind: StartsUsing,
-      match: {abilityId: One("8E4C"), sources: ambrose},
+      match: cageCast,
       postRun: collectCage,
     }),
     bindExecutionSources({
       id: "cages-resolved",
       eventKind: ActionExecution,
-      match: {abilityId: One("8E4C"), sources: ambrose},
+      match: cageCast,
       updateState: ({state}: stateContext) => {...state, blockedCages: [], sawCages: true},
     }),
     bindAbilitySources({

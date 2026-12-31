@@ -29,7 +29,9 @@ type embraceContext = {
 
 let boss = Data.boss
 let cast = castFrom(boss)
-let bladeDirections = matchAbility([("9DFD", Data.Left), ("9DFB", Data.Right), ("9DFF", Data.Out)])
+let cloud = enemy(boss)
+let bladeDirections = cloud.casts([("9DFD", "left"), ("9DFB", "right"), ("9DFF", "out")])
+let bladeFollowups = cloud.casts([("9E53", "death"), ("9E54", "aero")])
 
 let isLocalParty = ({event, world}: partyEffect) => {
   if world.player.matches(event.targetId) {
@@ -42,25 +44,19 @@ let isLocalParty = ({event, world}: partyEffect) => {
   }
 }
 
-let announceBlade = ({event, state}: bossCast): decision<state> => {
-  let direction = bladeDirections.get(event.abilityId)->Option.getOr(Data.Out)->Data.bladeKey
-  switch state.bladeFollowup->Null.toOption {
-  | None => {alerts: [authoredAlert("blade." ++ direction, ~options=info)]}
-  | Some(followup) => {
-      state: {...state, bladeFollowup: Null.null},
-      alerts: [
-        authoredAlert(
-          "bladeCombo",
-          ~options={
-            ...info,
-            durationMs: 7000.0,
-            values: dict{"direction": direction, "followup": Data.followupKey(followup)},
-          },
-        ),
-      ],
-    }
+let announceBlade = ((direction, followup)) =>
+  switch followup {
+  | None => Observation.show("blade." ++ direction, ~options=info)
+  | Some(followup) =>
+    Observation.show(
+      "bladeCombo",
+      ~options={
+        ...info,
+        durationMs: 7000.0,
+        values: dict{"direction": direction, "followup": followup},
+      },
+    )
   }
-}
 
 let deadlyEmbrace = bindEffectPosition({
   id: "deadly-embrace",
@@ -102,22 +98,14 @@ let rules = [
       Float.parseInt(context.event.count, ~radix=16) >= 5.0 &&
       isLocalParty(context),
   ),
-  bindAbility({
-    id: "blade-followup",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["9E53", "9E54"]), source: boss},
-    updateState: ({event, state}: bossCast) => {
-      ...state,
-      bladeFollowup: Null.make(event.abilityId == "9E53" ? Data.Death : Data.Aero),
-    },
-  }),
-  bindAbility({
-    id: "blade-of-darkness",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["9DFD", "9DFB", "9DFF"]), source: boss},
-    suppressMs: Fixed(2000.0),
-    postRun: announceBlade,
-  }),
+  Observation.onEach(
+    "blade-of-darkness",
+    bladeDirections,
+    ~latest=bladeFollowups,
+    ~access=Once,
+    ~suppressMs=2000.0,
+    announceBlade,
+  ),
   cast("deluge-of-darkness", Many(["9E3D", "9E01"]), callout("bleedAoe")),
   bindAbility({
     id: "grim-embrace",

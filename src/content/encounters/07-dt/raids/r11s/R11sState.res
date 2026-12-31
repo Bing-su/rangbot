@@ -21,6 +21,7 @@ type phase =
 type stardust = | @as("spread") Spread | @as("stack") Stack
 type meteorain = | @as("westIn") WestIn | @as("westOut") WestOut
 type domination = {vertical: int, horizontal: int, safe: array<string>}
+type heartbreaker = Unseen | Unknown | Stack(int)
 type state = {
   phase: phase,
   weapons: array<weapon>,
@@ -37,8 +38,7 @@ type state = {
   calledTether: bool,
   calledBait: bool,
   hasAtomic: bool,
-  heartbreakerCount: int,
-  heartbreakerKnown: bool,
+  heartbreaker: heartbreaker,
 }
 let initialState = () => {
   phase: One,
@@ -56,8 +56,7 @@ let initialState = () => {
   calledTether: false,
   calledBait: false,
   hasAtomic: false,
-  heartbreakerCount: 0,
-  heartbreakerKnown: false,
+  heartbreaker: Unseen,
 }
 
 type options = {majesticMeteowrathTetherDir: string, twoWayFireballBaitDir: string}

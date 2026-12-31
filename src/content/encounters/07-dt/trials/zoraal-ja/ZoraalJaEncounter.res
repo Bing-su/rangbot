@@ -11,10 +11,9 @@ type state = {
 }
 type stateContext = {state: state}
 type reaping = {targetId: string, target: string}
-type reapingContext = {event: reaping, state: state}
 type player = {matches: string => bool}
 type world = {player: player}
-type busterContext = {state: state, world: world}
+type reapingContext = {event: reaping, state: state, world: world}
 type swordContext = {event: Board.optionalPosition, state: state}
 type heading = {heading: float}
 type facingContext = {event: heading}
@@ -24,6 +23,9 @@ type circuitContext = {event: ability, state: state}
 module Circuit = ZoraalJaCircuit
 let boss = Circuit.boss.name
 let fang = "Fang"
+let trackSword: castMatch = {abilityId: One("9361"), source: fang}
+let vollokSword: castMatch = {abilityId: One("9358"), source: fang}
+let reapingCast: castMatch = {abilityId: One("937A"), source: boss}
 let cast = castFrom(boss)
 let initialState = () => {
   reapingTargets: Null.null,
@@ -32,15 +34,14 @@ let initialState = () => {
   trackUnsafe: [],
 }
 
-let collectReaping = ({event, state}: reapingContext) =>
-  switch (state.reapingTargets->Null.toOption, EncounterActors.playerId(Some(event.targetId))) {
-  | (Some(targets), Some(id)) if !(targets->Array.some(target => target.id == id)) =>
-    let target = {id, name: event.target}
-    {...state, reapingTargets: Null.make([...targets, target])}
-  | _ => state
+let addReaping = (targets: array<target>, event: reaping) =>
+  switch EncounterActors.playerId(Some(event.targetId)) {
+  | Some(id) if !(targets->Array.some(target => target.id == id)) =>
+    [...targets, {id, name: event.target}]
+  | _ => targets
   }
 
-let bitterReaping = ({state, world}: busterContext): decision<state> => {
+let bitterReaping = ({state, world}: reapingContext): decision<state> => {
   let targets = state.reapingTargets->Null.toOption->Option.getOr([])
   let personal = targets->Array.some(target => world.player.matches(target.id))
   let names = targets->Array.filterMap(target => target.name != "" ? Some(target.name) : None)
@@ -132,8 +133,11 @@ let encounter = define({
     bindAbility({
       id: "bitter-reaping",
       eventKind: StartsUsing,
-      match: {abilityId: One("937A"), source: boss},
-      updateState: ({state}: busterContext) => {...state, reapingTargets: Null.make([])},
+      match: reapingCast,
+      updateState: ({state, event}: reapingContext) => {
+        ...state,
+        reapingTargets: Null.make(addReaping([], event)),
+      },
       delayMs: Fixed(200.0),
       suppressMs: Fixed(1000.0),
       postRun: bitterReaping,
@@ -141,8 +145,11 @@ let encounter = define({
     bindAbility({
       id: "collect-bitter-reaping",
       eventKind: StartsUsing,
-      match: {abilityId: One("937A"), source: boss},
-      updateState: collectReaping,
+      match: reapingCast,
+      updateState: ({state, event}: reapingContext) => {
+        ...state,
+        reapingTargets: state.reapingTargets->Null.map(targets => addReaping(targets, event)),
+      },
     }),
     bindAbility({
       id: "observe-sync",
@@ -153,13 +160,13 @@ let encounter = define({
     bindAbility({
       id: "vollok-sword-positions",
       eventKind: StartsUsing,
-      match: {abilityId: One("9358"), source: fang},
+      match: vollokSword,
       updateState: collectVollok,
     }),
     bindAbility({
       id: "chasm-of-vollok",
       eventKind: StartsUsing,
-      match: {abilityId: One("9358"), source: fang},
+      match: vollokSword,
       delayMs: Fixed(200.0),
       suppressMs: Fixed(1000.0),
       postRun: chasmOfVollok,
@@ -167,13 +174,13 @@ let encounter = define({
     bindAbility({
       id: "track-sword-positions",
       eventKind: StartsUsing,
-      match: {abilityId: One("9361"), source: fang},
+      match: trackSword,
       updateState: collectTracks,
     }),
     bindAbility({
       id: "forged-track",
       eventKind: StartsUsing,
-      match: {abilityId: One("9361"), source: fang},
+      match: trackSword,
       delayMs: Fixed(2000.0),
       suppressMs: Fixed(1000.0),
       postRun: forgedTrack,

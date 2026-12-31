@@ -32,6 +32,8 @@ let dimensionZero = ({world, event}: markerContext): decision<state> => {
   {alerts: [alert]}
 }
 
+let chaseDurations = matchTethers([("0194", 13800.0), ("0195", 13300.0)])
+
 let encounter = define({
   id: "dt-trial-enuo",
   zoneId: Zone("551"),
@@ -52,10 +54,10 @@ let encounter = define({
     bindTether({
       id: "endless-chase",
       eventKind: Tether,
-      match: {id: Many(["0194", "0195"])},
+      match: {id: Many(chaseDurations.keys)},
       condition: ({event, world}: tetherContext) => world.player.matches(Some(event.targetId)),
       postRun: ({event}: tetherContext) => {
-        let durationMs = event.id == "0194" ? 13800.0 : 13300.0
+        let durationMs = chaseDurations.require(event.id)
         {
           alerts: [
             authoredAlert("chasingPuddle", ~options={...info, durationMs, countdownMs: durationMs}),

@@ -34,6 +34,8 @@ let slamAt = (id, x, y) => {
     partial(run.session.sharedState, {"replication1": {"debuffs": {"10000001": debuff}}})
     equal(run.log(200.0, gain(conflicting)).alerts, [])
     partial(run.session.sharedState, {"replication1": {"conflicting": true}})
+    equal(run.log(300.0, gain(effect)).alerts, [])
+    partial(run.session.sharedState, {"replication1": {"conflicting": true}})
   })
 )
 

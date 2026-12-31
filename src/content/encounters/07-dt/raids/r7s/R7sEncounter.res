@@ -81,10 +81,15 @@ let warnImpact = ({state, world}: context): decision<state> => {
   }
 }
 
+let stones = matchAbility([
+  ("A55D", ("Out", "move")),
+  ("A55E", ("In", "move")),
+  ("A57F", ("Out", "later")),
+  ("A580", ("In", "later")),
+])
 let warnStoneringer = ({state, event}: context): decision<state> => {
-  let stone = event.abilityId == "A55D" || event.abilityId == "A57F" ? "Out" : "In"
-  let later = event.abilityId == "A57F" || event.abilityId == "A580"
-  let key = (later ? "later" : "move") ++ stone
+  let (stone, timing) = stones.require(event.abilityId)
+  let key = timing ++ stone
   {
     state: {...state, stone: Null.make(stone)},
     alerts: [authoredAlert(key, ~options={...info, durationMs: event.castTimeMs +. 10000.0})],
@@ -216,7 +221,7 @@ let rules = simple->Array.concat([
   bindAbility({
     id: "stoneringer",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["A55D", "A55E", "A57F", "A580"]), source: boss},
+    match: {abilityId: Many(stones.keys), source: boss},
     postRun: warnStoneringer,
   }),
   bindAbility({

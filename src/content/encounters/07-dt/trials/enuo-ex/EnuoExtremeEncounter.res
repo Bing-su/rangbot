@@ -5,14 +5,16 @@ let boss = "Enuo"
 let initialState = Data.initialState
 let settings = EnuoExtremeSettings.settings
 
+let meltdown: executionMatch = {abilityId: One("C378"), source: boss}
+
 let rules =
   [
     onCast("raidwide", {abilityId: Many(["C381", "C334"]), source: boss}, aoe()),
     onCast("lightless-world", {abilityId: One("C36D"), source: boss}, bigAoe()),
-    onCast("meltdown", {abilityId: One("C378"), source: boss}, callout("meltdown", ~options=info)),
+    onCast("meltdown", asCastMatch(meltdown), callout("meltdown", ~options=info)),
     onActionExecution(
       "chains-of-condemnation",
-      {abilityId: One("C378"), source: boss},
+      meltdown,
       callout("stopThenSpread", ~options={durationMs: 5000.0, countdownMs: 2000.0}),
       ~suppressMs=5000.0,
     ),

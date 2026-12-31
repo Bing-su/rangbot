@@ -13,16 +13,23 @@ let snakingFlags: Map.t<string, Fight.snaking> = Map.fromArray([
 ])
 let openingRounds = 4
 
-let advanceRound = (round, snaking: Fight.snaking, phase: Fight.phase) =>
-  switch round {
-  // Firesnaking follows all four opening map rounds. Shorter histories are incomplete.
-  | Some(round) if phase != One && round < openingRounds => None
-  // Later busters interrupt the healer/melee/ranged swap order without advancing it.
-  | Some(round)
-    if snaking.element == Fire && (round < openingRounds || snaking.mechanic != Buster) =>
-    Some(round + 1)
-  | _ => round
+let advanceRound = (state: state, snaking: Fight.snaking, world: Fight.world): Fight.progress => {
+  let round = switch state.progress {
+  | Unseen if state.phase == One && Option.isSome(world.combatStart()) => Some(0)
+  | Opening => Some(0)
+  | Tracking(n) => Some(n)
+  | Unseen | Unknown => None
   }
+  switch round {
+  | None => Unknown
+  // Firesnaking follows all four opening map rounds. Shorter histories are incomplete.
+  | Some(n) if state.phase != One && n < openingRounds => Unknown
+  // Later busters interrupt the swap order without advancing it.
+  | Some(n) if snaking.element == Fire && (n < openingRounds || snaking.mechanic != Buster) =>
+    Tracking(n + 1)
+  | Some(n) => Tracking(n)
+  }
+}
 
 let swapRole = (round, mechanic: Fight.mechanic) =>
   switch (mechanic, round - openingRounds) {
@@ -32,76 +39,61 @@ let swapRole = (round, mechanic: Fight.mechanic) =>
   | _ => "ranged"
   }
 
-let snakingOpeningCast_condition = ({state}: context) => state.phase == One && !state.snakingStarted
-let snakingOpeningCast_updateState = ({state}: context) => {...state, snakingRound: Null.make(0)}
-let snakingOpeningAction_condition = snakingOpeningCast_condition
-let snakingOpeningAction_updateState = snakingOpeningCast_updateState
+let openingAttack: executionMatch = {abilityId: One("B5D9"), source: "Red Hot"}
+let markOpening = ({state}: context) => {...state, progress: Fight.Opening}
+let beforeFlags = ({state}: context) => state.phase == One && state.progress == Unseen
+
+let warnPair = (progress: Fight.progress, water: Fight.mechanic, fire: Fight.mechanic) => {
+  let (key, values) = switch progress {
+  | Tracking(n) if n > openingRounds => (
+      "snakingSwap",
+      dict{"mechanic": Fight.mechanicKey(water), "role": swapRole(n, water)},
+    )
+  | _ => (
+      progress == Unknown ? "snakingPairUnknown" : "snakingPair",
+      dict{
+        "firstElement": Fight.elementKey(Water),
+        "firstMechanic": Fight.mechanicKey(water),
+        "secondElement": Fight.elementKey(Fire),
+        "secondMechanic": Fight.mechanicKey(fire),
+      },
+    )
+  }
+  authoredAlert(key, ~options={...info, durationMs: 6000.0, values})
+}
 
 let snakingFlags_postRun = ({event, state, world}: context): decision<state> =>
   switch snakingFlags->Map.get(event.flags) {
   | None => {diagnostic: InsufficientEvidence}
-  | Some(snaking) if state.snakings->Array.some(pending => pending.element == snaking.element) => {
-      state: {...state, snakings: [snaking], snakingRound: Null.null, snakingStarted: true},
-      diagnostic: InsufficientEvidence,
-    }
-  | Some(snaking) =>
-    // Water is presented first regardless of packet arrival order.
-    let snakings =
-      snaking.element == Water
-        ? [snaking]->Array.concat(state.snakings)
-        : state.snakings->Array.concat([snaking])
-    let opening =
-      !state.snakingStarted && state.phase == One && Option.isSome(world.combatStart())
-        ? Some(0)
-        : None
-    let round = advanceRound(
-      state.snakingRound->Null.toOption->Option.orElse(opening),
-      snaking,
-      state.phase,
-    )
-    let next = {
-      ...state,
-      snakings: snakings->Array.length > 1 ? [] : snakings,
-      snakingRound: round->Null.fromOption,
-      snakingStarted: true,
-    }
-    switch (snakings->Array.get(0), snakings->Array.get(1)) {
-    | (Some(first), Some(second)) =>
-      let (key, values) = switch round {
-      | Some(round) if round > openingRounds => (
-          "snakingSwap",
-          dict{
-            "mechanic": Fight.mechanicKey(first.mechanic),
-            "role": swapRole(round, first.mechanic),
-          },
-        )
-      | _ => (
-          Option.isNone(round) ? "snakingPairUnknown" : "snakingPair",
-          dict{
-            "firstElement": Fight.elementKey(first.element),
-            "firstMechanic": Fight.mechanicKey(first.mechanic),
-            "secondElement": Fight.elementKey(second.element),
-            "secondMechanic": Fight.mechanicKey(second.mechanic),
-          },
-        )
+  | Some(snake) =>
+    let progress = advanceRound(state, snake, world)
+    switch state.pendingSnake->Null.toOption {
+    | None => {state: {...state, pendingSnake: Null.make(snake), progress}}
+    | Some(previous) if previous.element == snake.element => {
+        state: {...state, pendingSnake: Null.make(snake), progress: Unknown},
+        diagnostic: InsufficientEvidence,
       }
+    | Some(previous) =>
+      let (water, fire) = snake.element == Water ? (snake, previous) : (previous, snake)
       {
-        state: next,
-        alerts: [authoredAlert(key, ~options={severity: Info, durationMs: 6000.0, values})],
+        state: {...state, pendingSnake: Null.null, progress},
+        alerts: [warnPair(progress, water.mechanic, fire.mechanic)],
       }
-    | _ => {state: next}
     }
   }
 
 let localTarget = ({event, world}: context) => world.player.matches(event.targetId)
-let snakingDebuff_updateState = ({event, state}: context) => {
-  ...state,
-  snakingDebuff: Null.make(event.effectId == "136E" ? Fight.Fire : Fight.Water),
+let elements = matchEffects([("136E", Fight.Fire), ("136F", Fight.Water)])
+let gainElement = ({state, event}: context): decision<state> => {
+  let element = elements.require(event.effectId)
+  let key = element == Fight.Fire ? "redTarget" : "blueTarget"
+  announce(key, ~options=info, ~state={...state, snakingDebuff: Null.make(element)})
 }
-let snakingDebuff_postRun = ({event}: context): decision<state> => {
-  alerts: [authoredAlert(event.effectId == "136E" ? "redTarget" : "blueTarget", ~options=info)],
-}
-let snakingDebuffCleanup_updateState = ({state}: context) => {...state, snakingDebuff: Null.null}
+let loseElement = ({state, event}: context) =>
+  state.snakingDebuff->Null.toOption == Some(elements.require(event.effectId))
+    ? {...state, snakingDebuff: Null.null}
+    : state
+
 // The final-phase debuffs announce assignments. 136E and 136F control targeting filters.
 let xtremeSnakingDebuff_postRun = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.effectId == "12DB" ? "redDebuff" : "blueDebuff", ~options=info)],
@@ -118,23 +110,23 @@ let rules = [
   bindAbility({
     id: "snaking-opening-cast",
     eventKind: StartsUsing,
-    match: {abilityId: One("B5D9"), source: "Red Hot"},
-    condition: snakingOpeningCast_condition,
-    updateState: snakingOpeningCast_updateState,
+    match: asCastMatch(openingAttack),
+    condition: beforeFlags,
+    updateState: markOpening,
   }),
   bindExecution({
     id: "snaking-opening-action",
     eventKind: ActionExecution,
-    match: {abilityId: One("B5D9"), source: "Red Hot"},
-    condition: snakingOpeningAction_condition,
-    updateState: snakingOpeningAction_updateState,
+    match: openingAttack,
+    condition: beforeFlags,
+    updateState: markOpening,
   }),
   bindMapEffect({
     id: "snaking-flags",
     eventKind: MapEffect,
     match: {
       location: Many(["16", "0F", "10", "15", "0E", "11", "14", "13", "12"]),
-      flags: Many(["00020001", "00200010", "00800040", "02000100", "08000400", "20001000"]),
+      flags: Many(snakingFlags->Map.keys->Array.fromIterator),
     },
     postRun: snakingFlags_postRun,
   }),
@@ -142,17 +134,16 @@ let rules = [
   bindEffect({
     id: "snaking-debuff",
     eventKind: GainsEffect,
-    match: {effectId: Many(["136E", "136F"])},
+    match: {effectId: Many(elements.keys)},
     condition: localTarget,
-    updateState: snakingDebuff_updateState,
-    postRun: snakingDebuff_postRun,
+    postRun: gainElement,
   }),
   bindEffect({
     id: "snaking-debuff-cleanup",
     eventKind: LosesEffect,
-    match: {effectId: Many(["136E", "136F"])},
+    match: {effectId: Many(elements.keys)},
     condition: localTarget,
-    updateState: snakingDebuffCleanup_updateState,
+    updateState: loseElement,
   }),
   bindEffect({
     id: "xtreme-snaking-debuff",

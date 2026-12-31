@@ -1,8 +1,5 @@
 open EncounterDefinition
 
-type effect = {effectId: string, count: string, targetId: string}
-type effectContext = {event: effect, world: targetWorld}
-
 let source = "Erichthonios"
 let cast = castFrom(source)
 
@@ -15,29 +12,17 @@ let encounter = casts(
     cast("raidwide", Many(["65F4", "65E9", "65EA"]), aoe()),
     onHeadMarker("pitiless-flail-knockback", One("0001"), knockback(), ~condition=isTarget),
     onHeadMarker("pitiless-flail-stack", One("003E"), callout("global.stackMarker")),
-    bindEffect({
-      id: "intemperance",
-      eventKind: GainsEffect,
-      match: {effectId: Many(["AB3", "AB4"])},
-      condition: ({event, world}: effectContext) =>
-        isTarget({event: {targetId: event.targetId}, world}),
-      postRun: ({event}: effectContext) => {
-        alerts: [authoredAlert(event.effectId == "AB3" ? "intemperanceRed" : "intemperanceBlue")],
-      },
-    }),
+    ErichthoniosEffects.intemperance(
+      "intemperance",
+      ~red="intemperanceRed",
+      ~blue="intemperanceBlue",
+    ),
     onCast(
       "heavy-hand",
       {abilityId: One("65F3"), source},
       tankBuster(),
       ~condition=CombatContext.shouldWarnForPhysicalTankBuster,
     ),
-    bindEffect({
-      id: "aetherchain",
-      eventKind: GainsEffect,
-      match: {effectId: One("893")},
-      postRun: ({event}: effectContext) => {
-        alerts: [authoredAlert(event.count == "14C" ? "standOnLight" : "standOnFire")],
-      },
-    }),
+    ErichthoniosEffects.aetherchain("aetherchain"),
   ],
 )

@@ -133,24 +133,24 @@ let swordOneMarker = 50.0
 let swordTwoMarker = 51.0
 let meteorMarker = 285.0
 let swords = ({state, event, world}: context, marker): Rules.decision => {
-  let target = Null.make(playerTarget(event))
   let one = marker == swordOneMarker
-  let swordOne = one ? target : state.swordOne
-  let swordTwo = one ? state.swordTwo : target
   let alerts = world.player.matches(event.targetId)
     ? [authoredAlert(one ? "sword.sword1" : "sword.sword2", ~options=alarm)]
     : []
-  switch (swordOne->Null.toOption, swordTwo->Null.toOption) {
-  | (Some(first), Some(second)) =>
+  switch state.pendingSword->Null.toOption {
+  | Some(previous) if previous.first != one =>
+    let (first, second) = one ? (event.target, previous.name) : (previous.name, event.target)
     let combined = silentAlert(
       "swordNames.text",
-      {...info, values: dict{"name1": first.name, "name2": second.name}},
+      {...info, values: dict{"name1": first, "name2": second}},
     )
     {
-      state: {...state, swordOne: Null.null, swordTwo: Null.null},
+      state: {...state, pendingSword: Null.null},
       alerts: alerts->Array.concat([combined]),
     }
-  | _ => {state: {...state, swordOne, swordTwo}, alerts}
+  | _ =>
+    let pendingSword = Null.make({first: one, name: event.target})
+    {state: {...state, pendingSword}, alerts}
   }
 }
 

@@ -244,11 +244,13 @@ let darkestDance_postRun = ({state}: context) => {
   announce(key, ~options={durationMs: 7000.0})
 }
 
+let darkestDance: executionMatch = {abilityId: One("9CF5"), source: oracle}
+
 let rules = [
   bindEffectPositionDecision({
     id: "apocalypse-original-side",
     eventKind: GainsEffect,
-    match: {effectId: One("99D")},
+    match: Rules.darkWater,
     condition: apocalypseOriginalSide_condition,
     suppressMs: Fixed(1000.0),
     task: {cancelOn: endOracleMechanic},
@@ -260,7 +262,7 @@ let rules = [
   bindEffectDecision({
     id: "apocalypse-dark-water",
     eventKind: GainsEffect,
-    match: {effectId: One("99D")},
+    match: Rules.darkWater,
     condition: isApocalypse,
     postRun: apocalypseDarkWater_postRun,
   }),
@@ -301,7 +303,7 @@ let rules = [
   bindEffect({
     id: "apocalypse-first-stacks",
     eventKind: GainsEffect,
-    match: {effectId: One("99D")},
+    match: Rules.darkWater,
     condition: isApocalypse,
     suppressMs: Fixed(1000.0),
     delayMs: Fixed(6000.0),
@@ -311,7 +313,7 @@ let rules = [
   bindEffect({
     id: "apocalypse-spirit-taker",
     eventKind: GainsEffect,
-    match: {effectId: One("99D")},
+    match: Rules.darkWater,
     condition: isApocalypse,
     suppressMs: Fixed(1000.0),
     delayMs: Fixed(9800.0),
@@ -331,7 +333,7 @@ let rules = [
   bindAbilityDecision({
     id: "apocalypse-tank-jump-bait",
     eventKind: StartsUsing,
-    match: {abilityId: One("9CF5"), source: oracle},
+    match: asCastMatch(darkestDance),
     condition: apocalypseTankJumpBait_condition,
     delayMs: Fixed(3000.0),
     task: {cancelOn: endOracleMechanic},
@@ -340,7 +342,7 @@ let rules = [
   bindExecution({
     id: "darkest-dance",
     eventKind: ActionExecution,
-    match: {abilityId: One("9CF5"), source: oracle},
+    match: darkestDance,
     suppressMs: Fixed(1000.0),
     postRun: darkestDance_postRun,
   }),
