@@ -4,21 +4,21 @@ An encounter author knows what a mechanic means. The engine sees a sequence of o
 
 Consider two questions about the same status effect. **Is it active now?** **Has this attack already used it?** A status lookup can answer the first question. The second requires a record of the attack, even if the effect is still visible. Confusing these questions can make a perfectly accurate status lookup produce the wrong call.
 
-Use the [research conclusion](encounter-design.md#research-conclusion) for current decisions and [content authoring](content-authoring.md#writing-in-guide-order) for supported syntax. The [experiment register](encounter-experiments.md) distinguishes integrated changes from trials. The [timeline contract](timeline-contract.md) governs predictions and recovery.
+See [encounter design](encounter-design.md) for current decisions, [content authoring](content-authoring.md#writing-in-guide-order) for supported syntax and [the execution model](encounter-engine.md) for runtime behavior.
 
 ## From research to an encounter decision
 
 A paper supplies a way to ask a question. The applicable gameplay assumptions and the behavior of the driver have to be established separately. The first column links to the original sources and worked explanations below.
 
-| Research lens                                                                            | Question for the author                                                    | Repository evidence and limit                                                                                                                                                                                                                                                                                                                                         |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Parnas and information hiding](#start-with-a-change-the-author-might-need-to-make)      | What must change together when a patch changes one attack?                 | [P5N and P8N](encounter-experiments.md#can-the-author-write-the-next-line-from-the-guide) show why one mapping can own the IDs while tests need independent evidence. Editing trials do not measure how quickly a newcomer learns.                                                                                                                                    |
-| [TeSSLa, RTLola and reactive sampling](#when-does-a-rule-read-its-inputs)                | Which input schedules a decision and which supplies the latest value?      | [Darklit and Glaukopis](encounter-experiments.md#local-follow-up-under-the-freeze) remove ordering dependencies locally. [R4S](encounter-experiments.md#three-projection-trials) changes the answer by sampling identity later.                                                                                                                                       |
-| [Snoop and parametric monitoring](#which-events-belong-together)                         | What identifies one occurrence, actor or pair?                             | [R12S chain links and DSR glows](encounter-experiments.md#follow-collection-state-to-the-decision) need distinct identities during collection even when only the count reaches the call.                                                                                                                                                                              |
-| [Event Calculus](#when-does-a-fact-stop-being-useful)                                    | What starts, replaces or terminates a fact?                                | [Previous occurrences](encounter-experiments.md#does-seen-mean-a-previous-occurrence-completed) distinguish receipt from resolution. A timer expiring and an attack consuming a fact need not coincide.                                                                                                                                                               |
-| [Functional dependencies](#can-one-field-replace-another)                                | In the sampled states, does the same input ever produce different answers? | [The pair screen](encounter-experiments.md#which-state-paths-determine-one-another) suggests Lala's closure rule. [Temporal Curtain](encounter-experiments.md#which-stored-facts-can-be-recovered-from-other-state) exposes a missing observation order.                                                                                                              |
-| [State equivalence](#how-much-history-must-a-mechanic-remember)                          | Could a future input distinguish two histories after compression?          | [Idyllic](encounter-experiments.md#when-does-the-answer-first-become-known) needs only the first spawn group for ordering. The [complete assignment](encounter-experiments.md#which-parts-of-a-solved-plan-must-survive) serves a separate purpose. [Tyrant](encounter-experiments.md#three-projection-trials) illustrates a lost distinction in a constructed trace. |
-| [Partial information and certain answers](#what-can-we-safely-say-from-incomplete-input) | Which claims hold in every plausible completion of the evidence?           | [Direct observation and group advice](encounter-experiments.md#a-direct-observation-and-a-group-conclusion) can justify different calls. [Normal play](encounter-experiments.md#reassessment-for-normal-play) determines which completions matter.                                                                                                                    |
+| Research lens                                                                            | Question for the author                                                    | Repository evidence and limit                                                                                                                                           |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Parnas and information hiding](#start-with-a-change-the-author-might-need-to-make)      | What must change together when a patch changes one attack?                 | P5N and P8N show why one mapping can own the IDs while tests need independent evidence.                                                                                 |
+| [TeSSLa, RTLola and reactive sampling](#when-does-a-rule-read-its-inputs)                | Which input schedules a decision and which supplies the latest value?      | Darklit and Glaukopis remove ordering dependencies locally. R4S changes the answer by sampling identity later.                                                          |
+| [Snoop and parametric monitoring](#which-events-belong-together)                         | What identifies one occurrence, actor or pair?                             | R12S chain links and DSR glows need distinct identities during collection even when only the count reaches the call.                                                    |
+| [Event Calculus](#when-does-a-fact-stop-being-useful)                                    | What starts, replaces or terminates a fact?                                | Previous occurrences distinguish receipt from resolution. A timer expiring and an attack consuming a fact need not coincide.                                            |
+| [Functional dependencies](#can-one-field-replace-another)                                | In the sampled states, does the same input ever produce different answers? | Temporal Curtain needs observation order when the same actors can arrive in different sequences.                                                                        |
+| [State equivalence](#how-much-history-must-a-mechanic-remember)                          | Could a future input distinguish two histories after compression?          | Idyllic needs only the first spawn group for ordering. The complete assignment serves a separate purpose. Tyrant illustrates a lost distinction in a constructed trace. |
+| [Partial information and certain answers](#what-can-we-safely-say-from-incomplete-input) | Which claims hold in every plausible completion of the evidence?           | Direct observation and group advice can justify different calls. Normal play determines which completions matter.                                                       |
 
 ## Start with a change the author might need to make
 
@@ -39,9 +39,9 @@ In Rangbot, try the following questions in order.
 
 A shared helper earns its place when a change to one rule updates all affected callers correctly. Try the converse too. If one caller can legitimately change without the others, leave that choice visible. Tests keep their own expected answers so a faulty mapping cannot rewrite its own evidence.
 
-The [staged guide edits](encounter-experiments.md#can-the-declaration-grow-as-the-guide-becomes-clearer) expose a form of premature commitment. A first read of an assignment gives the same advice whether the reader will spend it or retain it. Even two correct calls can hide the distinction if a replacement arrives between them or they have independent readers. Repeat the same reader before any replacement. R2S and R5S require opposite answers. This is the authoring counterpart of [distinguishing histories](#how-much-history-must-a-mechanic-remember). Ask which next observation would reveal a mistaken interpretation before choosing a representation.
+The first read of an assignment gives the same advice whether the reader spends it or retains it. A second read without replacement distinguishes the two rules.
 
-The [plain-rule reconstruction](encounter-experiments.md#which-helpers-would-we-rebuild-from-plain-rules) gives a practical test of information hiding. A collector can hide how it schedules a delayed read. The author still needs to see what counts as evidence. Deduplicating by player preserves membership in an R2S wave and can erase the second event that completes R5S Deep Cut. Sharing the log event type alone gives little reason to share the completion rule.
+A collector can hide how it schedules a delayed read. The author still needs to see what counts as evidence. Deduplicating players changes the answer when repeated hits on one player matter.
 
 ## Two authoring concepts
 
@@ -83,8 +83,6 @@ For a delayed mechanic, test a change between scheduling and delivery. If the an
 
 ## Does one gameplay event read as one step?
 
-The [state model survey](encounter-experiments.md#how-closely-does-state-follow-the-guide) distinguishes the cost of remembering a fact from the cost of keeping a rule correct. Of 1,121 authored paths, 1,006 describe facts, progress or solutions. That count says little about how many decisions the author must coordinate. It counts a record once even if its elements describe eight assignments. It can also count one integer whose meaning depends on two declarations executing in the right order.
-
 Apply [information hiding](#start-with-a-change-the-author-might-need-to-make) to the transition as well as the data. Ask the author to describe one change in the fight, then identify everything they would have to edit to preserve it. Four questions make this concrete.
 
 1. **What exists?** In Idyllic, one assignment relates a clone, its owner, direction and ability. Keep the relation when one operation constructs it and one boundary retires it. Project the stack directions when making the call.
@@ -94,21 +92,15 @@ Apply [information hiding](#start-with-a-change-the-author-might-need-to-make) t
 
 For Moonlight, the [admission implementation](../src/engine/session/RuleCallbacks.res) evaluates the update before capture. A condition sees the incoming state. For a known sequence with three shadows, admit the fourth, advance to four and capture four. Testing the old count against “at most four” would also admit a fifth. Check the opening separately when the pull itself can establish order.
 
-This reasoning has a limit. A dash can advance progress without scheduling any warning. A condition that admits only the second dash would prevent the first increment. Compare the simpler separate counter with any combined version on silent steps, scheduled work, cancellation and guide order. The [Moonlight trial](encounter-experiments.md#moonlight-exposes-a-hidden-ordering-rule) combined shadow numbering with acquisition in both difficulties and retained separate dash checks. A new Savage test exposed a dependency that the original suite missed.
-
-The [same-input survey](encounter-experiments.md#which-rules-cooperate-on-one-input) separates three observations. Sharing an event establishes a possible relationship. Reading the state that another handler just wrote can determine admission, the deadline or a saved value. Depending on the same fact at delivery can leave admission completely unchanged. Test these moments separately. For example, hiding a tether update during R12S personal-lock admission leaves the scheduled work intact, while hiding the collected tether and clone at delivery would remove information needed by the call. Only the first intervention was measured.
+A dash can advance progress without scheduling a warning. A condition admitting only the second dash would prevent the first increment. Test the silent step too.
 
 ### Can collection and action share an admission rule?
 
-An observation can change what the player knows even when no warning is due. Write down what happens to the next observation while a warning is suppressed. In the [three guide-step trials](encounter-experiments.md#three-guide-steps-under-the-freeze), Bubble Net kept every deadline but changed the wait after collection. Assault stopped collecting when the third cast made the answer final. Circuit had to keep the actor list independent of the request cooldown.
+An observation can change what the player knows even when no warning is due. Check what must happen to the next observation while a warning is suppressed.
 
 The engine gives these choices different times. [Suppression and conditions](../src/engine/session/RuleCallbacks.res) can prevent an update. The computed delay sees the updated state. A [guard](../src/engine/session/RuleTransition.res) can stop delivery after the update has happened. Moving a condition between these points changes the history available to the next input. To test a proposed merge, check the state after a silent input, the work left pending and the next observable call.
 
-The [58-pair follow-up](encounter-experiments.md#do-collection-evaluation-and-delivery-have-the-same-conditions) compares three separate choices. Accept a fact, start an evaluation, then decide whether to speak. A single rule can own all three while keeping different conditions for each. For Statice missiles, every link starts a check, two distinct targets end the wait and personal membership determines the call. For darts, the ordinary check must stay closed during Pinwheeling even though the target list still matters. An author can test this distinction by naming the next observation that would be lost if the warning condition also controlled collection.
-
 Six of the ten pairs that ran together on every sampled input had different eligibility rules in source. Agreement on an observed history is weak evidence for combining rules. Look for a playable branch that separates them, such as another attack that advances the same count without requiring the same call. When the second rule produces only state, follow the later reader before drawing conclusions about silence.
-
-The [three implementation trials](encounter-experiments.md#who-remembers-a-fact-when-the-call-goes-silent) distinguish history representation from the act of recording it. A pending Flip and a Flip indexed by attack count can answer the same next-attack question. Both lose progress if an optional warning returns early before committing the change. Moving the count update to receipt protects it from that edit. It also changes which ordinal the decision sees. A first silent attack followed by another attack before any new Flip exposes the difference.
 
 ## Which events belong together?
 
@@ -161,11 +153,11 @@ Huhtala, Kärkkäinen, Porkka and Toivonen's [TANE](https://dm-gatech.github.io/
 
 Three different questions arise when applying this idea to code.
 
-1. **Does it hold in the sample?** The [dependency inventory](encounter-state-dependencies.csv) tests both directions. Unique actor IDs, timestamps and sparse coverage can leave no repeated X to challenge the hypothesis. Constant targets are reported separately.
+1. **Does it hold in the sample?** Check both directions. Unique actor IDs and timestamps can leave no repeated X to challenge the hypothesis.
 2. **Does the program preserve it?** In Lala, the initial list is empty. Each observation adds at most one distinct pair. Collection closes at six. These facts establish the guard by induction over accepted observations. In Tetrapagos, a later impact removes entries without reopening preview. The same length test loses its meaning after the first consumption.
 3. **Can we remove the state without changing future calls?** In R4S, looking up a recipient needs the player's identity as well as the map. When identity arrives late, Spark can now issue a previously missing call. That is an explicit change in sampling time. A dependency between two columns alone cannot justify it.
 
-For the remaining question, hold the future inputs fixed and compare the advice, including timing, silence and consumption. The [projection trials](encounter-experiments.md#three-projection-trials) use this test on concrete histories.
+Hold the future inputs fixed and compare the advice, including timing, silence and cancellation.
 
 ## How much history must a mechanic remember?
 
@@ -173,7 +165,7 @@ A useful test from [state equivalence and minimization](https://web.iitd.ac.in/~
 
 For a real encounter, include time advances, resets and missing input in the continuations. Compare the output properties the contract exposes, including timing, cancellation, diagnostics and silence. Two rules that show the same text now may have different pending reminders.
 
-The [R12S plan trials](encounter-experiments.md#which-parts-of-a-solved-plan-must-survive) separate three questions.
+In R12S Idyllic, the first spawn group settles the order. The remaining clones still belong to the assignment. Keeping all eight lets a later reader use the same identities without reconstructing them.
 
 1. **When is the answer fixed?** The first complete plan can outlive the observations that produced it.
 2. **What can a reader distinguish?** For the tested stack calls, keeping only the clockwise stack directions produced the same advice as reading all eight assignments. This result is relative to the chosen outputs.
@@ -223,9 +215,9 @@ An absence can have several meanings. In [Pilgrim's Traverse](../src/content/enc
 
 The current engine uses explicit fallbacks and `MissingEvidence`. It does not enumerate possible worlds. The [timeline ambiguity policy](timeline-contract.md) makes a related distinction. Conflicting control paths can suspend prediction while independent log reactions continue.
 
-## Evolving the authoring API and engine
+## Applying the model
 
-The following is a design direction. The [authoring guide](content-authoring.md) lists the interfaces available in this revision. Keep a simple warning as short as `boss.cast("raidwide", ["A723"], bigAoe())`. Introduce a named event when several uses need the same interpretation.
+The examples below illustrate design choices. The [authoring guide](content-authoring.md) lists supported declarations.
 
 ### Separate an occurrence from a fact
 
@@ -290,7 +282,7 @@ Each reader stores one ability ID. A completed `Once` decision clears that ID. A
 
 The [mixed-reader test](../tests/rescript/content/Observation_test.res) combines two single-use readers and a repeatable impact with a preview. Each reader collects its own copy. In the R2S overlap replay two assignments produce four local writes instead of two shared writes. This costs one extra matcher for the second reader and removes the shared state entry, cross-rule lookup and per-reader record of spent sequence numbers. The number of writes grows linearly with the number of readers.
 
-A visible instruction is poor evidence of a completed assignment. In the [fallback replay](../tests/rescript/content/Observation_test.res), the first read tells the player the side is unknown. The next read can still use the original left assignment. The converse also occurs when the player has no action to take and the assignment is spent silently. The [decision type audit](encounter-api-growth.md#which-decision-types-represent-different-gameplay) connects these observations to the reader's consumption policy. The message describes what the player hears. The policy determines which future histories remain distinguishable.
+A visible instruction is poor evidence of a completed assignment. In the [fallback replay](../tests/rescript/content/Observation_test.res), the first read tells the player the side is unknown. The next read can still use the original left assignment. The converse also occurs when the player has no action to take and the assignment is spent silently. The message describes what the player hears. The policy determines which future histories remain distinguishable.
 
 ### What counts as a new assignment?
 
@@ -344,23 +336,15 @@ A decision has two independent consequences. It can produce an alert or diagnost
 
 A fallback alert counts as `Show`. For example, R5S still announces the known direction without a Flip. An independent attack gets a separate deadline. A collection window such as Enuo's first 100 ms intentionally keeps only its first deadline.
 
-Two [reduced replay cases](../tests/rescript/content/ObservationBoundaries_test.res) exercise the limits of these abstractions. They model assumptions for the experiment, not verified encounter implementations.
+Two [reduced replay cases](../tests/rescript/content/ObservationBoundaries_test.res) exercise the limits of these abstractions. These synthetic scenarios specify the assumptions used in each test.
 
 - E12S Stock moves one pair of tethers into a saved batch. Cast reads the new batch and Release reads the saved batch. The fixture treats incomplete Stock as replacing the previous pair. An explicit transition makes both batches visible without retaining arbitrary history.
 - O12S Archive All requires five distinct marked players including exactly one stack in the fixture. A duplicate cannot establish absence. Once the set is complete, a marked player finishes silently and an unmarked player receives the stack target. The completeness condition belongs to the mechanic.
-
-Further experiments should compare replays before changing execution order.
-
-1. Check what the declarations prove. Examples include duplicate normalized IDs, invalid bounds and missing references. Treat opaque ReScript callbacks as unknown. A delayed feedback loop can be legitimate even when an instantaneous dependency cycle would be ambiguous.
-2. For a group of new declarative rules, try collecting all matches for one input before reading them. Test an input that matches both a collector and an immediate decision. Reverse their declaration order and compare the calls and the evidence left for the next input.
-3. Keep existing sequential rules on their current path during the experiment. Require explicit tests for a deadline tied with a new input, a phase cancellation at that deadline, and a failed decision before changing scheduling or commit order.
 
 ### Keep uncertainty and presentation separate
 
 Expose a concise world query when every missing case leads to the same advice. Retain the detailed evidence path when removal, expiration and a missing observation require different actions. Before increasing the number of queries, measure the cost on a long replay. The current latest-application lookup scans the observed effects.
 
-For guidance, try deriving individual claims such as direction, range and formation before translating them. Keep the language-specific rendering in the catalogs. A successful trial must preserve sequential instructions, silent reminders and strategy-specific phrasing as well as the final movement. The author should be able to opt into this only where combining claims improves the call.
-
-For proposed tests see the [research backlog](encounter-experiments.md#experiments-worth-running). Check the [register](encounter-experiments.md#how-to-read-the-results) before treating a proposal as implemented.
+For guidance, try deriving individual claims such as direction, range and formation before translating them. Keep the language-specific rendering in the catalogs. Preserve sequential instructions, silent reminders and strategy-specific phrasing as well as the final movement. The author should be able to opt into this only where combining claims improves the call.
 
 The [external systems comparison](encounter-external-systems.md) applies these distinctions to typed callbacks, multi-actor collection and timer replacement.

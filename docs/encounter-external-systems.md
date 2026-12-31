@@ -1,6 +1,6 @@
 # What an encounter engine can learn from other event systems
 
-This comparison follows the [event inventory](encounter-event-knowledge.md) and the [three callback experiments](encounter-callback-inputs.md). It proposes tests for an engine change. The examples describe design choices, not new public syntax. The baseline is Rangbot at `7329082a`. The external evidence comes from source, documentation and papers, without running the other engines.
+The [engine](encounter-engine.md) separates observation, ownership and delivery. These comparisons explain why those boundaries matter for encounter authors.
 
 ## Three questions hidden in “what input does this rule need?”
 
@@ -30,8 +30,6 @@ In [Replication One](../src/content/encounters/07-dt/raids/r12s/R12sReplicationO
 
 [Ahn's executable specification of row polymorphism](https://arxiv.org/pdf/1707.07872) gives a precise model of a function requiring a named field while leaving the rest of the record open. [Real World OCaml on GADTs](https://dev.realworldocaml.org/gadts.html) illustrates a separate property, where choosing a constructor refines a type. The former explains a reusable target check. The latter explains why selecting a gain should establish the presence of duration. Neither establishes what the ReScript compiler can infer for this API.
 
-The earlier unrestricted callback trial allowed unrelated inputs. A useful test for an implementation is whether a function requiring a target can be applied to **every** payload admitted by its registration. The author can already satisfy this by passing a field to an ordinary function. Compare any new engine mechanism with that baseline before adding extractors or type witnesses.
-
 ## Matching, memory and output
 
 [A Second-Order Approach to Complex Event Recognition](https://arxiv.org/pdf/1712.01063) studies patterns over sets of event positions. Its projection operator permits an event to be required for a match while absent from the result. This is projection of matched events, distinct from selecting record fields. It explains why a collector may need evidence that a final call never prints. It does not prescribe keeping an entire history.
@@ -51,21 +49,3 @@ The earlier unrestricted callback trial allowed unrelated inputs. A useful test 
 | A follow-up caused by removal              | The assignment needed after removal                      | The removal or subsequent action occurred. A blanket active-effect check would discard the call |
 
 The event supplies duration. The mechanic decides replacement and cancellation. The scheduler executes the chosen deadline. A shared duration field cannot decide between these policies.
-
-## Recommended experiment
-
-Keep the current boss call and registration order as the control. First compare direct typed registration functions for cast and gain against the existing approach of extracting values in small gameplay functions. Try a shared internal representation only if these two implementations still copy the same binding decisions. Keep external method names stable during the comparison.
-
-| Change to the encounter                                                           | What should change                                                                        | What must remain stable                               |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Add duration collection to a personal gain                                        | Collector and its stored fact                                                             | Existing recipient check and warning syntax           |
-| Change a delayed call to consult world.player                                     | Decision and the time of that read                                                        | Captured event, registration and collection           |
-| Add a second consumer of R12S clone information                                   | The second decision                                                                       | Tether decoding, round interpretation and collection  |
-| Use execution where a target is required, or loss where expiry is required        | Compiler rejects the input at declaration                                                 | No runtime fallback or author-selected execution mode |
-| Replay two hits of one action followed by a second action inside suppression time | Two executions before notification policy, with both original hits retained for the first | Group identity, order and personal hit access         |
-
-Compare edited author declarations, repeated engine field lists, errors on invalid examples, and ordered traces of collection, delivery and cancellation. A registration count alone cannot catch a read at the wrong time. Reject a design that saves engine lines by making each author choose an extraction scheme, declare an event twice or separate a simple warning from its trigger.
-
-The [callback comparison](encounter-callback-inputs.md#follow-up-at-3ba40150--direct-reads-versus-typed-projections) records the implementation and replay results.
-
-The [ECS integration trial](encounter-ecs.md) tests position and R12S assignment queries against Map, Miniplex and bitECS in isolated builds.

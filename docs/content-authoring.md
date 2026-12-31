@@ -212,7 +212,7 @@ For match-only rules, use explicit normal and Savage IDs or a verified common ID
 
 ### Rules for one enemy
 
-When copying a rule, keep the input type on patterns like `({state}: context)`. Even an [inline condition](encounter-api-growth.md#does-putting-the-condition-beside-the-attack-help) can need it. Unpack only the fields the check uses. A final call to `announce` can supply the return type. If you extract an inline callback and the compiler loses track of `Show`, give the new function a `: Mechanic.guidance` return type, as in [R5S](../src/content/encounters/07-dt/raids/r5s/R5sEncounter.res).
+When copying a rule, keep the input type on patterns like `({state}: context)`. Even an inline condition can need it. Unpack only the fields the check uses. A final call to `announce` can supply the return type. If you extract an inline callback and the compiler loses track of `Show`, give the new function a `: Mechanic.guidance` return type, as in [R5S](../src/content/encounters/07-dt/raids/r5s/R5sEncounter.res).
 
 Use `enemy(name)` to bind a source once. Register triggers in declaration order. For a fixed selection, pass a nonempty array of ability IDs even for one ability. Names and IDs use the same matching rules as other encounter triggers.
 
@@ -293,7 +293,7 @@ let rules = [
 | An effect               | `onGainsEffect`, `EffectReminder.personal`, `onLosesEffect` | Effect ID, count and both actors. Only gain provides `durationMs`.    |
 | A link                  | `onTether`, `bindTether`                                    | Link `id` and both actors                                             |
 
-Record forms that cover multiple events expose their common fields. For example, `bindAbility` supports casts and hits. Choose the specific short helper to read cast duration or hit index. A marker can use `stack()` but has no source for `interrupt()`. An execution has a source but cannot call `stack()`. These constraints also apply to nested choices. See [the event contracts](encounter-api-proposal.md#event-contracts-after-the-audit).
+Record forms that cover multiple events expose their common fields. For example, `bindAbility` supports casts and hits. Choose the specific short helper to read cast duration or hit index. A marker can use `stack()` but has no source for `interrupt()`. An execution has a source but cannot call `stack()`. These constraints also apply to nested choices.
 
 Return a shared response, a `callout` or `Silent`. A nested choice uses the same event and world. Silence still allows valid completion work. Use a decision callback when the answer must also change state. Use a receipt condition when the rule should never start for that event.
 
@@ -868,7 +868,7 @@ Start with the rule you are writing. These examples give the same instruction.
 | A cast decision that can also update state                                 | `announce("assignment", ~state=next)` |
 | A mechanic reader that distinguishes success, silence and missing evidence | `Mechanic.show("assignment")`         |
 
-Use `authoredAlert("assignment")` when you need one item in a list. When every guidance branch should commit the same state, use `Mechanic.outcome(guidance, ~state=next)` once after the switch. For a cast whose answer depends on the event or player, start with `boss.decideCast` or `onCastResult`. The [six-path comparison](encounter-api-growth.md#why-do-six-forms-produce-the-same-message) explains which results can carry state.
+Use `authoredAlert("assignment")` when you need one item in a list. When every guidance branch should commit the same state, use `Mechanic.outcome(guidance, ~state=next)` once after the switch. For a cast whose answer depends on the event or player, start with `boss.decideCast` or `onCastResult`.
 
 Use a static `alert` for a fixed message, `postRun` for encounter-specific decisions, or a reusable `response`. Compilation derives the allowed display/speech keys and required substitution values from the merged encounter and global catalogs. Dynamic decisions are validated before any state or output is committed; callbacks are never evaluated during compilation.
 
@@ -884,7 +884,7 @@ bindMarker({
 })
 ```
 
-Keep the short version until the rule needs another field. For a fixed message in a record, prefer `alert: authoredAlert("puddle")`. Use `response: callout("puddle", ~options={id: "preview"})` for a warning you intend to replace or retract. In the short forms, a direct `callout` carrying an ID, absolute expiry or substitution values already follows the delivery path. Adding `Choose` just to make those fields work is unnecessary. Explicit static `alert` records cannot carry them. Replay both your marker and a partner's marker. See [how to extend other warning forms](encounter-api-growth.md#one-edit-across-eleven-warning-forms).
+Keep the short version until the rule needs another field. For a fixed message in a record, prefer `alert: authoredAlert("puddle")`. Use `response: callout("puddle", ~options={id: "preview"})` for a warning you intend to replace or retract. In the short forms, a direct `callout` carrying an ID, absolute expiry or substitution values already follows the delivery path. Adding `Choose` just to make those fields work is unnecessary. Explicit static `alert` records cannot carry them. Replay both your marker and a partner's marker.
 
 | Alert field                               | Meaning                                                                                             |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -897,7 +897,7 @@ Keep the short version until the rule needs another field. For a fixed message i
 
 Replay diagnostics distinguish the first issuance of an owned alert, updates, withdrawals and restoration after withdrawal. Updating or restoring the same output ID is silent while its owner is still active. If an alert changes before its first presentation, the queued announcement uses the latest text. A correction can shorten the audio window but cannot extend it past the original expiry. The visible alert follows the latest update’s own timing.
 
-Choose [severity](encounter-severity.md) by asking which call should take precedence if two arrive together. Keep the shared response's default unless the fight gives a reason to change it. Use Info for a call that can yield to another instruction, Alert for the usual focus and Alarm when the player should prioritize this over an ordinary warning. A spread can still require movement at Info. A later reminder can outrank the original assignment. Ordinary `callout` messages start at Alert.
+Choose [severity](encounter-engine.md#warning-priority) by asking which call should take precedence if two arrive together. Keep the shared response's default unless the fight gives a reason to change it. Use Info for a call that can yield to another instruction, Alert for the usual focus and Alarm when the player should prioritize this over an ordinary warning. A spread can still require movement at Info. A later reminder can outrank the original assignment. Ordinary `callout` messages start at Alert.
 
 With sound effects enabled, newly displayed alerts are eligible for the cue for their severity. An unspecified severity uses `info`. An authored `sound` overrides the cue and can also play on an audio-only alert. When multiple cues are eligible in one batch, the first alert at the highest severity supplies the effect.
 
