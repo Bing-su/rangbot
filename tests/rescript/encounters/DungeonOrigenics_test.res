@@ -187,7 +187,7 @@ verify("Shriek clears the sequence without cancelling the delayed sweep", () => 
   run.log(1000.0, Input.action("8E71", herpekaris, None))->ignore
   cast(1100.0, "8E71")->ignore
   cast(1200.0, "8E72")->ignore
-  cast(1300.0, "8EA7")->ignore
+  partial(cast(1300.0, "8EA7").alerts, [{"messageKey": "global.aoe", "severity": "info"}])
   equal(cast(1400.0, "8E73").alerts, [])
   equal(cast(1500.0, "8E72").alerts, [])
   partial(cast(8100.0, "8E71").alerts, [{"messageKey": "sweepSequence"}])
@@ -250,3 +250,16 @@ verify(
     side->Option.forEach(value => partial(result.current.alerts, [{"values": {"side": value}}]))
   })
 )
+
+verify("an arena opening cancels the follow-up but leaves both sweep cooldowns intact", () => {
+  let run = enter(None)
+  let hit = id => Input.action(id, herpekaris, None)
+  partial(run.log(1000.0, hit("8E71")).alerts, [{"messageKey": "sideAvoidFront"}])
+  run.log(1500.0, "SystemLogMessage 29:80000001:7DC:0:139C:F")->ignore
+  equal(run.tick(8100.0).alerts, [])
+  equal(run.log(10999.0, hit("8E72")).alerts, [])
+  partial(run.log(11000.0, hit("8E73")).alerts, [{"messageKey": "frontOrSides"}])
+  equal(run.tick(18099.0).alerts, [])
+  partial(run.tick(18100.0).alerts, [{"messageKey": "watchRemainingSweeps"}])
+  equal(run.failures, [])
+})

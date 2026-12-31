@@ -124,7 +124,7 @@ check(
   "r12s-mana",
   "does not turn repeated position packets for one sphere into a two-sphere plan",
   () => {
-    let {session: current} = Driver.runEncounter(
+    let {frames, session: current} = Driver.runEncounter(
       EncounterCompiler.unknown(registration.encounter),
       [
         Driver.wire(Input.zone(1.0, 0.0, "52F")),
@@ -142,13 +142,23 @@ check(
         Driver.wire(
           Input.log(7.0, 200.0, Input.action("B4FD", {id: first, name: "Mana Sphere"}, None)),
         ),
-        Driver.wire(Input.tick(8.0, 400.0)),
+        Driver.wire(
+          Input.log(8.0, 300.0, Input.action("B4FD", {id: second, name: "Mana Sphere"}, None)),
+        ),
+        Driver.wire(Input.tick(9.0, 399.0)),
+        Driver.wire(Input.tick(10.0, 400.0)),
+        Driver.wire(Input.tick(11.0, 500.0)),
       ],
       None,
       None,
     )
     partial(current.sharedState, {"mana": {"plan": Null.null}})
-    partial(current.alerts, [{"messageKey": "manaShapesalpha"}])
+    equal(frames->Array.get(8)->Option.map(frame => frame.alerts), Some([]))
+    partial(
+      frames->Array.get(9)->Option.map(frame => frame.alerts),
+      [{"messageKey": "manaShapesalpha"}],
+    )
+    equal(current.alerts, [])
   },
 )
 

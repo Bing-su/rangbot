@@ -1,9 +1,10 @@
 open EncounterDefinition
 module Fight = R5sState
 module Compass = CompassGeometry
-type state = Fight.state
-type context = Fight.context
-type cleave = Fight.cleave
+type cleave = {id: string, heading: Compass.logCoordinate}
+type hustle = {cleaves: array<cleave>, wave: Null.t<int>}
+type context = Mechanic.context<hustle, Fight.event>
+let emptyHustle = () => {cleaves: [], wave: Null.null}
 let boss = Fight.boss
 
 let cardinals = CompassGeometry.cardinals
@@ -12,13 +13,13 @@ let feverDirections = matchAbility([("A70A", "N"), ("A70B", "S"), ("A70C", "W"),
 let isBoss = (cleave: cleave) => cleave.id == "A724" || cleave.id == "A725"
 let bossSafe = (cleave: cleave) => cleave.id == "A725" ? "E" : "W"
 
-let observeHustle = ({state, event}: context) => {
+let observeHustle = ({localState, event}: context) => {
   // Back-up Dance also precedes Hustle during the first Frogtourage.
   let wave = event.abilityId == "A770" ? 0 : 3
-  switch state.hustleWave->Null.toOption {
-  | None if event.abilityId == "A778" => state
-  | Some(current) if current >= wave => state
-  | _ => {...state, hustleWave: Null.make(wave), hustle: []}
+  switch localState.wave->Null.toOption {
+  | None if event.abilityId == "A778" => localState
+  | Some(current) if current >= wave => localState
+  | _ => {wave: Null.make(wave), cleaves: []}
   }
 }
 
@@ -61,36 +62,40 @@ let hustleSafe = (cleaves: array<cleave>, wave) => {
   }
 }
 
-let rememberFever = ({state, event}: context) =>
-  switch feverDirections.get(event.abilityId) {
-  | Some(direction) => {...state, fever: state.fever->Array.concat([direction])}
-  | None => state
-  }
+type dance = {directions: array<string>}
+type danceContext = Mechanic.context<dance, Fight.event>
+let emptyDance = () => {directions: []}
+let rememberFever = ({localState, event}: danceContext) => {
+  let direction = feverDirections.require(event.abilityId)
+  {directions: localState.directions->Array.concat([direction])}
+}
 
-let warnDance = ({state, event}: context): decision<state> => {
+let warnDance = ({localState, event}: danceContext): Mechanic.decision<dance> => {
   let durationMs = event.abilityId == "A76A" ? 23000.0 : 18000.0
-  let next = {...state, fever: []}
-  if state.fever->Array.length != 8 {
+  if localState.directions->Array.length != 8 {
     {
-      state: next,
+      localState: emptyDance(),
       diagnostic: InsufficientEvidence,
       alerts: [authoredAlert("unknown", ~options={...info, durationMs})],
     }
   } else {
     let values =
-      state.fever
+      localState.directions
       ->Array.mapWithIndex((dir, index) => ("d" ++ Int.toString(index + 1), dir))
       ->Dict.fromArray
-    {state: next, alerts: [authoredAlert("dance", ~options={...info, durationMs, values})]}
+    {
+      localState: emptyDance(),
+      alerts: [authoredAlert("dance", ~options={...info, durationMs, values})],
+    }
   }
 }
 
-let unknownHustle = ({state, world}: context) =>
-  state.hustleWave->Null.toOption->Option.isNone && world.combatStart()->Option.isNone
+let unknownHustle = ({localState, world}: context) =>
+  localState.wave->Null.toOption->Option.isNone && world.combatStart()->Option.isNone
 
-let warnHustle = ({state, event, world}: context): decision<state> => {
+let warnHustle = ({localState, event, world}: context): Mechanic.decision<hustle> => {
   let initial = world.combatStart()->Option.isNone ? None : Some(0)
-  let wave = switch state.hustleWave->Null.toOption {
+  let wave = switch localState.wave->Null.toOption {
   | Some(wave) => Some(wave)
   | None => initial
   }
@@ -104,18 +109,18 @@ let warnHustle = ({state, event, world}: context): decision<state> => {
         id: event.abilityId,
         heading: event.heading->Option.getOr(Compass.Blank("")),
       }
-      let cleaves = state.hustle->Array.concat([cleave])
+      let cleaves = localState.cleaves->Array.concat([cleave])
       if cleaves->Array.length < expected {
-        {state: {...state, hustle: cleaves, hustleWave: Null.make(wave)}}
+        {localState: {cleaves, wave: Null.make(wave)}}
       } else {
-        let next = {...state, hustle: [], hustleWave: Null.make(wave + 1)}
+        let next: hustle = {cleaves: [], wave: Null.make(wave + 1)}
         switch hustleSafe(cleaves, wave) {
         | Some(dir) => {
-            state: next,
+            localState: next,
             alerts: [authoredAlert("direction", ~options={...info, values: dict{"dir": dir}})],
           }
         | None => {
-            state: next,
+            localState: next,
             diagnostic: InsufficientEvidence,
             alerts: [authoredAlert("unknown", ~options=info)],
           }
@@ -125,36 +130,36 @@ let warnHustle = ({state, event, world}: context): decision<state> => {
   }
 }
 
+let phaseSignals = Many(["A770", "A778"])
 let rules = [
-  bindAbility({
-    id: "fever-collect",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(feverDirections.keys), source: "Frogtourage"},
-    updateState: rememberFever,
-  }),
-  bindAbility({
-    id: "lets-dance",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["A76A", "A390"]), source: boss},
-    postRun: warnDance,
-  }),
-  observeCastAndExecution({
-    id: "hustle-phase",
-    source: boss,
-    castAbilityId: Many(["A770", "A778"]),
-    updateState: observeHustle,
-  }),
-  onCast(
-    "hustle-unknown",
-    {abilityId: hustleAbilities},
-    callout("unknown", ~options=info),
-    ~condition=unknownHustle,
-    ~suppressMs=3000.0,
+  Mechanic.make(
+    ~id="lets-dance",
+    ~initial=emptyDance,
+    [
+      Mechanic.cast({
+        match: {abilityId: Many(feverDirections.keys), source: "Frogtourage"},
+        collect: rememberFever,
+      }),
+      Mechanic.cast({
+        match: {abilityId: Many(["A76A", "A390"]), source: boss},
+        postRun: warnDance,
+      }),
+    ],
   ),
-  bindAbility({
-    id: "hustle",
-    eventKind: StartsUsing,
-    match: {abilityId: hustleAbilities},
-    postRun: warnHustle,
-  }),
+  Mechanic.make(
+    ~id="hustle",
+    ~initial=emptyHustle,
+    [
+      Mechanic.cast({match: {abilityId: phaseSignals, source: boss}, collect: observeHustle}),
+      Mechanic.execution({match: {abilityId: phaseSignals, source: boss}, collect: observeHustle}),
+      Mechanic.cast({
+        id: "hustle-unknown",
+        match: {abilityId: hustleAbilities},
+        condition: unknownHustle,
+        suppressMs: 3000.0,
+        alert: authoredAlert("unknown", ~options=info),
+      }),
+      Mechanic.cast({match: {abilityId: hustleAbilities}, postRun: warnHustle}),
+    ],
+  ),
 ]

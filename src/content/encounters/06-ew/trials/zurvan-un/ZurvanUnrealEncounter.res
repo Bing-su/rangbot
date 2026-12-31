@@ -3,7 +3,7 @@ open EncounterDefinition
 type element = | @as("fire") Fire | @as("ice") Ice
 type seal = {expiresAtMs: float, buddy: Null.t<string>, element: Null.t<element>}
 type waveTarget = {id: string, name: string}
-type state = {waveTarget: Null.t<waveTarget>, coolFlameOnYou: bool, sealAssignment: seal}
+type state = {waveTarget: Null.t<waveTarget>, sealAssignment: seal}
 type stateContext = {nowMs: float, state: state}
 type world = targetWorld
 type waveContext = {state: state, world: world, event: Responses.target}
@@ -11,8 +11,8 @@ type tetherEvent = {sourceId: string, targetId: string, source: string, target: 
 type tetherContext = {nowMs: float, state: state, world: world, event: tetherEvent}
 type effect = {effectId: string, targetId: string}
 type effectContext = {nowMs: float, state: state, world: targetWorld, event: effect}
-type markerContext = {state: state, world: targetWorld, event: targetEvent}
-type diveContext = {state: state, world: targetWorld, event: Responses.target}
+type dive = {coolFlameOnYou: bool}
+type diveContext = Mechanic.context<dive, Responses.target>
 
 let boss = "Zurvan"
 let cast = castFrom(boss)
@@ -117,12 +117,14 @@ let guideCannon = ({state, world}: waveContext): decision<state> => {
   }
 }
 
-let clearFlame = ({state}: stateContext) => {...state, coolFlameOnYou: false}
-
-let guideDive = (context: diveContext): decision<state> =>
-  context.state.coolFlameOnYou
-    ? {state: {...context.state, coolFlameOnYou: false}}
-    : diveStack.evaluate({world: context.world, event: context.event})->responseDecision
+let clearFlame = () => {coolFlameOnYou: false}
+let guideDive = ({localState, world, event}: diveContext): Mechanic.decision<dive> =>
+  if localState.coolFlameOnYou {
+    {localState: clearFlame()}
+  } else {
+    let {?alerts} = diveStack.evaluate({world, event})->responseDecision
+    {alerts: ?alerts}
+  }
 
 let guideSeal = ({state, nowMs}: stateContext): decision<state> => {
   let next = {...state, sealAssignment: emptySeal}
@@ -139,7 +141,7 @@ let guideSeal = ({state, nowMs}: stateContext): decision<state> => {
 let encounter = define({
   id: "ew-trial-zurvan-un",
   zoneId: Zone("485"),
-  initialState: () => {waveTarget: Null.null, coolFlameOnYou: false, sealAssignment: emptySeal},
+  initialState: () => {waveTarget: Null.null, sealAssignment: emptySeal},
   triggers: [
     metalCutter("opening-metal-cutter", openingCutters, 10000.0),
     metalCutter("later-metal-cutter", laterCutters, 16000.0),
@@ -168,28 +170,31 @@ let encounter = define({
       updateState: ({state}: stateContext) => {...state, waveTarget: Null.null},
     }),
     onHeadMarker("flaming-halberd", One("002C"), spread(), ~condition=isTarget, ~suppressMs=1000.0),
-    bindMarker({
-      id: "demonic-dive",
-      eventKind: HeadMarker,
-      match: {markerId: One("003E")},
-      delayMs: Fixed(1000.0),
-      task: {policy: KeepPending, cancelOn: {triggerId: One("cool-flame-boundary")}},
-      postRun: guideDive,
-    }),
-    bindMarker({
-      id: "cool-flame",
-      eventKind: HeadMarker,
-      match: {markerId: One("0017")},
-      condition: ({event, world}: markerContext) => isTarget({event, world}),
-      updateState: ({state}: markerContext) => {...state, coolFlameOnYou: true},
-      alert: authoredAlert("demonicSpread"),
-    }),
-    bindExecution({
-      id: "cool-flame-boundary",
-      eventKind: ActionExecution,
-      match: {abilityId: Many(["855F", "857E"]), source: boss},
-      updateState: clearFlame,
-    }),
+    Mechanic.make(
+      ~id="demonic-dive",
+      ~initial=clearFlame,
+      [
+        Mechanic.marker({
+          id: "demonic-dive",
+          match: {markerId: One("003E")},
+          delayMs: Fixed(1000.0),
+          task: {policy: KeepPending, cancelOn: {triggerId: One("cool-flame-boundary")}},
+          postRun: guideDive,
+        }),
+        Mechanic.marker({
+          id: "cool-flame",
+          match: {markerId: One("0017")},
+          condition: ({event, world}) => isTarget({event, world}),
+          preRun: _ => {coolFlameOnYou: true},
+          alert: authoredAlert("demonicSpread"),
+        }),
+        Mechanic.execution({
+          id: "cool-flame-boundary",
+          match: {abilityId: Many(["855F", "857E"]), source: boss},
+          postRun: _ => {localState: clearFlame()},
+        }),
+      ],
+    ),
     cast("biting-halberd", One("8562"), getBehind()),
     cast("tail-end", One("8563"), callout("global.getOut")),
     cast("ciclicle", One("8564"), callout("global.getIn")),

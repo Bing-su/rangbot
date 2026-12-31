@@ -3,7 +3,6 @@ module Task = RuleTask
 module Transition = RuleTransition
 
 type prepared = {id: option<string>, alert: option<alert>}
-@val @scope("Object") external freeze: 'value => 'value = "freeze"
 @module("immer") external deepFreeze: ('value, @as(json`true`) _) => 'value = "freeze"
 @val @scope("Object")
 external issue: (dict<unit>, Task.positionRequest, Task.issueIdentity) => positionRequest = "assign"
@@ -85,7 +84,11 @@ let applyDecision = (target: t, task: Task.t, decision: Task.decision, queue, ac
               true,
               keys => pending.taskKey->Option.mapOr(false, key => keys->Set.has(key)),
             )
-          if pending.stateKey == task.stateKey && matches {
+          if (
+            pending.stateKey == task.stateKey &&
+            Task.triggerId(pending.rule) == Task.triggerId(task.rule) &&
+            matches
+          ) {
             trace(target, pending, "cancel", "postRun", task.dueMs)
             false
           } else {
@@ -119,6 +122,46 @@ let issueQuery = (target: t, task: Task.t) =>
     target.positionRequests->Array.push(delivery)->ignore
   })
 
+// Work on a private queue. A bad deadline or a full queue rejects the entire
+// decision, including earlier cancellations, memory changes and callouts.
+let planTimers = (execution: Task.execution, timers: array<Task.timer>) => {
+  let {task, pending} = execution
+  let depth = task.timerDepth->Option.getOr(0)
+  let queue = ref(pending)
+  let canceled = []
+  let valid = timers->Array.every(timer => {
+    let matches = Task.matchesTimer(task.stateKey, timer.capture, _)
+    if timer.action == Cancel || timer.action == Replace {
+      queue :=
+        queue.contents->Array.filter(other => {
+          if matches(other) {
+            canceled->Array.push(other)->ignore
+            false
+          } else {
+            true
+          }
+        })
+    }
+    if timer.action == Cancel || (timer.action == Keep && queue.contents->Array.some(matches)) {
+      true
+    } else {
+      // Bound a self-rescheduling chain even across a single sparse replay step.
+      switch RuleSchedule.deadline(task.dueMs, timer.delayMs) {
+      | Some(dueMs) if depth < RuleOutputs.maximumOwnedEntries =>
+        let next = {...task, dueMs, capture: deepFreeze(timer.capture), timerDepth: depth + 1}
+        switch Transition.enqueue(queue.contents, next, RuleOutputs.maximumOwnedEntries) {
+        | Some(tasks) =>
+          queue := tasks
+          true
+        | None => false
+        }
+      | _ => false
+      }
+    }
+  })
+  valid ? Some((queue.contents, canceled)) : None
+}
+
 let commit = (target, execution: Task.execution, decision: Task.decision, expiredAtMs) => {
   let {task, base, pending, active} = execution
   let completed = switch expiredAtMs {
@@ -130,7 +173,7 @@ let commit = (target, execution: Task.execution, decision: Task.decision, expire
   }
   let next = Transition.complete(
     base,
-    decision.localState->Option.map(freeze),
+    decision.localState->Option.map(deepFreeze),
     decision.state->Option.map(state => Some(deepFreeze(state))),
   )
   applyDecision(target, completed, decision, pending, active)
@@ -167,6 +210,20 @@ let finish = (
     target.logRuleTasks = queue
     issueQuery(target, task)
     Some(base)
-  | Commit({decision, expiredAtMs}) => Some(commit(target, execution, decision, expiredAtMs))
+  | Commit({decision, expiredAtMs}) =>
+    switch decision.timers {
+    | Some(timers) if execution.active && timers->Array.length > 0 =>
+      switch planTimers(execution, timers) {
+      | None =>
+        trace(target, task, "resolve", "invalidResult", task.dueMs)
+        report(target, task.rule, "invalidResult")
+        None
+      | Some((pending, canceled)) =>
+        let next = commit(target, {...execution, pending}, decision, expiredAtMs)
+        canceled->Array.forEach(other => trace(target, other, "cancel", "timer", task.dueMs))
+        Some(next)
+      }
+    | _ => Some(commit(target, execution, decision, expiredAtMs))
+    }
   }
 }

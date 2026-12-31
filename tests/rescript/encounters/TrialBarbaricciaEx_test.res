@@ -76,3 +76,14 @@ check(
     )
   },
 )
+
+check("barbariccia-ex", "a suppressed Trample still observes its personal Boulder", () => {
+  let run = enter()
+  let boulder = target => Input.cast("759B", boss, Some(target), None)
+  run.log(100.0, boulder(other))->ignore
+  partial(run.log(200.0, boulder(you)).alerts, [{"messageKey": "flareOnYou"}])
+  equal(run.tick(600.0).alerts, [])
+  run.log(1100.0, boulder(other))->ignore
+  partial(run.tick(1600.0).alerts, [{"messageKey": "global.stackMarker"}])
+  equal(run.failures, [])
+})

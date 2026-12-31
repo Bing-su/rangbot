@@ -1,97 +1,89 @@
 open EncounterDefinition
 
-type state = {stock: Null.t<string>, side: Null.t<string>}
-type abilityEvent = {abilityId: string}
-type abilityContext = {state: state, event: abilityEvent}
-type marchContext = {...targetedEffectContext, state: state}
-
-let isMarchTarget = (context: marchContext) => isEffectTarget((context :> targetedEffectContext))
-let stocks = matchAbility([("9B62", "out"), ("9B63", "in")])
-let firstStep = DawntrailMarch.longitudinal
-let sideStep = DawntrailMarch.lateral
-
 let boss = enemy("Ihnuxokiy")
-let initialState = () => {stock: Null.null, side: Null.null}
+module Machine = Mechanic.Timed
+let stocks = boss.casts([("9B62", "out"), ("9B63", "in")])
+
+let smog = Mechanic.rule({
+  id: "smog-with-stock",
+  on: boss.casts([("9B94", ())]),
+  at: AfterStart(2000.0),
+  read: Mechanic.latestExecution(stocks),
+  consume: OnAttempt,
+  decide: ((_, attack)) => {
+    let options: calloutOptions = {
+      durationMs: 10500.0,
+      values: dict{"stock": attack->Option.getOr("unknown")},
+    }
+    {
+      alerts: [authoredAlert("smogSequence", ~options)],
+      diagnostic: ?(attack->Option.isNone ? Some(InsufficientEvidence) : None),
+    }
+  },
+})
+
+type march = {side?: string}
+type marchEvent =
+  First(string, float) | Side(string, float) | Sequence(string, float) | Reminder(string)
+let emptyMarch = (): march => {}
 let remainingWholeSecondsMs = (durationMs, leadMs) =>
   ReactionTiming.remaining(Math.floor(durationMs /. 1000.0) *. 1000.0, leadMs)
 
+let remind = (state: march, side): Machine.decision<march, marchEvent> => {
+  let options: calloutOptions = {severity: Info, durationMs: 4000.0, values: dict{"side": side}}
+  {
+    localState: state.side == Some(side) ? emptyMarch() : state,
+    alerts: [authoredAlert("marchSide", ~options)],
+  }
+}
+
+let reactMarch = (state: march, message, _): Machine.decision<march, marchEvent> =>
+  switch message {
+  | First(first, duration) => {timers: [After(200.0, Sequence(first, duration))]}
+  | Side(side, duration) =>
+    let delay = remainingWholeSecondsMs(duration, 4000.0)
+    if delay == 0.0 {
+      remind(emptyMarch(), side)
+    } else {
+      {localState: {side: side}, timers: [After(delay, Reminder(side))]}
+    }
+  | Reminder(side) => remind(state, side)
+  | Sequence(first, duration) =>
+    let second = state.side->Option.getOr("unknown")
+    let options: calloutOptions = {
+      severity: Info,
+      durationMs: remainingWholeSecondsMs(duration, 200.0),
+      values: dict{"first": first, "second": second},
+    }
+    {alerts: [authoredAlert("marchSequence", ~options)]}
+  }
+
+let marchStep = (id, steps: matchTable<string>, message) =>
+  Machine.gain({effectId: Many(steps.keys)}, id, (_, event, world) =>
+    world.player.matches(Some(event.targetId))
+      ? Now(message(steps.require(event.effectId), event.durationMs))
+      : Ignore
+  )
+
+let march = Machine.make(
+  ~id="march",
+  ~initial=emptyMarch,
+  ~react=reactMarch,
+  [
+    marchStep("march-first", DawntrailMarch.longitudinal, (step, duration) => First(
+      step,
+      duration,
+    )),
+    marchStep("march-side", DawntrailMarch.lateral, (step, duration) => Side(step, duration)),
+  ],
+)
 let encounter = HuntCasts.encounter(
   ~id="dt-hunt-ihnuxokiy",
   ~zones=Zone("4A4"),
   ~rootActor=HuntCasts.identifyActionSource,
-  ~initialState,
   [
     boss.cast("smog-first", ["9B5D"], callout("global.getBehind", ~options={durationMs: 8000.0})),
-    bindExecution({
-      id: "stock",
-      eventKind: ActionExecution,
-      match: {abilityId: Many(stocks.keys), source: boss.name},
-      updateState: ({state, event}: abilityContext) => {
-        ...state,
-        stock: Null.make(stocks.require(event.abilityId)),
-      },
-    }),
-    bindEffect({
-      id: "forward-or-back-march",
-      eventKind: GainsEffect,
-      match: {effectId: Many(firstStep.keys)},
-      condition: isMarchTarget,
-      delayMs: Fixed(200.0),
-      postRun: ({state, event}: marchContext) => {
-        let first = firstStep.get(event.effectId)->Option.getOrThrow
-        let second = state.side->Null.toOption->Option.getOr("unknown")
-        {
-          alerts: [
-            authoredAlert(
-              "marchSequence",
-              ~options={
-                severity: Info,
-                durationMs: remainingWholeSecondsMs(event.durationMs, 200.0),
-                values: dict{"first": first, "second": second},
-              },
-            ),
-          ],
-        }
-      },
-    }),
-    bindEffect({
-      id: "side-march",
-      eventKind: GainsEffect,
-      match: {effectId: Many(sideStep.keys)},
-      condition: isMarchTarget,
-      updateState: ({state, event}: marchContext) => {
-        ...state,
-        side: Null.make(sideStep.get(event.effectId)->Option.getOrThrow),
-      },
-      delayMs: Computed(
-        ({event}: marchContext) => remainingWholeSecondsMs(event.durationMs, 4000.0),
-      ),
-      postRun: ({state, event}: marchContext) => {
-        let side = sideStep.get(event.effectId)->Option.getOrThrow
-        {
-          state: state.side->Null.toOption == Some(side) ? {...state, side: Null.null} : state,
-          alerts: [
-            authoredAlert(
-              "marchSide",
-              ~options={severity: Info, durationMs: 4000.0, values: dict{"side": side}},
-            ),
-          ],
-        }
-      },
-    }),
-    boss.decideCast(
-      "smog-with-stock",
-      ["9B94"],
-      ({state}: abilityContext) => {
-        let stock = state.stock->Null.toOption
-        announce(
-          "smogSequence",
-          ~state={...state, stock: Null.null},
-          ~options={durationMs: 10500.0, values: dict{"stock": stock->Option.getOr("unknown")}},
-          ~diagnostic=?Option.isNone(stock) ? Some(InsufficientEvidence) : None,
-        )
-      },
-      ~at=AfterStart(2000.0),
-    ),
+    smog,
+    march,
   ],
 )

@@ -140,10 +140,10 @@ let blizzards = enemy(marbleDragon).casts([("7614", Cross), ("7602", Circle)])
 let volleyIntervalMs = 1000.0
 
 // The next volley can start before this one resolves. Crosses can still reveal the side.
-let volley = Observation.State((state: state) => state.marble.blizzards)
-let safeSide = Observation.State((state: state) => state.marble.side)
+let volley = Mechanic.State((state: state) => state.marble.blizzards)
+let safeSide = Mechanic.State((state: state) => state.marble.side)
 
-let rainTwoDodge = (cast: Observation.cast<blizzard>, volley, side): decision<state> =>
+let rainTwoDodge = (cast: Mechanic.cast<blizzard>, volley, side): decision<state> =>
   switch (volley, cast.attack) {
   | (1, _) =>
     let cross = cast.attack == Cross
@@ -294,7 +294,7 @@ let rules = [
     suppressMs: Fixed(volleyIntervalMs),
     updateState: marbleRainBlizzardCount_updateState,
   }),
-  blizzards->Observation.at(
+  blizzards->Mechanic.at(
     CastEnd,
     "marble-rain-two-dodge",
     ~condition=(state: state) => state.marble.rain->Null.toOption == Some(2),

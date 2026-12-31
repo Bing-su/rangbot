@@ -46,6 +46,19 @@ module Normal = {
   let entry = registration("")
   let sourceId = "the-final-verse"
   let start = () => driver(entry, sourceId, "50A")
+  Vitest.verify("cleanup suppresses duplicate finishers but keeps new telegraphs in 50A", () => {
+    let run = start()
+    run.log(100.0, action("AC29", eater))->ignore
+    equal(run.log(200.0, cast("AC22", eater)).alerts, [])
+    run.log(1099.0, action("AC26", grief))->ignore
+    matches(
+      run.log(1099.0, cast("AC26", grief)).alerts,
+      [{"messageKey": "combo", "values": {"first": "middle", "second": "chains"}}],
+    )
+    run.log(1100.0, action("AC29", eater))->ignore
+    equal(run.log(1101.0, cast("AC26", grief)).alerts, [])
+  })
+
   let exaflare = (x, y) => coordinates("AC2E", x, y)
   let wall = (x, y) => "263 107:40000004:AC33:" ++ point(x, y) ++ ":0:0"
 
@@ -176,6 +189,47 @@ module Normal = {
 module Quantum = {
   let entry = registration("-quantum")
   let start = () => driver(entry, "final-verse-quantum", "51F")
+  Vitest.verify("cleanup suppresses duplicate finishers but keeps new telegraphs in 51F", () => {
+    let run = start()
+    run.log(100.0, action("AC4E", eater))->ignore
+    equal(run.log(200.0, cast("AC47", eater)).alerts, [])
+    run.log(1099.0, action("AC4B", grief))->ignore
+    matches(
+      run.log(1099.0, cast("AC4B", grief)).alerts,
+      [{"messageKey": "combo", "values": {"first": "middle", "second": "chains"}}],
+    )
+    run.log(1100.0, action("AC4E", eater))->ignore
+    equal(run.log(1101.0, cast("AC4B", grief)).alerts, [])
+  })
+
+  Vitest.verify(
+    "Hellish Earth gained during eruption suppression still controls the next call",
+    () => {
+      let run = start()
+      let eruption = cast("AC7C", grief)
+      matches(run.log(100.0, eruption).alerts, [{"messageKey": "baitThree"}])
+      run.log(300.0, effect("11D6", grief, player, "00"))->ignore
+      equal(run.log(7099.0, eruption).alerts, [])
+      equal(run.log(7100.0, eruption).alerts, [])
+      matches(run.log(14100.0, eruption).alerts, [{"messageKey": "baitThree"}])
+      equal(run.failures, [])
+    },
+  )
+
+  Vitest.verify("delayed Light Drain reads the latest Sin Bearer state", () => {
+    let run = start()
+    let drain = Input.cast("AC62", grief, None, Some({castTimeSeconds: 6.0}))
+    run.log(100.0, drain)->ignore
+    run.log(200.0, effect("11D7", grief, player, "01"))->ignore
+    matches(run.tick(1100.0).alerts, [{"messageKey": "stayDark"}])
+    run.log(2000.0, drain)->ignore
+    run.log(
+      2100.0,
+      `StatusRemove 1E:11D7:Sin Bearer:0.00:${grief.id}:${grief.name}:${player.id}:${player.name}:00:50000:50000`,
+    )->ignore
+    matches(run.tick(3000.0).alerts, [{"messageKey": "getLight"}])
+    equal(run.failures, [])
+  })
 
   Vitest.verify("Quantum lasers consume only the most recent Lashings from Grief", () => {
     let run = start()

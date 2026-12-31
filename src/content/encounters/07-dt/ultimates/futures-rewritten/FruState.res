@@ -155,10 +155,7 @@ let isCardinal = CompassGeometry.isCardinal
 let octant = point => Compass.bearingRadians(center, point)->Option.map(Input.direction8)
 
 let futuresParty = (world: world) => {
-  let party =
-    world.partyRoster()->Option.mapOr([], roster =>
-      roster.event.party->Array.filter(member => member.inParty)
-    )
+  let party = CombatContext.localParty((world :> Input.world))
   let ids =
     party->Array.length == 8
       ? party->Array.map(member => member.id)

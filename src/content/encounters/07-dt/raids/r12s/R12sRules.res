@@ -8,8 +8,6 @@ type localRule<'kind, 'match, 'local> = {
   ...logRule<'kind, 'match, R12sState.local<'local>, state, option<localDecision<'local>>>,
   initialLocalState: unit => 'local,
 }
-external localEffect: localRule<effectEvent, effectMatch, 'local> => trigger = "%identity"
-external localExecution: localRule<executionEvent, executionMatch, 'local> => trigger = "%identity"
 
 type extendedAlert = {display?: bool, durationMs?: float}
 @val @scope("Object")
@@ -34,4 +32,35 @@ let requestPlayerPosition = (playerId, ~remainingMs=?) => {
     Some(PositionQueryFields.actors({actorIds: [id], maxAgeMs: 100.0, timeoutMs}))
   | _ => None
   }
+}
+
+// An input and its timer share the original log event. Only the timer has a message.
+type capture<'message> = {message?: 'message}
+type timedContext<'message> = {
+  ...R12sState.context,
+  capture: capture<'message>,
+  clock: RuleTask.clock<'message>,
+}
+external localEffect: localRule<effectEvent, effectMatch, 'local> => trigger = "%identity"
+type timer<'kind, 'match, 'message> = {
+  id: string,
+  eventKind: 'kind,
+  match: 'match,
+  instance?: R12sState.event => string,
+  condition?: R12sState.context => bool,
+  suppressMs?: interval<R12sState.context>,
+  updateState?: R12sState.context => state,
+  postRun: timedContext<'message> => option<Mechanic.Timed.timed<decision<state>, 'message>>,
+}
+external timedTether: timer<tetherEvent, tetherMatch, 'message> => trigger = "%identity"
+external timedMarker: timer<markerEvent, markerMatch, 'message> => trigger = "%identity"
+
+let finish = result => result->Option.map(decision => Mechanic.Timed.withTimers(decision, []))
+let schedule = timers => Some(Mechanic.Timed.withTimers(({}: decision<state>), timers))
+let contextOf = ({event, state, world, nowMs, context}: timedContext<_>): R12sState.context => {
+  event,
+  state,
+  world,
+  nowMs,
+  context,
 }

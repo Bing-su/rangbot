@@ -56,16 +56,7 @@ type state = {
   dominion: bool,
 }
 
-type player = {id: option<string>, matches: string => bool, role: unit => option<string>}
-type actor = {role: unit => option<string>}
-type partyMember = {id: string, name: Null.t<string>, inParty: bool}
-type partyEvent = {party: array<partyMember>}
-type roster = {event: partyEvent}
-type world = {
-  player: player,
-  actor: string => actor,
-  partyRoster: unit => option<roster>,
-}
+type world = CombatContext.world
 
 type snapshot = {x?: Compass.logCoordinate, y?: Compass.logCoordinate}
 type event = {

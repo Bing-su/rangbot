@@ -205,9 +205,9 @@ let idyllicAbilityTethers_rule = Instanced.tetherDecision({
   match: {id: Many(["0170", "0171"])},
   condition: Fight.isIdyllic,
   updateState: collectTether(Ability, _),
-  delayMs: Fixed(100.0),
   instance: (event: Fight.event) => event.id ++ ":" ++ event.targetId,
   suppressMs: Fixed(1000.0),
+  delayMs: Fixed(100.0),
   postRun: (input: context) => {
     let {state, world, context} = input
     Fight.isYou(input)
@@ -224,9 +224,9 @@ let idyllicLockedTethers_rule = Instanced.tetherDecision({
   match: {id: One("0175"), source: "Lindschrat"},
   condition: Fight.isIdyllic,
   updateState: collectTether(Lock, _),
-  delayMs: Fixed(100.0),
   instance: targetId,
   suppressMs: Fixed(1000.0),
+  delayMs: Fixed(100.0),
   postRun: (context: context) => {
     let {state, event, world} = context
     if !Fight.isYou(context) {

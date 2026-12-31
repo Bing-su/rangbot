@@ -1,50 +1,37 @@
 open EncounterDefinition
 
 type mark = {targetId: string, name: string}
-type state = {
-  markerOffset: Null.t<float>,
-  marks: array<mark>,
-  flareOnYou: bool,
-  coherenceDecidedUntilMs: Null.t<float>,
-}
-type player = {matches: string => bool, isRole: string => bool}
-type actor = {matches: string => bool}
-type world = {player: player, actor: string => actor}
-type event = {
-  targetId: string,
-  target: string,
-  markerId: string,
-  durationMs: float,
-  castTimeMs: float,
-  x?: CompassGeometry.logCoordinate,
-}
-type context = {event: event, state: state, world: world, nowMs: float}
+type avarice = {marks: array<mark>}
+type offset = {markerOffset: Null.t<float>}
+@tag("stage")
+type coherence = Tracking({flareOnYou: bool}) | Decided({untilMs: float})
+type effect = {targetId: string, target: string, durationMs: float}
+type marker = {markerId: string, targetId: string}
+type cast = {castTimeMs: float}
+type position = {x?: CompassGeometry.logCoordinate}
+type markContext = Mechanic.context<avarice, effect>
 
 let source = "Hippokampos"
 let firstMarker = Int.toFloat(0x0103)
 let coherenceLeadMs = 6000.0
-let initialState = () => {
-  markerOffset: Null.null,
-  marks: [],
-  flareOnYou: false,
-  coherenceDecidedUntilMs: Null.null,
-}
+let emptyMarks = () => {marks: []}
+let clearCoherence = () => Tracking({flareOnYou: false})
 let targetName = name => name == "" ? "???" : name
 
-let avariceCallouts = ({state, world}: context): decision<state> =>
+let avariceCallouts = ({localState: state, world}: markContext): Mechanic.decision<avarice> =>
   switch state.marks->Array.get(0) {
   | None => {}
   | Some(first) =>
-    let onYou = state.marks->Array.some(mark => world.player.matches(mark.targetId))
+    let onYou = state.marks->Array.some(mark => world.player.matches(Some(mark.targetId)))
     let second = state.marks->Array.get(1)->Option.mapOr("???", mark => mark.name)
     let options = {...info, values: dict{"player1": first.name, "player2": second}}
     let marks = onYou
       ? silentAlert("avariceMarks", options)
       : authoredAlert("avariceMarks", ~options={...options, speechKey: "avariceMarks"})
-    {state: {...state, marks: []}, alerts: onYou ? [authoredAlert("avariceOnYou"), marks] : [marks]}
+    {localState: emptyMarks(), alerts: onYou ? [authoredAlert("avariceOnYou"), marks] : [marks]}
   }
 
-let warnKampeos = (id): decision<state> => {
+let warnKampeos = (id): Mechanic.decision<offset> => {
   if id >= Int.toFloat(0x95) && id <= Int.toFloat(0x98) {
     let cue = authoredAlert("triangle", ~options={...info, speechKey: "triangleSpeech"})
     {alerts: [cue->withValues(dict{"num": Numeric(id -. Int.toFloat(0x94))})]}
@@ -60,28 +47,35 @@ let warnKampeos = (id): decision<state> => {
   }
 }
 
-let chamberMarker = ({state, event, world}: context): decision<state> => {
+let chamberMarker = (
+  {localState, event, world}: Mechanic.context<offset, marker>,
+): Mechanic.decision<offset> => {
   let marker = Float.parseInt(event.markerId, ~radix=16)
-  switch state.markerOffset->Null.toOption {
-  | None => {state: {...state, markerOffset: Null.make(marker -. firstMarker)}}
-  | Some(offset) if world.player.matches(event.targetId) => warnKampeos(marker -. offset)
+  switch localState.markerOffset->Null.toOption {
+  | None => {localState: {markerOffset: Null.make(marker -. firstMarker)}}
+  | Some(offset) if world.player.matches(Some(event.targetId)) => warnKampeos(marker -. offset)
   | _ => {}
   }
 }
 
-let newMark = ({state, event, world}: context) =>
-  !(state.marks->Array.some(mark => world.actor(mark.targetId).matches(event.targetId)))
+let newMark = ({localState, event, world}: markContext) =>
+  !(
+    localState.marks->Array.some(mark =>
+      world.actor(Some(mark.targetId)).matches(Some(event.targetId))
+    )
+  )
 
-let recordMark = ({state, event}: context) => {
+let recordMark = ({localState, event}: markContext) => {
   let mark = {targetId: event.targetId, name: targetName(event.target)}
-  {...state, marks: state.marks->Array.concat([mark])}
+  {marks: localState.marks->Array.concat([mark])}
 }
-let markBatchDelay = ({state}: context) => state.marks->Array.length == 2 ? 0.0 : 500.0
-let personal = ({event, world}: context) => world.player.matches(event.targetId)
-let channelingFlow = ({event}: context): decision<state> => {
+let markBatchDelay = ({localState}: markContext) =>
+  localState.marks->Array.length == 2 ? 0.0 : 500.0
+let channelingFlow = ({event}: targetedEffectContext): decision<unit> => {
   alerts: [authoredAlert(event.durationMs < 15000.0 ? "arrowFirst" : "spreadFirst")],
 }
-let dissociation = ({event}: context): decision<state> =>
+type positionContext = {event: position}
+let dissociation = ({event}: positionContext): decision<unit> =>
   switch event.x->CompassGeometry.measured {
   | Some(x) if x != 100.0 => {
       alerts: [authoredAlert(x > 100.0 ? "global.direction.W" : "global.direction.E")],
@@ -89,42 +83,39 @@ let dissociation = ({event}: context): decision<state> =>
   | _ => {diagnostic: InsufficientEvidence}
   }
 
-let flareTether = ({state, event, world, nowMs}: context): decision<state> => {
-  let flareOnYou = world.player.matches(event.targetId)
+let flareTether = (
+  {localState, event, world, nowMs}: Mechanic.context<coherence, targetEvent>,
+): Mechanic.decision<coherence> => {
+  let flareOnYou = world.player.matches(Some(event.targetId))
   let alerts = flareOnYou ? [authoredAlert("flareTether", ~options=info)] : []
-  let alreadyDecided =
-    state.coherenceDecidedUntilMs->Null.mapOr(false, deadline => nowMs < deadline)
-  alreadyDecided ? {alerts: alerts} : {state: {...state, flareOnYou}, alerts}
+  // Transfers until impact still announce the tether but cannot affect the next cast.
+  switch localState {
+  | Decided({untilMs}) if nowMs < untilMs => {alerts: alerts}
+  | _ => {localState: Tracking({flareOnYou: flareOnYou}), alerts}
+  }
 }
 
-let coherenceDelay = ({event}: context) =>
+let coherenceDelay = ({event}: Mechanic.context<coherence, cast>) =>
   ReactionTiming.remaining(event.castTimeMs, coherenceLeadMs)
-let coherenceStack = ({state, event, world, nowMs}: context): decision<state> => {
-  // A later transfer can announce a personal tether, but still belongs to this cast.
-  let next = {
-    ...state,
-    flareOnYou: false,
-    coherenceDecidedUntilMs: Null.make(nowMs +. Math.min(event.castTimeMs, coherenceLeadMs)),
+let coherenceStack = (
+  {localState, event, world, nowMs}: Mechanic.context<coherence, cast>,
+): Mechanic.decision<coherence> => {
+  let untilMs = nowMs +. Math.min(event.castTimeMs, coherenceLeadMs)
+  let alerts = switch localState {
+  | Tracking({flareOnYou: true}) => []
+  | _ => [authoredAlert(world.player.isRole("tank", None) ? "flareLineTank" : "flareLineStack")]
   }
-  let alerts = state.flareOnYou
-    ? []
-    : [authoredAlert(world.player.isRole("tank") ? "flareLineTank" : "flareLineStack")]
-  {state: next, alerts}
-}
-let clearCoherence = ({state}: context) => {
-  ...state,
-  flareOnYou: false,
-  coherenceDecidedUntilMs: Null.null,
+  {localState: Decided({untilMs: untilMs}), alerts}
 }
 
 let markOfTheTides: effectMatch = {effectId: One("AD0")}
 
 let rules = [
-  bindMarkerObserver({
-    id: "kampeos-harma",
-    eventKind: HeadMarker,
-    postRun: chamberMarker,
-  }),
+  Mechanic.make(
+    ~id="kampeos-harma",
+    ~initial=() => {markerOffset: Null.null},
+    [Mechanic.marker({match: {}, postRun: chamberMarker})],
+  ),
   onCast("murky-depths", {abilityId: One("6833"), source}, aoe()),
   onCast("doubled-impact", {abilityId: One("6832"), source}, sharedTankBuster()),
   onCast("sewage-deluge", {abilityId: One("6810"), source}, bigAoe()),
@@ -146,16 +137,20 @@ let rules = [
     callout("global.healerGroups", ~options=info),
     ~suppressMs=1000.0,
   ),
-  bindEffect({
-    id: "mark-of-the-tides",
-    eventKind: GainsEffect,
-    match: markOfTheTides,
-    condition: newMark,
-    updateState: recordMark,
-    delayMs: Computed(markBatchDelay),
-    task: {policy: ReplacePending},
-    postRun: avariceCallouts,
-  }),
+  Mechanic.make(
+    ~id="mark-of-the-tides",
+    ~initial=emptyMarks,
+    [
+      Mechanic.gain({
+        match: markOfTheTides,
+        condition: newMark,
+        preRun: recordMark,
+        delayMs: Computed(markBatchDelay),
+        task: {policy: ReplacePending},
+        postRun: avariceCallouts,
+      }),
+    ],
+  ),
   bindEffect({
     id: "mark-of-the-tides-move",
     eventKind: GainsEffect,
@@ -176,7 +171,7 @@ let rules = [
     id: "channeling-flow",
     eventKind: GainsEffect,
     match: {effectId: Many(["AD2", "AD3", "AD4", "AD5"])},
-    condition: personal,
+    condition: isEffectTarget,
     postRun: channelingFlow,
   }),
   bindAbility({
@@ -186,26 +181,29 @@ let rules = [
     postRun: dissociation,
   }),
   onCast("tainted-flood", {abilityId: One("6838"), source}, spread(), ~condition=isTarget),
-  bindTether({
-    id: "coherence-flare",
-    eventKind: Tether,
-    match: {id: One("0054"), source},
-    postRun: flareTether,
-  }),
-  bindAbility({
-    id: "coherence-stack",
-    eventKind: StartsUsing,
-    match: {abilityId: One("681B"), source},
-    delayMs: Computed(coherenceDelay),
-    task: {policy: ReplacePending, cancelOn: {triggerId: One("coherence-impact")}},
-    postRun: coherenceStack,
-  }),
-  bindExecution({
-    id: "coherence-impact",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["681B", "681A", "681C"]), source},
-    updateState: clearCoherence,
-  }),
+  Mechanic.make(
+    ~id="coherence",
+    ~initial=clearCoherence,
+    [
+      Mechanic.tether({
+        id: "coherence-flare",
+        match: {id: One("0054"), source},
+        postRun: flareTether,
+      }),
+      Mechanic.cast({
+        id: "coherence-stack",
+        match: {abilityId: One("681B"), source},
+        delayMs: Computed(coherenceDelay),
+        task: {policy: ReplacePending, cancelOn: {triggerId: One("coherence-impact")}},
+        postRun: coherenceStack,
+      }),
+      Mechanic.execution({
+        id: "coherence-impact",
+        match: {abilityId: Many(["681B", "681A", "681C"]), source},
+        postRun: _ => {localState: clearCoherence()},
+      }),
+    ],
+  ),
   onCast(
     "shockwave",
     {abilityId: One("682F"), source},
@@ -217,6 +215,5 @@ let rules = [
 let encounter = define({
   id: "ew-raid-p2s",
   zoneId: Zone("3ED"),
-  initialState,
   triggers: rules,
 })

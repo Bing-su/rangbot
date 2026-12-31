@@ -11,12 +11,11 @@ let glossomorph: effectMatch = {effectId: One("CF2")}
 let encounter = define({
   id: "ew-raid-p6n",
   zoneId: Zone("43B"),
-  initialState: TankCleaveMarkers.initialState,
   triggers: [
     cast("hemitheos-dark", One("784E"), aoe()),
     cast("choros-ixou-sides", One("7858"), callout("goFrontBack")),
     cast("choros-ixou-front-back", One("7857"), callout("global.sides")),
-    ...TankCleaveMarkers.rules("synergy", "0157"),
+    TankCleaveMarkers.rule("synergy-warning", "0157"),
     bindEffect({
       id: "glossomorph-duration",
       eventKind: GainsEffect,

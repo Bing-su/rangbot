@@ -20,8 +20,8 @@ let darkMatterMarker = "016C"
 let noxMarker: markerMatch = {markerId: One("00C5")}
 let flow = matchLocations([("02", Data.North), ("03", Data.Middle), ("04", Data.South)])
 
-let sableThread = ({state, event, world}: ZeromusSableThread.context<state>) => {
-  let count = state.sableCount == 1 ? 6.0 : 7.0
+let sableThread = ({localState, event, world}: ZeromusSableThread.context) => {
+  let count = localState.occurrence == Some(First) ? 6.0 : 7.0
   let values = dict{"count": Numeric(count)}
   let key = if world.player.matches(Some(event.targetId)) {
     "lineStackOnYou"
@@ -122,17 +122,7 @@ let encounter = define({
     cue("big-bang-cue", "fight/opening/big-bang-1581", authoredAlert("global.spread")),
     cue("big-crunch-cue", "fight/opening/big-crunch-2880", authoredAlert("global.spread")),
     onGainsEffect("abyssal-nox", {effectId: One("6E9")}, callout("healToFull"), ~suppressMs=5000.0),
-    ...ZeromusSableThread.rules(
-      ~source=boss,
-      ~damage="8B38",
-      ~pending={
-        read: (state: state) => state.pendingSable,
-        write: (state, pendingSable) => {...state, pendingSable},
-      },
-      ~onStart=state => {...state, sableCount: state.sableCount + 1},
-      ~requireName=false,
-      sableThread,
-    ),
+    ZeromusSableThread.rule(~source=boss, ~damage="8B38", ~requireName=false, sableThread),
     bindMarker({
       id: "dark-matter-target",
       eventKind: HeadMarker,

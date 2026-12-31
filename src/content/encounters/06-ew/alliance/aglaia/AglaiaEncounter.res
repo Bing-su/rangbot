@@ -3,16 +3,13 @@ open EncounterDefinition
 type stackColor = {orange: bool, atMs: float}
 type pendingLine = {key: string, primary: Null.t<string>}
 type state = {
-  cleaves: dict<bool>,
-  seenBeacon: bool,
-  brokenWorldUntilMs: float,
   smelting: bool,
   arrow: bool,
   stackColor: Null.t<stackColor>,
   line: Null.t<pendingLine>,
 }
-type stateContext = {state: state}
-type stateTime = {state: state, nowMs: float}
+type beacon = {nextCall: string}
+type brokenWorld = {untilMs: float}
 type namedTarget = {target: string}
 type namedContext = {state: state, event: namedTarget}
 type ability = {abilityId: string}
@@ -36,54 +33,32 @@ let flames: calloutOptions = {durationMs: 6000.0}
 let flamesInfo = {...info, durationMs: 6000.0}
 
 let initialState = (): state => {
-  cleaves: Dict.make(),
-  seenBeacon: false,
-  brokenWorldUntilMs: 0.0,
   smelting: false,
   arrow: false,
   stackColor: Null.null,
   line: Null.null,
 }
 
-let setPersonalCleave = (state, id, personal) => {
-  let cleaves = Dict.copy(state.cleaves)
-  cleaves->Dict.set(id, personal)
-  {...state, cleaves}
-}
-
-let pairedCleave = (id, source, abilityId) => {
-  let match: castMatch = {abilityId: One(abilityId), source}
-  [
-    bindAbility({
-      id: id ++ "-on-you",
-      eventKind: StartsUsing,
-      match,
-      condition: ({event, world}: personalContext) => isTarget({event, world}),
-      updateState: ({state}: personalContext) => setPersonalCleave(state, id, true),
-    }),
-    bindAbility({
-      id,
-      eventKind: StartsUsing,
-      match,
-      delayMs: Fixed(300.0),
-      suppressMs: Fixed(1000.0),
-      postRun: ({state}: stateContext) => {
-        let alert =
-          state.cleaves->Dict.get(id) == Some(true)
-            ? authoredAlert("global.tankCleaveOnYou")
-            : authoredAlert("global.avoidTankCleaves", ~options=info)
-        {state: setPersonalCleave(state, id, false), alerts: [alert]}
-      },
-    }),
-  ]
-}
+let pairedCleave = (id, source, abilityId) =>
+  PersonalTargetWindow.observe(
+    id,
+    Casts({abilityId: One(abilityId), source}),
+    ~since=PreviousCall,
+    ~collectMs=300.0,
+    ~suppressMs=1000.0,
+    (personal, _, _) => [
+      personal
+        ? authoredAlert("global.tankCleaveOnYou")
+        : authoredAlert("global.avoidTankCleaves", ~options=info),
+    ],
+  )
 
 let cleaveRules =
   [
     ("destructive-bolt", rhalgr, "70B4"),
     ("wardens-warmth", azeyma, "709F"),
     ("stygian-tenet", naldthal, "711D"),
-  ]->Array.flatMap(((id, source, abilityId)) => pairedCleave(id, source, abilityId))
+  ]->Array.map(((id, source, abilityId)) => pairedCleave(id, source, abilityId))
 
 let heavenTrial = ({state, event}: namedContext): decision<state> => {
   let stack =
@@ -177,36 +152,42 @@ let encounter = define({
   ]
   ->Array.concat(cleaveRules)
   ->Array.concat([
-    bindAbility({
-      id: "rhalgr-beacon",
-      eventKind: StartsUsing,
-      match: {abilityId: One("70B8"), source: rhalgr},
-      delayMs: Fixed(5000.0),
-      postRun: ({state}: stateContext) => {
-        state: {...state, seenBeacon: true},
-        alerts: [authoredAlert(state.seenBeacon ? "knockbackOrbs" : "global.knockback")],
-      },
-    }),
+    Mechanic.make(
+      ~id="rhalgr-beacon",
+      ~initial=() => {nextCall: "global.knockback"},
+      [
+        Mechanic.cast({
+          match: {abilityId: One("70B8"), source: rhalgr},
+          delayMs: Fixed(5000.0),
+          postRun: ({localState}) => {
+            localState: {nextCall: "knockbackOrbs"},
+            alerts: [authoredAlert(localState.nextCall)],
+          },
+        }),
+      ],
+    ),
     onCast(
       "lightning-storm",
       {abilityId: One("70BA"), source: rhalgr},
       spread(),
       ~condition=isTarget,
     ),
-    bindAbility({
-      id: "broken-world",
-      eventKind: StartsUsing,
-      match: {abilityId: One("70A6"), source: rhalgr},
-      updateState: ({state, nowMs}: stateTime) => {...state, brokenWorldUntilMs: nowMs +. 20000.0},
-    }),
-    bindAbility({
-      id: "hand-of-destroyer-blue",
-      eventKind: StartsUsing,
-      match: {abilityId: One("70A9"), source: rhalgr},
-      postRun: ({state, nowMs}: stateTime) => {
-        alerts: [authoredAlert(nowMs < state.brokenWorldUntilMs ? "redHalfAway" : "redHalf")],
-      },
-    }),
+    Mechanic.make(
+      ~id="broken-world",
+      ~initial=() => {untilMs: 0.0},
+      [
+        Mechanic.cast({
+          match: {abilityId: One("70A6"), source: rhalgr},
+          collect: ({nowMs}) => {untilMs: nowMs +. 20000.0},
+        }),
+        Mechanic.cast({
+          match: {abilityId: One("70A9"), source: rhalgr},
+          postRun: ({localState, nowMs}) => {
+            alerts: [authoredAlert(nowMs < localState.untilMs ? "redHalfAway" : "redHalf")],
+          },
+        }),
+      ],
+    ),
     rhalgrCast("hand-of-destroyer-red", One("70A8"), callout("blueHalf")),
     rhalgrCast("red-portal", One("70AC"), callout("nearRedPortal")),
     bindAbilitySources({

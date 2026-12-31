@@ -10,7 +10,7 @@ type cast = {sourceId: string, castTimeMs: float}
 type telegraph = {heading: float}
 type action = ActionExecutions.fields
 type swipePattern = {messageKey: string, offsets: array<int>}
-type context<'event> = OrthosFloor.context<state, 'event>
+type context<'event> = Mechanic.context<state, 'event>
 
 let minotaur = "Servomechanical Minotaur 16"
 let cast = castFrom(minotaur)
@@ -28,20 +28,20 @@ let firstDistinguishableSwipe = 5
 
 let initialState = () => {octuple: Null.null, swipeWarning: Null.null}
 
-let warnSwipes = (state, nowMs, messageKey): decision<state> => {
+let warnSwipes = (state, nowMs, messageKey): Mechanic.decision<state> => {
   let id = "octuple-swipe-warning:" ++ Float.toString(nowMs) ++ ":" ++ messageKey
   let retract = switch state.swipeWarning->Null.toOption {
   | Some(previous) if previous.id != id => [previous.id]
   | _ => []
   }
   {
-    state: {...state, swipeWarning: Null.make({id, untilMs: nowMs +. swipeDurationMs})},
+    localState: {...state, swipeWarning: Null.make({id, untilMs: nowMs +. swipeDurationMs})},
     retract,
     alerts: [authoredAlert(messageKey, ~options={id, durationMs: swipeDurationMs})],
   }
 }
 
-let followSwipes = (active, heading, time, state): decision<state> => {
+let followSwipes = (active, heading, time, state): Mechanic.decision<state> => {
   if active.bearings->Array.length == swipeCount {
     {}
   } else {
@@ -72,12 +72,12 @@ let followSwipes = (active, heading, time, state): decision<state> => {
       // A surviving final heading can look like a valid fifth because the packet has no ordinal.
       bearings->Array.length == firstDistinguishableSwipe
         ? warnSwipes(next, time, pattern.messageKey)
-        : {state: next}
+        : {localState: next}
     }
   }
 }
 
-let collectSwipe = ({event, nowMs, state}: context<telegraph>) =>
+let collectSwipe = ({event, nowMs, localState: state}: context<telegraph>) =>
   switch state.octuple->Null.toOption {
   | Some(active) if nowMs <= active.endsMs => followSwipes(active, event.heading, nowMs, state)
   | _ =>
@@ -87,31 +87,34 @@ let collectSwipe = ({event, nowMs, state}: context<telegraph>) =>
     }
   }
 
-let startSwipes = ({event, nowMs, state}: context<cast>): decision<state> => {
+let startSwipes = ({event, nowMs, localState: state}: context<cast>): Mechanic.decision<state> => {
   let active = {casterId: event.sourceId, endsMs: nowMs +. event.castTimeMs, bearings: []}
   let retract = state.swipeWarning->Null.toOption->Option.mapOr([], warning => [warning.id])
   {
-    state: {octuple: Null.make(active), swipeWarning: Null.null},
+    localState: {octuple: Null.make(active), swipeWarning: Null.null},
     retract,
   }
 }
 
-let finishSwipes = ({event, state, world}: context<action>): decision<state> => {
+let finishSwipes = ({event, localState: state, world}: context<action>): Mechanic.decision<
+  state,
+> => {
   let otherActor =
     state.octuple
     ->Null.toOption
-    ->Option.mapOr(false, active => !world.actor(active.casterId).matches(Some(event.sourceId)))
+    ->Option.mapOr(false, active =>
+      !world.actor(Some(active.casterId)).matches(Some(event.sourceId))
+    )
   if otherActor {
     {}
   } else {
-    {state: {...state, octuple: Null.null}}
+    {localState: {...state, octuple: Null.null}}
   }
 }
 
 let encounter = OrthosFloor.restarting(
   ~id="ew-deep-dungeon-eureka-orthos-51-60",
   ~zoneId="450",
-  ~initialState,
   [
     onCast(
       "hypothermal-combustion",
@@ -146,24 +149,15 @@ let encounter = OrthosFloor.restarting(
     cast("bullish-swipe", One("801B"), callout("global.awayFromFront")),
     cast("bullish-swing", One("7C83"), callout("global.getOut")),
     cast("disorienting-groan", One("7C84"), callout("global.getUnder")),
-    bindAbility({
-      id: "octuple-swipe",
-      eventKind: StartsUsing,
-      match: asCastMatch(octuple),
-      postRun: startSwipes,
-    }),
-    bindCastExtra({
-      id: "octuple-telegraph",
-      eventKind: StartsUsingExtra,
-      match: {id: One("7C7B")},
-      postRun: collectSwipe,
-    }),
-    bindExecution({
-      id: "octuple-swipe-cleanup",
-      eventKind: ActionExecution,
-      match: octuple,
-      postRun: finishSwipes,
-    }),
+    Mechanic.make(
+      ~id="octuple-swipe",
+      ~initial=initialState,
+      [
+        Mechanic.cast({match: asCastMatch(octuple), postRun: startSwipes}),
+        Mechanic.castExtra({match: {id: One("7C7B")}, postRun: collectSwipe}),
+        Mechanic.execution({match: octuple, postRun: finishSwipes}),
+      ],
+    ),
     cast("thundercall", One("7C81"), aoe()),
   ],
 )

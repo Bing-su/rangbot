@@ -61,26 +61,16 @@ let rules = [
     match: {flags: One("00800040"), location: Many(["3E", "40", "41", "42"])},
     postRun: stoneCrusher,
   }),
-  bindMarker({
-    id: "comet-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("0158")},
-    condition: ({event, world}: Data.personal) => isTarget({event, world}),
-    updateState: ({state}: Data.personal) => {...state, cometOnYou: true},
-  }),
-  bindMarker({
-    id: "comet-call",
-    eventKind: HeadMarker,
-    match: {markerId: One("0158")},
-    delayMs: Fixed(500.0),
-    suppressMs: Fixed(5000.0),
-    postRun: ({state}: Data.context) => {
-      state: {...state, cometOnYou: false},
-      alerts: [
-        authoredAlert(state.cometOnYou ? "global.tankCleaveOnYou" : "global.avoidTankCleaves"),
-      ],
-    },
-  }),
+  PersonalTargetWindow.observe(
+    "comet-call",
+    Markers({markerId: One("0158")}),
+    ~since=PreviousCall,
+    ~collectMs=500.0,
+    ~suppressMs=5000.0,
+    (personal, _, _) => [
+      authoredAlert(personal ? "global.tankCleaveOnYou" : "global.avoidTankCleaves"),
+    ],
+  ),
   bindEffect({
     id: "shinryu-aspect",
     eventKind: GainsEffect,

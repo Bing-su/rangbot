@@ -1,11 +1,10 @@
 open EncounterDefinition
 module Compass = CompassGeometry
-type state = {bats: BlastBeat.bats, flail: Null.t<Compass.point>}
+type state = {bats: BlastBeat.bats}
 type ability = {abilityId: string}
 type abilityContext = {event: ability}
-type flailContext = {event: Compass.point, state: state}
 
-let initialState = () => {bats: BlastBeat.emptyRings, flail: Null.null}
+let initialState = () => {bats: BlastBeat.emptyRings}
 let boss = "Vamp Fatale"
 let cast = castFrom(boss)
 let center: Compass.point = {x: 100.0, y: 100.0}
@@ -18,28 +17,19 @@ let flailDirection = point =>
     )
   )
 
-let flailRange = (point: Compass.point) => Math.abs(point.y -. center.y) < 10.0 ? "Near" : "Far"
-
-let flails = ({event: {x, y}, state}: flailContext): decision<state> => {
-  let point: Compass.point = {x, y}
-  switch state.flail->Null.toOption {
-  | None => {state: {...state, flail: Null.make(point)}}
-  | Some(previous) =>
-    let next = {...state, flail: Null.null}
-    switch (flailDirection(previous), flailDirection(point)) {
-    | (Some(first), Some(second)) =>
-      let values = dict{
-        "first": first,
-        "second": second,
-        "range1": flailRange(previous),
-        "range2": flailRange(point),
-      }
-      {
-        state: next,
-        alerts: [authoredAlert("flails", ~options={...info, values})],
-      }
-    | _ => {state: next, diagnostic: InsufficientEvidence}
-    }
+let flails = (first, second) => {
+  let range = point => R9Plummet.near(point) ? "Near" : "Far"
+  switch (flailDirection(first), flailDirection(second)) {
+  | (Some(a), Some(b)) =>
+    Some(
+      dict{
+        "first": a,
+        "second": b,
+        "range1": range(first),
+        "range2": range(second),
+      },
+    )
+  | _ => None
   }
 }
 
@@ -73,7 +63,7 @@ let announceBats = (ring: BlastBeat.batRing, bats: array<BlastBeat.bat>, duratio
 
 let batRules = BlastBeat.rules(
   ~read=(state: state) => state.bats,
-  ~write=(state: state, bats) => {...state, bats},
+  ~write=(_, bats) => {bats: bats},
   ~announce=announceBats,
   ~outerKey="middle",
 )
@@ -112,11 +102,6 @@ let encounter = define({
     }),
     cast("vamp-stomp", One("B34A"), callout("global.getOut")),
     cast("penetrating-pitch", One("B364"), callout("global.healerGroups", ~options=info)),
-    bindCastExtra({
-      id: "plummet",
-      eventKind: StartsUsingExtra,
-      match: {id: One("B33B")},
-      postRun: flails,
-    }),
+    R9Plummet.rule("B33B", flails),
   ]->Array.concat(batRules),
 })

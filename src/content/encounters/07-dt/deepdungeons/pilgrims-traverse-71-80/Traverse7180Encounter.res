@@ -8,21 +8,18 @@ let corruption = "Forgiven Corruption"
 let slander = castFrom("Forgiven Slander")
 let vanity = castFrom("Forgiven Vanity")
 type cleave = {key: string, front: bool}
-let cleaves =
-  boss.casts([
-    ("A9C9", {key: "ring", front: true}),
-    ("A9CB", {key: "ring", front: false}),
-    ("A9CD", {key: "lair", front: true}),
-    ("A9CF", {key: "lair", front: false}),
-  ])->Observation.latest
-let shadow = Observation.personalEffect([("11A6", true), ("11A7", false)])
-
-let cleaveWithShadow = Observation.pair(cleaves, Observation.optional(shadow))
+let cleaves = boss.casts([
+  ("A9C9", {key: "ring", front: true}),
+  ("A9CB", {key: "ring", front: false}),
+  ("A9CD", {key: "lair", front: true}),
+  ("A9CF", {key: "lair", front: false}),
+])
+let shadow = Mechanic.personalEffect([("11A6", true), ("11A7", false)])
 
 let ringOrLair = ((cleave, shadow)) => {
   let inverted = shadow->Option.getOr(false)
   let side = cleave.front == inverted ? "front" : "back"
-  Observation.show(cleave.key, ~options={values: dict{"side": side}})
+  Mechanic.show(cleave.key, ~options={values: dict{"side": side}})
 }
 
 let encounter = TraverseFloor.restarting(
@@ -75,7 +72,11 @@ let encounter = TraverseFloor.restarting(
     slander("orogenic-storm", One("AEDA"), callout("global.avoidAoe")),
     vanity("cross-lasers", One("AED5"), callout("global.intercards")),
     vanity("peripheral-lasers", One("AED6"), callout("global.getIn")),
-    Observation.on(cleaveWithShadow).consume("roaring-ring-perilous-lair", ringOrLair),
+    cleaves->Mechanic.consumeOnCast(
+      "roaring-ring-perilous-lair",
+      ~read=Mechanic.optional(shadow),
+      ringOrLair,
+    ),
     boss.cast(
       "stalking-static",
       ["A9D4"],

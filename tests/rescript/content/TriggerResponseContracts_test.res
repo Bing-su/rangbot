@@ -210,7 +210,7 @@ test("resolves long message keys from the catalog without per-rule declarations"
 
 [
   Replay.raw({"alerts": [{"messageKey": "warning"}]}),
-  Replay.raw({"localState": {"invalid": true}}),
+  Replay.raw({"localState": true}),
   Replay.raw({"localState": {"invalid": Float.Constants.positiveInfinity}}),
   Replay.raw(Null.null),
 ]->Array.forEach(completion =>

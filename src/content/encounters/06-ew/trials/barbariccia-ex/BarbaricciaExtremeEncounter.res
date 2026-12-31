@@ -5,8 +5,6 @@ type state = {
   hairAssignment: Null.t<assignment>,
   nextHairAssignment: Null.t<assignment>,
   breezeCount: int,
-  flayOrUpbraidOnYou: bool,
-  flareOnYou: bool,
   blowAwayCount: int,
   puddleCount: int,
 }
@@ -36,8 +34,6 @@ let initialState = () => {
   hairAssignment: Null.null,
   nextHairAssignment: Null.null,
   breezeCount: 0,
-  flayOrUpbraidOnYou: false,
-  flareOnYou: false,
   blowAwayCount: 0,
   puddleCount: 0,
 }
@@ -84,6 +80,46 @@ let puddleNumber = ({state}: context): decision<state> => {
 
 let personal = ({event, world}: personalCast) =>
   isTarget({event: {targetId: event.targetId}, world})
+
+type assignmentWindow = {personal: bool}
+let unmarked = () => {personal: false}
+
+// A personal cast can still arrive while the group warning is suppressed.
+let assignmentPair = (
+  ~id,
+  ~personalMatch,
+  ~groupId,
+  ~groupMatch,
+  ~suppressMs,
+  personalAlert,
+  groupAlert,
+) =>
+  Mechanic.make(
+    ~id,
+    ~initial=unmarked,
+    [
+      Mechanic.cast({
+        id,
+        match: personalMatch,
+        condition: ({event, world}: Mechanic.context<assignmentWindow, targetedCast>) =>
+          world.player.matches(Some(event.targetId)),
+        postRun: ({event}) => {
+          localState: {personal: true},
+          alerts: [personalAlert(event.abilityId)],
+        },
+      }),
+      Mechanic.cast({
+        id: groupId,
+        match: groupMatch,
+        delayMs: Fixed(500.0),
+        suppressMs,
+        postRun: ({localState}) => {
+          localState: unmarked(),
+          alerts: localState.personal ? [] : [groupAlert],
+        },
+      }),
+    ],
+  )
 
 let encounter = define({
   id: "ew-trial-barbariccia-ex",
@@ -190,46 +226,24 @@ let encounter = define({
       ~condition=(context: personalCast) =>
         (context.state.puddleCount == 0 || context.state.puddleCount == 4) && personal(context),
     ),
-    bindAbility({
-      id: "hair-flay-upbraid",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["7413", "75A8"]), source},
-      condition: personal,
-      updateState: ({state}: personalCast) => {...state, flayOrUpbraidOnYou: true},
-      postRun: ({event}: personalCast) => {
-        alerts: [authoredAlert(event.abilityId == "7413" ? "global.spread" : "partnerStack")],
-      },
-    }),
-    bindAbility({
-      id: "upbraid-untargeted",
-      eventKind: StartsUsing,
-      match: {abilityId: One("75A8"), source},
-      delayMs: Fixed(500.0),
-      suppressMs: Fixed(2000.0),
-      postRun: ({state}: context) => {
-        state: {...state, flayOrUpbraidOnYou: false},
-        alerts: state.flayOrUpbraidOnYou ? [] : [authoredAlert("partnerStackUnmarked")],
-      },
-    }),
-    bindAbility({
-      id: "bold-boulder",
-      eventKind: StartsUsing,
-      match: boldBoulderCast,
-      condition: personal,
-      updateState: ({state}: personalCast) => {...state, flareOnYou: true},
-      alert: authoredAlert("flareOnYou", ~options=info),
-    }),
-    bindAbility({
-      id: "trample",
-      eventKind: StartsUsing,
-      match: boldBoulderCast,
-      delayMs: Fixed(500.0),
-      suppressMs: Fixed(1000.0),
-      postRun: ({state}: context) => {
-        state: {...state, flareOnYou: false},
-        alerts: state.flareOnYou ? [] : [authoredAlert("global.stackMarker", ~options=info)],
-      },
-    }),
+    assignmentPair(
+      ~id="hair-flay-upbraid",
+      ~personalMatch={abilityId: Many(["7413", "75A8"]), source},
+      ~groupId="upbraid-untargeted",
+      ~groupMatch={abilityId: One("75A8"), source},
+      ~suppressMs=2000.0,
+      id => authoredAlert(id == "7413" ? "global.spread" : "partnerStack"),
+      authoredAlert("partnerStackUnmarked"),
+    ),
+    assignmentPair(
+      ~id="bold-boulder",
+      ~personalMatch=boldBoulderCast,
+      ~groupId="trample",
+      ~groupMatch=boldBoulderCast,
+      ~suppressMs=1000.0,
+      _ => authoredAlert("flareOnYou", ~options=info),
+      authoredAlert("global.stackMarker", ~options=info),
+    ),
     bindExecution({
       id: "blow-away",
       eventKind: ActionExecution,

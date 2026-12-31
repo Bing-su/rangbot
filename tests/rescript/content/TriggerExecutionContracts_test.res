@@ -407,6 +407,93 @@ test("preserves authored state and captures beyond the former field and text lim
   equal(at(session.alerts, 0).values, fields)
 })
 
+type localPoints = {localState: captured}
+test("isolates structured local snapshots across collection, delayed work and round resets", () => {
+  let source: point = {x: 1}
+  let initial = (): captured => {actor: {"generation": Null.null}, points: [source], ready: false}
+  let received = []
+  let collection = eventGroup(
+    {"startOn": "open"},
+    [
+      raw({
+        "match": collect,
+        "initialLocalState": initial,
+        "collect": ({localState}: localPoints) => {
+          equal(LogTest.frozen(localState.actor), true)
+          equal(LogTest.frozen(at(localState.points, 0)), true)
+          received->Array.push((localState.ready, localState.points->Array.length))->ignore
+          {...localState, points: localState.points->Array.concat([{x: 2}])}
+        },
+      }),
+      raw({
+        "match": collect,
+        "preRun": ({localState}: localPoints) => {
+          equal(LogTest.frozen(localState.points), true)
+          {...localState, ready: true}
+        },
+        "delayMs": 5,
+        "postRun": ({localState}: localPoints) => {
+          source.x = 9
+          equal(localState.ready, true)
+          equal(at(localState.points, 0).x, 1)
+          equal(LogTest.frozen(at(localState.points, 1)), true)
+          {"localState": {...localState, points: [{x: 3}]}, "alerts": [warn]}
+        },
+      }),
+    ],
+  )
+  let encounter = compile("structured-round", [baseline("open", "open"), collection], ())
+  let result = run(
+    encounter,
+    [
+      zone,
+      chat(2.0, 1.0, "open"),
+      chat(3.0, 2.0, "collect"),
+      tick(4.0, 7.0),
+      chat(5.0, 8.0, "collect"),
+      chat(6.0, 9.0, "open"),
+      chat(7.0, 10.0, "collect"),
+    ],
+  )
+  equal(result.failures, [])
+  equal(due(result.alerts), [7.0])
+  equal(received, [(false, 1), (true, 1), (false, 1)])
+})
+
+[
+  ("initialLocalState", raw({"initialLocalState": () => {"points": [nan]}})),
+  ("delivery message", raw({"route": () => {"message": nan}, "postRun": () => None})),
+  (
+    "timer delay",
+    raw({
+      "postRun": () =>
+        {"timers": [{"action": "after", "delayMs": 0, "capture": {"message": "due"}}]},
+    }),
+  ),
+  (
+    "timer capture",
+    raw({
+      "postRun": () => {"timers": [{"action": "keep", "delayMs": 10, "capture": {"message": nan}}]},
+    }),
+  ),
+  ("collect", raw({"collect": () => {"points": [nan]}})),
+  ("preRun", raw({"preRun": () => {"points": [nan]}})),
+  ("postRun", raw({"postRun": () => {"localState": {"points": [nan]}}})),
+  (
+    "alert values",
+    raw({"postRun": () => {"alerts": [{"messageKey": "warning", "values": {"ready": true}}]}}),
+  ),
+]->Array.forEach(((name, patch)) =>
+  test("rejects malformed data in " ++ name, () => {
+    let handler = merge({"match": collect}, patch)
+    let trigger = rule({"id": "bad", "events": {"gameLog": handler}})
+    let result = receive(compile("bad-snapshot", [trigger], ()), "collect")
+    partial(result.failures, [{"reason": "invalidResult"}])
+    equal(result.alerts, [])
+    equal(result.session.logRuleState->mapValues, [])
+  })
+)
+
 test("copies and deeply freezes structured captures before scheduling", () => {
   let point: point = {x: 1}
   let captured: captured = {actor: {"generation": Null.null}, points: [point], ready: true}
@@ -666,6 +753,159 @@ test("rejects missing parameters in dynamic nested branches before committing a 
       equal(session.contentFailures, [])
     })
   }
+})
+
+type timerMessage = First | Second | Last
+type timerContext = {
+  clock: RuleTask.clock<timerMessage>,
+  capture: {"message": option<timerMessage>},
+  event: gameLog,
+}
+
+test("timer reads use the earliest matching deadline and the logical delivery clock", () => {
+  let readings = []
+  let react = ({capture, clock, event}: timerContext) => {
+    readings
+    ->Array.push((clock.pending(First), clock.remaining(First), clock.remaining(Second)))
+    ->ignore
+    let timers: array<Mechanic.Timed.timer<timerMessage>> = switch (
+      capture["message"],
+      event.text,
+    ) {
+    | (None, "start") => [After(20.0, First), After(10.0, First), After(10.0, Second)]
+    | _ => []
+    }
+    Mechanic.Timed.withTimers(dict{}, timers)
+  }
+  let trigger = forChat("timer", ["start", "observe"], {"postRun": react})
+  let result = run(
+    compile("timer-reads", [trigger], ()),
+    [
+      zone,
+      chat(2.0, 1.0, "start"),
+      chat(3.0, 6.0, "observe"),
+      chat(4.0, 11.0, "observe"),
+      tick(5.0, 50.0),
+    ],
+  )
+  equal(result.failures, [])
+  equal(
+    readings,
+    [
+      (false, None, None),
+      (true, Some(5.0), Some(5.0)),
+      (true, Some(0.0), Some(0.0)),
+      (true, Some(10.0), Some(0.0)),
+      (true, Some(10.0), None),
+      (false, None, None),
+    ],
+  )
+})
+
+test("mechanic timers share memory across inputs and chain from their logical deadline", () => {
+  let start = ({capture}: timerContext) => {
+    let timers: array<Mechanic.Timed.timer<timerMessage>> = switch capture["message"] {
+    | None => [After(10.0, First), After(20.0, Second), Keep(5.0, First)]
+    | Some(First) => [After(3.0, Last)]
+    | _ => []
+    }
+    let alerts = capture["message"]->Option.isSome ? [warn] : []
+    Mechanic.Timed.withTimers({"alerts": alerts}, timers)
+  }
+  let correct = () => Mechanic.Timed.withTimers(dict{}, [Cancel(Second)])
+  let group = rule({
+    "id": "paired",
+    "events": {
+      "gameLog": [
+        raw({"match": {"code": "0038", "text": "start"}, "policyId": "start", "postRun": start}),
+        raw({
+          "match": {"code": "0038", "text": "correct"},
+          "policyId": "correct",
+          "postRun": correct,
+        }),
+      ],
+    },
+  })
+  let result = run(
+    compile("timer-chain", [group], ()),
+    [zone, chat(2.0, 1.0, "start"), chat(3.0, 21.0, "correct"), tick(4.0, 21.0)],
+  )
+  equal(result.failures, [])
+  equal(due(result.alerts), [11.0, 14.0])
+  equal(result.session.logRuleTasks, [])
+})
+
+type keyedTimer = Reminder(string)
+type keyedContext = {
+  clock: RuleTask.clock<keyedTimer>,
+  capture: {"message": option<keyedTimer>},
+  event: gameLog,
+}
+
+test("timer identity includes the payload and mechanic instance", () => {
+  let readings = []
+  let react = ({event, capture, clock}: keyedContext) => {
+    readings
+    ->Array.push((clock.remaining(Reminder("left")), clock.remaining(Reminder("right"))))
+    ->ignore
+    switch capture["message"] {
+    | Some(_) => Mechanic.Timed.withTimers({"alerts": [warn]}, [])
+    | None =>
+      let timers: array<Mechanic.Timed.timer<keyedTimer>> = switch event.text {
+      | "a" => [After(10.0, Reminder("left")), After(12.0, Reminder("right"))]
+      | "b" => [After(10.0, Reminder("left"))]
+      | _ => [Replace(20.0, Reminder("left"))]
+      }
+      Mechanic.Timed.withTimers({"alerts": []}, timers)
+    }
+  }
+  let rule = forChat(
+    "timer",
+    ["a", "b", "move"],
+    {
+      "instance": (event: gameLog) => event.text == "b" ? "b" : "a",
+      "postRun": react,
+    },
+  )
+  let result = run(
+    compile("timer-instances", [rule], ()),
+    [zone, chat(2.0, 1.0, "a"), chat(3.0, 2.0, "b"), chat(4.0, 3.0, "move"), tick(5.0, 23.0)],
+  )
+  equal(result.failures, [])
+  equal(due(result.alerts), [12.0, 13.0, 23.0])
+  equal(
+    readings,
+    [
+      (None, None),
+      (None, None),
+      (Some(8.0), Some(10.0)),
+      (None, None),
+      (Some(10.0), None),
+      (None, None),
+    ],
+  )
+})
+
+test("a deadline overflow rolls back earlier timer edits, memory and alerts", () => {
+  let react = ({event, capture}: timerContext) =>
+    switch capture["message"] {
+    | Some(_) => Mechanic.Timed.withTimers({"alerts": [warn], "localState": count(2)}, [])
+    | None if event.text == "start" =>
+      Mechanic.Timed.withTimers({"alerts": [], "localState": count(1)}, [After(10.0, First)])
+    | None =>
+      Mechanic.Timed.withTimers(
+        {"alerts": [warn], "localState": count(9)},
+        [Cancel(First), After(maximum, Second)],
+      )
+    }
+  let trigger = forChat("timer", ["start", "bad"], {"postRun": react})
+  let result = run(
+    compile("timer-rollback", [trigger], ()),
+    [zone, chat(2.0, 1.0, "start"), chat(3.0, 2.0, "bad"), tick(4.0, 11.0)],
+  )
+  partial(result.failures, [{"reason": "invalidResult"}])
+  partial(at(result.frames, 2).SessionFrame.logRuleState->mapValues, [{"localState": {"count": 1}}])
+  equal(due(result.alerts), [11.0])
 })
 
 test("replaces an unnamed pending task only within its own instance", () => {
@@ -969,4 +1209,139 @@ test("tether tables distinguish optional lookup from a required matched ID", () 
   Vitest.expect(() => EncounterDefinition.matchTethers([("F9", 1), ("00f9", 2)]))->throws(
     "Duplicate id in matchTable: 00F9",
   )
+})
+
+let namedReaction = (id, patch) =>
+  merge(
+    {
+      "policyId": id,
+      "match": {"code": "0038", "text": id},
+      "preRun": increase,
+      "alert": warn,
+      "resolve": resolve,
+    },
+    patch,
+  )
+
+let groupedReactions = handlers => rule({"id": "shared", "events": {"gameLog": handlers}})
+
+test("named reactions preserve each other's suppression deadlines while sharing evidence", () => {
+  let group = groupedReactions([
+    namedReaction("first", {"suppressMs": 10}),
+    namedReaction("second", {"suppressMs": 20}),
+    raw({"match": collect, "collect": increase}),
+  ])
+  let result = run(
+    compile("two-clocks", [group], ()),
+    [
+      zone,
+      chat(2.0, 1.0, "first"),
+      chat(3.0, 2.0, "second"),
+      chat(4.0, 3.0, "collect"),
+      chat(5.0, 10.0, "first"),
+      chat(6.0, 11.0, "first"),
+      chat(7.0, 21.0, "second"),
+      chat(8.0, 22.0, "second"),
+    ],
+  )
+  equal(
+    observations(result.alerts, "count"),
+    [(1.0, Some(1)), (2.0, Some(2)), (11.0, Some(4)), (22.0, Some(5))],
+  )
+  equal(result.failures, [])
+})
+
+test("keep and replace use the trigger identity even when task keys coincide", () => {
+  let group = groupedReactions([
+    namedReaction(
+      "replace",
+      {"delayMs": 10, "task": {"key": () => "call", "policy": "replacePending"}},
+    ),
+    namedReaction("keep", {"delayMs": 20, "task": {"key": () => "call", "policy": "keepPending"}}),
+  ])
+  let result = run(
+    compile("two-slots", [group], ()),
+    [
+      zone,
+      chat(2.0, 1.0, "replace"),
+      chat(3.0, 2.0, "keep"),
+      chat(4.0, 3.0, "replace"),
+      chat(5.0, 4.0, "keep"),
+      tick(6.0, 30.0),
+    ],
+  )
+  equal(observations(result.alerts, "count"), [(13.0, Some(4)), (22.0, Some(4))])
+  equal(result.failures, [])
+})
+
+test("a named cancellation boundary only fires for its own accepted reaction", () => {
+  let group = groupedReactions([
+    namedReaction("wait", {"delayMs": 10, "task": {"cancelOn": {"triggerId": "stop"}}}),
+    namedReaction("other", dict{}),
+    namedReaction("stop", dict{}),
+  ])
+  let result = run(
+    compile("named-boundary", [group], ()),
+    [
+      zone,
+      chat(2.0, 1.0, "wait"),
+      chat(3.0, 2.0, "other"),
+      tick(4.0, 11.0),
+      chat(5.0, 12.0, "wait"),
+      chat(6.0, 13.0, "stop"),
+      tick(7.0, 30.0),
+    ],
+  )
+  equal(observations(result.alerts, "count"), [(2.0, Some(2)), (11.0, Some(2)), (13.0, Some(4))])
+  equal(result.failures, [])
+})
+
+test("a new round clears every named deadline and reservation with its state", () => {
+  let handler = id => namedReaction(id, {"task": schedule, "delayMs": 5, "suppressMs": 100})
+  let group = eventGroup({"startOn": "open"}, [handler("first"), handler("second")])
+  let result = run(
+    compile("named-round", [baseline("open", "open"), group], ()),
+    [
+      zone,
+      chat(2.0, 1.0, "open"),
+      chat(3.0, 2.0, "first"),
+      chat(4.0, 3.0, "second"),
+      chat(5.0, 4.0, "open"),
+      chat(6.0, 5.0, "first"),
+      chat(7.0, 6.0, "second"),
+      tick(8.0, 12.0),
+    ],
+  )
+  equal(observations(result.alerts, "count"), [(10.0, Some(2)), (11.0, Some(2))])
+  equal(result.failures, [])
+})
+
+test("rejects a cancellation name that identifies two different state owners", () => {
+  let group = groupedReactions([namedReaction("other", dict{})])
+  let encounter = compile("ambiguous", [baseline("other", "outside"), group], ())
+  Vitest.expect(() => CombatSession.create(raw(encounter), None))->throws("Ambiguous trigger ID")
+})
+
+test("cancelTasks clears one reaction's work while the other reads its latest state", () => {
+  let group = groupedReactions([
+    namedReaction("first", {"delayMs": 10}),
+    namedReaction("second", {"delayMs": 10}),
+    raw({
+      "policyId": "first",
+      "match": {"code": "0038", "text": "withdraw"},
+      "postRun": () => {"localState": {"count": 7}, "cancelTasks": true},
+    }),
+  ])
+  let result = run(
+    compile("withdraw-one", [group], ()),
+    [
+      zone,
+      chat(2.0, 1.0, "first"),
+      chat(3.0, 2.0, "second"),
+      chat(4.0, 3.0, "withdraw"),
+      tick(5.0, 15.0),
+    ],
+  )
+  equal(observations(result.alerts, "count"), [(12.0, Some(7))])
+  equal(result.failures, [])
 })

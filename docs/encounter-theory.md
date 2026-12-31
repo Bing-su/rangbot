@@ -18,11 +18,20 @@ In Rangbot, try the following questions in order.
 | ------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
 | Can a single event determine the call?                        | [Enemy methods and match tables](../src/content/EncounterDefinition.res) | Map a cast ID to its meaning once with `boss.casts(entries)`.            |
 | Does the engine already know the answer at the required time? | [World queries](../src/engine/world/WorldState.res)                      | Read the player's current Force color.                                   |
-| Do several events contribute to a decision with one lifetime? | [Observation](../src/content/Observation.resi)                           | Gather models until Sally executes them.                                 |
-| Do future decisions need different parts of the history?      | Encounter state                                                          | Spend a train prediction while retaining the train's identity and speed. |
+| Do several events contribute to a decision with one lifetime? | [Mechanic inputs](../src/content/MechanicInput.resi)                     | Gather models until Sally executes them.                                 |
+| Does one mechanic own all transitions and resets?             | [Typed mechanic state](content-authoring.md#state-owned-by-one-mechanic) | Track Ashen Eye from takeoff through two impacts.                        |
+| Do separate mechanics need the same history?                  | Encounter state                                                          | Spend a train prediction while retaining the train's identity and speed. |
 | Is the call a prediction about a future point in the fight?   | [Timeline](timeline-contract.md)                                         | Tie a cue to the owning step and its cancellation rules.                 |
 
 A shared helper earns its place when a change to one rule updates all affected callers correctly. Try the converse too. If one caller can legitimately change without the others, leave that choice visible. Tests keep their own expected answers so a faulty mapping cannot rewrite its own evidence.
+
+## Two authoring concepts
+
+An enemy such as `boss` describes what to recognize. A `Mechanic` describes how long a fact matters and when to use it. A reusable input such as `Mechanic.latestExecution(stocks)` describes a value. It acquires memory when a mechanic installs it. This lets two mechanics read the same attack table with separate consumption rules.
+
+In [Ihnuxokiy](../src/content/encounters/07-dt/hunts/ihnuxokiy/IhnuxokiyEncounter.res), each Smog deadline consumes the latest stock attack. A second timer can still fire and use a replacement. The [paired input test](../tests/rescript/content/Observation_test.res) exercises the same rule with a side and a color. After the first check consumes both, a new color alone leaves the second check incomplete.
+
+The distinction matters for [R12S First Replication](../src/content/encounters/07-dt/raids/r12s/R12sFirstReplication.res). It has to retain actor identity and track whether a layout has already been resolved. Those transitions belong to its own state in `Mechanic.Timed.make`. Both forms install handlers in one mechanic instance and use the same scheduler.
 
 ## When does a rule read its inputs?
 
@@ -31,8 +40,8 @@ A shared helper earns its place when a change to one rule updates all affected c
 In [P11S Dark and Light](../src/content/encounters/06-ew/raids/p11s/P11sDarkLight.res), the first matching tether starts the timer. The player's color helps determine the answer. A color change alone cannot start the timer.
 
 ```rescript
-let assignment = Observation.pair(myPair, colors(Observation.player))
-let rule = Observation.on(assignment, ~afterFirstMs=500.0).oncePerPhase("dark-light-pair", ~phase, ~cancelOn=onPhaseChange, announceAssignment)
+let assignment = Mechanic.pair(myPair, colors(Mechanic.player))
+let rule = Mechanic.on(myPair, ~afterFirstMs=500.0).read(assignment).oncePerPhase("dark-light-pair", ~phase, ~cancelOn=onPhaseChange, announceAssignment)
 ```
 
 The following illustrative trace assumes an active phase and a known player. The times are relative to the first tether.
@@ -94,8 +103,8 @@ For mutually exclusive statuses, **select the latest application before checking
 
 - `world.latestStatusApplication` can return a removal and spans encounter resets in the same territory.
 - `world.currentPlayerEffect` requires a currently active application observed within both the player and encounter boundaries.
-- `Observation.effectOn` remembers a gain or loss targeting the named enemy. [Heshuala](../src/content/encounters/07-dt/hunts/heshuala/HeshualaEncounter.res) maps each gain to a pair of messages. The preview rule consumes its observation immediately. The release rule uses `onEffectLoss` to read the latest gain when Charge is lost. The loss supplies the timing and carries no stored value. Only that rule needs to retain history between events, so the encounter declares no shared state.
-- `Observation.personalEffect` remembers a matching gain targeting the player at gain time. Its use ends according to the rule's lifetime. It does not query current status validity.
+- `Mechanic.effectOn` remembers a gain or loss targeting the named enemy. [Heshuala](../src/content/encounters/07-dt/hunts/heshuala/HeshualaEncounter.res) maps each gain to a pair of messages. The preview rule consumes its observation immediately. The release rule uses `onEffectLoss` to read the latest gain when Charge is lost. The loss supplies the timing and carries no stored value. Only that rule needs to retain history between events, so the encounter declares no shared state.
+- `Mechanic.personalEffect` remembers a matching gain targeting the player at gain time. Its use ends according to the rule's lifetime. It does not query current status validity.
 
 Sharing an observation definition across rules gives each rule its own memory. If several readers must see one shared update, or one consumer must invalidate another reader's evidence, make that ownership explicit.
 
@@ -124,7 +133,7 @@ This is both an upper and a lower bound for that model.
 2. Take any two different model sequences of length at most three since the last finisher. Append enough identical symbols to bring the first history to length three, then a forward finisher. If their lengths differed, only the first produces a triple. If their lengths matched, the two triples differ.
 3. The same continuation distinguishes any valid prefix from overflow. This also explains why an empty sequence and an overflow cannot share a state, even though an immediate finisher fails for both.
 
-The [sequence collector](../src/content/Observation.res) stores one extra entry to detect overflow. It can retain more concrete information than the abstract model needs. The proof concerns observable behavior of this small model, not the memory layout or minimality of the engine. The author specifies three meanings and a limit. The [Sally tests](../tests/rescript/encounters/HuntFieldHunts_test.res) exercise order, overflow and consumption.
+The [sequence collector](../src/content/MechanicInput.res) stores one extra entry to detect overflow. It can retain more concrete information than the abstract model needs. The proof concerns observable behavior of this small model, not the memory layout or minimality of the engine. The author specifies three meanings and a limit. The [Sally tests](../tests/rescript/encounters/HuntFieldHunts_test.res) exercise order, overflow and consumption.
 
 A practical use of this test is to challenge a proposed state deletion. After a Doomtrain assignment, two histories with different train speeds can produce different directions on the next prediction. The same histories with different spent personal markers should agree. [The replay](../tests/rescript/encounters/TrialDoomtrainEx_test.res) checks that distinction.
 
@@ -141,7 +150,7 @@ For [Urna Variabilis](../src/content/encounters/07-dt/hunts/urna-variabilis/Urna
 | Positive        | Out      | Repel                |
 | Negative        | Out      | Attract              |
 
-“Out” survives both possibilities. The magnetic interaction does not. This explains why `Observation.optional(charge)` is useful. If the attack itself is unknown, this argument no longer establishes the movement.
+“Out” survives both possibilities. The magnetic interaction does not. This explains why `Mechanic.optional(charge)` is useful. If the attack itself is unknown, this argument no longer establishes the movement.
 
 An absence can have several meanings. In [Pilgrim's Traverse](../src/content/encounters/07-dt/deepdungeons/pilgrims-traverse-71-80/Traverse7180Encounter.res), an unobserved Shadow of Death currently selects the normal orientation. That preserves existing behavior. Its correctness under late entry depends on whether the relevant gain could have been missed. Establish that from logs or protocol guarantees before changing the fallback. A replay with a deliberately dropped gain tests the consequence of the assumption, not its truth in the game.
 
@@ -169,7 +178,7 @@ There are three different kinds of sharing to consider.
 
 Consider an attack observed at 0 ms, a charge change at 200 ms and a decision due at 500 ms. If the attack locks the charge at cast start, capture that value at receipt. If the player can still change the outcome, read the current charge at 500 ms. In both cases a position check might need the latest position. Delaying presentation of an already chosen message is a separate concern. It cannot turn an early choice into a fresh decision.
 
-The [charge and marker tests](../tests/rescript/content/ObservationBoundaries_test.res) give this example two overlapping attacks. A later charge cannot fill a gap at an earlier cast. A marker arriving one millisecond before delivery can still change the answer. `Observation.at` registers both inputs in the same rule. Each attack keeps its own capture on the scheduler and reads the latest marker at its deadline. A successful decision and a missing marker both leave the replacement charge intact. Geryon uses the same operation with explicit encounter state because a new seal invalidates earlier launches. The choice between `State` and `Observed` determines who maintains the value. The choice between `capture` and `read` determines when to sample it. The tests exercise all four combinations of input sources.
+The [charge and marker tests](../tests/rescript/content/ObservationBoundaries_test.res) give this example two overlapping attacks. A later charge cannot fill a gap at an earlier cast. A marker arriving one millisecond before delivery can still change the answer. `Mechanic.at` registers both inputs in the same rule. Each attack keeps its own capture on the scheduler and reads the latest marker at its deadline. A successful decision and a missing marker both leave the replacement charge intact. Geryon uses the same operation with explicit encounter state because a new seal invalidates earlier launches. The choice between `State` and `Observed` determines who maintains the value. The choice between `capture` and `read` determines when to sample it. The tests exercise all four combinations of input sources.
 
 A proposed “remember until attack” operation must say whether the attack can read the expiring value, whether failure spends it, and whether a delayed decision can erase a replacement received during the wait. Test the last case by issuing a second attack. A captured value from the first attack must never clear a newer assignment intended for the second. Keep the transition explicit in encounter state when these answers differ between facts.
 
@@ -233,7 +242,7 @@ Keep `Once` scoped to cast assignments. The marker case describes a possible ext
 
 ### Preserve semantics through compilation
 
-[Observation](../src/content/Observation.res) already registers collectors and builds event groups. [EncounterCompiler](../src/content/EncounterCompiler.res) lowers those groups to rules. [SessionRules](../src/engine/session/SessionRules.res) processes matching rules in order and can commit an immediate decision before the next rule runs. [RuleTransition](../src/engine/session/RuleTransition.res) handles competing tasks, including keeping the first deadline.
+[Mechanic inputs](../src/content/MechanicInput.res) register collectors and build event groups. [EncounterCompiler](../src/content/EncounterCompiler.res) lowers those groups to rules. [SessionRules](../src/engine/session/SessionRules.res) processes matching rules in order and can commit an immediate decision before the next rule runs. [RuleTransition](../src/engine/session/RuleTransition.res) handles competing tasks, including keeping the first deadline.
 
 An observation can play a different role in each rule. `on` selects the leading input for that rule. Additional inputs and dependencies such as a partner lookup are sampled at delivery. Neither the order in which events arrive nor the number of times a source is referenced selects the leading input.
 
@@ -255,7 +264,7 @@ In the [combined replay](../tests/rescript/content/ObservationBoundaries_test.re
 
 ### What a completed decision means
 
-A decision has two independent consequences. It can produce an alert or diagnostic, and it can change which evidence is available next. The window and assignment readers share the guidance contract in [Observation](../src/content/Observation.res). A captured cast can also return explicit encounter state changes.
+A decision has two independent consequences. It can produce an alert or diagnostic, and it can change which evidence is available next. The window and assignment readers share the guidance contract in [Mechanic inputs](../src/content/MechanicInput.res). A captured cast can also return explicit encounter state changes.
 
 | Rule                          | Show or Silent                         | MissingEvidence                                 |
 | ----------------------------- | -------------------------------------- | ----------------------------------------------- |
@@ -362,3 +371,48 @@ Keep these boundaries when adding encounters to the [authoring API](content-auth
 - Give each `onEach` reader its own consumption policy. When a reminder and an impact share a strategy, bind that strategy beside the boss's attack table, as in R2S.
 
 To challenge the boundary, reverse the internal target handlers and replay P6S, R2S and extreme Zoraal Ja. Then change only the P6S sphere ID in the declaration and the corresponding test inputs. The first row, late additions and the next window should still agree. If either edit needs a second production change, look for a duplicated decision before adding another API.
+
+## Writing in guide order
+
+An author should be able to write the mechanic one sentence at a time, in the order a guide explains it. Guides sometimes give the answer first ("go opposite your partner"), then explain how to identify the partner. Others start with the tell. Preserve either order. The order of arrival of combat logs is a separate concern.
+
+Start with a short list of player-facing instructions. Give each step one identifiable declaration or branch. Keep the steps together in the encounter. Place the ID table at the first mention of a tell. A named calculation can precede its inputs when the guide starts with the answer. Pass it the domain values it needs. For a forward reference, use a function parameter or a local binding. Moving a later gameplay step ahead of an earlier one to satisfy a registration dependency is a design failure. A list of comments above reordered handlers does not recover the order.
+
+For example, write R2S as "remember partners or spread, dodge the first hit, recall the formation, move on impact". The same assignment table supplies the first cue and both reminders. The reminder and the impact have independent lifetimes. An author adding the reminder should insert it between the dodge and impact without revisiting the earlier collection. In P11S, describe the colors, then the partner link, then the assignment. The link starts the wait even if a guide lists color first or a log reports it last.
+
+### Frozen authoring contract
+
+The unit of composition is a gameplay step. Use the first row that captures the entire step. Keep ordinary ReScript calculations local. Keep registration order out of the explanation of why a decision works.
+
+| What the guide says                                 | Write                                                                                                     | Ownership and boundary                                                                                                                                                                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dodge this cast or hit                              | `boss.cast`, `boss.execute`, or the matching event binding                                                | One event owns the call. A delayed call retains that event. Use `KeepPending` only when later receipts must leave the first deadline in place.                                                                                |
+| Several attacks mean the same thing                 | `boss.casts` and its `.on`                                                                                | One table owns matching and decoding. Share it with later readers.                                                                                                                                                            |
+| Remember a cast until a follow-up                   | `onEach` with `Once` or `Repeat`                                                                          | A successful silent decision spends a one-use value. Missing evidence permits retry. An impact can be the follow-up.                                                                                                          |
+| Read a fact on each cast, possibly after a wait     | `rule`                                                                                                    | Each cast gets a deadline. Read current evidence then. Clear on every attempt, on a decision without a diagnostic, or never. Use `consumeOnCast` for an immediate required input spent on every attempt.                      |
+| Wait from the first observation, then combine facts | `on(start).read(value)`                                                                                   | Name the start independently of the order of paired facts. Omit `read` for the start value itself. `consume` clears even on missing input. `oncePerPhase` admits retries until success and needs explicit phase cancellation. |
+| Am I among the marked players?                      | `onTargets`                                                                                               | The first row belongs to the group. Close before suppression ends. Unknown membership must remain distinguishable from absence.                                                                                               |
+| Lock one fact now and inspect another later         | `at`                                                                                                      | Capture at receipt, guard and read at delivery. Use an optional observation for a deliberate fallback.                                                                                                                        |
+| A later step changes the plan                       | Typed local transitions, with timer messages when separate deliveries or pending status affect the choice | Name the transitions in guide order. Keep independent resets separate. Share encounter state only across independently owned mechanics.                                                                                       |
+
+When two rows fit, prefer the narrower declaration. For example, one delayed cast needs no message. A delayed cast that consults a replaceable stock needs a reader. A call followed by a separate cleanup can require two messages. An all-purpose record with optional capture, timers, state, cancellation and consumption would make every simple call carry choices that belong to other steps.
+
+### Trial protocol
+
+Freeze the declarations, compiler, engine and semantics at `bb9ddef55a862727fdf1296c521fa604649b7c0a`. The commit introducing this protocol fixes the selection and scoring before opening the reserved files. No production edits, new shared combinators, private bindings, casts around the type system or manual copies of built-in collection are allowed during the trial.
+
+Use the local cactbot checkout at `36b206c78`, under `ui/raidboss/data/05-shb/raid`. Select in file order, including the producers and reset conditions of the selected decision.
+
+1. E1S, first unconditional raidwide cast.
+2. E7S, first call that reads a fact stored by an earlier trigger.
+3. E11S, first trigger with an explicit delay.
+
+If a selector has no match, record a gap. Keep failures in the sample. Use a player guide to establish the instruction order before writing code. Treat timing, suppression and missing-input behavior as separate technical annotations. Use the original triggers to recover those conditions. Document discrepancies. These are selected slices of unported fights, without a claim of whole-fight coverage.
+
+Score each case separately.
+
+1. **Order**. Write the guide steps down first. Map them to consecutive authored expressions in increasing source order, allowing shared types, constants and pure helpers. No earlier step may require a later engine handler to be written first. Try adding the last instruction without editing an earlier gameplay decision.
+2. **Ownership**. Change one tell ID or delay and its independent test input or expectation. Exactly one production declaration should change. A second reader must reuse the existing source definition.
+3. **Behavior**. Exercise the normal compiler and encounter driver. Check positive and near-miss inputs, before and at any deadline, and repeated or missing evidence where applicable. Use independent expected advice and inspect failures. Run the existing suite separately for regression coverage.
+
+All three dimensions must pass on every selected case for this trial to pass. A missing case or unverified dimension leaves the trial incomplete. A counterexample reopens the design only after recording the result. Passing this trial says nothing about untested mechanics or human authoring speed.

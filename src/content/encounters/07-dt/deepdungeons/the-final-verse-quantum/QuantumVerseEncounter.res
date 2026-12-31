@@ -6,31 +6,27 @@ type cast = {abilityId: string, castTimeMs: float}
 type targeted = {targetId: string, target: string}
 type gain = {targetId: string, effectId: string, count: string, target: string}
 type marker = {markerId: string, targetId: string}
-type context<'event> = Positions.context<'event>
-type state = Positions.state
+type state = {
+  offerings: dict<float>,
+}
+type player = {matches: string => bool, hasCapability: string => bool}
+type world = {player: player}
+type context<'event> = {event: 'event, state: state, world: world}
 
 let grief = enemy(Mechanics.grief)
 let eater = Mechanics.eater
 let lashings = grief.casts([("AC7D", "left"), ("AC7E", "right")])
 let castEater = castFrom(eater)
-let comboState: Mechanics.comboState<state> = {
-  read: state => state.combo,
-  update: (state, combo) => {...state, combo},
-}
-
-let bladeAndFollowup = Mechanics.comboTriggers(
-  {
-    durationMs: 8000.0,
-    triggerIds: {blade: "blade", followup: "ball-or-chains", move: "ball-move"},
-    bladeFirst: {blade: {sides: "AC46", middle: "AC47"}, followup: {ball: "AC49", chains: "AC4B"}},
-    followupFirst: {
-      blade: {sides: "AC4C", middle: "AC4D"},
-      followup: {ball: "AC41", chains: "AC44"},
-    },
-    bladeFinisher: "AC4E",
+let bladeAndFollowup = Mechanics.comboTriggers({
+  durationMs: 8000.0,
+  triggerIds: {blade: "blade", followup: "ball-or-chains", move: "ball-move"},
+  bladeFirst: {blade: {sides: "AC46", middle: "AC47"}, followup: {ball: "AC49", chains: "AC4B"}},
+  followupFirst: {
+    blade: {sides: "AC4C", middle: "AC4D"},
+    followup: {ball: "AC41", chains: "AC44"},
   },
-  comboState,
-)
+  bladeFinisher: "AC4E",
+})
 
 let towerOpening = "opening/main/abyssal-dawn-abyssal-sun-453"
 let towerPrediction = "drain-one/main/abyssal-sun-prediction"
@@ -71,7 +67,7 @@ let towers = [
     updateState: ({event, state}: context<gain>) => {
       let offerings = state.offerings->Dict.copy
       offerings->Dict.set(event.effectId, Float.parseInt(event.count, ~radix=16))
-      {...state, offerings}
+      {offerings: offerings}
     },
   }),
 ]
@@ -97,13 +93,17 @@ let spinelash = ({event, world}: context<targeted>): decision<state> => {
   {alerts: [alert]}
 }
 
-let drainDelay = (instantId, lead, {event}: context<cast>) =>
+type eruption = {hellishEarth: bool, eruptions: int}
+type drain = {sinBearer: bool}
+let personal = ({event, world}: Mechanic.context<_, gain>) =>
+  world.player.matches(Some(event.targetId))
+let drainDelay = (instantId, lead, event: cast) =>
   event.abilityId == instantId ? 0.0 : ReactionTiming.remaining(event.castTimeMs, lead)
 
 let encounter = define({
   id: "dt-deep-dungeon-the-final-verse-quantum",
   zoneId: Zone("51F"),
-  initialState: Positions.initialState,
+  initialState: () => {offerings: Dict.make()},
   resetOn: [actorControlReset(One("4000000F"))],
   triggers: towers
   ->Array.concat(Mechanics.vengeanceTriggers)
@@ -157,13 +157,6 @@ let encounter = define({
       postRun: namedTarget("tetherSelf", "tetherOther", _),
     }),
     grief.cast("hellish-earth-draw-in", ["AC78"], callout("aoeDrawIn")),
-    bindEffect({
-      id: "hellish-earth-gain",
-      eventKind: GainsEffect,
-      match: {effectId: One("11D6")},
-      condition: gainOnYou,
-      updateState: ({state}: context<gain>) => {...state, hellishEarth: true},
-    }),
     bindCombatant({
       id: "arcane-font",
       eventKind: AddedCombatant,
@@ -171,26 +164,37 @@ let encounter = define({
       suppressMs: Fixed(1000.0),
       alert: authoredAlert("killTowers", ~options=info),
     }),
-    bindAbility({
-      id: "eruption",
-      eventKind: StartsUsing,
-      match: {abilityId: One("AC7C"), source: grief.name},
-      suppressMs: Fixed(7000.0),
-      postRun: ({state}: Positions.stateContext) => {
-        state: {...state, eruptions: state.eruptions + 1},
-        alerts: state.hellishEarth && state.eruptions < 2
-          ? []
-          : [authoredAlert("baitThree", ~options=info)],
-      },
-    }),
+    Mechanic.make(
+      ~id="hellish-earth",
+      ~initial=() => {hellishEarth: false, eruptions: 0},
+      [
+        Mechanic.gain({
+          id: "hellish-earth-gain",
+          match: {effectId: One("11D6")},
+          condition: personal,
+          collect: ({localState}) => {...localState, hellishEarth: true},
+        }),
+        Mechanic.cast({
+          id: "eruption",
+          match: {abilityId: One("AC7C"), source: grief.name},
+          suppressMs: 7000.0,
+          postRun: ({localState}) => {
+            localState: {...localState, eruptions: localState.eruptions + 1},
+            alerts: localState.hellishEarth && localState.eruptions < 2
+              ? []
+              : [authoredAlert("baitThree", ~options=info)],
+          },
+        }),
+      ],
+    ),
     grief.cast("lashings-tankbuster", ["AC7F"], callout("tankbusterBleed")),
-    Observation.onEach(
+    Mechanic.onEach(
       "lashings-laser",
       grief.casts([("AC81", ())]),
       ~latest=lashings,
       ~access=Once,
       ((_, side)) =>
-        Observation.show(
+        Mechanic.show(
           "avoidLaser",
           ~options={...info, values: dict{"side": side->Option.getOr("unknown")}},
         ),
@@ -203,25 +207,38 @@ let encounter = define({
       match: {abilityId: One("AC86"), source: eater, targetIndex: 0},
       postRun: namedTarget("sinBearerSelf", "sinBearerOther", _),
     }),
-    bindEffect({
-      id: "sin-bearer-gain",
-      eventKind: GainsEffect,
-      match: {effectId: One("11D7")},
-      condition: gainOnYou,
-      postRun: ({event, state}: context<gain>) => {
-        state: {...state, sinBearer: true},
-        alerts: Float.parseInt(event.count, ~radix=16) == 14.0
-          ? [authoredAlert("passSinBearer")]
-          : [],
-      },
-    }),
-    bindEffect({
-      id: "sin-bearer-lose",
-      eventKind: LosesEffect,
-      match: {effectId: One("11D7")},
-      condition: gainOnYou,
-      updateState: ({state}: context<gain>) => {...state, sinBearer: false},
-    }),
+    Mechanic.make(
+      ~id="sin-bearer",
+      ~initial=() => {sinBearer: false},
+      [
+        Mechanic.gain({
+          id: "sin-bearer-gain",
+          match: {effectId: One("11D7")},
+          condition: personal,
+          postRun: ({event}) => {
+            localState: {sinBearer: true},
+            alerts: Float.parseInt(event.count, ~radix=16) == 14.0
+              ? [authoredAlert("passSinBearer")]
+              : [],
+          },
+        }),
+        Mechanic.loss({
+          id: "sin-bearer-lose",
+          match: {effectId: One("11D7")},
+          condition: personal,
+          collect: _ => {sinBearer: false},
+        }),
+        Mechanic.cast({
+          id: "light-drain-aether",
+          match: {abilityId: Many(["AC61", "AC62"]), source: grief.name},
+          delayMs: Computed(({event}) => drainDelay("AC61", 5000.0, event)),
+          postRun: ({localState}) => {
+            let key = localState.sinBearer ? "stayDark" : "getLight"
+            {alerts: [authoredAlert(key, ~options=info)]}
+          },
+        }),
+      ],
+    ),
     bindEffect({
       id: "doom",
       eventKind: GainsEffect,
@@ -231,21 +248,11 @@ let encounter = define({
         alerts: [authoredAlert("cleanseDoom", ~options={values: dict{"player": event.target}})],
       },
     }),
-    bindAbility({
-      id: "light-drain-aether",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["AC61", "AC62"]), source: grief.name},
-      delayMs: Computed(drainDelay("AC61", 5000.0, _)),
-      postRun: ({state}: context<cast>) => {
-        let key = state.sinBearer ? "stayDark" : "getLight"
-        {alerts: [authoredAlert(key, ~options=info)]}
-      },
-    }),
     onCast(
       "dark-drain-aether",
       {abilityId: Many(["AC63", "AC65"]), source: eater},
       callout("getDark", ~options=info),
-      ~delayMs=Computed(drainDelay("AC63", 4000.0, _)),
+      ~delayMs=Computed(({event}: context<cast>) => drainDelay("AC63", 4000.0, event)),
     ),
     bindCombatant({
       id: "flameborn",

@@ -369,3 +369,19 @@ check("r12s-flesh", "uses an order received between a beta tether and its tower 
     [{"messageKey": "fleshChainTower", "values": {"num": 1.0}}],
   )
 })
+
+check("r12s-flesh", "orders on either side of a delivery start separate 500 ms windows", () => {
+  let run = Driver.runEncounter(
+    EncounterCompiler.unknown(registration.encounter),
+    beginning,
+    None,
+    None,
+  )
+  run.log(1.0, gain("BBC", ()))->ignore
+  run.log(501.0, gain("BBD", ()))->ignore
+  partial(run.tick(501.0).alerts, [{"messageKey": "fleshOrder", "values": {"num": 2.0}}])
+  run.log(501.0, gain("BBE", ()))->ignore
+  equal(run.tick(1000.0).alerts, [])
+  partial(run.tick(1001.0).alerts, [{"messageKey": "fleshOrder", "values": {"num": 3.0}}])
+  equal(run.failures, [])
+})

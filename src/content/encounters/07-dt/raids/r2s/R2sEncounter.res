@@ -14,12 +14,12 @@ let twist = {initial: "getUnder", direction: "out"}
 let attacks = boss.casts([("9186", beeline), ("9B0C", beeline), ("9187", twist), ("9B0D", twist)])
 
 let followup = (id, trigger, key, severity) =>
-  Observation.onEach(id, attacks, ~latest=assignments, ~access=Repeat, ~trigger, ((
+  Mechanic.onEach(id, attacks, ~latest=assignments, ~access=Repeat, ~trigger, ((
     attack,
     assignment,
   )) => {
     let move = assignment->Option.getOr("none")
-    Observation.show(key ++ "." ++ attack.direction ++ "." ++ move, ~options={severity: severity})
+    Mechanic.show(key ++ "." ++ attack.direction ++ "." ++ move, ~options={severity: severity})
   })
 
 let rules = [

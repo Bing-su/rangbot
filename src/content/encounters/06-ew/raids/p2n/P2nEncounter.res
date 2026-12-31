@@ -2,17 +2,16 @@ open EncounterDefinition
 module Compass = CompassGeometry
 module Query = PositionQueryFields
 
-type state = {hasCoherenceFlare: bool, pendingStack: Null.t<string>}
+@tag("stage")
+type coherence = Idle({}) | Flare({}) | AwaitingPrimary({key: string})
 type cataract = {abilityId: string}
 type cataractContext = {nowMs: float, event: cataract, query: option<Query.outcome>}
 type coherenceTarget = {...ActionExecutions.fields, target: string}
-type coherenceContext = {state: state, event: coherenceTarget}
 type dissociation = {x: option<Compass.logCoordinate>}
 type dissociationContext = {event: dissociation}
 
 let source = "Hippokampos"
 let cast = castFrom(source)
-let initialState = () => {hasCoherenceFlare: false, pendingStack: Null.null}
 let coherenceKey = (event: coherenceTarget) =>
   ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
@@ -26,7 +25,7 @@ let cataractKey = (abilityId, heading) => {
   }
 }
 
-let spokenCataract = ({event, query}: cataractContext): decision<state> =>
+let spokenCataract = ({event, query}: cataractContext): decision<unit> =>
   switch Query.positions(query) {
   | Some([sample]) =>
     switch sample.heading {
@@ -36,12 +35,12 @@ let spokenCataract = ({event, query}: cataractContext): decision<state> =>
   | _ => {diagnostic: InsufficientEvidence}
   }
 
+let idle = () => Idle({})
 let coherenceStack = One("6D14")
 
 let encounter = define({
   id: "ew-raid-p2n",
   zoneId: Zone("3EC"),
-  initialState,
   triggers: [
     cast("raidwide", Many(["680F", "67F6"]), aoe()),
     cast("doubled-impact", One("680E"), sharedTankBuster()),
@@ -68,40 +67,43 @@ let encounter = define({
       callout("global.doritoStack"),
       ~delayMs=Fixed(3000.0),
     ),
-    bindMarker({
-      id: "coherence-flare",
-      eventKind: HeadMarker,
-      match: {markerId: One("0057")},
-      condition: isTarget,
-      updateState: _ => {hasCoherenceFlare: true, pendingStack: Null.null},
-      alert: authoredAlert("flareOnYou"),
-    }),
-    bindExecution({
-      id: "coherence-assignment",
-      eventKind: ActionExecution,
-      match: {abilityId: coherenceStack},
-      updateState: ({state, event}: coherenceContext) => {
-        hasCoherenceFlare: false,
-        pendingStack: state.hasCoherenceFlare ? Null.null : Null.make(coherenceKey(event)),
-      },
-    }),
-    bindAbility({
-      id: "coherence-stack",
-      eventKind: ActionEffect,
-      match: {abilityId: coherenceStack, targetIndex: 0},
-      condition: ({state, event}: coherenceContext) =>
-        state.pendingStack->Null.toOption == Some(coherenceKey(event)),
-      postRun: ({event}: coherenceContext) => {
-        state: initialState(),
-        alerts: [authoredAlert("lineStackOn", ~options={values: dict{"player": event.target}})],
-      },
-    }),
-    bindAbility({
-      id: "coherence-start",
-      eventKind: StartsUsing,
-      match: {abilityId: One("6801"), source},
-      updateState: _ => initialState(),
-    }),
+    Mechanic.make(
+      ~id="coherence",
+      ~initial=idle,
+      [
+        Mechanic.cast({
+          match: {abilityId: One("6801"), source},
+          collect: _ => idle(),
+        }),
+        Mechanic.marker({
+          match: {markerId: One("0057")},
+          condition: ({event, world}) => isTarget({event, world}),
+          postRun: _ => {localState: Flare({}), alerts: [authoredAlert("flareOnYou")]},
+        }),
+        // An execution can begin on a secondary row. Only its own primary may name the stack.
+        Mechanic.execution({
+          match: {abilityId: coherenceStack},
+          collect: ({event, localState}) =>
+            switch localState {
+            | Flare(_) => idle()
+            | Idle(_) | AwaitingPrimary(_) =>
+              AwaitingPrimary({key: ActionExecutions.actionExecutionKey(event)})
+            },
+        }),
+        Mechanic.hit({
+          match: {abilityId: coherenceStack, targetIndex: 0},
+          condition: ({event, localState}) =>
+            switch localState {
+            | AwaitingPrimary({key}) => key == coherenceKey(event)
+            | Idle(_) | Flare(_) => false
+            },
+          postRun: ({event}) => {
+            localState: idle(),
+            alerts: [authoredAlert("lineStackOn", ~options={values: dict{"player": event.target}})],
+          },
+        }),
+      ],
+    ),
     cast("shockwave", One("6807"), knockback()),
     bindAbility({
       id: "dissociation",

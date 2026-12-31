@@ -24,7 +24,7 @@ let warnSymbol = ((symbol, formation)) => {
   | (ProteanOut, Some(Protean)) => "outProtean"
   | _ => "global.getOut"
   }
-  Observation.show(key)
+  Mechanic.show(key)
 }
 
 type facing = Front | Rear
@@ -45,7 +45,7 @@ let warnRoundhouse = ((range, move)) => {
   | Some({facing: Rear}) => out ? "outAndFront" : "inAndFront"
   | None => out ? "global.getOut" : "global.getIn"
   }
-  Observation.show(key)
+  Mechanic.show(key)
 }
 
 let unknownOffset = ({state}: context) => state.offset->Null.toOption->Option.isNone
@@ -105,7 +105,7 @@ let rules = [
       },
     ),
   ),
-  Observation.onEach(
+  Mechanic.onEach(
     "dualspell-symbol",
     symbols,
     ~latest=dualspell,
@@ -126,7 +126,7 @@ let rules = [
   onCast("demolish", {abilityId: One("816D"), source: boss.name}, callout("global.healerGroups")),
   onCast("charybdis", {abilityId: One("8170"), source: boss.name}, callout("getMiddle")),
   combination.on("combination", Decide((_, move) => announce(move.message))),
-  Observation.onEach(
+  Mechanic.onEach(
     "roundhouse",
     roundhouse,
     ~latest=combination,

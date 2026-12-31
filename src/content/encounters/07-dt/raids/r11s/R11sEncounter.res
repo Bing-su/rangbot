@@ -67,22 +67,27 @@ let dominationDanger = (vertical, x, y) => {
     None
   }
 }
-let danceSafeSpots_postRun = ({event, state}: context): decision<state> => {
+type domination = {vertical: int, horizontal: int, safe: array<string>}
+type explosion = {x: float, y: float, heading: float}
+
+let danceSafeSpots = (
+  {event, localState}: Mechanic.context<domination, explosion>,
+): Mechanic.decision<domination> => {
   let heading = Fight.direction8(CompassGeometry.headingBearingRadians(event.heading))
-  if heading->String.length != 1 || state.domination.safe->Array.length == 0 {
+  if heading->String.length != 1 || localState.safe->Array.length == 0 {
     {}
   } else {
     let vertical = heading == "N" || heading == "S"
     let danger = dominationDanger(vertical, event.x, event.y)
-    let safe = state.domination.safe->Array.filter(direction => Some(direction) != danger)
-    let domination: Fight.domination = {
-      vertical: state.domination.vertical + (vertical ? 1 : 0),
-      horizontal: state.domination.horizontal + (vertical ? 0 : 1),
+    let safe = localState.safe->Array.filter(direction => Some(direction) != danger)
+    let domination: domination = {
+      vertical: localState.vertical + (vertical ? 1 : 0),
+      horizontal: localState.horizontal + (vertical ? 0 : 1),
       safe,
     }
     switch safe {
     | [direction] =>
-      let next = {...state, domination: {...domination, safe: []}}
+      let next = {...domination, safe: []}
       let key = if domination.vertical == 1 {
         Some("danceNorthSouth")
       } else if domination.horizontal == 1 {
@@ -91,13 +96,13 @@ let danceSafeSpots_postRun = ({event, state}: context): decision<state> => {
         None
       }
       switch key {
-      | None => {state: next, diagnostic: InsufficientEvidence}
+      | None => {localState: next, diagnostic: InsufficientEvidence}
       | Some(key) => {
-          state: next,
+          localState: next,
           alerts: [authoredAlert(key, ~options={...info, values: dict{"direction": direction}})],
         }
       }
-    | _ => {state: {...state, domination}}
+    | _ => {localState: domination}
     }
   }
 }
@@ -241,12 +246,11 @@ let rules =
       callout("danceAoe", ~options={severity: Info, durationMs: 5000.0}),
       ~delayMs=Fixed(3700.0),
     ),
-    bindCastExtra({
-      id: "dance-safe-spots",
-      eventKind: StartsUsingExtra,
-      match: {id: One("B7BC")},
-      postRun: danceSafeSpots_postRun,
-    }),
+    Mechanic.make(
+      ~id="dance-safe-spots",
+      ~initial=() => {vertical: 0, horizontal: 0, safe: ["N", "E", "S", "W"]},
+      [Mechanic.castExtra({match: {id: One("B7BC")}, postRun: danceSafeSpots})],
+    ),
     onCast(
       "charybdistopia",
       {abilityId: One("B425"), source: "The Tyrant"},

@@ -12,7 +12,6 @@ let infoCast = (id, ability, message) => cast(id, One(ability), callout(message,
 let encounter = define({
   id: "ew-raid-p11n",
   zoneId: Zone("47F"),
-  initialState: TankCleaveMarkers.initialState,
   triggers: [
     infoCast("eunomia", "81E2", "global.bleedAoe"),
     infoCast("divisive-in", "81B4", "lineThenIn"),
@@ -30,12 +29,14 @@ let encounter = define({
         alerts: [authoredAlert(event.effectId == "DE4" ? "lightPuddle" : "darkPuddle")],
       },
     }),
-    ...TankCleaveMarkers.paired(
+    PersonalTargetWindow.observe(
       "dike",
-      "00DA",
-      ~warningId="dike",
-      ~timing={collectMs: 500.0, suppressMs: 10000.0},
-      onSelf => announce(onSelf ? "global.tankBusterOnYou" : "tankBusters", ~options=info),
+      Markers({markerId: One("00DA")}),
+      ~collectMs=500.0,
+      ~suppressMs=10000.0,
+      (onSelf, _, _) => [
+        authoredAlert(onSelf ? "global.tankBusterOnYou" : "tankBusters", ~options=info),
+      ],
     ),
     bindMarker({
       id: "upheld-dynamo",

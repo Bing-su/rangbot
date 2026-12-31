@@ -13,7 +13,6 @@ type state = {
   tetraResolved: bool,
   iceDartUntil: float,
   claw: Null.t<claw>,
-  busters: dict<bool>,
 }
 type stateContext = {state: state}
 type stateTime = {state: state, nowMs: float}
@@ -43,7 +42,6 @@ let initialState = (): state => {
   tetraResolved: false,
   iceDartUntil: 0.0,
   claw: Null.null,
-  busters: Dict.make(),
 }
 
 let onEffectTarget = ({event, world}: effectContext) =>

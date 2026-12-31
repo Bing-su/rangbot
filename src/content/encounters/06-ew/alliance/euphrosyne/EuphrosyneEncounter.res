@@ -22,53 +22,19 @@ let arrowDirections = matchMarkers([
   ("0185", "Right"),
 ])
 
-// Open before the personal rule sees the first row. A late personal warning
-// is still useful, but it must not silence a different group.
-let busterPair = (
-  bind: decisionRule<_, _, Data.personal, Data.state> => trigger,
-  eventKind,
-  match,
-  id,
-  personal,
-  group,
-) => [
-  bind({
-    id,
-    eventKind,
-    match,
-    delayMs: Fixed(300.0),
-    suppressMs: Fixed(5000.0),
-    updateState: ({state}) => {...state, busters: CombatContext.collect(state.busters, id, false)},
-    postRun: ({state}) => {
-      let targeted = state.busters->Dict.get(id) == Some(true)
-      {
-        state: {...state, busters: CombatContext.remove(state.busters, id)},
-        alerts: targeted ? [] : [authoredAlert(group, ~options=info)],
-      }
-    },
-  }),
-  bind({
-    id: id ++ "-on-you",
-    eventKind,
-    match,
-    condition: ({event, world}) => isTarget({event, world}),
-    updateState: ({state}) =>
-      state.busters->Dict.has(id)
-        ? {...state, busters: CombatContext.collect(state.busters, id, true)}
-        : state,
-    alert: authoredAlert(personal),
-  }),
-]
-
-let groupBuster = (id, source, abilityId) =>
-  busterPair(
-    bindAbility,
-    StartsUsing,
-    {abilityId: One(abilityId), source},
-    id,
-    "global.tankBusterOnYou",
-    "tankBusters",
+// Personal warnings remain immediate even after the group window closes.
+let groupWarning = (id, source, message) =>
+  PersonalTargetWindow.observe(id, source, ~collectMs=300.0, ~suppressMs=5000.0, (personal, _, _) =>
+    personal ? [] : [authoredAlert(message, ~options=info)]
   )
+
+let groupBuster = (id, source, abilityId) => {
+  let match: castMatch = {abilityId: One(abilityId), source}
+  [
+    groupWarning(id, Casts(match), "tankBusters"),
+    onCast(id ++ "-on-you", match, callout("global.tankBusterOnYou"), ~condition=isTarget),
+  ]
+}
 
 let groupedBusters =
   [("heavens-earth", nophica, "7C23"), ("spears-three", halone, "7D78")]->Array.flatMap(((
@@ -141,15 +107,10 @@ let laterHaloneAndMenphina = [
   menphinaCast("midnight-frost-back", Many(["7BCB", "7BCF"]), getBehind()),
 ]
 
+let lunarKiss = One("019C")
 let finalMenphina = [
-  ...busterPair(
-    bindMarker,
-    HeadMarker,
-    {markerId: One("019C")},
-    "lunar-kiss",
-    "tankLaserOnYou",
-    "avoidTankLaser",
-  ),
+  groupWarning("lunar-kiss", Markers({markerId: lunarKiss}), "avoidTankLaser"),
+  onHeadMarker("lunar-kiss-on-you", lunarKiss, callout("tankLaserOnYou"), ~condition=isTarget),
   menphinaCast(
     "winter-halo",
     Many(["7BC6", "7BE8", "7BE9", "7F0E", "7F0F", "7BDB", "7BDC"]),

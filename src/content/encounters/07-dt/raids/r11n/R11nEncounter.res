@@ -5,8 +5,6 @@ type state = {
   trophyActive: bool,
   models: dict<string>,
   links: dict<string>,
-  vertical: int,
-  horizontal: int,
 }
 type ability = {sourceId: string, abilityId: string}
 type player = {matches: string => bool, isRole: string => bool}
@@ -29,12 +27,10 @@ let modelMatch: extraControlMatch = {
   category: One("0197"),
   param1: Many(weaponModels->Array.map(((id, _)) => id)),
 }
-let initialState = () => {
-  trophyActive: false,
+let emptyWeapons = trophyActive => {
+  trophyActive,
   models: Dict.make(),
   links: Dict.make(),
-  vertical: 0,
-  horizontal: 0,
 }
 
 let noteModel = ({state, event}: context<model>) => {
@@ -94,24 +90,15 @@ let weaponRules = [
     id: "trophy-start",
     eventKind: StartsUsing,
     match: {abilityId: Many(["B3CC", "B7EB"]), source: boss},
-    updateState: ({state, event}: context<ability>) => {
-      ...state,
-      trophyActive: state.trophyActive || event.abilityId == "B7EB",
-      models: Dict.make(),
-      links: Dict.make(),
-    },
+    updateState: ({state, event}: context<ability>) =>
+      emptyWeapons(state.trophyActive || event.abilityId == "B7EB"),
   }),
   bindExecution({
     id: "trophy-recovery",
     eventKind: ActionExecution,
     match: {abilityId: Many(["B7EB", "B7EC"]), source: boss},
     condition: ({state}: stateContext) => !state.trophyActive,
-    updateState: ({state}: stateContext) => {
-      ...state,
-      trophyActive: true,
-      models: Dict.make(),
-      links: Dict.make(),
-    },
+    updateState: _ => emptyWeapons(true),
   }),
   bindExtraControl({
     id: "weapon-model",
@@ -150,23 +137,25 @@ let weaponRules = [
   }),
 ]
 
+type axes = {vertical: int, horizontal: int}
+let emptyAxes = () => {vertical: 0, horizontal: 0}
 let domination = One("B7B9")
-let collectDomination = ({state, event}: context<heading>) =>
+let collectDomination = ({localState, event}: Mechanic.context<axes, heading>) =>
   switch Compass.direction8(Compass.headingBearingRadians(event.heading)) {
-  | "N" | "S" => {...state, vertical: state.vertical + 1}
-  | "E" | "W" => {...state, horizontal: state.horizontal + 1}
-  | _ => state
+  | "N" | "S" => {...localState, vertical: localState.vertical + 1}
+  | "E" | "W" => {...localState, horizontal: localState.horizontal + 1}
+  | _ => localState
   }
 
-let announceDomination = ({state}: stateContext): decision<state> => {
-  let key = if state.vertical == 1 {
+let announceDomination = ({localState}: Mechanic.context<axes, _>): Mechanic.decision<axes> => {
+  let key = if localState.vertical == 1 {
     "northSouth"
-  } else if state.horizontal == 1 {
+  } else if localState.horizontal == 1 {
     "eastWest"
   } else {
     "unknownAvoid"
   }
-  {state: {...state, vertical: 0, horizontal: 0}, alerts: [authoredAlert(key, ~options=info)]}
+  {localState: emptyAxes(), alerts: [authoredAlert(key, ~options=info)]}
 }
 
 let avalanche = (id, abilityId, key) =>
@@ -180,7 +169,7 @@ let avalanche = (id, abilityId, key) =>
 let encounter = define({
   id: "dt-raid-r11n",
   zoneId: Zone("52C"),
-  initialState,
+  initialState: () => emptyWeapons(false),
   resetOn: [actorControlReset(One("4000000F"))],
   triggers: [
     ...weaponRules,
@@ -194,20 +183,20 @@ let encounter = define({
       callout("stardust", ~options=info),
       ~condition=isTarget,
     ),
-    bindCastExtra({
-      id: "domination-collect",
-      eventKind: StartsUsingExtra,
-      match: {id: domination},
-      updateState: collectDomination,
-    }),
-    bindAbility({
-      id: "domination-call",
-      eventKind: StartsUsing,
-      match: {abilityId: domination, source: boss},
-      delayMs: Fixed(500.0),
-      suppressMs: Fixed(1000.0),
-      postRun: announceDomination,
-    }),
+    Mechanic.make(
+      ~id="domination",
+      ~initial=emptyAxes,
+      [
+        Mechanic.castExtra({match: {id: domination}, collect: collectDomination}),
+        Mechanic.cast({
+          id: "domination-call",
+          match: {abilityId: domination, source: boss},
+          delayMs: Fixed(500.0),
+          suppressMs: 1000.0,
+          postRun: announceDomination,
+        }),
+      ],
+    ),
     onHeadMarker("raw-steel-buster", One("0258"), sharedTankBuster(), ~condition=(
       {event, world}: targetContext,
     ) => world.player.isRole("tank") || world.player.matches(event.targetId)),

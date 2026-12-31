@@ -37,13 +37,13 @@ let warnTankLaser = (_: state, marked): decision<state> =>
 
 let warnSpread = (state: state, marked): decision<state> => {
   let next = {...state, oneHeartStart: false}
-  let guidance: Observation.guidance = switch marked {
+  let guidance: Mechanic.guidance = switch marked {
   | None => MissingEvidence
-  | Some(true) => Observation.show("avoidTowers")
-  | Some(false) if state.oneHeartStart => Observation.show("global.getTowers")
+  | Some(true) => Mechanic.show("avoidTowers")
+  | Some(false) if state.oneHeartStart => Mechanic.show("global.getTowers")
   | Some(false) => Silent
   }
-  Observation.outcome(guidance, ~state=next)
+  Mechanic.outcome(guidance, ~state=next)
 }
 
 let rules = [
@@ -72,14 +72,14 @@ let rules = [
     postRun: warnHeart,
   }),
   onHeadMarker("shared-buster", One("0103"), sharedTankBuster()),
-  Observation.onTargets(
+  Mechanic.onTargets(
     "tank-laser",
     Markers({markerId: One("01D7")}),
     ~afterFirstMs=100.0,
     ~suppressMs=5000.0,
     warnTankLaser,
   ),
-  Observation.onTargets(
+  Mechanic.onTargets(
     "spread-towers",
     Markers({markerId: One("0203")}),
     ~afterFirstMs=100.0,

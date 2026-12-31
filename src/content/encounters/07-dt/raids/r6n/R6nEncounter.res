@@ -5,7 +5,6 @@ let boss = "Sugar Riot"
 let encounter = define({
   id: "dt-raid-r6n",
   zoneId: Zone("4EA"),
-  initialState: PairedTargetCleave.initialState,
   resetOn: PairedTargetCleave.resetOn,
   triggers: [
     onCast("mousse-mural", {abilityId: One("A66F"), source: boss}, aoe()),

@@ -64,6 +64,16 @@ check("zeromus-ex", "switches stack marker behavior on the surviving Rend the Ri
   )
 })
 
+check("zeromus-ex", "Sable Thread damage alone does not spend the first six-hit stack", () => {
+  let run = enter()
+  run.log(500.0, Input.action("8B38", boss, None))->ignore
+  let (first, _) = Input.twoTargetRows("8AEF", boss, "A1")
+  partial(
+    run.log(1000.0, first).alerts,
+    [{"messageKey": "lineStackOn", "values": {"count": 6.0, "player": "First Player"}}],
+  )
+})
+
 check("zeromus-ex", "counts each Sable Thread but names only its current primary", () => {
   let run = enter()
   let (first, secondary) = Input.twoTargetRows("8AEF", boss, "A1")

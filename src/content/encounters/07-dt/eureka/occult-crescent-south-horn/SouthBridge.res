@@ -71,7 +71,7 @@ let prongedDenseDarkness_postRun = ({event, world, query}: context): decision<st
   }
 
 let phantomCanFreeze = ({world}: context) =>
-  Fight.phantomJob(world)->Option.mapOr(true, job =>
+  PhantomJob.current(world)->Option.mapOr(true, job =>
     (job.effectId == "110B" && job.level >= 2.0) ||
     job.effectId == "12C5" && job.level >= 1.0 ||
     (job.effectId == "14D7" && job.level >= 2.0)

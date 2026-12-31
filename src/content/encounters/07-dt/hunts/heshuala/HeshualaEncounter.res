@@ -2,7 +2,7 @@ open EncounterDefinition
 
 let boss = enemy("Heshuala")
 type shape = {preview: string, release: string}
-let shapes = Observation.effectOn(
+let shapes = Mechanic.effectOn(
   boss,
   GainsEffect,
   [
@@ -24,11 +24,9 @@ let encounter = HuntCasts.encounter(
   ~rootActor=identify,
   [
     boss.cast("electrical-overload", ["98C1"], aoe()),
-    Observation.on(shapes).consume("stored", shape =>
-      Observation.show(shape.preview, ~options=info)
-    ),
-    Observation.onEffectLoss(boss, "F8B", ~read=shapes).consume("release", shape =>
-      Observation.show(shape.release)
+    Mechanic.on(shapes).consume("stored", shape => Mechanic.show(shape.preview, ~options=info)),
+    Mechanic.onEffectLoss(boss, "F8B", ~read=shapes).consume("release", shape =>
+      Mechanic.show(shape.release)
     ),
   ],
 )

@@ -26,8 +26,12 @@ type decisionAlert = {
   instruction?: instruction,
 }
 type cancelTasks
+type timerAction =
+  | @as("after") After | @as("keep") Keep | @as("replace") Replace | @as("cancel") Cancel
+type timer = {action: timerAction, delayMs: float, capture: state}
 type decision = {
-  localState?: values,
+  timers?: array<timer>,
+  localState?: state,
   state?: state,
   retract?: array<string>,
   cancelTasks?: cancelTasks,
@@ -40,7 +44,7 @@ type positionOutcome = PositionQueryFields.outcome
 type observations = {context: triggerContext, nowMs: float, world: worldQueries, event: event}
 type admissionContext = {
   ...observations,
-  localState: values,
+  localState: state,
   state: option<state>,
 }
 type continuation = {
@@ -48,7 +52,12 @@ type continuation = {
   capture: state,
   query?: positionOutcome,
 }
+type clock<'message> = {
+  pending: 'message => bool,
+  remaining: 'message => option<float>,
+}
 type postRunContext = {
+  clock: clock<unknown>,
   ...continuation,
   outputId: option<string>,
   values: option<values>,
@@ -72,9 +81,11 @@ type watchPolicy = {
   onExpire?: expiryContext => option<decision>,
 }
 type definition = {
+  route?: admissionContext => option<state>,
   id: string,
   groupId?: string,
-  collect?: admissionContext => values,
+  policyId?: string,
+  collect?: admissionContext => state,
   scope: string,
   order?: float,
   on: matcher,
@@ -88,8 +99,8 @@ type definition = {
   watch?: watchPolicy,
   groupCondition?: admissionContext => bool,
   condition?: admissionContext => bool,
-  initialLocalState?: unit => values,
-  preRun?: admissionContext => values,
+  initialLocalState?: unit => state,
+  preRun?: admissionContext => state,
   updateState?: admissionContext => state,
   capture?: admissionContext => state,
   guard?: continuation => bool,
@@ -104,6 +115,7 @@ type issuedPosition = {...positionRequest, ...issueIdentity}
 type watch = {...RuleSchedule.watch, lastQuery?: positionOutcome}
 type t = {
   ...RuleSchedule.timing,
+  timerDepth?: int,
   rule: definition,
   event: event,
   capture: state,
@@ -115,13 +127,14 @@ type t = {
   watch?: watch,
   query?: query,
 }
+type suppression = {trigger: string, untilMs: float}
 type local = {
-  localState: values,
-  suppressUntilMs: float,
+  localState: state,
+  suppressions: array<suppression>,
   ownerId: string,
   roundGroup: option<string>,
 }
-type executionState = RuleTransition.state<values, option<state>>
+type executionState = RuleTransition.state<state, option<state>>
 type execution = {
   task: t,
   base: executionState,
@@ -131,9 +144,31 @@ type execution = {
 
 @val @scope("JSON") external encodeKey: ((string, string, option<string>)) => string = "stringify"
 let stateKey = (id, ownerId, instance) => encodeKey((id, ownerId, instance))
-let triggerId = (rule: definition) => rule.groupId->Option.getOr(rule.id)
+let stateOwner = (rule: definition) => rule.groupId->Option.getOr(rule.id)
+let triggerId = (rule: definition) => rule.policyId->Option.getOr(stateOwner(rule))
+
+let suppressed = (local: local, rule, nowMs) =>
+  local.suppressions->Array.some(window =>
+    window.trigger == triggerId(rule) && nowMs < window.untilMs
+  )
+
+let suppressions = (previous: option<local>) =>
+  previous->Option.mapOr([], local => local.suppressions)
+
+// Deadlines belong to reactions, but expire with the enclosing mechanic instance.
+let admittedWindows = (previous, rule, nowMs, untilMs) => {
+  let current = suppressions(previous)
+  if untilMs <= nowMs {
+    current
+  } else {
+    let active = current->Array.filter(window => nowMs < window.untilMs)
+    active->Array.concat([{trigger: triggerId(rule), untilMs}])
+  }
+}
+
 let slot = (task: t): RuleTransition.slot => {
   stateKey: task.stateKey,
+  trigger: triggerId(task.rule),
   taskKey: task.taskKey,
   policy: task.rule.task->Option.flatMap(rule => rule.policy),
 }
@@ -141,4 +176,30 @@ let timing = (task: t): RuleSchedule.timing => {
   dueMs: task.dueMs,
   sequence: task.sequence,
   order: task.order,
+}
+
+@module("es-toolkit") external sameMessage: (state, state) => bool = "isEqual"
+
+let matchesTimer = (stateKey, capture, other: t) =>
+  other.timerDepth->Option.isSome &&
+  other.stateKey == stateKey &&
+  sameMessage(other.capture, capture)
+
+// The in-flight delivery has already left the queue. A sibling due on
+// this same tick is still pending, with zero milliseconds remaining.
+let clock = (task: t, queue: array<t>): clock<unknown> => {
+  let remaining = message => {
+    let capture = dict{"message": message}
+    queue->Array.reduce(None, (earliest, other) =>
+      if matchesTimer(task.stateKey, capture, other) {
+        let ms = max(0.0, other.dueMs -. task.dueMs)
+        Some(min(earliest->Option.getOr(ms), ms))
+      } else {
+        earliest
+      }
+    )
+  }
+  let pending = message =>
+    queue->Array.some(matchesTimer(task.stateKey, dict{"message": message}, _))
+  {pending, remaining}
 }

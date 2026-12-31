@@ -237,6 +237,16 @@ check(
   )
 )
 
+check("zoraal-ja", "two track windows can overlap without replacing either deadline", () => {
+  let run = driver()
+  run.log(100.0, fang("40000010", "9361", "", "66.02", ()))->ignore
+  run.log(1100.0, fang("40000011", "9361", "", "66.02", ()))->ignore
+  partial(run.tick(2100.0).alerts, [{"messageKey": "avoidLineCleaves", "dueMs": 2100.0}])
+  equal(run.tick(3099.0).alerts, [])
+  partial(run.tick(3100.0).alerts, [{"messageKey": "avoidLineCleaves", "dueMs": 3100.0}])
+  equal(run.failures, [])
+})
+
 check(
   "zoraal-ja",
   "keeps the line-cleave fallback for incomplete coordinates and resolves a later two-platform wave",

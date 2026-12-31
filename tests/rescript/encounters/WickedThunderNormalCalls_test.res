@@ -330,3 +330,14 @@ verify(
     equal(fight.log(1600.0, hit("92AF")).alerts, [])
   },
 )
+
+verify("collects a new blast sequence while duplicate cannon hits are suppressed", () => {
+  let fight = Fixture.driver("r4n-restart")
+  fight.log(100.0, hit("92AF"))->ignore
+  fight.log(200.0, cast("92AD"))->ignore
+  fight.log(300.0, gain("2D3"))->ignore
+  fight.log(400.0, gain("2D4"))->ignore
+  equal(fight.log(500.0, hit("92AF")).alerts, [])
+  partial(fight.log(600.0, gain("2D3")).alerts, [{"messageKey": "sequence3"}])
+  partial(fight.log(1100.0, hit("92AF")).alerts, [{"messageKey": "global.dirN"}])
+})

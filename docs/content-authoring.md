@@ -117,7 +117,7 @@ let rules = [
 | `boss.cast`                               | Warn on cast start. An optional `updateState` runs at receipt, even when the warning is delayed.     |
 | `boss.execute`                            | Warn once per action. Only target-independent responses are allowed.                                 |
 | `boss.hit`                                | Warn on individual target rows. Use `~targetIndex=0` for the primary target even if it arrives late. |
-| `Observation.at`                          | Combine a value captured at cast start with a value read at that cast’s deadline.                    |
+| `Mechanic.at`                             | Combine a value captured at cast start with a value read at that cast’s deadline.                    |
 | `boss.decideCast`, `boss.decideExecution` | Return a decision from the cast or execution context at the scheduled time.                          |
 | `boss.casts(entries).on`                  | Translate a cast ID to a mechanic value before updating state or deciding.                           |
 
@@ -138,7 +138,7 @@ Use `CastEnd` for the scheduled end calculated from each cast's logged duration.
 [Marble Dragon](../src/content/encounters/07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res) locks the volley number and uses the original cast position even when the next volley finishes first. The safe side can change until delivery.
 
 ```rescript
-blizzards->Observation.at(
+blizzards->Mechanic.at(
   CastEnd,
   "marble-rain-two-dodge",
   ~condition=(state: state) => state.marble.rain->Null.toOption == Some(2),
@@ -154,10 +154,10 @@ The condition admits casts at receipt. An admitted cast with `~suppressGroupMs` 
 [Geryon](../src/content/encounters/06-ew/dungeons/the-sildihn-subterrane/SildihnGeryon.res) counts each launch immediately. The route can still change before the warning.
 
 ```rescript
-let launch = Observation.State((state: state) => {seal: state.seal, index: state.catapults - 1})
-let route = Observation.State((state: state) => state.route)
+let launch = Mechanic.State((state: state) => {seal: state.seal, index: state.catapults - 1})
+let route = Mechanic.State((state: state) => state.route)
 
-let barrels = boss.casts([(catapult, ())])->Observation.at(
+let barrels = boss.casts([(catapult, ())])->Mechanic.at(
   AfterStart(6500.0),
   "catapult-barrels",
   ~updateState=recordLaunch,
@@ -168,19 +168,19 @@ let barrels = boss.casts([(catapult, ())])->Observation.at(
 )
 ```
 
-Name the inputs where you define how to obtain them. `Observation.State(select)` reads encounter state. `Observation.Observed(source)` registers a collector when a rule uses that input. Either can be passed to `~capture` or `~read`.
+Name the inputs where you define how to obtain them. `Mechanic.State(select)` reads encounter state. `Mechanic.Observed(source)` registers a collector when a rule uses that input. Either can be passed to `~capture` or `~read`.
 
 Each admitted cast runs the optional update (here named `recordLaunch`) before capture and keeps its own scheduled task. At delivery, a false guard skips the read and decision. A missing capture bypasses the guard and reports insufficient evidence. With both inputs available, the callback receives the original cast (mapped attack and optional position), captured value and current value and returns an encounter decision. Use `boss.decideCast` when current state alone suffices.
 
 For example, an attack locks its charge at cast start and checks the most recent matching head marker on any target at delivery.
 
 ```rescript
-let charges = Observation.latest(boss.casts([("A001", "positive"), ("A002", "negative")]))
-let markers = Observation.latestMarker([("003E", "stack"), ("0060", "spread")])
-let charge = Observation.Observed(charges)
-let mark = Observation.Observed(markers)
+let charges = Mechanic.latest(boss.casts([("A001", "positive"), ("A002", "negative")]))
+let markers = Mechanic.latestMarker([("003E", "stack"), ("0060", "spread")])
+let charge = Mechanic.Observed(charges)
+let mark = Mechanic.Observed(markers)
 let attack = boss.casts([("A003", "pair")])
-let rule = attack->Observation.at(
+let rule = attack->Mechanic.at(
   AfterStart(1500.0),
   "charged-hit",
   ~capture=charge,
@@ -190,7 +190,7 @@ let rule = attack->Observation.at(
 )
 ```
 
-Bind the source before wrapping it in `Observation.Observed` when reusing an input with different encounter state types. This lets ReScript infer the state type separately at each use. Reusing the definition across rules keeps their histories independent.
+Bind the source before wrapping it in `Mechanic.Observed` when reusing an input with different encounter state types. This lets ReScript infer the state type separately at each use. Reusing the definition across rules keeps their histories independent.
 
 A missing marker produces an insufficient evidence diagnostic at delivery. A later charge cannot fill a missing capture. Both success and failure leave the observations available to subsequent attacks. Use the same observation for both arguments to compare its earlier and current values with one collector. Captured values must be JSON data. Use `Null.null` for an explicitly absent state value. Keep actor views and optional values containing `undefined` on the read side. Use explicit state for encounter-specific resets or invalidation, as in Geryon.
 
@@ -204,7 +204,7 @@ In [R5S](../src/content/encounters/07-dt/raids/r5s/R5sEncounter.res), all Twist 
 let flip = boss.casts([("A780", "roleGroup"), ("A781", "lightParty")])
 let rules = [
   flip.on("flip", Decide((_, mechanic) => announce("stored." ++ mechanic, ~options=info))),
-  Observation.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
+  Mechanic.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
 ]
 ```
 
@@ -212,9 +212,9 @@ In [R2S](../src/content/encounters/07-dt/raids/r2s/R2sEncounter.res), Beeline an
 
 ```rescript
 let followup = (id, trigger, key, severity) =>
-  Observation.onEach(id, attacks, ~latest=assignments, ~access=Repeat, ~trigger, ((attack, assignment)) => {
+  Mechanic.onEach(id, attacks, ~latest=assignments, ~access=Repeat, ~trigger, ((attack, assignment)) => {
     let move = assignment->Option.getOr("none")
-    Observation.show(key ++ "." ++ attack.direction ++ "." ++ move, ~options={severity: severity})
+    Mechanic.show(key ++ "." ++ attack.direction ++ "." ++ move, ~options={severity: severity})
   })
 
 let rules = [
@@ -228,7 +228,7 @@ Each `onEach` declaration defines an independent reader. With `Once`, the previe
 
 Collection updates the reader’s memory even during suppression. Only the reaction can cancel pending work by trigger ID. Use the authored reader ID for cancellation. Diagnostic traces use the expanded event handler ID. If a cast is both the assignment and the attack, the reader sees the new assignment.
 
-Each callback takes a pair `((attack, assignment))` and returns `Observation.guidance`. The attack comes from the original event. The optional assignment is read at delivery. The default trigger is `OnCast(CastStart)`. Each admitted cast gets its own deadline. `OnImpact` listens for the actual execution independently, and stays silent if it never lands. Use `~suppressMs` on an individual reaction to limit that reader and `~cancelOn` to cancel its pending calls. Both leave collection and sibling readers active. Execution matches the same caster and ability IDs even if the cast start was missed.
+Each callback takes a pair `((attack, assignment))` and returns `Mechanic.guidance`. The attack comes from the original event. The optional assignment is read at delivery. The default trigger is `OnCast(CastStart)`. Each admitted cast gets its own deadline. `OnImpact` listens for the actual execution independently, and stays silent if it never lands. Use `~suppressMs` on an individual reaction to limit that reader and `~cancelOn` to cancel its pending calls. Both leave collection and sibling readers active. Execution matches the same caster and ability IDs even if the cast start was missed.
 
 - `Once` spends a present assignment on `Show` or `Silent`. A `MissingEvidence` result leaves it available to the next attack. Further calls receive `None` until a new assignment. Group all variants that should spend the same use in one attack table.
 - `Repeat` always reads the latest value. Other readers cannot spend it.
@@ -236,36 +236,41 @@ Each callback takes a pair `((attack, assignment))` and returns `Observation.gui
 
 ### Combining observations
 
+Each mechanic reader builds a single mechanic with its own local state. The first matching handler initializes that state, even when supporting evidence arrives before the event that starts the clock. Encounter reset clears the evidence and pending calls together.
+
+Readers keep the original IDs in local state and apply your mapping when they read them. For example, a cast mapped to `()` counts as evidence. With `Mechanic.optional`, a cast mapped to `None` yields `Some(None)` when observed and `None` when absent.
+
+When adding a source in [MechanicInput.res](../src/content/MechanicInput.res), define the schema for its stored evidence, the update for one matching event, and the function that reads the result. The update receives `None` on first use. Two sources can store the same type independently. For example, a cast sequence keeps repetitions while a list of marked players keeps each player once.
+
 Choose the clock in `on` and the lifetime in `consume` or `oncePerPhase`.
-Each `Observation.on` rule owns its observations. Reusing the same source in two such rules shares the definition,
+Each `Mechanic.on` rule owns its observations. Reusing the same source in two such rules shares the definition,
 so consuming it in one leaves the other rule's pending call intact.
 
 Start with the event that drives the call. In [Sally](../src/content/encounters/07-dt/hunts/sally/SallyEncounter.res), only the finisher triggers a decision. Each attempt consumes the model casts, even if the evidence was incomplete.
 
 ```rescript
 let models = boss.casts([("9636", Out), ("9637", In), ("9638", Cardinals)])
-  ->Observation.sequence(~limit=3)
+  ->Mechanic.sequence(~limit=3)
 let finishers = boss.casts([
   ("9639", Forward), ("963A", Forward), ("963B", Reverse), ("963C", Reverse),
-])->Observation.latest
-let execution = Observation.pair(finishers, models)
-let rule = Observation.on(execution).consume("execute-models", executeModels)
+])
+let rule = finishers->Mechanic.consumeOnCast("execute-models", ~read=models, executeModels)
 ```
 
 `sequence` preserves order and repeated values. An empty sequence or one longer than the positive limit counts as missing evidence. Shorter sequences reach the decision function, so match the exact length there if needed.
 
-Use `Observation.pair(magneticCasts, Observation.optional(charge))` when the cast alone supports a useful callout.
+`consumeOnCast` passes the decoded cast and sampled evidence to the decision as a pair. It stores only the evidence between casts. Use `~read=Mechanic.optional(charge)` when the cast alone supports a useful callout.
 [Urna Variabilis](../src/content/encounters/07-dt/hunts/urna-variabilis/UrnaVariabilisEncounter.res)
-uses `Observation.personalEffect(~fromBoss=boss, entries)` to remember the latest effect from that boss
+uses `Mechanic.personalEffect(~fromBoss=boss, entries)` to remember the latest effect from that boss
 targeting the player at gain time. The cleave consumes the charge. With `None` it still
 calls in or out. Only `Some` adds attraction or repulsion.
 Omit `~fromBoss` when any source counts, as in [Shadow of Death](../src/content/encounters/07-dt/deepdungeons/pilgrims-traverse-71-80/Traverse7180Encounter.res).
 
-Use `Observation.effectOn(boss, kind, entries)` when the boss receives the effect. In [Heshuala](../src/content/encounters/07-dt/hunts/heshuala/HeshualaEncounter.res), a gain previews the safe area. Losing Charge triggers the actual call. Use `onEffectLoss` when the loss only determines when to read an observation. The callback receives the stored shape directly.
+Use `Mechanic.effectOn(boss, kind, entries)` when the boss receives the effect. In [Heshuala](../src/content/encounters/07-dt/hunts/heshuala/HeshualaEncounter.res), a gain previews the safe area. Losing Charge triggers the actual call. Use `onEffectLoss` when the loss only determines when to read an observation. The callback receives the stored shape directly.
 
 ```rescript
-let rule = Observation.onEffectLoss(boss, "F8B", ~read=shapes).consume("release", shape =>
-  Observation.show(shape.release)
+let rule = Mechanic.onEffectLoss(boss, "F8B", ~read=shapes).consume("release", shape =>
+  Mechanic.show(shape.release)
 )
 ```
 
@@ -274,15 +279,15 @@ The preview and release rules observe the same gains independently. Repeated gai
 In [P11S Dark and Light](../src/content/encounters/06-ew/raids/p11s/P11sDarkLight.res), the first tether starts a 500 ms timer. Further tethers and effects update the observations without moving that deadline.
 
 ```rescript
-type assignment = (Observation.partnership<range>, color)
+type assignment = (Mechanic.partnership<range>, color)
 
-let colors = Observation.byTarget([("DE1", Light), ("DE2", Dark), ("DE3", Light), ("DE4", Dark)])
-let myPair = Observation.partnerOf(
-  Observation.player,
+let colors = Mechanic.byTarget([("DE1", Light), ("DE2", Dark), ("DE3", Light), ("DE4", Dark)])
+let myPair = Mechanic.partnerOf(
+  Mechanic.player,
   [("00EC", Far), ("00ED", Far), ("00EE", Far), ("00EF", Far), ("00F0", Near), ("00F1", Near)],
 )
-let assignment = Observation.pair(myPair, colors(Observation.player))
-let rule = Observation.on(assignment, ~afterFirstMs=500.0).oncePerPhase(
+let assignment = Mechanic.pair(myPair, colors(Mechanic.player))
+let rule = Mechanic.on(myPair, ~afterFirstMs=500.0).read(assignment).oncePerPhase(
   "dark-light-pair",
   ~phase,
   ~cancelOn=onPhaseChange,
@@ -290,27 +295,27 @@ let rule = Observation.on(assignment, ~afterFirstMs=500.0).oncePerPhase(
 )
 ```
 
-For `Observation.on(Observation.pair(a, b))`, only `a` starts the window. At delivery both inputs must be available unless wrapped in `Observation.optional`. With `Observation.at`, the cast supplies the timing, so neither input starts a window. Pass `Observed(assignment)` to capture or read the pair together. A partnership contains the partner ID, name, nullable role, link and other participants as data. Capture fixes these at cast start. A live read resolves them at delivery. Choose JSON-compatible link values for capture. Keep the two inputs separate if they must be sampled at different times.
+Use `Mechanic.on(a).read(assignment)` to let only `a` start the window, regardless of the order of values in `assignment`. Referencing the same input in both places installs a single collector. Without `.read`, the window reads its starting input. For `Mechanic.on(Mechanic.pair(a, b))`, only `a` starts the window. At delivery both inputs must be available unless wrapped in `Mechanic.optional`. With `Mechanic.at`, the cast supplies the timing, so neither input starts a window. Pass `Observed(assignment)` to capture or read the pair together. A partnership contains the partner ID, name, nullable role, link and other participants as data. Capture fixes these at cast start. A live read resolves them at delivery. Choose JSON-compatible link values for capture. Keep the two inputs separate if they must be sampled at different times.
 
 A mechanic that also requires the partner's color can group both colors. A tether change before delivery changes whose color is read.
 
 ```rescript
-let bothColors = Observation.pair(colors(Observation.player), colors(Observation.actorOf(myPair)))
-let assignment = Observation.pair(myPair, bothColors)
+let bothColors = Mechanic.pair(colors(Mechanic.player), colors(Mechanic.actorOf(myPair)))
+let assignment = Mechanic.pair(myPair, bothColors)
 ```
 
 Only add observations that are required for the call. P11S can announce the partner without knowing their color.
 
-| [Observation](../src/content/Observation.resi) method | What happens                                                                                                                                                                                                                     |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `on(a, ~afterFirstMs=100.0)`                          | The first matching event starts a 100 ms window. Later events update the facts without moving the deadline. Omit `~afterFirstMs` for immediate delivery.                                                                         |
-| `pair(a, b)`                                          | Read both observations together. When used with `on`, the first input starts the window.                                                                                                                                         |
-| `.consume`                                            | Clear the observations after every attempt. [Enuo](../src/content/encounters/07-dt/trials/enuo/EnuoDeepFreeze.res) uses this to collect distinct flare targets for 100 ms.                                                       |
-| `.oncePerPhase`                                       | Keep the observations for retries until a decision returns `Show` or `Silent`. Return a distinct phase key for each active phase and `None` to disable collection. Use `~cancelOn` to discard pending calls at phase boundaries. |
+| [Mechanic inputs](../src/content/MechanicInput.resi) method | What happens                                                                                                                                                                                                                     |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `on(a, ~afterFirstMs=100.0)`                                | The first matching event starts a 100 ms window. Later events update the facts without moving the deadline. Omit `~afterFirstMs` for immediate delivery.                                                                         |
+| `pair(a, b)`                                                | Read both observations together. When used with `on`, the first input starts the window.                                                                                                                                         |
+| `.consume`                                                  | Clear the observations after every attempt. [Enuo](../src/content/encounters/07-dt/trials/enuo/EnuoDeepFreeze.res) uses this to collect distinct flare targets for 100 ms.                                                       |
+| `.oncePerPhase`                                             | Keep the observations for retries until a decision returns `Show` or `Silent`. Return a distinct phase key for each active phase and `None` to disable collection. Use `~cancelOn` to discard pending calls at phase boundaries. |
 
-Return `Observation.show("warning", ~options=info)` for one callout or `Show(alerts)` for a list. Return `Silent` when the mechanic is resolved and no warning is needed. Return `MissingEvidence` when the observations are incomplete. A missing required input produces the same diagnostic without calling the decision function. A consuming window clears its inputs even in that case.
+Return `Mechanic.show("warning", ~options=info)` for one callout or `Show(alerts)` for a list. Return `Silent` when the mechanic is resolved and no warning is needed. Return `MissingEvidence` when the observations are incomplete. A missing required input produces the same diagnostic without calling the decision function. A consuming window clears its inputs even in that case.
 
-When the encounter owns a state transition, use `Observation.outcome(guidance, ~state=next)` to commit the next state with any of these results. [R2S Spread](../src/content/encounters/07-dt/raids/r2s/R2sHearts.res) closes the target window even when the player needs no instruction.
+When the encounter owns a state transition, use `Mechanic.outcome(guidance, ~state=next)` to commit the next state with any of these results. [R2S Spread](../src/content/encounters/07-dt/raids/r2s/R2sHearts.res) closes the target window even when the player needs no instruction.
 
 ### When facts expire at different times
 
@@ -352,7 +357,7 @@ For a shared warning such as `onActionExecution("shockwave", {abilityId: One("B2
 
 Use `castPairWithReminder` for two mutually exclusive casts with a shared reminder delay. Each cast gives immediate advice. Repeating the same cast keeps the first pending deadline. Observing the other cast cancels that reminder and schedules its own. Omit `reminder` to repeat the initial alert, as in [Black Cat](../src/content/encounters/07-dt/raids/r1s/R1sEncounter.res). [Sugar Riot](../src/content/encounters/07-dt/raids/r6s/R6sEncounter.res) uses a different message at delivery. Keep independent mechanics in separate rules.
 
-For a cast warning, choose the time relative to the start or the expected end. The same cast times apply to `castFrom`, `Observation.at` and `OnCast` in an assignment reader. These examples assume an eight-second cast.
+For a cast warning, choose the time relative to the start or the expected end. The same cast times apply to `castFrom`, `Mechanic.at` and `OnCast` in an assignment reader. These examples assume an eight-second cast.
 
 | Timing on a `castFrom` warning    | Warning time                |
 | --------------------------------- | --------------------------- |
@@ -466,7 +471,7 @@ For a fixed number of marked players, use `EncounterActors.addDistinctPlayer`. I
 For a short burst of markers or casts, declare one recipient window. [Dark Sphere](../src/content/encounters/06-ew/raids/p6s/P6sEncounter.res) reads the player ID at delivery so it can use an identity established after the first cast.
 
 ```rescript
-Observation.onTargets(
+Mechanic.onTargets(
   "dark-sphere",
   Casts({abilityId: One("7880"), source}),
   ~afterFirstMs=500.0,
@@ -500,6 +505,103 @@ Declare `rootActor(event)` only when a single persistent primary actor defines t
 
 ## State and delayed rules
 
+### State owned by one mechanic
+
+Use [Mechanic.make](../src/content/Mechanic.res) when several inputs advance one mechanic and only its own handlers need the history. Give the group a stable ID and one pure factory. The factory sets the local type for every handler. The first matching input can be a follow-up or a cleanup when a recording begins mid-fight.
+
+[Touchdown](../src/content/encounters/07-dt/deepdungeons/pilgrims-traverse-11-20/Traverse1120Encounter.res) remembers the order of distinct foot telegraphs. Landing starts a fresh sequence even if some telegraphs were missing.
+
+```rescript
+type state = {footOrder: array<string>}
+let empty = () => {footOrder: []}
+
+let rule = Mechanic.make(
+  ~id="touchdown",
+  ~initial=empty,
+  [
+    Mechanic.gain({match: {effectId: One("808"), target: source}, postRun: touchdown}),
+    Mechanic.resetOnExecution({abilityId: One("A9BF"), source}),
+  ],
+)
+```
+
+The handler receives `Mechanic.context<state, gain>` and returns `Mechanic.decision<state>`. Omit `localState` to keep the current snapshot. Return `{localState: empty()}` to start over. A reset through `Mechanic.resetOnExecution` replaces the data and leaves pending tasks alone. An encounter reset discards both the instance and its pending work.
+
+- Use `collect` alone to record evidence without scheduling a reaction. It can run during suppression.
+- Use `preRun` to commit data at receipt when the same handler also schedules a reaction. [Zoraal Ja](../src/content/encounters/07-dt/trials/zoraal-ja/ZoraalJaEncounter.res) starts a new target list at the first Bitter Reaping cast.
+- Use `postRun` to decide at execution time. [Orthos](../src/content/encounters/06-ew/deepdungeons/eureka-orthos-51-60/Orthos5160Encounter.res) can retract an earlier prediction when another bearing contradicts it.
+
+Local and encounter snapshots must be JSON objects. They can contain nested records, arrays, booleans, finite numbers, strings and nulls. Use a tagged record for mutually exclusive stages, as in [Ashen Eye](../src/content/encounters/06-ew/raids/p3n/P3nEncounter.res). The engine validates and deeply freezes snapshots. Alert substitution values still accept only strings and finite numbers.
+
+### Reading a value at a cast deadline
+
+Use `Mechanic.rule` for a separate check on each cast. [Ihnuxokiy](../src/content/encounters/07-dt/hunts/ihnuxokiy/IhnuxokiyEncounter.res) reads the latest executed stock attack two seconds after each Smog starts. A replacement during the wait counts. A cast that never executes cannot replace the stock.
+
+```rescript
+let smog = Mechanic.rule({
+  id: "smog-with-stock",
+  on: boss.casts([("9B94", ())]),
+  at: AfterStart(2000.0),
+  read: Mechanic.latestExecution(stocks),
+  consume: OnAttempt,
+  decide: ((_, attack)) => announceSmog(attack),
+})
+```
+
+The callback receives the original mapped cast and the optional value at delivery. It can return a fallback alert and a diagnostic together. `OnAttempt` clears evidence after every decision, `OnSuccess` clears it only when the decision has no diagnostic, and `Never` retains it. Clearing one reader leaves pending deadlines and sibling readers intact.
+
+### Typed messages at receipt and delivery
+
+Use `Mechanic.react` when a decision over observed values must schedule or cancel messages itself. Each delivery samples the input again. Return `consume: true` to clear that reader's evidence.
+
+For custom transitions, [Mechanic.Timed](../src/content/MechanicMachine.res) lets several inputs deliver a single message type to a reducer. Use it when the rule depends on what was known at two different times. A simple `boss.cast` needs no message type.
+
+An input returns `Ignore` to skip admission or `Now(message)` to call the reducer. Suppression applies to the input. At each delivery, `react(state, message, {world, clock})` reads current memory and world queries. Its `Mechanic.Timed.decision` can return new memory, alerts and several timers together.
+
+```rescript
+| WaveStarted => {timers: [After(20000.0, Explosion(Short)), After(40000.0, Explosion(Long))]}
+| Assigned(group) =>
+  let delay = group == Long ? 26000.0 : 46000.0
+  {localState: {group: Null.make(group)}, timers: [Replace(delay, Towers)]}
+```
+
+This excerpt omits the duplicate assignment guard. Commands run in array order. A match requires the same mechanic instance and the same complete JSON message, including payload. Two inputs in one instance can manage the same deadline.
+
+| Command                | Effect on matching timers                             |
+| ---------------------- | ----------------------------------------------------- |
+| `After(ms, message)`   | Add an independent delivery even when one is pending. |
+| `Keep(ms, message)`    | Schedule only if none are pending.                    |
+| `Replace(ms, message)` | Remove all matches and schedule one delivery.         |
+| `Cancel(message)`      | Remove all matches without scheduling a delivery.     |
+
+The engine validates and freezes message data. Keep functions and world queries out of the payload. Delays are positive whole milliseconds relative to the logical delivery time. A timer can schedule another timer, including during sparse replay. Invalid commands or queue overflow reject the entire decision. Encounter teardown discards pending timers. Clearing memory alone leaves them intact. [Herpekaris](../src/content/encounters/07-dt/dungeons/origenics/OrigenicsHerpekaris.res) clears directions on Shriek and explicitly cancels the follow-up on arena opening.
+
+The reducer can read timers belonging to its own instance before its commands take effect. `clock.pending(message)` includes a delivery due on this tick that has yet to run. `clock.remaining(message)` returns `None` when absent or the milliseconds to the earliest matching delivery, including `Some(0.0)` at the deadline. The current delivery has left the queue. During sparse replay, remaining time is measured from the logical delivery time.
+
+For one delayed decision, use `delayMs` directly. [R12S Flesh](../src/content/encounters/07-dt/raids/r12s/R12sFlesh.res) records each player's order in `updateState` and reads the collected orders in `postRun`. With `task: {policy: KeepPending}`, the first gain sets the 500 ms deadline. Later gains update the orders without moving that deadline. The trace records the decision at delivery.
+
+[R12S second replication](../src/content/encounters/07-dt/raids/r12s/R12sReplication.res) collects every tether at receipt. While `clock.pending(ResolveLocks)` is true, late abilities contribute evidence without triggering an immediate call. Use `Keep` alone when the only decision is whether to schedule a duplicate.
+
+For decisions using encounter state, [R12S Slaughtershed](../src/content/encounters/07-dt/raids/r12s/R12sSlaughtershed.res) retains the original marker event and schedules a call at 100 ms and cleanup at 200 ms. The timer message distinguishes these deliveries. Keep position requests, delivery guards and legacy task policies on their existing execution path.
+
+[R12S first replication](../src/content/encounters/07-dt/raids/r12s/R12sFirstReplication.res) remembers the first fire clone's identity when the slam arrives. One second later it checks that the actor still has that identity and reads its current position. A missing position keeps the plan eligible for a later attempt.
+
+### Independent reactions within one mechanic
+
+`Mechanic.make(~id, ...)` names the owner of the evidence. A handler's optional `id` names the reaction that owns its cooldown and pending work. Handlers without an ID use the mechanic name. Reuse a name inside the same mechanic only when those handlers should suppress or replace one another. A reaction name must identify a single state owner within an encounter.
+
+[R2S Poison](../src/content/encounters/07-dt/raids/r2s/R2sVenom.res) shows why the distinction matters. The same effect gain can schedule three calls that all read one player assignment.
+
+| Reaction           | Timing                                 | Effect of a corrected assignment              |
+| ------------------ | -------------------------------------- | --------------------------------------------- |
+| `Explosion(Short)` | 20 seconds after the first gain        | Keep the deadline and read the new assignment |
+| `Explosion(Long)`  | 40 seconds after the first gain        | Keep the deadline and read the new assignment |
+| `Towers`           | 26 or 46 seconds after a personal gain | Replace the pending tower call                |
+
+Use a passive `collect` for observations that should always enter the history. To cancel pending work on a specific reaction, reference the handler name in `cancelOn.triggerId`. Only an admitted reaction opens that boundary. A collector does not. In [Hydaelyn](../src/content/encounters/06-ew/trials/hydaelyn/HydaelynEncounter.res), `holy-marker` cancels the pending `dawn-mantle` call and manages its own replacement independently.
+
+### Receipt and execution
+
 Callbacks are synchronous and receive read-only observations. Return replacement data; do not mutate snapshots, perform I/O or introduce ambient timers/randomness.
 
 | Stage / field                 | Responsibility                                                                    |
@@ -517,9 +619,9 @@ Set the encounter-wide state type through `initialState`. Later rules see commit
 
 Phase tasks, including position query timeouts and watch retries, must be due strictly before the phase closes. A scheduled KDL step change cancels work due at or after the change even if the next input arrives late. Encounter and territory tasks keep their own lifetimes.
 
-Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state. A task policy applies to one pending invocation per rule or event group, owner, and instance. Use `task.key` when several pending invocations within that scope need separate identities.
+Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state. A task policy applies to one pending invocation per reaction, owner and instance. Use `task.key` when several pending invocations within that scope need separate identities.
 
-For instance-wide cleanup, return `{ localState: {}, cancelTasks: true }` from `postRun`. This clears that instance's facts and cancels all its pending work, including unnamed tasks and queries, without touching other instances or groups. Use `cancelTasks: ["key"]` to select named tasks instead. For example, R1N's Mouser group joins teleport, cast and actor-lifetime handlers by actor ID: removal cancels the old actor's casts before a replacement actor can provide new tile evidence.
+For a low-level rule whose initial state is empty, return `{ localState: {}, cancelTasks: true }` from `postRun` to clear that instance's shared facts and cancel the current reaction's pending work, including unnamed tasks and queries. Other named reactions keep their pending work and see the cleared facts. Use `cancelTasks: ["key"]` to select named tasks instead. For example, R1N's Mouser group joins teleport, cast and actor-lifetime handlers by actor ID: removal cancels the old actor's casts before a replacement actor can provide new tile evidence.
 
 Keep separate trigger IDs when observations must continue during another trigger's suppression window. [Herpekaris](../src/content/encounters/07-dt/dungeons/origenics/OrigenicsHerpekaris.res) collects directions while the first hit and its follow-up each suppress repeated executions for ten seconds. [The sweep module](../src/content/encounters/07-dt/dungeons/origenics/OrigenicsSweeps.res) owns the sequence rules. Strident Shriek clears the recorded directions but leaves the pending follow-up active. A new arena opening clears the directions and cancels the follow-up.
 
@@ -544,7 +646,7 @@ An immediate replacement must finish preparing all its alerts before it displace
 
 With neither a policy nor a key, receipts queue independently, including alongside policy-managed invocations in the same event group. A key without a policy defaults to replacement. Selective cancellation by key applies to explicitly keyed tasks.
 
-In a round group, `task: { key: () => "reminder", oncePerRound: true }` admits one successful schedule per instance and key until the group starts a new round. Later accepted observations can still update state and collect facts. Finishing or canceling that task does not reopen its key. Use a pending policy for decisions that should accept another schedule after the previous invocation completes.
+In a round group, `task: { key: () => "reminder", oncePerRound: true }` admits one successful schedule per reaction, instance and key until the group starts a new round. Later accepted observations can still update state and collect facts. Finishing or canceling that task does not reopen its key. Use a pending policy for decisions that should accept another schedule after the previous invocation completes.
 
 For raw observations that do not need another trigger's admission rules, use `cancelOn: { on, matches }`. Its matcher uses the same name translations as trigger matchers. Both forms cancel pending queries and watches, but do not erase shared facts, reset suppression/local state, or retract already displayed advice. Positive delays at the exact timestamp remain open to ordered input until a tick closes that instant. Earlier deadlines use the previous observation snapshot; equal deadlines use rule declaration order, then invocation order.
 

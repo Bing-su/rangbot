@@ -4,7 +4,7 @@ type state = {swipes: array<string>}
 type ability = {abilityId: string}
 type telegraph = {heading: float}
 type castContext = {event: ability}
-type swipeContext = {event: telegraph, state: state}
+type context = Mechanic.context<state, telegraph>
 
 let source = "Forgiven Zeal"
 let cast = castFrom(source)
@@ -15,7 +15,7 @@ let queen = "Traverse Queen"
 let voracity = castFrom("Forgiven Voracity")
 let glower = Many(["A993", "A98E"])
 let eye = Many(["A99A", "A99F"])
-let initialState = () => {swipes: []}
+let empty = () => {swipes: []}
 let swipeDirections = ["front", "right", "back", "left"]
 
 let swipeAdvice = swipes => {
@@ -40,18 +40,18 @@ let swipeAdvice = swipes => {
   }
 }
 
-let collectSwipe = ({event, state}: swipeContext): decision<state> => {
+let collectSwipe = ({event, localState}: context): Mechanic.decision<state> => {
   let heading = CompassGeometry.headingBearingRadians(event.heading)
   // The encounter aligns the telegraphs to the four cardinal axes.
   let step = Math.round(heading /. (Math.Constants.pi /. 2.0))
-  if state.swipes->Array.length >= 8 || !Float.isFinite(step) {
+  if localState.swipes->Array.length >= 8 || !Float.isFinite(step) {
     {}
   } else {
     switch swipeDirections->Array.get(mod(Float.toInt(step), 4)) {
     | None => {}
     | Some(direction) =>
-      let swipes = state.swipes->Array.concat([direction])
-      {state: {swipes: swipes}, alerts: swipes->Array.length == 8 ? [swipeAdvice(swipes)] : []}
+      let swipes = localState.swipes->Array.concat([direction])
+      {localState: {swipes: swipes}, alerts: swipes->Array.length == 8 ? [swipeAdvice(swipes)] : []}
     }
   }
 }
@@ -70,7 +70,6 @@ let followup = (id, abilityId, firstId, firstKey, secondKey, durationMs) =>
 let encounter = TraverseFloor.restarting(
   ~id="dt-deep-dungeon-pilgrims-traverse-61-70",
   ~zoneId="507",
-  ~initialState,
   [
     onCast(
       "body-press",
@@ -128,17 +127,13 @@ let encounter = TraverseFloor.restarting(
     followup("eye-direction", eye, "A99A", "dodgeClockwise", "dodgeCounterclockwise", 20000.0),
     cast("disorienting-groan", One("A9A7"), knockback()),
     cast("2000-mina-swing", One("A9A5"), callout("global.getOut")),
-    bindExecution({
-      id: "octuple-swipe-cleanup",
-      eventKind: ActionExecution,
-      match: {abilityId: One("A9A9"), source},
-      updateState: _ => initialState(),
-    }),
-    bindCastExtra({
-      id: "octuple-swipe",
-      eventKind: StartsUsingExtra,
-      match: {id: One("A9AD")},
-      postRun: collectSwipe,
-    }),
+    Mechanic.make(
+      ~id="octuple-swipe",
+      ~initial=empty,
+      [
+        Mechanic.castExtra({match: {id: One("A9AD")}, postRun: collectSwipe}),
+        Mechanic.resetOnExecution({abilityId: One("A9A9"), source}),
+      ],
+    ),
   ],
 )

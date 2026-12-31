@@ -1,15 +1,11 @@
 open EncounterDefinition
 
-type state = {pendingSable: Null.t<string>}
-let empty = () => {pendingSable: Null.null}
-
 let source = "Zeromus"
 let cast = castFrom(source)
 
 let encounter = define({
   id: "ew-trial-zeromus",
   zoneId: Zone("490"),
-  initialState: empty,
   triggers: [
     onActionExecution(
       "abyssal-nox",
@@ -23,12 +19,8 @@ let encounter = define({
       callout("avoidGlowingCircles", ~options=info),
       ~suppressMs=5000.0,
     ),
-    ...ZeromusSableThread.rules(
-      ~source,
-      ~damage="8AEE",
-      ~pending={read: state => state.pendingSable, write: (_, key) => {pendingSable: key}},
-      ~requireName=true,
-      ({event}) => authoredAlert("sableThread", ~options={values: dict{"player": event.target}}),
+    ZeromusSableThread.rule(~source, ~damage="8AEE", ~requireName=true, ({event}) =>
+      authoredAlert("sableThread", ~options={values: dict{"player": event.target}})
     ),
     onCast(
       "visceral-whirl-ne",

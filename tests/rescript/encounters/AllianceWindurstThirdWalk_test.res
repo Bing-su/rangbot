@@ -564,3 +564,16 @@ check("windurst-third-walk", "an older Penance cleanup preserves the new lasers"
   run.log(4000.0, Input.cast("C49C", link, None, None))->ignore
   partial(run.tick(7000.0).alerts, [{"messageKey": "wheelLasers"}])
 })
+
+check("windurst-third-walk", "consumes personal Comet evidence at each delayed call", () => {
+  let run = createDriver(registration, "windurst-comet", None, None)
+  run.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0.0, "zoneId": "558"}))->ignore
+  run.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+  let mark = id => `TargetIcon 1B:${id}:Target:0000:0000:0158:0000:0000:0000`
+  run.log(100.0, mark("10000002"))->ignore
+  run.log(599.0, mark("10000001"))->ignore
+  partial(run.tick(600.0).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  run.log(5100.0, mark("10000002"))->ignore
+  partial(run.tick(5600.0).alerts, [{"messageKey": "global.avoidTankCleaves"}])
+  equal(run.failures, [])
+})

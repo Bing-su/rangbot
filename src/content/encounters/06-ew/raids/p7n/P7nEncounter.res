@@ -6,7 +6,6 @@ let cast = castFrom(source)
 let encounter = define({
   id: "ew-raid-p7n",
   zoneId: Zone("43D"),
-  initialState: TankCleaveMarkers.initialState,
   triggers: [
     bindTimelineCue({
       id: "burst-towers",
@@ -26,7 +25,7 @@ let encounter = define({
       ~suppressMs=5000.0,
     ),
     cast("immortals-obol", One("77F5"), callout("edgeInCircle")),
-    ...TankCleaveMarkers.rules("aero", "016C"),
+    TankCleaveMarkers.rule("aero-warning", "016C"),
     cast("spark-of-life", One("780B"), callout("global.bleedAoe", ~options=info)),
     onCast(
       "static-moon",

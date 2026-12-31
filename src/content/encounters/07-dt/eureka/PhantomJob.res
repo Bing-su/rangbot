@@ -32,11 +32,11 @@ let read = (effectId, count) => {
   {effectId, level: Float.parseInt(count->String.slice(~start=-2), ~radix=16)}
 }
 
-let currentPhantomJob = (world: CombatContext.world) => {
+let current = (world: CombatContext.world) => {
   let application =
     world.player.id->Option.flatMap(id => world.latestStatusApplication(id, phantomJobEffects))
   switch application {
-  | Some({event}) if event.kind == "GainsEffect" => Null.make(read(event.effectId, event.count))
-  | _ => Null.null
+  | Some({event}) if event.kind == "GainsEffect" => Some(read(event.effectId, event.count))
+  | _ => None
   }
 }

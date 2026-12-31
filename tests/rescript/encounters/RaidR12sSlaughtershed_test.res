@@ -160,7 +160,8 @@ check(
         Driver.wire(Input.log(6.0, 4.0, "261 105:Add:40000012:BNpcID:1EBF29:PosX:89:PosY:96.5")),
         Driver.wire(Input.log(7.0, 100.0, marker("013D"))),
         Driver.wire(Input.tick(8.0, 200.0)),
-        Driver.wire(Input.tick(9.0, 300.0)),
+        Driver.wire(Input.tick(9.0, 299.0)),
+        Driver.wire(Input.tick(10.0, 300.0)),
       ]),
       None,
       None,
@@ -170,11 +171,17 @@ check(
       [
         {
           "messageKey": "slaughterMarkerDirection",
+          "dueMs": 200.0,
           "values": {"action": "stackSelf", "direction": "NW"},
         },
       ],
     )
+    partial(
+      frames->Array.get(8)->Option.map(item => item.sharedState),
+      {"doorboss": {"stackCorner": "NW"}},
+    )
     partial(current.sharedState, {"doorboss": {"stackCorner": Null.null}})
+    equal(current.contentFailures, [])
   },
 )
 

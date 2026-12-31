@@ -19,10 +19,7 @@ let collectStatus = (effects: array<Fight.status>, event) => {
 }
 
 let stackType = (world: Input.world, marked: array<string>, order: Fight.stackOrder): group => {
-  let roster =
-    world.partyRoster()->Option.mapOr([], roster =>
-      roster.event.party->Array.filter(member => member.inParty)
-    )
+  let roster = CombatContext.localParty(world)
   if roster->Array.length != 4 {
     Stack
   } else {

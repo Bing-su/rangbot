@@ -105,7 +105,7 @@ let structured = (encounter: Frame.encounter): option<Frame.structured> => {
 
 let cancellationTriggers = (encounter: Frame.encounter) => {
   let rules = encounter.encounterLogRules
-  let ids = rules->Array.map(rule => rule.groupId->Option.getOr(rule.id))->Set.fromArray
+  let ids = rules->Array.map(Task.triggerId)->Set.fromArray
   let triggers = Set.make()
   rules->Array.forEach(rule =>
     cancellationFor(rule)

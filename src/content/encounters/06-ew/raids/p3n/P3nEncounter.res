@@ -6,33 +6,32 @@ type eye =
   | @as("idle") Idle({})
   | @as("first") First({flightAtMs: float})
   | @as("second") Second({flightAtMs: float, firstBearing: Null.t<float>})
-type state = {eye: eye}
 type castEvent = {castTimeMs: float, heading: option<Compass.logCoordinate>}
-type eyeContext = {event: castEvent, nowMs: float, state: state}
-type flight = {nowMs: float}
 type player = {isRole: string => bool, isJob: string => bool}
 type world = {player: player}
 type sunbirdContext = {world: world}
 
 let source = "Phoinix"
 let cast = castFrom(source)
-let initialState = () => {eye: Idle({})}
+let idle = () => Idle({})
 
 // The second and third impacts land at 15.8–16.1s and 17.8–18.1s after takeoff.
 let firstBoundaryMs = 15000.0
 let secondBoundaryMs = 16950.0
 
-let ashenEye = ({event, nowMs, state}: eyeContext): decision<state> => {
-  let failed: decision<state> = {state: initialState(), diagnostic: InsufficientEvidence}
+let ashenEye = ({event, nowMs, localState}: Mechanic.context<eye, castEvent>): Mechanic.decision<
+  eye,
+> => {
+  let failed: Mechanic.decision<eye> = {localState: idle(), diagnostic: InsufficientEvidence}
   let bearing = () => event.heading->Compass.measured->Option.map(Compass.headingBearingRadians)
-  switch state.eye {
+  switch localState {
   | Idle(_) => {}
   | First({flightAtMs}) =>
     let impact = nowMs -. flightAtMs +. event.castTimeMs
     if impact >= firstBoundaryMs {
       failed
     } else {
-      {state: {eye: Second({flightAtMs, firstBearing: bearing()->Null.fromOption})}}
+      {localState: Second({flightAtMs, firstBearing: bearing()->Null.fromOption})}
     }
   | Second({flightAtMs, firstBearing}) =>
     let impact = nowMs -. flightAtMs +. event.castTimeMs
@@ -43,7 +42,7 @@ let ashenEye = ({event, nowMs, state}: eyeContext): decision<state> => {
     } else {
       switch (bearing(), firstBearing->Null.toOption) {
       | (Some(last), Some(first)) => {
-          state: initialState(),
+          localState: idle(),
           alerts: [
             authoredAlert(
               "ashenEye",
@@ -65,7 +64,6 @@ let ashenEye = ({event, nowMs, state}: eyeContext): decision<state> => {
 let encounter = define({
   id: "ew-raid-p3n",
   zoneId: Zone("3EE"),
-  initialState,
   triggers: [
     cast("rotating-fireplume", One("6698"), callout("startMiddle", ~options=info)),
     cast(
@@ -99,19 +97,21 @@ let encounter = define({
         {alerts: [authoredAlert(pullsAdds ? "separateSunbirds" : "global.killAdds")]}
       },
     }),
-    bindExecution({
-      id: "fledgling-flight",
-      eventKind: ActionExecution,
-      match: {abilityId: One("66AA"), source},
-      // The same Ashen Eye cast appears four times. Start counting with the flight.
-      updateState: ({nowMs}: flight) => {eye: First({flightAtMs: nowMs})},
-    }),
-    bindAbility({
-      id: "ashen-eye",
-      eventKind: StartsUsing,
-      match: {abilityId: One("66AB"), source: "Sparkfledged"},
-      postRun: ashenEye,
-    }),
+    Mechanic.make(
+      ~id="ashen-eye",
+      ~initial=idle,
+      [
+        Mechanic.execution({
+          match: {abilityId: One("66AA"), source},
+          // The same Ashen Eye cast appears four times. Start counting with the flight.
+          collect: ({nowMs}) => First({flightAtMs: nowMs}),
+        }),
+        Mechanic.cast({
+          match: {abilityId: One("66AB"), source: "Sparkfledged"},
+          postRun: ashenEye,
+        }),
+      ],
+    ),
     cast("devouring-brand", One("669E"), callout("splitIntercardinals")),
     onHeadMarker("spread-marker", One("008B"), spread(~options=info, ()), ~condition=isTarget),
   ],

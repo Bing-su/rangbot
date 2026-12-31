@@ -4,8 +4,8 @@ type shadowSet = {directions: array<string>, startedAtMs: float}
 type state = {shadows: Null.t<shadowSet>}
 
 type shadowEvent = {abilityId: string}
-type shadowsContext = {state: state, event: shadowEvent, nowMs: float}
-type stateContext = {state: state}
+type shadowsContext = Mechanic.context<state, shadowEvent>
+let empty = () => {shadows: Null.null}
 type targeted = {target: string}
 type targetContext = {event: targeted}
 
@@ -15,11 +15,11 @@ let shadowDirection = matchAbility([("844F", "N"), ("8450", "E"), ("8451", "W"),
 // The source has 19.7s from the setup to its following sync, and 92.9s until the next setup.
 let shadowSetWindowMs = 30_000.0
 
-let collectShadow = ({state, event, nowMs}: shadowsContext): decision<state> => {
+let collectShadow = ({localState, event, nowMs}: shadowsContext): Mechanic.decision<state> => {
   switch shadowDirection.get(event.abilityId) {
   | Some(direction) =>
     let current =
-      state.shadows
+      localState.shadows
       ->Null.toOption
       ->Option.filter(current => nowMs -. current.startedAtMs < shadowSetWindowMs)
     let directions = current->Option.mapOr([], current => current.directions)
@@ -29,7 +29,7 @@ let collectShadow = ({state, event, nowMs}: shadowsContext): decision<state> => 
       let directions = [...directions, direction]
       switch directions {
       | [first, second, third, fourth] => {
-          state: {shadows: Null.null},
+          localState: empty(),
           alerts: [
             authoredAlert(
               "galeSphere",
@@ -43,7 +43,7 @@ let collectShadow = ({state, event, nowMs}: shadowsContext): decision<state> => 
         }
       | _ =>
         let startedAtMs = current->Option.mapOr(nowMs, current => current.startedAtMs)
-        {state: {shadows: Null.make({directions, startedAtMs})}}
+        {localState: {shadows: Null.make({directions, startedAtMs})}}
       }
     }
   | _ => {}
@@ -53,7 +53,6 @@ let collectShadow = ({state, event, nowMs}: shadowsContext): decision<state> => 
 let encounter = define({
   id: "ew-trial-golbez",
   zoneId: Zone("474"),
-  initialState: () => {shadows: Null.null},
   triggers: [
     onActionExecution(
       "terrastorm",
@@ -70,19 +69,23 @@ let encounter = define({
       One("8487"),
       callout("behindThenOut", ~options={speechKey: "behindThenOutSpeech"}),
     ),
-    bindExecution({
-      id: "gale-sphere",
-      eventKind: ActionExecution,
-      match: {abilityId: One("844D"), source},
-      suppressMs: Fixed(1000.0),
-      updateState: (_: stateContext) => {shadows: Null.null},
-    }),
-    bindExecution({
-      id: "gale-sphere-shadows",
-      eventKind: ActionExecution,
-      match: {abilityId: Many(shadowDirection.keys), source: "Golbez's Shadow"},
-      postRun: collectShadow,
-    }),
+    Mechanic.make(
+      ~id="gale-sphere",
+      ~initial=empty,
+      [
+        Mechanic.execution({
+          id: "gale-sphere",
+          match: {abilityId: One("844D"), source},
+          suppressMs: 1000.0,
+          postRun: _ => {localState: empty()},
+        }),
+        Mechanic.execution({
+          id: "gale-sphere-shadows",
+          match: {abilityId: Many(shadowDirection.keys), source: "Golbez's Shadow"},
+          postRun: collectShadow,
+        }),
+      ],
+    ),
     cast("eventide-fall", One("8482"), callout("global.stackMarker")),
     bindAbility({
       id: "immolating-shade",

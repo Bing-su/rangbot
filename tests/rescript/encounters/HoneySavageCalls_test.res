@@ -202,6 +202,17 @@ verify("keeps puddles personal and suppresses paired stack markers", () => {
     },
   )
 )
+verify("opens a new pair of explosion timers at the poison suppression boundary", () => {
+  let otherPoison = gain("F5E", ~seconds=26.0, ~target=partner, ())
+  let result = run([
+    line(100.0, otherPoison),
+    line(46099.0, otherPoison),
+    line(46100.0, otherPoison),
+    pause(86100.0),
+  ])
+  equal(result.alerts->Array.map(alert => alert.dueMs), [20100.0, 40100.0, 66100.0, 86100.0])
+})
+
 verify("uses generic defamations when only another player's poison is known", () =>
   equal(
     only([line(100.0, gain("F5E", ~seconds=26.0, ~target=partner, ())), pause(20100.0)]),

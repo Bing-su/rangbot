@@ -40,12 +40,12 @@ module Stock = {
     | Cast => (state.current, {...state, current: []})
     | Release => (state.stored, {...state, stored: []})
     }
-    let guidance: Observation.guidance = switch links {
+    let guidance: Mechanic.guidance = switch links {
     | [first, second] =>
-      Observation.show("pair", ~options={values: dict{"first": first, "second": second}})
+      Mechanic.show("pair", ~options={values: dict{"first": first, "second": second}})
     | _ => MissingEvidence
     }
-    Observation.outcome(guidance, ~state=next)
+    Mechanic.outcome(guidance, ~state=next)
   }
   let rules = [
     bindTether({
@@ -106,14 +106,14 @@ module Archive = {
   type event = {targetId: string, markerId: string}
   type context = {state: state, event: event, world: WorldState.queries}
   let initial = () => {marks: dict{}, closed: false}
-  let classify = (marks, player): Observation.guidance => {
+  let classify = (marks, player): Mechanic.guidance => {
     let entries = Dict.toArray(marks)
     let stacks = entries->Array.filter(((_, id)) => id == "003E")
     switch (player, stacks) {
     | (Some(me), [(target, _)]) if entries->Array.length == 5 =>
       marks->Dict.has(me)
         ? Silent
-        : Observation.show("stack", ~options={values: dict{"target": target}})
+        : Mechanic.show("stack", ~options={values: dict{"target": target}})
     | _ => MissingEvidence
     }
   }
@@ -130,7 +130,7 @@ module Archive = {
       | MissingEvidence => false
       | Show(_) | Silent => true
       }
-      Observation.outcome(guidance, ~state={marks, closed})
+      Mechanic.outcome(guidance, ~state={marks, closed})
     },
   })
   let startWave = () => {
@@ -169,13 +169,13 @@ Vitest.verify("O12S a marked player completes the wave silently", () => {
 
 module ChargedAttack = {
   let initial = () => dict{}
-  let charges = Observation.latest(source.casts([("A001", "positive"), ("A002", "negative")]))
-  let markers = Observation.latestMarker([("003E", "stack"), ("0060", "spread")])
-  let charge = Observation.Observed(charges)
-  let mark = Observation.Observed(markers)
+  let charges = Mechanic.latest(source.casts([("A001", "positive"), ("A002", "negative")]))
+  let markers = Mechanic.latestMarker([("003E", "stack"), ("0060", "spread")])
+  let charge = Mechanic.Observed(charges)
+  let mark = Mechanic.Observed(markers)
   let attack = source.casts([("A003", "pair")])
   let rules = [
-    attack->Observation.at(AfterStart(1500.0), "charged-hit", ~capture=charge, ~read=mark, (
+    attack->Mechanic.at(AfterStart(1500.0), "charged-hit", ~capture=charge, ~read=mark, (
       {attack},
       charge,
       marker,
@@ -184,8 +184,8 @@ module ChargedAttack = {
 }
 
 Vitest.verify("one paired observation can be captured and sampled without starting a timer", () => {
-  let evidence = Observation.pair(ChargedAttack.charges, ChargedAttack.markers)
-  let rule = ChargedAttack.attack->Observation.at(
+  let evidence = Mechanic.pair(ChargedAttack.charges, ChargedAttack.markers)
+  let rule = ChargedAttack.attack->Mechanic.at(
     AfterStart(100.0),
     "paired",
     ~capture=Observed(evidence),
@@ -273,7 +273,7 @@ Vitest.verify("a later charge cannot repair missing evidence at cast start", () 
 
 Vitest.verify("the same charge can be sampled twice without spending the replacement", () => {
   let rule =
-    ChargedAttack.attack->Observation.at(
+    ChargedAttack.attack->Mechanic.at(
       AfterStart(100.0),
       "compare-charge",
       ~capture=ChargedAttack.charge,
@@ -306,11 +306,11 @@ Vitest.verify("a missing marker leaves the charge available for the next attack"
 })
 
 type launchState = {launches: int}
-let launchCount = Observation.State((state: launchState) => state.launches)
+let launchCount = Mechanic.State((state: launchState) => state.launches)
 
 Vitest.verify("a cast captures its own state update and reads a later marker", () => {
   let rule =
-    ChargedAttack.attack->Observation.at(
+    ChargedAttack.attack->Mechanic.at(
       AfterStart(100.0),
       "numbered-hit",
       ~updateState=({state}) => {launches: state.launches + 1},
@@ -330,7 +330,7 @@ Vitest.verify("a cast captures its own state update and reads a later marker", (
 
 Vitest.verify("a captured observation survives later changes to both inputs", () => {
   let rule =
-    ChargedAttack.attack->Observation.at(
+    ChargedAttack.attack->Mechanic.at(
       AfterStart(100.0),
       "charged-count",
       ~capture=ChargedAttack.charge,
@@ -356,7 +356,7 @@ type sealState = {sealed: bool}
 
 Vitest.verify("a sealed attack skips the marker check when its captured charge is invalid", () => {
   let rule =
-    ChargedAttack.attack->Observation.at(
+    ChargedAttack.attack->Mechanic.at(
       AfterStart(100.0),
       "sealed-attack",
       ~capture=ChargedAttack.charge,
@@ -378,7 +378,7 @@ Vitest.verify("a sealed attack skips the marker check when its captured charge i
 })
 
 Vitest.verify("cast end reads a late marker with no position and accepts an instant cast", () => {
-  let rule = ChargedAttack.attack->Observation.at(
+  let rule = ChargedAttack.attack->Mechanic.at(
     CastEnd,
     "charged-end",
     ~capture=ChargedAttack.charge,
@@ -415,7 +415,7 @@ Vitest.verify(
   "cast group suppression blocks duplicate casts and collectors until the boundary",
   () => {
     let rule =
-      ChargedAttack.attack->Observation.at(
+      ChargedAttack.attack->Mechanic.at(
         CastEnd,
         "grouped-hit",
         ~suppressGroupMs=500.0,
@@ -442,8 +442,8 @@ Vitest.verify(
 
 Vitest.verify("one bounded sequence can be sampled at cast start and end", () => {
   let steps = source.casts([("A001", "L"), ("A002", "R")])
-  let order = Observation.Observed(steps->Observation.sequence(~limit=2))
-  let rule = ChargedAttack.attack->Observation.at(CastEnd, "order", ~capture=order, ~read=order, (
+  let order = Mechanic.Observed(steps->Mechanic.sequence(~limit=2))
+  let rule = ChargedAttack.attack->Mechanic.at(CastEnd, "order", ~capture=order, ~read=order, (
     _,
     initial,
     final,
@@ -474,18 +474,17 @@ Vitest.verify("one bounded sequence can be sampled at cast start and end", () =>
 
 Vitest.verify("one cast table supports batch, group and reader suppression independently", () => {
   let marks = source.casts([("A001", "L"), ("A002", "R")])
-  let value = Observation.latest(marks)
+  let value = Mechanic.latest(marks)
   let hit = ChargedAttack.attack
   let report = (reader, side) =>
-    Observation.show("pair", ~options={values: dict{"reader": reader, "side": side}})
+    Mechanic.show("pair", ~options={values: dict{"reader": reader, "side": side}})
   let run = start(
     ChargedAttack.initial,
     [
-      Observation.on(Observation.pair(Observation.latest(hit), value)).consume("batch", ((
-        _,
-        side,
-      )) => report("batch", side)),
-      hit->Observation.at(
+      Mechanic.on(Mechanic.pair(Mechanic.latest(hit), value)).consume("batch", ((_, side)) =>
+        report("batch", side)
+      ),
+      hit->Mechanic.at(
         AfterStart(100.0),
         "group",
         ~suppressGroupMs=200.0,
@@ -494,7 +493,7 @@ Vitest.verify("one cast table supports batch, group and reader suppression indep
         (_, locked, current) =>
           announce("pair", ~options={values: dict{"reader": "group", "side": locked ++ current}}),
       ),
-      Observation.onEach(
+      Mechanic.onEach(
         "reader",
         hit,
         ~latest=marks,
@@ -521,9 +520,9 @@ Vitest.verify("one cast table supports batch, group and reader suppression indep
 Vitest.verify(
   "a partnership captured on cast keeps its partner while the live read follows a retether",
   () => {
-    let partnership = Observation.partnerOf(Observation.player, [("00EC", "far")])
+    let partnership = Mechanic.partnerOf(Mechanic.player, [("00EC", "far")])
     let rule =
-      ChargedAttack.attack->Observation.at(
+      ChargedAttack.attack->Mechanic.at(
         AfterStart(100.0),
         "partner-change",
         ~capture=Observed(partnership),

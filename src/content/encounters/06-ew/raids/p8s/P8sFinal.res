@@ -15,10 +15,7 @@ let towerPartners = ({state, world}: context, hit) =>
   if hit {
     state.deformation->Array.filter(target => !world.player.matches(target.id))
   } else {
-    let party =
-      world.partyRoster()->Option.mapOr([], roster =>
-        roster.event.party->Array.filter(member => member.inParty)
-      )
+    let party = CombatContext.localParty(world)
     if party->Array.length != 8 || state.deformation->Array.length != 4 {
       []
     } else {
@@ -42,7 +39,7 @@ let towerReminder = (context: context, hit) => {
   | None => []
   | Some(role) =>
     possible->Array.filter(partner =>
-      switch world.actor(partner.id).role() {
+      switch world.actor(Some(partner.id)).role() {
       | Some(other) => (other == "dps") == (role == "dps")
       | None => false
       }

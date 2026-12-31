@@ -26,23 +26,16 @@ let flailDirection = (point: Compass.point) =>
     Compass.directionAtOption(["NE", "SE", "SW", "NW"], index)->Option.getOr("unknown")
   }
 
-let plummet_postRun = ({event, state}: context): decision<state> => {
-  let point: Compass.point = {x: event.x, y: event.y}
-  switch state.flails->Array.get(0) {
-  | None => {state: {...state, flails: [point]}}
-  | Some(first) =>
-    let distance = (point: Compass.point) => Math.abs(point.y -. 100.0) < 10.0 ? "near" : "far"
-    let values = dict{
+let flails = (first, second) => {
+  let distance = point => R9Plummet.near(point) ? "near" : "far"
+  Some(
+    dict{
       "first": flailDirection(first),
-      "second": flailDirection(point),
+      "second": flailDirection(second),
       "distance1": distance(first),
-      "distance2": distance(point),
-    }
-    {
-      state: {...state, flails: []},
-      alerts: [authoredAlert("flails", ~options={severity: Info, values})],
-    }
-  }
+      "distance2": distance(second),
+    },
+  )
 }
 
 let hellAwaitsGain_updateState = ({state, nowMs}: context) => {
@@ -99,12 +92,7 @@ let rules =
       callout("aetherlettingOnYou", ~options=info),
       ~condition=localTarget,
     ),
-    bindCastExtra({
-      id: "plummet",
-      eventKind: StartsUsingExtra,
-      match: {id: One("B38B")},
-      postRun: plummet_postRun,
-    }),
+    R9Plummet.rule("B38B", flails),
     bindEffect({
       id: "hell-awaits-gain",
       eventKind: GainsEffect,

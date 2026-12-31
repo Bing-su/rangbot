@@ -70,3 +70,14 @@ check("p1s", "pairs only the latest unexpired shackle of the opposite kind", () 
   )
   equal(close(400.0, other).alerts, [])
 })
+
+check("p1s", "a wipe clears a pending shackle before it expires", () => {
+  let run = enter()
+  let pending = run.log(100.0, Input.gain("AB6", boss, player, Some("00"), Some(12.0)))
+  equal(pending.sharedState, dict{})
+  run.log(200.0, "Director 21:80000000:4000000F:00:00:00:00")->ignore
+  equal(run.log(300.0, Input.gain("AB7", boss, other, Some("00"), Some(12.0))).alerts, [])
+  let next = run.log(400.0, Input.gain("AB6", boss, player, Some("00"), Some(12.0)))
+  partial(next.alerts, [{"messageKey": "closeShacklesOnYou"}, {"messageKey": "farShacklesOn"}])
+  equal(run.failures, [])
+})

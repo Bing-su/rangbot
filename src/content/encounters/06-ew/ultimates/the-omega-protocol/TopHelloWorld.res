@@ -13,11 +13,9 @@ let sniperFodderCollect_updateState = ({state, event}: context) => {
   update(state, {...state.helloWorld, cannonFodder})
 }
 let rosterTargets = (world: Input.world) => {
-  let roster = world.partyRoster()->Option.mapOr([], roster => roster.event.party)
-  roster->Array.filterMap((member: Input.member) =>
+  Input.localParty(world)->Array.filterMap((member: Input.member) =>
     switch member.name->Null.toOption {
-    | Some(name) if member.inParty && !world.player.matches(member.id) =>
-      Some(({id: member.id, name}: target))
+    | Some(name) if !world.player.matches(member.id) => Some(({id: member.id, name}: target))
     | _ => None
     }
   )

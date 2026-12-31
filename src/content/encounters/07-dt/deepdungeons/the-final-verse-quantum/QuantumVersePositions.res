@@ -6,33 +6,11 @@ type blaze = {
   mode: Mechanics.mode,
   origins: Mechanics.origins,
 }
-type state = {
-  offerings: dict<float>,
-  blaze: Null.t<blaze>,
-  boundsCasts: int,
-  walls: array<int>,
-  combo: Mechanics.combo,
-  hellishEarth: bool,
-  eruptions: int,
-  sinBearer: bool,
-}
-type player = {matches: string => bool, hasCapability: string => bool}
-type world = {player: player}
-type context<'event> = {event: 'event, state: state, world: world}
-type stateContext = {state: state}
+type pattern = {blaze: Null.t<blaze>}
+let emptyPattern = () => {blaze: Null.null}
+type bounds = {boundsCasts: int, walls: array<int>}
 type cast = {abilityId: string}
 type wallCast = {x: float, y: float, heading: float}
-
-let initialState = () => {
-  offerings: Dict.make(),
-  blaze: Null.null,
-  boundsCasts: 0,
-  walls: [],
-  combo: Mechanics.emptyCombo,
-  hellishEarth: false,
-  eruptions: 0,
-  sinBearer: false,
-}
 
 let blazeSide = blaze =>
   switch blaze.origins {
@@ -76,56 +54,63 @@ let wallAdvice = (walls, inOut) =>
   | _ => singleWall(unknown, inOut)
   }
 
-let startBlaze = ({event, state}: context<cast>) => {
+let startBlaze = ({event}: Mechanic.context<pattern, cast>) => {
   let ability = event.abilityId
   let mode: Mechanics.mode = ability == "AC4F" || ability == "AC50" ? Abyssal : Scourging
   let frontBack = ability == "AC4F" || ability == "AEFD" ? "front" : "back"
-  {...state, blaze: Null.make({mode, frontBack, origins: Collecting([])})}
+  {blaze: Null.make({mode, frontBack, origins: Collecting([])})}
 }
 
-let observeBlaze = ({event, state}: context<Mechanics.exaflare>): decision<state> =>
-  switch state.blaze->Null.toOption {
+let observeBlaze = (
+  {event, localState}: Mechanic.context<pattern, Mechanics.exaflare>,
+): Mechanic.decision<pattern> =>
+  switch localState.blaze->Null.toOption {
   | None => {}
   | Some(blaze) =>
     switch Mechanics.observeOrigin(blaze.origins, blaze.mode, event) {
     | None => {}
     | Some(origins) =>
       let blaze = {...blaze, origins}
-      let next = {...state, blaze: Null.make(blaze)}
+      let next = {blaze: Null.make(blaze)}
       switch origins {
-      | Collecting(_) => {state: next}
+      | Collecting(_) => {localState: next}
       | Resolved(_) | Unavailable =>
         let values = dict{"frontBack": blaze.frontBack, "leftRight": blazeSide(blaze)}
-        {state: next, alerts: [authoredAlert("abyssalPreview", ~options={severity: Info, values})]}
+        {
+          localState: next,
+          alerts: [authoredAlert("abyssalPreview", ~options={severity: Info, values})],
+        }
       }
     }
   }
 
-let dodgeBlaze = ({state}: stateContext): decision<state> => {
-  let blaze = state.blaze->Null.toOption
+let dodgeBlaze = ({localState}: Mechanic.context<pattern, cast>): Mechanic.decision<pattern> => {
+  let blaze = localState.blaze->Null.toOption
   let frontBack = blaze->Option.mapOr("unknown", blaze => blaze.frontBack)
   let leftRight = blaze->Option.mapOr("unknown", blazeSide)
   let values = dict{"frontBack": frontBack, "leftRight": leftRight}
   {
-    state: {...state, blaze: Null.null},
+    localState: emptyPattern(),
     alerts: [authoredAlert("abyssalDodge", ~options={durationMs: 14000.0, values})],
   }
 }
 
-let observeWalls = ({event, state}: context<wallCast>): decision<state> => {
-  let needed = wallsNeeded(state.boundsCasts)
-  if state.walls->Array.length >= needed || (event.x == 0.0 && event.y == 0.0) {
+let observeWalls = ({event, localState}: Mechanic.context<bounds, wallCast>): Mechanic.decision<
+  bounds,
+> => {
+  let needed = wallsNeeded(localState.boundsCasts)
+  if localState.walls->Array.length >= needed || (event.x == 0.0 && event.y == 0.0) {
     {}
   } else {
     let location: CompassGeometry.point = {x: event.x, y: event.y}
     switch CompassGeometry.bearingRadians(Mechanics.center, location)->Option.map(
       Mechanics.wallSector,
     ) {
-    | Some(observed) if !(state.walls->Array.includes(observed)) =>
-      let walls = state.walls->Array.concat([observed])
-      let next = {...state, walls}
+    | Some(observed) if !(localState.walls->Array.includes(observed)) =>
+      let walls = localState.walls->Array.concat([observed])
+      let next = {...localState, walls}
       if walls->Array.length < needed {
-        {state: next}
+        {localState: next}
       } else {
         let heading = CompassGeometry.headingBearingRadians(event.heading)->Mechanics.wallSector
         let dodge = switch Mechanics.wrapWallSector(heading - observed) {
@@ -133,7 +118,7 @@ let observeWalls = ({event, state}: context<wallCast>): decision<state> => {
         | 6 => "out"
         | _ => "unknown"
         }
-        {state: next, alerts: [wallAdvice(walls, dodge)]}
+        {localState: next, alerts: [wallAdvice(walls, dodge)]}
       }
     | _ => {}
     }
@@ -141,57 +126,61 @@ let observeWalls = ({event, state}: context<wallCast>): decision<state> => {
 }
 
 let checkpoint = (id, abilityId, boundsCasts) =>
-  bindExecution({
+  Mechanic.execution({
     id,
-    eventKind: ActionExecution,
     match: {abilityId, source: Mechanics.eater},
     // A checkpoint can supply missed casts, but cannot undo a later observed cast.
-    updateState: ({state}: stateContext) =>
-      state.boundsCasts < boundsCasts ? {...state, boundsCasts} : state,
+    collect: ({localState}: Mechanic.context<bounds, cast>) =>
+      localState.boundsCasts < boundsCasts ? {...localState, boundsCasts} : localState,
   })
 
 let triggers = [
-  bindAbility({
-    id: "blaze-pattern",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["AC4F", "AC50", "AEFD", "AEFE"]), source: Mechanics.grief},
-    updateState: startBlaze,
-  }),
-  bindCastExtra({
-    id: "blaze-positions",
-    eventKind: AbilityExtra,
-    match: {id: One("AC53")},
-    postRun: observeBlaze,
-  }),
-  bindAbility({
-    id: "blaze-dodge",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["AC54", "AC56"]), source: Mechanics.grief},
-    suppressMs: Fixed(1000.0),
-    postRun: dodgeBlaze,
-  }),
-  bindAbility({
-    id: "bounds-start",
-    eventKind: StartsUsing,
-    match: {abilityId: One("AC59"), source: Mechanics.eater},
-    updateState: ({state}: stateContext) => {
-      ...state,
-      boundsCasts: state.boundsCasts + 1,
-      walls: [],
-    },
-  }),
-  checkpoint("bounds-checkpoint-shackles", Many(["AC72", "AF01"]), 1),
-  checkpoint("bounds-checkpoint-crime-and-punishment", One("AC86"), 2),
-  bindCastExtra({
-    id: "bounds-walls",
-    eventKind: StartsUsingExtra,
-    match: {id: One("AC5A")},
-    postRun: observeWalls,
-  }),
-  bindExecution({
-    id: "bounds-cleanup",
-    eventKind: ActionExecution,
-    match: {abilityId: Many(["AC5B", "AC5C"]), source: Mechanics.eater},
-    updateState: ({state}: stateContext) => {...state, walls: []},
-  }),
+  Mechanic.make(
+    ~id="blaze",
+    ~initial=emptyPattern,
+    [
+      Mechanic.cast({
+        id: "blaze-pattern",
+        match: {abilityId: Many(["AC4F", "AC50", "AEFD", "AEFE"]), source: Mechanics.grief},
+        collect: startBlaze,
+      }),
+      Mechanic.hitExtra({
+        id: "blaze-positions",
+        match: {id: One("AC53")},
+        postRun: observeBlaze,
+      }),
+      Mechanic.cast({
+        id: "blaze-dodge",
+        match: {abilityId: Many(["AC54", "AC56"]), source: Mechanics.grief},
+        suppressMs: 1000.0,
+        postRun: dodgeBlaze,
+      }),
+    ],
+  ),
+  Mechanic.make(
+    ~id="bounds",
+    ~initial=() => {boundsCasts: 0, walls: []},
+    [
+      Mechanic.cast({
+        id: "bounds-start",
+        match: {abilityId: One("AC59"), source: Mechanics.eater},
+        collect: ({localState}: Mechanic.context<bounds, cast>) => {
+          boundsCasts: localState.boundsCasts + 1,
+          walls: [],
+        },
+      }),
+      checkpoint("bounds-checkpoint-shackles", Many(["AC72", "AF01"]), 1),
+      checkpoint("bounds-checkpoint-crime-and-punishment", One("AC86"), 2),
+      Mechanic.castExtra({
+        id: "bounds-walls",
+        match: {id: One("AC5A")},
+        postRun: observeWalls,
+      }),
+      Mechanic.execution({
+        id: "bounds-cleanup",
+        match: {abilityId: Many(["AC5B", "AC5C"]), source: Mechanics.eater},
+        collect: ({localState}: Mechanic.context<bounds, cast>) => {...localState, walls: []},
+      }),
+    ],
+  ),
 ]

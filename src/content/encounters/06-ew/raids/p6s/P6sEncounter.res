@@ -301,7 +301,7 @@ let rules = [
     task: {policy: ReplacePending},
     postRun: transmissionReminder,
   }),
-  Observation.onTargets(
+  Mechanic.onTargets(
     "dark-sphere",
     Casts({abilityId: One("7880"), source}),
     ~afterFirstMs=500.0,

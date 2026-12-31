@@ -3,13 +3,7 @@ open EncounterDefinition
 type side = | @as("left") Left | @as("right") Right | @as("frontOrSides") FrontOrSides
 type t = array<side>
 let empty = (): t => []
-let directions: matchTable<side> = matchAbility([
-  ("8E71", (Left: side)),
-  ("8E72", Right),
-  ("8E73", FrontOrSides),
-])
-let ids = directions.keys
-let direction = directions.require
+let directions = [("8E71", (Left: side)), ("8E72", Right), ("8E73", FrontOrSides)]
 let key = (side: side) => (side :> string)
 
 let first = side =>

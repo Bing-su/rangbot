@@ -20,7 +20,6 @@ type phase =
   | @as("ecliptic") Ecliptic
 type stardust = | @as("spread") Spread | @as("stack") Stack
 type meteorain = | @as("westIn") WestIn | @as("westOut") WestOut
-type domination = {vertical: int, horizontal: int, safe: array<string>}
 type heartbreaker = Unseen | Unknown | Stack(int)
 type state = {
   phase: phase,
@@ -28,7 +27,6 @@ type state = {
   weaponMechCount: int,
   voidStardust: Null.t<stardust>,
   assaultEvolvedCount: int,
-  domination: domination,
   maelstromCount: int,
   hasMeteor: bool,
   fireballCount: int,
@@ -46,7 +44,6 @@ let initialState = () => {
   weaponMechCount: 0,
   voidStardust: Null.null,
   assaultEvolvedCount: 0,
-  domination: {vertical: 0, horizontal: 0, safe: ["N", "E", "S", "W"]},
   maelstromCount: 0,
   hasMeteor: false,
   fireballCount: 0,

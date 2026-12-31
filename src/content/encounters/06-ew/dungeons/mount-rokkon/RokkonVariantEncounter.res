@@ -85,11 +85,11 @@ let mokoAndGorai = [
   gorai.cast("fighting-spirits", ["84F8"], aoe()),
   gorai.cast("biwa-breaker", ["84FD"], aoe()),
   gorai.cast("torching-torment", ["84FE"], tankBuster()),
-  Observation.onEach("gorai-expanding-aoes", followups, ~latest=summons, ~access=Once, input =>
+  Mechanic.onEach("gorai-expanding-aoes", followups, ~latest=summons, ~access=Once, input =>
     switch input {
     | (_, None) => Silent
-    | (#Expanding, Some(summon)) => Observation.show(summon.expanding)
-    | (#Melody, Some(summon)) => Observation.show(summon.melody)
+    | (#Expanding, Some(summon)) => Mechanic.show(summon.expanding)
+    | (#Melody, Some(summon)) => Mechanic.show(summon.melody)
     }
   ),
   gorai.cast("malformed-prayer", ["84E1"], callout("standInAllTowers")),

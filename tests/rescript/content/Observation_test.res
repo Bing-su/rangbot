@@ -21,10 +21,10 @@ let start = triggers => {
 Vitest.verify(
   "only the leading effect starts the clock, even with two sources of the same kind",
   () => {
-    let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
-    let element = Observation.byTarget([("B79", "fire")])
-    let rule = Observation.on(
-      Observation.pair(element(Observation.player), color(Observation.player)),
+    let color = Mechanic.byTarget([("DE1", "light"), ("DE2", "dark")])
+    let element = Mechanic.byTarget([("B79", "fire")])
+    let rule = Mechanic.on(
+      Mechanic.pair(element(Mechanic.player), color(Mechanic.player)),
       ~afterFirstMs=100.0,
     ).consume("combine", ((element, color)) => Show([
       authoredAlert("assignment", ~options={values: dict{"element": element, "color": color}}),
@@ -53,26 +53,24 @@ Vitest.verify(
   },
 )
 
-let announceColors = ((partner: Observation.partnership<string>, (myColor, partnerColor))) =>
-  Observation.show(
+let announceColors = ((partner: Mechanic.partnership<string>, (myColor, partnerColor))) =>
+  Mechanic.show(
     "assignment",
     ~options={values: dict{"me": myColor, "partner": partnerColor, "distance": partner.link}},
   )
 
 Vitest.verify("the same partner and color inputs can start separate decision windows", () => {
-  let pair = Observation.partnerOf(Observation.player, [("00EC", "far")])
-  let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
-  let partnerColor = color(Observation.actorOf(pair))
+  let pair = Mechanic.partnerOf(Mechanic.player, [("00EC", "far")])
+  let color = Mechanic.byTarget([("DE1", "light"), ("DE2", "dark")])
+  let partnerColor = color(Mechanic.actorOf(pair))
   let show = (key, value) =>
-    Observation.show("assignment", ~options={values: dict{"start": key, "color": value}})
+    Mechanic.show("assignment", ~options={values: dict{"start": key, "color": value}})
   let run = start([
-    Observation.on(Observation.pair(pair, partnerColor), ~afterFirstMs=100.0).consume("link", ((
+    Mechanic.on(Mechanic.pair(pair, partnerColor), ~afterFirstMs=100.0).consume("link", ((
       _,
       value,
     )) => show("link", value)),
-    Observation.on(partnerColor, ~afterFirstMs=100.0).consume("color", value =>
-      show("color", value)
-    ),
+    Mechanic.on(partnerColor, ~afterFirstMs=100.0).consume("color", value => show("color", value)),
   ])
   let first: Input.actor = {id: "10000002", name: "First"}
   let second: Input.actor = {id: "10000003", name: "Second"}
@@ -97,12 +95,12 @@ Vitest.verify("the same partner and color inputs can start separate decision win
 })
 
 Vitest.verify("player and partner share one effect collector and resolve the current link", () => {
-  let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
-  let pair = Observation.partnerOf(Observation.player, [("00EC", "far"), ("00F0", "near")])
-  let own = color(Observation.player)
-  let other = color(Observation.actorOf(pair))
-  let assignment = Observation.pair(pair, Observation.pair(own, other))
-  let rule = Observation.on(assignment, ~afterFirstMs=500.0).consume("colors", announceColors)
+  let color = Mechanic.byTarget([("DE1", "light"), ("DE2", "dark")])
+  let pair = Mechanic.partnerOf(Mechanic.player, [("00EC", "far"), ("00F0", "near")])
+  let own = color(Mechanic.player)
+  let other = color(Mechanic.actorOf(pair))
+  let assignment = Mechanic.pair(pair, Mechanic.pair(own, other))
+  let rule = Mechanic.on(assignment, ~afterFirstMs=500.0).consume("colors", announceColors)
   let run = start([rule])
   LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 2)
   let gain = (target, id) => Input.gain(id, boss, target, None, None)
@@ -135,12 +133,12 @@ Vitest.verify("player and partner share one effect collector and resolve the cur
 })
 
 Vitest.verify("a decision can request more evidence without closing the phase", () => {
-  let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
-  let rule = Observation.on(color(Observation.player)).oncePerPhase(
+  let color = Mechanic.byTarget([("DE1", "light"), ("DE2", "dark")])
+  let rule = Mechanic.on(color(Mechanic.player)).oncePerPhase(
     "retry",
     ~phase=_ => Some("opening"),
     ~cancelOn={triggerId: One("end")},
-    value => value == "light" ? MissingEvidence : Observation.show("assignment"),
+    value => value == "light" ? MissingEvidence : Mechanic.show("assignment"),
   )
   let end = enemy("Boss").cast("end", ["A001"], callout("assignment"))
   let run = start([rule, end])
@@ -157,15 +155,15 @@ Vitest.verify("a decision can request more evidence without closing the phase", 
 })
 
 Vitest.verify("an immediate consumer cannot clear a delayed phase assignment", () => {
-  let color = Observation.byTarget([("DE1", "light"), ("DE2", "dark")])
-  let element = Observation.byTarget([("B79", "fire")])
-  let fire = element(Observation.player)
-  let mine = color(Observation.player)
+  let color = Mechanic.byTarget([("DE1", "light"), ("DE2", "dark")])
+  let element = Mechanic.byTarget([("B79", "fire")])
+  let fire = element(Mechanic.player)
+  let mine = color(Mechanic.player)
   let announce = ((_, value)) =>
-    Observation.show("assignment", ~options={values: dict{"color": value}})
-  let assignment = Observation.pair(fire, mine)
-  let immediate = Observation.on(assignment).consume("now", announce)
-  let delayed = Observation.on(assignment, ~afterFirstMs=100.0).oncePerPhase(
+    Mechanic.show("assignment", ~options={values: dict{"color": value}})
+  let assignment = Mechanic.pair(fire, mine)
+  let immediate = Mechanic.on(assignment).consume("now", announce)
+  let delayed = Mechanic.on(assignment, ~afterFirstMs=100.0).oncePerPhase(
     "later",
     ~phase=_ => Some("opening"),
     ~cancelOn={triggerId: One("end")},
@@ -198,11 +196,12 @@ Vitest.verify("one cast mapping drives both the immediate call and a later consu
     "preview",
     Decide((_, side) => announce("assignment", ~options={values: dict{"side": side}})),
   )
-  let stored = Observation.latest(direction)
-  let finish = Observation.latest(enemy.casts([("A004", ())]))
-  let resolve = Observation.on(Observation.pair(finish, stored)).consume("resolve", ((_, side)) =>
-    Observation.show("assignment", ~options={values: dict{"side": side}})
-  )
+  let stored = Mechanic.latest(direction)
+  let finish = enemy.casts([("A004", ())])
+  let resolve =
+    finish->Mechanic.consumeOnCast("resolve", ~read=stored, ((_, side)) =>
+      Mechanic.show("assignment", ~options={values: dict{"side": side}})
+    )
   let run = start([preview, resolve])
   let cast = (time, id, source) => run.log(time, Input.cast(id, source, None, None))
   let expectSide = (time, id, side) =>
@@ -224,11 +223,11 @@ Vitest.verify("one cast mapping drives both the immediate call and a later consu
 
 Vitest.verify("consuming one cast history leaves another rule's copy intact", () => {
   let source = enemy("Boss")
-  let shared = source.casts([("A001", "north")])->Observation.latest
+  let shared = source.casts([("A001", "north")])->Mechanic.latest
   let consumer = (id, ability) => {
-    let finish = source.casts([(ability, ())])->Observation.latest
-    Observation.on(Observation.pair(finish, shared)).consume(id, ((_, side)) =>
-      Observation.show("assignment", ~options={values: dict{"side": side}})
+    let finish = source.casts([(ability, ())])
+    finish->Mechanic.consumeOnCast(id, ~read=shared, ((_, side)) =>
+      Mechanic.show("assignment", ~options={values: dict{"side": side}})
     )
   }
   let run = start([consumer("first", "A002"), consumer("second", "A003")])
@@ -250,8 +249,8 @@ Vitest.verify("one assignment declaration supports independent single and repeat
   let read = ((_, value)) => RaidTrigger.Show([show(value->Option.getOr("missing"))])
   let run = start([
     directions.on("direction", Decide((_, side) => {alerts: [show(side)]})),
-    Observation.onEach("first", first, ~latest=directions, ~access=Once, read),
-    Observation.onEach(
+    Mechanic.onEach("first", first, ~latest=directions, ~access=Once, read),
+    Mechanic.onEach(
       "second",
       second,
       ~latest=directions,
@@ -259,14 +258,7 @@ Vitest.verify("one assignment declaration supports independent single and repeat
       ~trigger=OnCast(AfterStart(100.0)),
       read,
     ),
-    Observation.onEach(
-      "impact",
-      ~trigger=OnImpact,
-      first,
-      ~latest=directions,
-      ~access=Repeat,
-      read,
-    ),
+    Mechanic.onEach("impact", ~trigger=OnImpact, first, ~latest=directions, ~access=Repeat, read),
   ])
   let rules = run.session.encounter.encounterLogRules
   let owners = rules->Array.filterMap(rule => rule.collect->Option.isSome ? rule.groupId : None)
@@ -298,11 +290,8 @@ Vitest.verify("independent readers preserve declaration order and their own cast
   let south = source.casts([("A001", "south")])
   let attack = source.casts([("A002", ())])
   let read = (id, latest) =>
-    Observation.onEach(id, attack, ~latest, ~access=Once, ((_, value)) =>
-      Observation.show(
-        "assignment",
-        ~options={values: dict{"side": value->Option.getOr("missing")}},
-      )
+    Mechanic.onEach(id, attack, ~latest, ~access=Once, ((_, value)) =>
+      Mechanic.show("assignment", ~options={values: dict{"side": value->Option.getOr("missing")}})
     )
   let run = start([read("one", north), read("two", south), read("three", north)])
   LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 6)
@@ -319,8 +308,8 @@ Vitest.verify("only the named reader cancels a pending call", () => {
   let source = enemy("Boss")
   let fact = source.casts([("A001", ())])
   let read = (id, ability) =>
-    Observation.onEach(id, source.casts([(ability, ())]), ~latest=fact, ~access=Repeat, _ =>
-      Observation.show("assignment")
+    Mechanic.onEach(id, source.casts([(ability, ())]), ~latest=fact, ~access=Repeat, _ =>
+      Mechanic.show("assignment")
     )
   let run = start([
     source.cast(
@@ -348,7 +337,7 @@ Vitest.verify("a cast can read itself without moving a later preview ahead of th
   let source = enemy("Boss").casts([("A001", "east")])
   let show = side => authoredAlert("assignment", ~options={values: dict{"side": side}})
   let preview = source.on("preview", Decide((_, _) => {alerts: [show("preview")]}))
-  let read = Observation.onEach("read", source, ~latest=source, ~access=Once, ((_, value)) => Show([
+  let read = Mechanic.onEach("read", source, ~latest=source, ~access=Once, ((_, value)) => Show([
     show(value->Option.getOr("missing")),
   ]))
   let calls = triggers => {
@@ -372,17 +361,10 @@ Vitest.verify("a reader's suppression cannot block a new assignment or a sibling
   let assignments = source.casts([("A001", "north"), ("A002", "south")])
   let attacks = source.casts([("A003", ())])
   let read = ((_, value)) =>
-    Observation.show("assignment", ~options={values: dict{"side": value->Option.getOr("missing")}})
+    Mechanic.show("assignment", ~options={values: dict{"side": value->Option.getOr("missing")}})
   let run = start([
-    Observation.onEach(
-      "limited",
-      attacks,
-      ~latest=assignments,
-      ~access=Once,
-      ~suppressMs=100.0,
-      read,
-    ),
-    Observation.onEach(
+    Mechanic.onEach("limited", attacks, ~latest=assignments, ~access=Once, ~suppressMs=100.0, read),
+    Mechanic.onEach(
       "impact",
       ~trigger=OnImpact,
       attacks,
@@ -412,11 +394,11 @@ Vitest.verify(
     let assignments = source.casts([("A001", ())])
     let attack = source.casts([("A002", "retry"), ("A003", "silent"), ("A004", "show")])
     let run = start([
-      Observation.onEach("try", attack, ~latest=assignments, ~access=Once, input =>
+      Mechanic.onEach("try", attack, ~latest=assignments, ~access=Once, input =>
         switch input {
         | (_, None) | ("retry", _) => MissingEvidence
         | ("silent", _) => Silent
-        | _ => Observation.show("assignment")
+        | _ => Mechanic.show("assignment")
         }
       ),
     ])
@@ -441,9 +423,9 @@ Vitest.verify("cancelling a reminder preserves both the assignment and a sibling
   let assignments = source.casts([("A001", ())])
   let attack = source.casts([("A002", ())])
   let show = ((_, value)) =>
-    value->Option.isSome ? Observation.show("assignment") : RaidTrigger.MissingEvidence
+    value->Option.isSome ? Mechanic.show("assignment") : RaidTrigger.MissingEvidence
   let run = start([
-    Observation.onEach(
+    Mechanic.onEach(
       "short",
       attack,
       ~latest=assignments,
@@ -452,7 +434,7 @@ Vitest.verify("cancelling a reminder preserves both the assignment and a sibling
       ~cancelOn={triggerId: One("stop")},
       show,
     ),
-    Observation.onEach(
+    Mechanic.onEach(
       "long",
       attack,
       ~latest=assignments,
@@ -481,7 +463,7 @@ Vitest.verify(
     let attacks = source.casts([("A003", ())])
     let preview = fact.on("preview", Decide((_, _) => announce("assignment")))
     let read = (id, delayMs) =>
-      Observation.onEach(
+      Mechanic.onEach(
         id,
         attacks,
         ~latest=fact,
@@ -489,7 +471,7 @@ Vitest.verify(
         ~trigger=OnCast(AfterStart(delayMs)),
         ((_, side)) =>
           switch side {
-          | Some(side) => Observation.show("assignment", ~options={values: dict{"side": side}})
+          | Some(side) => Mechanic.show("assignment", ~options={values: dict{"side": side}})
           | None => MissingEvidence
           },
       )
@@ -513,12 +495,12 @@ Vitest.verify(
 Vitest.verify(
   "a silent phase decision closes the phase without a missing-evidence diagnostic",
   () => {
-    let charge = Observation.personalEffect([("DE1", "light"), ("DE2", "dark")])
-    let rule = Observation.on(charge).oncePerPhase(
+    let charge = Mechanic.personalEffect([("DE1", "light"), ("DE2", "dark")])
+    let rule = Mechanic.on(charge).oncePerPhase(
       "charge",
       ~phase=_ => Some("opening"),
       ~cancelOn={triggerId: One("end")},
-      color => color == "light" ? Silent : Observation.show("assignment"),
+      color => color == "light" ? Silent : Mechanic.show("assignment"),
     )
     let run = start([rule, enemy("Boss").cast("end", ["A001"], callout("assignment"))])
     let gain = (time, id) => run.log(time, Input.gain(id, boss, actor, None, None))
@@ -558,8 +540,8 @@ Vitest.verify(
     let marks = source.casts([("A001", "north"), ("A002", "south")])
     let attack = source.casts([("A003", ())])
     let warn = (id, trigger) =>
-      Observation.onEach(id, attack, ~latest=marks, ~access=Repeat, ~trigger, ((_, side)) =>
-        Observation.show(
+      Mechanic.onEach(id, attack, ~latest=marks, ~access=Repeat, ~trigger, ((_, side)) =>
+        Mechanic.show(
           "assignment",
           ~options={values: dict{"cue": id, "side": side->Option.getOr("missing")}},
         )
@@ -594,9 +576,9 @@ Vitest.verify("two one-use reactions independently spend the same assignment", (
   let marks = source.casts([("A001", "north")])
   let attacks = source.casts([("A002", ())])
   let read = ((_, side)) =>
-    Observation.show("assignment", ~options={values: dict{"side": side->Option.getOr("missing")}})
+    Mechanic.show("assignment", ~options={values: dict{"side": side->Option.getOr("missing")}})
   let run = start([
-    Observation.onEach(
+    Mechanic.onEach(
       "preview",
       attacks,
       ~latest=marks,
@@ -604,7 +586,7 @@ Vitest.verify("two one-use reactions independently spend the same assignment", (
       ~trigger=OnCast(CastStart),
       read,
     ),
-    Observation.onEach("impact", attacks, ~latest=marks, ~access=Once, ~trigger=OnImpact, read),
+    Mechanic.onEach("impact", attacks, ~latest=marks, ~access=Once, ~trigger=OnImpact, read),
   ])
   LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 4)
   let expectSide = (time, body, side) =>
@@ -648,9 +630,9 @@ Vitest.verify("an interrupted preview cannot suppress a sibling impact or a new 
   let marks = source.casts([("A001", "north"), ("A002", "south")])
   let attacks = source.casts([("A003", ())])
   let show = ((_, side)) =>
-    Observation.show("assignment", ~options={values: dict{"side": side->Option.getOr("missing")}})
+    Mechanic.show("assignment", ~options={values: dict{"side": side->Option.getOr("missing")}})
   let run = start([
-    Observation.onEach(
+    Mechanic.onEach(
       "preview",
       attacks,
       ~latest=marks,
@@ -660,7 +642,7 @@ Vitest.verify("an interrupted preview cannot suppress a sibling impact or a new 
       ~cancelOn={triggerId: One("stop")},
       show,
     ),
-    Observation.onEach("impact", attacks, ~latest=marks, ~access=Repeat, ~trigger=OnImpact, show),
+    Mechanic.onEach("impact", attacks, ~latest=marks, ~access=Repeat, ~trigger=OnImpact, show),
     source.cast("stop", ["A004"], callout("assignment")),
   ])
   let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
@@ -681,14 +663,14 @@ Vitest.verify("an interrupted preview cannot suppress a sibling impact or a new 
 
 Vitest.verify("a party color update can trigger a read without changing my color", () => {
   let colors = [("DE1", "light"), ("DE2", "dark")]
-  let color = Observation.byTarget(colors)
+  let color = Mechanic.byTarget(colors)
   let other: Input.actor = {id: "10000002", name: "Other"}
   let run = start([
-    Observation.on(color(Observation.player), ~afterFirstMs=100.0).consume("party", value =>
-      Observation.show("assignment", ~options={values: dict{"color": value}})
+    Mechanic.on(color(Mechanic.player), ~afterFirstMs=100.0).consume("party", value =>
+      Mechanic.show("assignment", ~options={values: dict{"color": value}})
     ),
-    Observation.on(Observation.personalEffect(colors)).consume("personal", value =>
-      Observation.show("assignment", ~options={values: dict{"gain": value}})
+    Mechanic.on(Mechanic.personalEffect(colors)).consume("personal", value =>
+      Mechanic.show("assignment", ~options={values: dict{"gain": value}})
     ),
   ])
   let gain = (time, target, id) => run.log(time, Input.gain(id, boss, target, None, None))
@@ -705,11 +687,11 @@ Vitest.verify("a party color update can trigger a read without changing my color
 
 Vitest.verify("two finishers close independent batches of the same sequence", () => {
   let source = enemy("Boss")
-  let order = source.casts([("A001", "L"), ("A002", "R")])->Observation.sequence(~limit=2)
+  let order = source.casts([("A001", "L"), ("A002", "R")])->Mechanic.sequence(~limit=2)
   let finish = (id, ability) => {
-    let endCast = source.casts([(ability, ())])->Observation.latest
-    Observation.on(Observation.pair(endCast, order)).consume(id, ((_, steps)) =>
-      Observation.show("assignment", ~options={values: dict{"order": steps->Array.join("")}})
+    let endCast = source.casts([(ability, ())])
+    endCast->Mechanic.consumeOnCast(id, ~read=order, ((_, steps)) =>
+      Mechanic.show("assignment", ~options={values: dict{"order": steps->Array.join("")}})
     )
   }
   let run = start([finish("early", "A003"), finish("late", "A004")])
@@ -728,13 +710,13 @@ Vitest.verify("two finishers close independent batches of the same sequence", ()
 })
 
 Vitest.verify("reversed pairs keep their own deadlines and argument order", () => {
-  let mark = Observation.byTarget([("B79", "fire"), ("CFB", "dark")])(Observation.player)
-  let color = Observation.byTarget([("DE1", "light")])(Observation.player)
+  let mark = Mechanic.byTarget([("B79", "fire"), ("CFB", "dark")])(Mechanic.player)
+  let color = Mechanic.byTarget([("DE1", "light")])(Mechanic.player)
   let show = ((first, second)) =>
-    Observation.show("assignment", ~options={values: dict{"first": first, "second": second}})
+    Mechanic.show("assignment", ~options={values: dict{"first": first, "second": second}})
   let run = start([
-    Observation.on(Observation.pair(mark, color), ~afterFirstMs=100.0).consume("quick", show),
-    Observation.on(Observation.pair(color, mark), ~afterFirstMs=300.0).consume("slow", show),
+    Mechanic.on(Mechanic.pair(mark, color), ~afterFirstMs=100.0).consume("quick", show),
+    Mechanic.on(Mechanic.pair(color, mark), ~afterFirstMs=300.0).consume("slow", show),
   ])
   let gain = (time, id) => run.log(time, Input.gain(id, boss, actor, None, None))->ignore
   gain(10.0, "B79")
@@ -747,6 +729,263 @@ Vitest.verify("reversed pairs keep their own deadlines and argument order", () =
   EncounterScenario.partial(
     run.tick(320.0).alerts,
     [{"dueMs": 320.0, "values": {"first": "light", "second": "dark"}}],
+  )
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("cancellation on the next lead replaces only the old phase deadline", () => {
+  let color = Mechanic.personalEffect([("DE1", "light"), ("DE2", "dark")])
+  let rule = Mechanic.on(color, ~afterFirstMs=100.0).oncePerPhase(
+    "charge",
+    ~phase=_ => Some("opening"),
+    ~cancelOn={triggerId: One("end")},
+    value => Mechanic.show("assignment", ~options={values: dict{"color": value}}),
+  )
+  let end = bindEffect({
+    id: "end",
+    eventKind: GainsEffect,
+    match: {effectId: One("DE2")},
+    postRun: (_): decision<unit> => {},
+  })
+  let run = start([rule, end])
+  let gain = id => Input.gain(id, boss, actor, None, None)
+  run.log(10.0, gain("DE1"))->ignore
+  run.log(50.0, gain("DE2"))->ignore
+  LogTest.equal(run.tick(110.0).alerts, [])
+  EncounterScenario.partial(run.tick(150.0).alerts, [{"dueMs": 150.0, "values": {"color": "dark"}}])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify(
+  "relinking drops displaced partners and preserves other players' arrival order",
+  () => {
+    let pair = Mechanic.partnerOf(Mechanic.player, [("00EC", "far"), ("00F0", "near")])
+    let rule = Mechanic.on(pair, ~afterFirstMs=100.0).consume("links", partner => {
+      let others = partner.others->Array.map(((name, link)) => name ++ "-" ++ link)->Array.join(",")
+      Mechanic.show(
+        "assignment",
+        ~options={values: dict{"partner": partner.name, "others": others}},
+      )
+    })
+    let run = start([rule])
+    let link = (time, source, target, id) =>
+      run.log(time, `Tether 23:${source}:${target}:0000:0000:${id}:0000:0000:0000`)->ignore
+    link(10.0, "10000001:Player", "10000002:Old", "00EC")
+    link(20.0, "10000009:Nine", "10000003:Three", "00F0")
+    link(30.0, "10000004:Four", "10000005:Five", "00EC")
+    link(40.0, "10000004:Four", "10000001:Player", "00F0")
+    EncounterScenario.partial(
+      run.tick(110.0).alerts,
+      [{"values": {"partner": "Four", "others": "Nine-near,Three-near"}}],
+    )
+    LogTest.equal(run.failures, [])
+  },
+)
+
+Vitest.verify("an observed None and unit are present even though neither is a JSON value", () => {
+  let source = enemy("Boss")
+  let mark = Mechanic.personalEffect([("DE1", None)])
+  let cast = Mechanic.latest(source.casts([("A001", ())]))
+  let read = Mechanic.pair(mark, cast)
+  let rule =
+    source.casts([("A002", ())])->Mechanic.consumeOnCast("finish", ~read, ((_, (value, ()))) =>
+      value == None ? Mechanic.show("assignment") : Silent
+    )
+  let run = start([rule])
+  run.log(10.0, Input.gain("DE1", boss, actor, None, None))->ignore
+  run.log(20.0, Input.cast("A001", boss, None, None))->ignore
+  EncounterScenario.partial(
+    run.log(30.0, Input.cast("A002", boss, None, None)).alerts,
+    [{"messageKey": "assignment"}],
+  )
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify(
+  "one cast can update a sequence, distinct targets and the latest value independently",
+  () => {
+    let enemy = enemy("Boss")
+    let moves = enemy.casts([("A001", "L"), ("A002", "R")])
+    let steps = moves->Mechanic.sequence(~limit=3)
+    let marked = Mechanic.castTargets(enemy, "A001")
+    let read = Mechanic.pair(steps, Mechanic.pair(marked, Mechanic.latest(moves)))
+    let finish = enemy.casts([("A003", ())])
+    let rule = finish->Mechanic.consumeOnCast("finish", ~read, ((_, (steps, (marked, last)))) =>
+      Mechanic.show(
+        "assignment",
+        ~options={
+          values: dict{
+            "order": steps->Array.join(""),
+            "targets": marked.targets->Array.join(","),
+            "last": last,
+          },
+        },
+      )
+    )
+    let run = start([rule])
+    let cast = (time, id) => run.log(time, Input.cast(id, boss, Some(actor), None))
+    cast(10.0, "A001")->ignore
+    cast(20.0, "A001")->ignore
+    cast(30.0, "A002")->ignore
+    EncounterScenario.partial(
+      cast(40.0, "A003").alerts,
+      [{"values": {"order": "LLR", "targets": "10000001", "last": "R"}}],
+    )
+    cast(50.0, "A002")->ignore
+    EncounterScenario.partial(
+      cast(60.0, "A003").alerts,
+      [{"values": {"order": "R", "targets": "", "last": "R"}}],
+    )
+    LogTest.equal(run.failures, [])
+  },
+)
+
+type checkStep = Begin | Check
+
+Vitest.verify(
+  "timed reactions sample a pair at delivery and consume it without cancelling the next check",
+  () => {
+    let enemy = enemy("Boss")
+    let side = Mechanic.latest(enemy.casts([("A001", "left"), ("A002", "right")]))
+    let color = Mechanic.personalEffect([("DE1", "light"), ("DE2", "dark")])
+    let react = (value, message, _): Mechanic.reaction<checkStep> =>
+      switch (message, value) {
+      | (Begin, _) => {timers: [After(100.0, Check), After(200.0, Check)]}
+      | (Check, None) => {diagnostic: InsufficientEvidence}
+      | (Check, Some((side, color))) => {
+          consume: true,
+          alerts: [
+            authoredAlert("assignment", ~options={values: dict{"side": side, "color": color}}),
+          ],
+        }
+      }
+    let startChecks = Mechanic.Timed.onCast(enemy.casts([("A003", ())]), "begin", (_, _) => Begin)
+    let rule = Mechanic.react(~id="checks", ~read=Mechanic.pair(side, color), ~react, [startChecks])
+    let run = start([rule])
+    let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))->ignore
+    cast(10.0, "A001")
+    cast(20.0, "A003")
+    run.log(40.0, Input.gain("DE1", boss, actor, None, None))->ignore
+    cast(119.0, "A002")
+    EncounterScenario.partial(
+      run.tick(120.0).alerts,
+      [{"dueMs": 120.0, "values": {"side": "right", "color": "light"}}],
+    )
+    run.log(150.0, Input.gain("DE2", boss, actor, None, None))->ignore
+    let second = run.tick(220.0)
+    LogTest.equal(second.alerts, [])
+    EncounterScenario.partial(second.ruleTrace, [{"reason": "insufficientEvidence"}])
+    LogTest.equal(run.failures, [])
+  },
+)
+
+type countState = {count: int}
+
+Vitest.verify("a collector and a scheduled check share updates in declaration order", () => {
+  let enemy = enemy("Boss")
+  let casts = enemy.casts([("A001", ())])
+  let react = (state: countState, message, _): Mechanic.Timed.decision<countState, checkStep> =>
+    switch message {
+    | Begin => {localState: {count: state.count + 10}, timers: [After(100.0, Check)]}
+    | Check => {
+        alerts: [
+          authoredAlert("assignment", ~options={values: dict{"count": Int.toString(state.count)}}),
+        ],
+      }
+    }
+  let rule = Mechanic.Timed.make(
+    ~id="counter",
+    ~initial=() => {count: 0},
+    ~react,
+    ~collectors=[
+      Mechanic.cast({
+        match: casts.match,
+        collect: ({localState}: Mechanic.context<countState, _>) => {count: localState.count + 1},
+      }),
+    ],
+    [
+      Mechanic.Timed.cast(casts.match, "begin", (state: countState, _, _) =>
+        state.count == 1 ? Now(Begin) : Ignore
+      ),
+    ],
+  )
+  let run = start([rule])
+  run.log(10.0, Input.cast("A001", boss, None, None))->ignore
+  run.log(30.0, Input.cast("A001", boss, None, None))->ignore
+  EncounterScenario.partial(run.tick(110.0).alerts, [{"values": {"count": "12"}}])
+  LogTest.equal(run.tick(130.0).alerts, [])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("a window can start from the second member of its result pair", () => {
+  let color = Mechanic.personalEffect([("DE1", "light"), ("DE2", "dark")])
+  let mark = Mechanic.personalEffect([("B79", "fire")])
+  let assignment = Mechanic.pair(color, mark)
+  let rule = Mechanic.on(mark, ~afterFirstMs=100.0).read(assignment).consume("read", ((
+    color,
+    mark,
+  )) => Mechanic.show("assignment", ~options={values: dict{"color": color, "mark": mark}}))
+  let run = start([rule])
+  LogTest.equal(run.session.encounter.encounterLogRules->Array.length, 2)
+  let gain = (time, id) => run.log(time, Input.gain(id, boss, actor, None, None))->ignore
+  gain(10.0, "DE1")
+  gain(50.0, "B79")
+  LogTest.equal(run.tick(110.0).alerts, [])
+  gain(149.0, "DE2")
+  EncounterScenario.partial(
+    run.tick(150.0).alerts,
+    [{"dueMs": 150.0, "values": {"color": "dark", "mark": "fire"}}],
+  )
+  LogTest.equal(run.tick(249.0).alerts, [])
+  LogTest.equal(run.failures, [])
+})
+
+Vitest.verify("a diagnostic spends only readers configured to consume every attempt", () => {
+  let source = enemy("Boss")
+  let input = Mechanic.latest(source.casts([("A001", "left")]))
+  let attacks = source.casts([("A002", false), ("A003", true)])
+  let reader = (id, consume) =>
+    Mechanic.rule({
+      id,
+      on: attacks,
+      at: CastStart,
+      read: input,
+      consume,
+      decide: ((ready, value)) =>
+        ready
+          ? {
+              alerts: [
+                authoredAlert(
+                  "assignment",
+                  ~options={values: dict{"id": id, "side": value->Option.getOr("unknown")}},
+                ),
+              ],
+            }
+          : {diagnostic: InsufficientEvidence},
+    })
+  let run = start([
+    reader("attempt", OnAttempt),
+    reader("success", OnSuccess),
+    reader("repeat", Never),
+  ])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+  cast(10.0, "A001")->ignore
+  cast(20.0, "A002")->ignore
+  EncounterScenario.partial(
+    cast(30.0, "A003").alerts,
+    [
+      {"values": {"id": "attempt", "side": "unknown"}},
+      {"values": {"id": "success", "side": "left"}},
+      {"values": {"id": "repeat", "side": "left"}},
+    ],
+  )
+  EncounterScenario.partial(
+    cast(40.0, "A003").alerts,
+    [
+      {"values": {"id": "attempt", "side": "unknown"}},
+      {"values": {"id": "success", "side": "unknown"}},
+      {"values": {"id": "repeat", "side": "left"}},
+    ],
   )
   LogTest.equal(run.failures, [])
 })

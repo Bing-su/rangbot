@@ -64,7 +64,7 @@ let manaSpheres_rule = bindEventGroup({
   ),
 })
 
-let blackHoleShapes_postRun = ({state}: context): decision<state> =>
+let blackHoleShapes_postRun = ({state}: executionCheck<state, Fight.world>): decision<state> =>
   switch state.mutation->Null.toOption {
   | None => Rules.insufficient
   | Some(mutation) =>
@@ -121,14 +121,13 @@ let netherworldNearFar_postRun = ({event, state}: context): decision<state> =>
 
 let rules = [
   manaSpheres_rule,
-  bindExecution({
-    id: "black-hole-shapes",
-    eventKind: ActionExecution,
-    match: {abilityId: One("B4FD"), source: "Mana Sphere"},
-    delayMs: Fixed(200.0),
-    suppressMs: Fixed(9999000.0),
-    postRun: blackHoleShapes_postRun,
-  }),
+  enemy("Mana Sphere").decideExecution(
+    "black-hole-shapes",
+    ["B4FD"],
+    blackHoleShapes_postRun,
+    ~delayMs=200.0,
+    ~suppressMs=9999000.0,
+  ),
   bindExecution({
     id: "first-black-hole",
     eventKind: ActionExecution,

@@ -4,7 +4,7 @@ module Rules = SouthHornRules
 type context = Fight.context
 
 let guardianGolemToxicMinerals_condition = (context: context) => {
-  let job = Fight.phantomJob(context.world)
+  let job = PhantomJob.current(context.world)
   Fight.you(context) && job->Option.mapOr(true, job => job.effectId == "1110" && job.level >= 2.0)
 }
 let guardianGolemToxicMinerals_delayMs = ({event}: context) =>

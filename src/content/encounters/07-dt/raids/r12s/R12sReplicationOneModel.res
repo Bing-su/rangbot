@@ -11,12 +11,16 @@ type replicationOne = {
   debuffs: dict<debuff>,
   conflicting: bool,
   followup: bool,
-  fireActor: Null.t<PositionEvidence.reference>,
+  announced: bool,
+  finished: bool,
+  fireActor: Null.t<ActorView.reference>,
 }
 let initialReplicationOne = () => {
   debuffs: dict{},
   conflicting: false,
   followup: false,
+  announced: false,
+  finished: false,
   fireActor: Null.null,
 }
 

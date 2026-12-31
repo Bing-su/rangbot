@@ -130,7 +130,11 @@ let commitTask = (target: t, replacements, task: Task.t, base) =>
 let commitRoundTask = (target: t, replacements, task: Task.t, base) =>
   switch (task.rule.task->Option.flatMap(rule => rule.oncePerRound), task.roundGroup) {
   | (Some(true), Some(group)) =>
-    let key = encode([jsonString(task.stateKey), jsonMaybeString(task.taskKey)])
+    let key = encode([
+      jsonString(task.stateKey),
+      jsonString(Task.triggerId(task.rule)),
+      jsonMaybeString(task.taskKey),
+    ])
     switch Rounds.reserve(target.rounds, group, key) {
     | Unavailable => None
     | AlreadyScheduled => Some(base)
@@ -200,7 +204,7 @@ let accept = (
     if rule.instance->Option.isSome && !Validate.key(instance) {
       Effects.report(target, rule, "invalidResult")
     } else {
-      let stateKey = Task.stateKey(Task.triggerId(rule), ownerId, instance)
+      let stateKey = Task.stateKey(Task.stateOwner(rule), ownerId, instance)
       let prior = target.logRuleState->Map.get(stateKey)
       let result =
         prior->Option.isNone && target.logRuleState->Map.size >= Outputs.maximumOwnedEntries
@@ -216,7 +220,7 @@ let accept = (
             localState,
             ownerId,
             roundGroup,
-            suppressUntilMs: prior->Option.mapOr(0.0, state => state.suppressUntilMs),
+            suppressions: Task.suppressions(prior),
           },
         )
       | (Callbacks.Admitted(result), Some(sequence)) =>
@@ -244,7 +248,12 @@ let accept = (
             target.logRuleState->Map.set(
               stateKey,
               {
-                suppressUntilMs: result.suppressUntilMs,
+                suppressions: Task.admittedWindows(
+                  prior,
+                  rule,
+                  target.elapsedMs,
+                  result.suppressUntilMs,
+                ),
                 ownerId,
                 roundGroup,
                 localState: committed.localState,

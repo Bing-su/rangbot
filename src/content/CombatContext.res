@@ -27,6 +27,12 @@ type world = {
   partyMembership: unit => option<membership>,
   combatStart: unit => option<Evidence.combatStart>,
 }
+// The numbered party list can include alliance members. Only the roster marks local members.
+let localParty = (world: world) =>
+  world.partyRoster()->Option.mapOr([], roster =>
+    roster.event.party->Array.filter(member => member.inParty)
+  )
+
 let positionWorld = (value: world) => (value :> Evidence.world)
 
 type snapshot = {x: Compass.logCoordinate, y: Compass.logCoordinate, heading: Compass.logCoordinate}

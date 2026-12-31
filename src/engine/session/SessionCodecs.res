@@ -36,7 +36,6 @@ type codecs = {
   conditionResult: t<bool>,
   taskCancellationSchema: t<option<RuleTask.cancellation>>,
   taskPolicySchema: t<string>,
-  captureSchema: t<RuleTask.state>,
   combatResetSchema: t<raw>,
   contextSchema: t<encounterContext>,
   encounterSchema: t<encounter>,
@@ -46,7 +45,7 @@ type codecs = {
   severitySchema: t<RuleTask.severity>,
   soundSchema: t<string>,
   valuesSchema: t<RuleTask.values>,
-  sharedStateSchema: t<RuleTask.state>,
+  stateSchema: t<RuleTask.state>,
   timelineEntryId: t<string>,
   zoneIdentifier: t<string>,
 }
@@ -82,7 +81,7 @@ let values: t<RuleTask.values> = record(
   nonempty,
   union([variant(text()), variant(finiteNumber()->finite)]),
 )
-let sharedState = record(nonempty, json())
+let state = record(nonempty, json())
 let logLanguage = nonempty->limitText(32)
 let contextSchema: t<encounterContext> = strict({
   "logLanguage": logLanguage,
@@ -128,9 +127,18 @@ let authoredAlert: t<raw> =
     withFields(Dict.make(), visibleAlert, {"instruction": instruction->optional}),
   )->validateOutput
 
+let timer: t<RuleTask.timer> = strict({
+  "action": enumeration([RuleTask.After, RuleTask.Keep, RuleTask.Replace, RuleTask.Cancel]),
+  "delayMs": milliseconds,
+  "capture": strict({"message": json()}),
+})->refineMessage(
+  (timer: RuleTask.timer) => timer.action == Cancel ? timer.delayMs == 0.0 : timer.delayMs > 0.0,
+  "Only cancellation has zero delay",
+)
 let postRunSchema: t<decision> = strict({
-  "localState": values->optional,
-  "state": sharedState->optional,
+  "timers": timer->array->readonly->optional,
+  "localState": state->optional,
+  "state": state->optional,
   "retract": nonempty->array->readonly->optional,
   "cancelTasks": union([variant(literal(true)), variant(nonempty->array->readonly)])->optional,
   "alerts": decisionAlert->array->readonly->optional,
@@ -208,6 +216,8 @@ let ruleBase: t<raw> = strict({
   "on": matcher,
   "phases": nonempty->array->minItems(1)->optional,
   "groupCondition": authored->optional,
+  "policyId": trimmed->optional,
+  "initialLocalState": authored->optional,
   "condition": authored->optional,
   "scope": enumeration(["encounter", "phase", "territory"])->default("encounter"),
 })
@@ -222,7 +232,6 @@ let reaction: t<RuleTask.definition> = {
     "guard": authored->optional,
     "instance": authored->optional,
     "task": task,
-    "initialLocalState": authored->optional,
     "preRun": authored->optional,
     "outputId": authored->optional,
     "postRun": authored->optional,
@@ -263,7 +272,15 @@ let collector: t<RuleTask.definition> = ruleBase->extend({
   "suppressMs": absent()->optional,
   "resolveParameters": absent()->optional,
 })
-let rule = union([reaction, collector])
+let delivery: t<RuleTask.definition> = ruleBase->extend({
+  "groupId": nonempty,
+  "route": authored,
+  "postRun": authored,
+  "task": absent()->optional,
+  "suppressMs": duration->optional,
+  "resolveParameters": absent()->optional,
+})
+let rule = union([reaction, collector, delivery])
 let combatReset: t<raw> = strict({"combatTransition": enumeration(["entered", "left", "changed"])})
 let roundGroup: t<MechanicRounds.definition> = strict({
   "groupId": trimmed,
@@ -271,16 +288,27 @@ let roundGroup: t<MechanicRounds.definition> = strict({
   "endOn": trimmed->array->default([]),
 })
 
-let checkRounds = (encounter, issues) => {
+let checkRuleOwnership = (encounter, issues) => {
   let {encounterLogRules, mechanicRounds} = roundContracts(encounter)
   let emit = (field, message) => addIssue(issues, {code: "custom", path: [field], message})
   let groups = Set.make()
-  let encounterRules =
-    encounterLogRules
-    ->Array.filterMap((rule: RuleTask.definition) =>
-      rule.scope == "encounter" ? Some(rule.groupId->Option.getOr(rule.id)) : None
-    )
-    ->Set.fromArray
+  let owners = Map.make()
+  let encounterRules = Set.make()
+  encounterLogRules->Array.forEach((rule: RuleTask.definition) => {
+    let id = RuleTask.triggerId(rule)
+    let owner = RuleTask.stateOwner(rule)
+    if rule.policyId->Option.isSome && rule.groupId->Option.isNone {
+      emit("encounterLogRules", "Named policies require a group: " ++ rule.id)
+    }
+    switch owners->Map.get(id) {
+    | Some(previous) if previous != owner =>
+      emit("encounterLogRules", "Ambiguous trigger ID: " ++ id)
+    | _ => owners->Map.set(id, owner)
+    }
+    if rule.scope == "encounter" {
+      encounterRules->Set.add(id)->ignore
+    }
+  })
   mechanicRounds->Array.forEach((group: MechanicRounds.definition) => {
     let handlers =
       encounterLogRules->Array.filter((rule: RuleTask.definition) =>
@@ -296,7 +324,9 @@ let checkRounds = (encounter, issues) => {
     let boundaries = group.startOn->Array.concat(group.endOn)
     if (
       boundaries->Set.fromArray->Set.size != boundaries->Array.length ||
-        boundaries->Array.some(id => id == group.groupId || !(encounterRules->Set.has(id)))
+        boundaries->Array.some(id =>
+          owners->Map.get(id) == Some(group.groupId) || !(encounterRules->Set.has(id))
+        )
     ) {
       emit(
         "mechanicRounds",
@@ -333,13 +363,12 @@ let encounterSchema: t<encounter> = strict({
   "messageContract": record(nonempty, text()->array)->default(Dict.make()),
   "timelineTriggers": timelineTrigger->array->default([]),
   "zoneId": zoneIdentifier,
-})->check(checkRounds)
+})->check(checkRuleOwnership)
 
 let sessionSchemas: codecs = {
   conditionResult: boolean(),
   taskCancellationSchema: cancelOn,
   taskPolicySchema: taskPolicy,
-  captureSchema: sharedState,
   combatResetSchema: combatReset,
   contextSchema,
   encounterSchema,
@@ -349,7 +378,7 @@ let sessionSchemas: codecs = {
   severitySchema: severity,
   soundSchema: sound,
   valuesSchema: values,
-  sharedStateSchema: sharedState,
+  stateSchema: state,
   timelineEntryId: nonempty,
   zoneIdentifier,
 }

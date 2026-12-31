@@ -1,6 +1,5 @@
 type turret = {side: string, lane: string}
 type state = {
-  sweeps: OrigenicsSweeps.t,
   sawDroids: bool,
   turrets: array<turret>,
   blockedCages: array<string>,
@@ -9,7 +8,6 @@ type state = {
 }
 
 let initialState = () => {
-  sweeps: OrigenicsSweeps.empty(),
   sawDroids: false,
   turrets: [],
   blockedCages: [],

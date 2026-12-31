@@ -7,14 +7,12 @@ type coffinLane =
 type state = {
   bats: BlastBeat.bats,
   coffins: array<coffinLane>,
-  flails: array<CompassGeometry.point>,
   satisfiedCount: float,
   hellAwaitsAvoidUntilMs: Null.t<float>,
 }
 let initialState = () => {
   bats: BlastBeat.emptyRings,
   coffins: [],
-  flails: [],
   satisfiedCount: 0.0,
   hellAwaitsAvoidUntilMs: Null.null,
 }

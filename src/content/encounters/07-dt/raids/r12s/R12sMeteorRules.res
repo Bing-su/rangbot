@@ -33,7 +33,11 @@ let towerKey = (value: Meteor.towerAssignment) => (value :> string)
 let directionKey = (value: Meteor.direction) => (value :> string)
 
 let towerAssignment = (state: state, world: Fight.world) =>
-  Meteor.towerAssignment(state.meteor, () => Fight.completeParty(world), world.player.matches)
+  Meteor.towerAssignment(
+    state.meteor,
+    () => Fight.completeParty(world.partyRoster, world.partyMembership, Fight.actorId(world, _)),
+    world.player.matches,
+  )
 
 let personalLightTowerGuidance_condition = (context: context) =>
   context.state.idyllic.vision->Null.toOption == Some(3) && Fight.isYou(context)
@@ -43,9 +47,9 @@ let lightTowerGuidance_rule = Rules.localEffect({
   eventKind: GainsEffect,
   match: {effectId: One("1044")},
   condition: ({state}: Fight.local<announced>) => state.idyllic.vision->Null.toOption == Some(3),
-  delayMs: Fixed(100.0),
-  task: {key: _ => "light-window", policy: KeepPending},
   initialLocalState: () => {announced: 0},
+  delayMs: Fixed(100.0),
+  task: {policy: KeepPending},
   postRun: ({state, world, localState}: Fight.local<announced>) =>
     if state.meteor.lightResistanceDown || localState.announced == 1 {
       None

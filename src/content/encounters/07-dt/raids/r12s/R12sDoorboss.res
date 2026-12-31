@@ -151,7 +151,9 @@ let ravenousReachOne_postRun = ({event, state}: context): decision<state> => {
     alerts: [authoredAlert(CompassGeometry.directionMessageKey(reach), ~options=info)],
   }
 }
-let actOneSafeSpots_postRun = ({state, world}: context): decision<state> =>
+let actOneSafeSpots_postRun = ({state, world}: executionCheck<state, Fight.world>): decision<
+  state,
+> =>
   switch world.player.role() {
   | None => Rules.insufficient
   | Some(role) =>
@@ -262,14 +264,13 @@ let rules = [
     condition: ravenousReachOne_condition,
     postRun: ravenousReachOne_postRun,
   }),
-  bindExecution({
-    id: "act-one-safe-spots",
-    eventKind: ActionExecution,
-    match: {abilityId: One("B49D"), source: "Lindwurm"},
-    delayMs: Fixed(300.0),
-    suppressMs: Fixed(9999000.0),
-    postRun: actOneSafeSpots_postRun,
-  }),
+  enemy("Lindwurm").decideExecution(
+    "act-one-safe-spots",
+    ["B49D"],
+    actOneSafeSpots_postRun,
+    ~delayMs=300.0,
+    ~suppressMs=9999000.0,
+  ),
   bindMarkerDecision({
     id: "act-one-targets",
     eventKind: HeadMarker,

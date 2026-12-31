@@ -29,13 +29,22 @@ let slamAt = (id, x, y) => {
       None,
       None,
     )
+    let memory = () => {
+      let owner = run.session.mechanicOwner->Option.getOrThrow
+      let key = RuleTask.stateKey("replication-one", owner, None)
+      run.session.logRuleState->Map.get(key)->Option.getOrThrow
+    }
     let gain = id => Input.gain(id, boss, {id: "10000001", name: "Player"}, None, None)
     partial(run.log(100.0, gain(effect)).alerts, [{"messageKey": messageKey}])
-    partial(run.session.sharedState, {"replication1": {"debuffs": {"10000001": debuff}}})
+    partial(memory(), {"localState": {"debuffs": {"10000001": debuff}}})
     equal(run.log(200.0, gain(conflicting)).alerts, [])
-    partial(run.session.sharedState, {"replication1": {"conflicting": true}})
+    partial(memory(), {"localState": {"conflicting": true}})
     equal(run.log(300.0, gain(effect)).alerts, [])
-    partial(run.session.sharedState, {"replication1": {"conflicting": true}})
+    partial(memory(), {"localState": {"conflicting": true}})
+    partial(
+      run.tick(1400.0).alerts,
+      [{"messageKey": "replicationDebuffUncertain", "dueMs": 1400.0}],
+    )
   })
 )
 
@@ -81,6 +90,30 @@ check(
     equal(current.contentFailures, [])
   },
 )
+
+check("r12s-replication-one", "retries a missing layout after the original timer has fired", () => {
+  let run = Driver.runEncounter(
+    EncounterCompiler.unknown(registration.encounter),
+    [
+      Driver.wire(Input.zone(1.0, 0.0, "52F")),
+      Driver.wire(Input.log(2.0, 0.0, "ChangePrimaryPlayer 02:10000001:Player")),
+      Driver.wire(Input.log(3.0, 100.0, Input.action("B527", boss, None))),
+    ],
+    None,
+    None,
+  )
+  run.log(150.0, "271 10F:40000010:0:00:00:105.5:105.5:0")->ignore
+  run.log(200.0, slamAt(clone.id, 105.5, 105.5))->ignore
+  run.log(500.0, "271 10F:40000010:0:00:00:100:100:0")->ignore
+  equal(run.tick(1200.0).alerts, [])
+  run.log(1300.0, slamAt(clone.id, 100.0, 100.0))->ignore
+  run.log(1500.0, "271 10F:40000010:0:00:00:95.5:95.5:0")->ignore
+  equal(run.tick(2299.0).alerts, [])
+  partial(run.tick(2300.0).alerts, [{"messageKey": "replicationBaitUncertain", "dueMs": 2300.0}])
+  run.log(2400.0, slamAt(clone.id, 95.5, 95.5))->ignore
+  equal(run.tick(3400.0).alerts, [])
+  equal(run.failures, [])
+})
 
 check("r12s-replication-one", "does not treat missing heading as evidence of a fire clone", () => {
   let run = Driver.runEncounter(

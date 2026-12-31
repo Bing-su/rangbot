@@ -6,7 +6,7 @@ type context = Fight.context
 type state = Fight.state
 
 let canDispel = ({world}: context) =>
-  switch Fight.phantomJob(world) {
+  switch PhantomJob.current(world) {
   | Some(job) =>
     (job.effectId == "110D" && job.level >= 4.0) || (job.effectId == "14D7" && job.level >= 5.0)
   | None => false

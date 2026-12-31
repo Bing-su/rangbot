@@ -4,7 +4,6 @@ module Window = PersonalTargetWindow
 type state = {
   pastOpening: bool,
   mainTankId: Null.t<string>,
-  shaker: Null.t<Window.window>,
 }
 type world = WorldState.queries
 type stateContext = {state: state}
@@ -12,7 +11,7 @@ type worldContext = {state: state, world: world}
 type namedCast = {sourceId: string, targetId: string}
 type namedCastContext = {state: state, event: namedCast, world: world}
 type marker = {markerId: string, targetId: string}
-type markerContext = {state: state, event: marker, world: world, nowMs: float}
+type markerContext = {event: marker, world: world}
 type ability = {abilityId: string}
 type abilityContext = {state: state, event: ability, world: world}
 type effect = {effectId: string, targetId: string, effect: string}
@@ -25,7 +24,6 @@ let forceMight = "3ED"
 let forceMagic = "3EE"
 let ratzonColors = matchMarkers([("0046", "greenSpread"), ("0047", "purpleSpread")])
 let yesodPillarCues = ["final/sephirot/yesod-11013", "final/sephirot/yesod-12986"]
-let shakerTiming: Window.timing = {collectMs: 500.0, suppressMs: 1000.0}
 
 let forces = [forceMight, forceMagic]
 let currentForce = (world: world) =>
@@ -99,7 +97,6 @@ let encounter = define({
   initialState: () => {
     pastOpening: false,
     mainTankId: Null.null,
-    shaker: Null.null,
   },
   triggers: [
     cue(
@@ -270,24 +267,14 @@ let encounter = define({
         {alerts: [authoredAlert(message)]}
       },
     }),
-    bindMarker({
-      id: "earth-shaker-collect",
-      eventKind: HeadMarker,
-      match: earthShakerMarker,
-      updateState: ({state, world, event, nowMs}: markerContext) => {
-        let onSelf = personal(event.targetId, world)
-        let shaker = Window.collect(state.shaker, nowMs, onSelf, shakerTiming)->Null.make
-        shaker === state.shaker ? state : {...state, pastOpening: true, shaker}
-      },
-    }),
-    bindMarker({
-      id: "earth-shaker",
-      eventKind: HeadMarker,
-      match: earthShakerMarker,
-      delayMs: Fixed(shakerTiming.collectMs),
-      suppressMs: Fixed(shakerTiming.suppressMs),
-      postRun: ({event, state, world}: markerContext) => {
-        let message = if state.shaker->Null.mapOr(false, shaker => shaker.onSelf) {
+    Window.observe(
+      "earth-shaker",
+      Markers(earthShakerMarker),
+      ~collectMs=500.0,
+      ~suppressMs=1000.0,
+      ~onStart=(state: state) => {...state, pastOpening: true},
+      (onSelf, event, world) => {
+        let message = if onSelf {
           "shakerTarget"
         } else if (
           world.player.id->Option.isNone || world.actor(Some(event.targetId)).id->Option.isNone
@@ -296,9 +283,9 @@ let encounter = define({
         } else {
           "shakerAvoid"
         }
-        {alerts: [authoredAlert(message)]}
+        [authoredAlert(message)]
       },
-    }),
+    ),
     onCast(
       "revelation",
       {abilityId: One("7680"), source: "Storm of Words"},

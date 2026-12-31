@@ -2,22 +2,8 @@ open EncounterDefinition
 module Data = CloudOfDarknessState
 
 type state = Data.state
-type player = {
-  matches: string => bool,
-  hasCapability: string => bool,
-  isRole: string => bool,
-}
-type actor = {matches: string => bool}
-type partyMember = {inParty: bool, id: string}
-type rosterEvent = {party: array<partyMember>}
-type roster = {event: rosterEvent}
-type partyWorld = {
-  player: player,
-  actor: option<string> => actor,
-  partyRoster: unit => option<roster>,
-}
 type effect = {targetId: string, count: string}
-type partyEffect = {event: effect, world: partyWorld}
+type partyEffect = {event: effect, world: CombatContext.world}
 type cast = {abilityId: string}
 type bossCast = {state: state, event: cast}
 type embraceCapture = {direction: Data.embrace}
@@ -38,17 +24,15 @@ let isLocalParty = ({event, world}: partyEffect) => {
     true
   } else {
     let target = world.actor(Some(event.targetId))
-    world.partyRoster()->Option.mapOr(false, roster =>
-      roster.event.party->Array.some(member => member.inParty && target.matches(member.id))
-    )
+    CombatContext.localParty(world)->Array.some(member => target.matches(member.id))
   }
 }
 
 let announceBlade = ((direction, followup)) =>
   switch followup {
-  | None => Observation.show("blade." ++ direction, ~options=info)
+  | None => Mechanic.show("blade." ++ direction, ~options=info)
   | Some(followup) =>
-    Observation.show(
+    Mechanic.show(
       "bladeCombo",
       ~options={
         ...info,
@@ -98,7 +82,7 @@ let rules = [
       Float.parseInt(context.event.count, ~radix=16) >= 5.0 &&
       isLocalParty(context),
   ),
-  Observation.onEach(
+  Mechanic.onEach(
     "blade-of-darkness",
     bladeDirections,
     ~latest=bladeFollowups,

@@ -7,8 +7,6 @@ let emptyBeckons = {target: Null.null, forkedOnYou: false}
 
 type state = {
   phase: phase,
-  sableCount: int,
-  pendingSable: Null.t<string>,
   blasts: dict<CompassGeometry.point>,
   blastWave: int,
   busters: array<string>,
@@ -25,8 +23,6 @@ type castContext = {state: state, event: cast}
 let boss = "Zeromus"
 let initialState = () => {
   phase: OnePhase,
-  sableCount: 0,
-  pendingSable: Null.null,
   blasts: Dict.make(),
   blastWave: 0,
   busters: [],

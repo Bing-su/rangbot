@@ -1,10 +1,8 @@
 open EncounterDefinition
 
-type state = {criticalEncounter: Null.t<string>, phantomJob: Null.t<PhantomJob.job>}
+type state = {criticalEncounter: Null.t<string>}
 type director = {data0: string}
-type announcement = {event: director, state: state}
-type effect = {targetId: string, effectId: string, count: string}
-type jobContext = {event: effect, world: targetWorld, state: state}
+type announcement = {event: director}
 
 let names =
   [
@@ -38,26 +36,15 @@ let names =
 let encounter = define({
   id: "dt-eureka-occult-crescent-north-horn",
   zoneId: Zone("542"),
-  initialState: () => {criticalEncounter: Null.null, phantomJob: Null.null},
+  initialState: () => {criticalEncounter: Null.null},
   triggers: [
     bindActorControl({
       id: "critical-encounter",
       eventKind: ActorControl,
       match: {command: One("80000014")},
-      updateState: ({event, state}: announcement) => {
+      updateState: ({event}: announcement) => {
         let name = names->Map.get(Float.parseInt(event.data0, ~radix=16))
-        {...state, criticalEncounter: Null.fromOption(name)}
-      },
-    }),
-    bindEffect({
-      id: "phantom-job",
-      eventKind: GainsEffect,
-      match: {effectId: Many(PhantomJob.phantomJobEffects)},
-      condition: ({event, world}: jobContext) =>
-        isTarget({event: {targetId: event.targetId}, world}),
-      updateState: ({event, state}: jobContext) => {
-        ...state,
-        phantomJob: Null.make(PhantomJob.read(event.effectId, event.count)),
+        {criticalEncounter: Null.fromOption(name)}
       },
     }),
   ],

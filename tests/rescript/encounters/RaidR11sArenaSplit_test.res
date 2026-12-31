@@ -432,3 +432,19 @@ check("r11s-arena-split", "computes domination safe spots once from orthogonal e
   )
   equal(test.log(400.0, extraCast("B7BC", 120.0, 100.0, ~heading=0.0, ())).alerts, [])
 })
+
+check("r11s-arena-split", "starts Domination with fresh directions after a wipe", () => {
+  let test = driver()
+  let west = extraCast("B7BC", 80.0, 100.0, ~heading=0.0, ())
+  let east = extraCast("B7BC", 120.0, 100.0, ~heading=0.0, ())
+  let north = extraCast("B7BC", 100.0, 80.0, ~heading=Math.Constants.pi /. 2.0, ())
+  let south = extraCast("B7BC", 100.0, 120.0, ~heading=Math.Constants.pi /. 2.0, ())
+  test.log(100.0, west)->ignore
+  test.log(200.0, wipe)->ignore
+  test.log(300.0, north)->ignore
+  equal(test.log(400.0, south).alerts, [])
+  partial(
+    test.log(500.0, east).alerts,
+    [{"messageKey": "danceNorthSouth", "values": {"direction": "W"}}],
+  )
+})

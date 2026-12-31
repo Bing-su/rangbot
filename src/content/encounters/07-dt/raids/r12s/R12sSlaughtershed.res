@@ -94,44 +94,58 @@ let slaughtershedEarlySpots_postRun = ({state}: context) =>
   | Some(corner) => announce("slaughterEarly" ++ Model.cornerKey(corner), ~options=info)
   }
 
-let slaughtershedMarkers_rule = Instanced.markerDecision({
+let markerCall = ({event, state, world}: context): Rules.result => {
+  let spread = event.markerId == "0177"
+  let self = world.player.matches(event.targetId)
+  let group = spread || self ? Some(true) : Fight.roleGroup(world, event.targetId)
+  switch group {
+  | None => Some(Rules.insufficient)
+  | Some(false) => None
+  | Some(true) =>
+    let direction =
+      state.doorboss.stackCorner
+      ->Null.toOption
+      ->Option.map(corner => spread ? corner == NW ? "NE" : "NW" : Model.cornerKey(corner))
+    let dodge = state.slaughterDodge->Null.toOption
+    let key =
+      "slaughterMarker" ++
+      (Option.isSome(direction) ? "Direction" : "") ++ (Option.isSome(dodge) ? "Dodge" : "")
+    let values = dict{
+      "action": spread ? "spread" : self ? "stackSelf" : "stackOther",
+      "player": event.target,
+      "direction": direction->Option.getOr("unknown"),
+      "dodge": dodge->Option.mapOr("unknown", Fight.dodgeKey),
+    }
+    Some({alerts: [authoredAlert(key, ~options={durationMs: 6000.0, values})]})
+  }
+}
+type markerStep = CallMarker | ClearSpot
+let slaughtershedMarkers_rule = Rules.timedMarker({
   id: "slaughtershed-markers",
   eventKind: HeadMarker,
   match: {markerId: Many(["013D", "0177"])},
   condition: (context: context) => context.event.markerId != "0177" || Fight.isYou(context),
   instance: (event: Fight.event) => event.markerId,
-  delayMs: Fixed(100.0),
   suppressMs: Computed(({event}: context) => event.markerId == "0177" ? 1000.0 : 0.0),
-  postRun: ({event, state, world}: context) => {
-    let spread = event.markerId == "0177"
-    let self = world.player.matches(event.targetId)
-    let group = spread || self ? Some(true) : Fight.roleGroup(world, event.targetId)
-    switch group {
-    | None => Some(Rules.insufficient)
-    | Some(false) => None
-    | Some(true) =>
-      let direction =
-        state.doorboss.stackCorner
-        ->Null.toOption
-        ->Option.map(corner => spread ? corner == NW ? "NE" : "NW" : Model.cornerKey(corner))
-      let dodge = state.slaughterDodge->Null.toOption
-      let key =
-        "slaughterMarker" ++
-        (Option.isSome(direction) ? "Direction" : "") ++ (Option.isSome(dodge) ? "Dodge" : "")
-      let values = dict{
-        "action": spread ? "spread" : self ? "stackSelf" : "stackOther",
-        "player": event.target,
-        "direction": direction->Option.getOr("unknown"),
-        "dodge": dodge->Option.mapOr("unknown", Fight.dodgeKey),
+  postRun: (input: Rules.timedContext<markerStep>) =>
+    switch input.capture.message {
+    | None =>
+      let call: Mechanic.Timed.timer<markerStep> = After(100.0, CallMarker)
+      if input.event.markerId == "013D" {
+        Rules.schedule([call, After(200.0, ClearSpot)])
+      } else {
+        Rules.schedule([call])
       }
-      Some({alerts: [authoredAlert(key, ~options={durationMs: 6000.0, values})]})
-    }
-  },
+    | Some(CallMarker) => Rules.finish(markerCall(Rules.contextOf(input)))
+    | Some(ClearSpot) =>
+      let state = input.state
+      let cleared: decision<state> = {
+        state: {...state, doorboss: {...state.doorboss, stackCorner: Null.null}},
+      }
+      Rules.finish(Some(cleared))
+    },
 })
 
-let slaughtershedSpotsCleanup_postRun = ({state}: context): decision<state> => {
-  state: {...state, doorboss: {...state.doorboss, stackCorner: Null.null}},
-}
 type signal<'match> = {
   match: 'match,
   suppressMs: interval<context>,
@@ -197,12 +211,5 @@ let rules = [
     postRun: slaughtershedEarlySpots_postRun,
   }),
   slaughtershedMarkers_rule,
-  bindMarker({
-    id: "slaughtershed-spots-cleanup",
-    eventKind: HeadMarker,
-    match: {markerId: One("013D")},
-    delayMs: Fixed(200.0),
-    postRun: slaughtershedSpotsCleanup_postRun,
-  }),
   splitVenomousScourge_rule,
 ]

@@ -1,7 +1,6 @@
 open EncounterDefinition
 
 type state = {seenFirstRush: bool}
-type rushContext = {state: state}
 
 let commanderCast = castFrom("Vanguard Commander R8")
 let protectorCast = castFrom("Protector")
@@ -13,9 +12,7 @@ let initialState = () => {seenFirstRush: false}
 let encounter = define({
   id: "dt-dungeon-vanguard",
   zoneId: Zone("4AE"),
-  initialState,
   triggers: [
-    DungeonArena.opening(Many(["1333", "1334", "1335"]), initialState),
     commanderCast("commander-electrowave", One("8EDB"), aoe()),
     commanderCast(
       "enhanced-mobility-corners",
@@ -27,19 +24,28 @@ let encounter = define({
       Many(["8ED0", "98E4"]),
       callout("goInside", ~options={severity: Info, durationMs: 11000.0}),
     ),
-    bindAbility({
-      id: "rush",
-      eventKind: StartsUsing,
-      match: {abilityId: One("8ED9"), source: "Vanguard Sentry R8"},
-      suppressMs: Fixed(1000.0),
-      postRun: ({state}: rushContext) => {
-        let message = state.seenFirstRush ? "spreadAndDodgeGrid" : "dodgeNorthSouth"
-        {
-          state: {seenFirstRush: true},
-          alerts: [authoredAlert(message, ~options={durationMs: 6000.0})],
-        }
-      },
-    }),
+    Mechanic.make(
+      ~id="rush",
+      ~initial=initialState,
+      [
+        Mechanic.system({
+          id: DungeonArena.openingId,
+          match: DungeonArena.openingMatch(Many(["1333", "1334", "1335"])),
+          preRun: _ => initialState(),
+        }),
+        Mechanic.cast({
+          match: {abilityId: One("8ED9"), source: "Vanguard Sentry R8"},
+          suppressMs: 1000.0,
+          postRun: ({localState}) => {
+            let message = localState.seenFirstRush ? "spreadAndDodgeGrid" : "dodgeNorthSouth"
+            {
+              localState: {seenFirstRush: true},
+              alerts: [authoredAlert(message, ~options={durationMs: 6000.0})],
+            }
+          },
+        }),
+      ],
+    ),
     protectorCast("protector-electrowave", One("9129"), aoe()),
     protectorCast("rapid-thunder", One("912A"), tankBuster()),
     EffectReminder.personal(

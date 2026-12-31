@@ -1,7 +1,5 @@
 open EncounterDefinition
 module Fight = R5sState
-type state = Fight.state
-type context = Fight.context
 type order = {order: string, next: Null.t<string>}
 
 let alphaMerge = (duration, next): order => {
@@ -33,7 +31,7 @@ let betaMerge = duration => {
 }
 
 type burn = ShortBurn | LongBurn | CleanseThenBait | BaitThenCleanse
-type burnContext = EffectReminder.context<state>
+type burnContext = EffectReminder.context<unit>
 
 // Disco 1 lasts 23.5 or 31.5 seconds. Disco 2 lasts 9 or 19 seconds.
 let burnPattern = durationMs =>
@@ -53,7 +51,7 @@ let burnReminderDelay = ({event}: burnContext) =>
   | CleanseThenBait | BaitThenCleanse => 11000.0
   }
 
-let warnBurn = ({event}: burnContext): decision<state> => {
+let warnBurn = ({event}: burnContext): decision<unit> => {
   let preview: calloutOptions = {severity: Info, durationMs: 7000.0}
   let alert = switch burnPattern(event.durationMs) {
   | ShortBurn => authoredAlert("shortBurn", ~options=preview)
@@ -64,7 +62,7 @@ let warnBurn = ({event}: burnContext): decision<state> => {
   {alerts: [alert]}
 }
 
-let remindBurn = (context: burnContext): decision<state> => {
+let remindBurn = (context: burnContext): decision<unit> => {
   let alerts = switch burnPattern(context.event.durationMs) {
   // The frog bait follows the cleanse, even when the burn is already gone.
   | CleanseThenBait => [authoredAlert("bait", ~options={durationMs: 8000.0})]
@@ -77,17 +75,17 @@ let remindBurn = (context: burnContext): decision<state> => {
 
 let mergeAlert = (order, durationMs) =>
   authoredAlert("mergeOrder." ++ order, ~options={severity: Info, durationMs})
-let warnAlpha = (context: context): decision<state> => {
-  let {state, event} = context
-  let merge = alphaMerge(event.durationMs, state.nextAlphaMerge)
-  let next = {...state, nextAlphaMerge: merge.next}
-  if Fight.personal(context) {
-    {state: next, alerts: [mergeAlert(merge.order, event.durationMs)]}
-  } else {
-    {state: next}
-  }
+type alphaProgress = {next: Null.t<string>}
+let warnAlpha = (
+  {localState, event, world}: Mechanic.context<alphaProgress, Fight.event>,
+): Mechanic.decision<alphaProgress> => {
+  let merge = alphaMerge(event.durationMs, localState.next)
+  let alerts = world.player.matches(Some(event.targetId))
+    ? [mergeAlert(merge.order, event.durationMs)]
+    : []
+  {localState: {next: merge.next}, alerts}
 }
-let warnBeta = ({event}: context): decision<state> => {
+let warnBeta = ({event}: targetedEffectContext): decision<unit> => {
   alerts: [mergeAlert(betaMerge(event.durationMs), event.durationMs)],
 }
 
@@ -111,17 +109,16 @@ let rules = [
     task: EffectReminder.replaceOnRefresh(),
     postRun: remindBurn,
   }),
-  bindEffect({
-    id: "wavelength-alpha-order",
-    eventKind: GainsEffect,
-    match: {effectId: One(alpha)},
-    postRun: warnAlpha,
-  }),
+  Mechanic.make(
+    ~id="wavelength-alpha-order",
+    ~initial=() => {next: Null.null},
+    [Mechanic.gain({match: {effectId: One(alpha)}, postRun: warnAlpha})],
+  ),
   bindEffect({
     id: "wavelength-beta-order",
     eventKind: GainsEffect,
     match: {effectId: One(beta)},
-    condition: Fight.personal,
+    condition: isEffectTarget,
     postRun: warnBeta,
   }),
   EffectReminder.personal(

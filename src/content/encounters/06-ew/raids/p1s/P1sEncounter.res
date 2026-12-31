@@ -1,19 +1,12 @@
 open EncounterDefinition
 
 type shackle = {isClose: bool, id: string, name: string, expiresAtMs: float}
-type state = {pending: Null.t<shackle>}
-type player = {
-  matches: string => bool,
-  isRole: string => bool,
-  hasCapability: string => bool,
-  isJob: string => bool,
-}
-type world = {player: player}
+type shackles = {pending: Null.t<shackle>}
 type effect = {targetId: string, target: string, effectId: string, durationMs: float}
-type context = {event: effect, world: world, state: state, nowMs: float}
+type context = {event: effect, world: WorldState.queries}
 
 let source = "Erichthonios"
-let initialState = () => {pending: Null.null}
+let emptyShackles = (): shackles => {pending: Null.null}
 let closeShackle = matchEffects([("AB6", true), ("AB7", false)])
 let fourfold = matchEffects([
   ("B45", "fourfoldClose1"),
@@ -26,13 +19,13 @@ let fourfold = matchEffects([
   ("B6C", "fourfoldFar4"),
 ])
 let name = name => name == "" ? "???" : name
-let personal = ({event, world}: context) => world.player.matches(event.targetId)
+let personal = ({event, world}: context) => world.player.matches(Some(event.targetId))
 
-let pairedShackles = (close: shackle, far: shackle, durationMs, world: world) => {
+let pairedShackles = (close: shackle, far: shackle, durationMs, world: WorldState.queries) => {
   let options: calloutOptions = {severity: Info, durationMs}
-  if world.player.matches(close.id) {
+  if world.player.matches(Some(close.id)) {
     silentAlert("farShacklesOn", {...options, values: dict{"far": far.name}})
-  } else if world.player.matches(far.id) {
+  } else if world.player.matches(Some(far.id)) {
     silentAlert("closeShacklesOn", {...options, values: dict{"close": close.name}})
   } else {
     authoredAlert(
@@ -42,7 +35,9 @@ let pairedShackles = (close: shackle, far: shackle, durationMs, world: world) =>
   }
 }
 
-let shackle = ({event, state, world, nowMs}: context): decision<state> => {
+let shackle = (
+  {event, localState, world, nowMs}: Mechanic.context<shackles, effect>,
+): Mechanic.decision<shackles> => {
   let isClose = closeShackle.require(event.effectId)
   let recipient = {
     isClose,
@@ -51,7 +46,7 @@ let shackle = ({event, state, world, nowMs}: context): decision<state> => {
     expiresAtMs: nowMs +. event.durationMs,
   }
   let durationMs = Math.max(1.0, event.durationMs -. 2000.0)
-  let alerts = if world.player.matches(recipient.id) {
+  let alerts = if world.player.matches(Some(recipient.id)) {
     [
       authoredAlert(
         isClose ? "closeShacklesOnYou" : "farShacklesOnYou",
@@ -61,26 +56,26 @@ let shackle = ({event, state, world, nowMs}: context): decision<state> => {
   } else {
     []
   }
-  let next = switch state.pending->Null.toOption {
+  let next = switch localState.pending->Null.toOption {
   | Some(previous)
     if previous.isClose != isClose &&
     previous.expiresAtMs > nowMs &&
     recipient.expiresAtMs > nowMs =>
     let (close, far) = isClose ? (recipient, previous) : (previous, recipient)
     alerts->Array.push(pairedShackles(close, far, durationMs, world))
-    initialState()
+    emptyShackles()
   | _ => {pending: Null.make(recipient)}
   }
-  {state: next, alerts}
+  {localState: next, alerts}
 }
 
-let warnTime = ({event, world}: context): decision<state> => {
-  let cue = world.player.matches(event.targetId)
+let warnTime = ({event, world}: context): decision<unit> => {
+  let cue = world.player.matches(Some(event.targetId))
     ? authoredAlert("oppositeParty")
     : authoredAlert("oppositePlayer", ~options={values: dict{"player": name(event.target)}})
   {alerts: [cue]}
 }
-let warnFourfold = ({event}: context): decision<state> =>
+let warnFourfold = ({event}: context): decision<unit> =>
   switch fourfold.get(event.effectId) {
   | None => {}
   | Some(key) => {
@@ -145,12 +140,11 @@ let rules = [
     match: {effectId: One("AB5")},
     postRun: warnTime,
   }),
-  bindEffect({
-    id: "aetherial-shackles",
-    eventKind: GainsEffect,
-    match: {effectId: Many(closeShackle.keys)},
-    postRun: shackle,
-  }),
+  Mechanic.make(
+    ~id="aetherial-shackles",
+    ~initial=emptyShackles,
+    [Mechanic.gain({match: {effectId: Many(closeShackle.keys)}, postRun: shackle})],
+  ),
   bindEffect({
     id: "fourfold-shackles",
     eventKind: GainsEffect,
@@ -163,6 +157,5 @@ let rules = [
 let encounter = define({
   id: "ew-raid-p1s",
   zoneId: Zone("3EB"),
-  initialState,
   triggers: rules,
 })

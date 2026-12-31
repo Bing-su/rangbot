@@ -157,8 +157,6 @@ let replicationLifecycle_rule = bindEventGroup({
 
 let replicationTwoTethers_condition = ({state}: context) =>
   state.phase == Replication2 && Option.isNone(state.replication2.plan->Null.toOption)
-let replicationTwoTethers_delayMs = ({state, event}: context) =>
-  event.id == "0175" && state.replicationCounter->Null.toOption == Some(2) ? 200.0 : 0.0
 let collectTether = (context: context, sourceId, playerId, direction) => {
   let {state, world, event} = context
   let current = state.replication2
@@ -233,6 +231,17 @@ let replicationTwoTethers_postRun = (input: context): Rules.result => {
     )
   }
 }
+
+type window = ResolveLocks
+let resolveTethers = (input: Rules.timedContext<window>) =>
+  switch input.capture.message {
+  // The receipt update still collects late ability tethers while the first
+  // lock holds the decision open, even at the exact deadline before a tick.
+  | None if input.clock.pending(ResolveLocks) => None
+  | None if input.event.id == "0175" && input.state.replicationCounter->Null.toOption == Some(2) =>
+    Rules.schedule([After(200.0, ResolveLocks)])
+  | None | Some(ResolveLocks) => Rules.finish(replicationTwoTethers_postRun(Rules.contextOf(input)))
+  }
 
 let replicationTwoPersonalLock_condition = (context: context) =>
   context.state.phase == Replication2 &&
@@ -318,15 +327,13 @@ let replicationTwoDnReplayFollowup_rule = Instanced.execution({
 
 let rules = [
   replicationLifecycle_rule,
-  bindTetherDecision({
+  Rules.timedTether({
     id: "replication-two-tethers",
     eventKind: Tether,
     match: {id: Many(["0175", "016F", "0170", "0171", "0176"])},
     condition: replicationTwoTethers_condition,
-    delayMs: Computed(replicationTwoTethers_delayMs),
-    task: {key: _ => "tether-window", policy: KeepPending},
     updateState: replicationTwoTethers_updateState,
-    postRun: replicationTwoTethers_postRun,
+    postRun: resolveTethers,
   }),
   bindTether({
     id: "replication-two-personal-lock",

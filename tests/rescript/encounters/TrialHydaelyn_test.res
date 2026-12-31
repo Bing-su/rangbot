@@ -92,3 +92,20 @@ check("hydaelyn", "late Exodus rows cannot schedule a second raidwide", () => {
   driver.log(5200.0, first)->ignore
   equal(driver.tick(10200.0).alerts, [])
 })
+
+check("hydaelyn", "keeps a later mantle fallback while a marker consumes the crystal", () => {
+  let {driver} = setup()
+  driver.log(100.0, Input.action("659C", boss, None))->ignore
+  driver.log(200.0, Input.cast("6C0C", boss, None, None))->ignore
+  driver.log(300.0, Input.gain("8E1", boss, player, Some("1B4"), None))->ignore
+  driver.log(400.0, Input.gain("8E1", boss, player, Some("1B5"), None))->ignore
+  driver.log(500.0, Input.cast("6C0C", boss, None, None))->ignore
+  equal(driver.tick(2800.0).alerts, [])
+  partial(
+    driver.tick(2900.0).alerts,
+    [{"messageKey": "mantle", "values": {"position": "getIn", "crystal": "spread"}}],
+  )
+  equal(driver.tick(7600.0).alerts, [])
+  partial(driver.tick(7900.0).alerts, [{"messageKey": "checkMantle"}])
+  equal(driver.failures, [])
+})

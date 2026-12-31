@@ -1,7 +1,6 @@
 type state = {
   beat: Null.t<int>,
   oneHeartStart: bool,
-  poison: Null.t<string>,
   venom: array<EncounterDefinition.EffectReminder.recipient>,
 }
 type event = {
@@ -18,7 +17,6 @@ type context = {state: state, event: event, world: world}
 let initialState = () => {
   beat: Null.null,
   oneHeartStart: false,
-  poison: Null.null,
   venom: [],
 }
 let personal = ({event, world}: context) => world.player.matches(Some(event.targetId))

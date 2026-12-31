@@ -41,13 +41,14 @@ let collectCage = ({event, state}: cagesContext): option<decision<state>> =>
   | _ => None
   }
 
+let rooms = Many(["139C", "13A0", "13A2"])
 let encounter = define({
   id: "dt-dungeon-origenics",
   zoneId: Zone("4B8"),
   initialState: OrigenicsState.initialState,
   triggers: [
-    DungeonArena.opening(Many(["139C", "13A0", "13A2"]), OrigenicsState.initialState),
-    ...OrigenicsHerpekaris.rules,
+    DungeonArena.opening(rooms, OrigenicsState.initialState),
+    ...OrigenicsHerpekaris.rules(rooms),
     ...OrigenicsDeceiver.rules,
     cast("psychic-wave", "8E54", aoe()),
     cast("overwhelming-charge", "9941", getBehind()),

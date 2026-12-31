@@ -35,7 +35,7 @@ let vengeanceTriggers = [
 ]
 
 type combo = {blade: Null.t<string>, followup: Null.t<string>}
-let emptyCombo = {blade: Null.null, followup: Null.null}
+let emptyCombo = () => {blade: Null.null, followup: Null.null}
 
 type comboCasts = {sides: string, middle: string}
 type followupCasts = {ball: string, chains: string}
@@ -48,10 +48,7 @@ type comboDefinition = {
   followupFirst: comboOpening,
   bladeFinisher: string,
 }
-type comboState<'state> = {read: 'state => combo, update: ('state, combo) => 'state}
 type action = {abilityId: string}
-type actionContext<'state> = {event: action, state: 'state}
-
 let comboAlerts = (combo: combo, bladeLeads, durationMs) =>
   switch (combo.blade->Null.toOption, combo.followup->Null.toOption) {
   | (Some(blade), Some(followup)) =>
@@ -60,7 +57,7 @@ let comboAlerts = (combo: combo, bladeLeads, durationMs) =>
   | _ => []
   }
 
-let comboTriggers = (definition, stateAccess: comboState<'state>) => {
+let comboTriggers = definition => {
   let {bladeFirst, followupFirst, bladeFinisher, triggerIds, durationMs} = definition
   let bladeCasts = [
     bladeFirst.blade.sides,
@@ -71,58 +68,59 @@ let comboTriggers = (definition, stateAccess: comboState<'state>) => {
   let ballCasts = [followupFirst.followup.ball, bladeFirst.followup.ball]
 
   [
-    bindAbility({
-      id: triggerIds.blade,
-      eventKind: StartsUsing,
-      match: {abilityId: Many(bladeCasts), source: eater},
-      postRun: ({event, state}: actionContext<'state>) => {
-        let id = event.abilityId
-        let sides = id == bladeFirst.blade.sides || id == followupFirst.blade.sides
-        let bladeLeads = id == bladeFirst.blade.sides || id == bladeFirst.blade.middle
-        let current = stateAccess.read(state)
-        let combo = {...current, blade: Null.make(sides ? "sides" : "middle")}
-        {
-          state: stateAccess.update(state, combo),
-          alerts: comboAlerts(combo, bladeLeads, durationMs),
-        }
-      },
-    }),
-    bindAbility({
-      id: triggerIds.followup,
-      eventKind: StartsUsing,
-      match: {
-        abilityId: Many(
-          ballCasts->Array.concat([followupFirst.followup.chains, bladeFirst.followup.chains]),
-        ),
-        source: grief,
-      },
-      postRun: ({event, state}: actionContext<'state>) => {
-        let id = event.abilityId
-        let followup = ballCasts->Array.includes(id) ? "ball" : "chains"
-        let bladeLeads = id == bladeFirst.followup.ball || id == bladeFirst.followup.chains
-        let current = stateAccess.read(state)
-        let combo = {...current, followup: Null.make(followup)}
-        {
-          state: stateAccess.update(state, combo),
-          alerts: comboAlerts(combo, bladeLeads, durationMs),
-        }
-      },
-    }),
+    Mechanic.make(
+      ~id="blade-and-followup",
+      ~initial=emptyCombo,
+      [
+        Mechanic.cast({
+          id: triggerIds.blade,
+          match: {abilityId: Many(bladeCasts), source: eater},
+          postRun: ({event, localState}: Mechanic.context<combo, action>) => {
+            let id = event.abilityId
+            let sides = id == bladeFirst.blade.sides || id == followupFirst.blade.sides
+            let bladeLeads = id == bladeFirst.blade.sides || id == bladeFirst.blade.middle
+            let combo = {...localState, blade: Null.make(sides ? "sides" : "middle")}
+            {
+              localState: combo,
+              alerts: comboAlerts(combo, bladeLeads, durationMs),
+            }
+          },
+        }),
+        Mechanic.cast({
+          id: triggerIds.followup,
+          match: {
+            abilityId: Many(
+              ballCasts->Array.concat([followupFirst.followup.chains, bladeFirst.followup.chains]),
+            ),
+            source: grief,
+          },
+          postRun: ({event, localState}: Mechanic.context<combo, action>) => {
+            let id = event.abilityId
+            let followup = ballCasts->Array.includes(id) ? "ball" : "chains"
+            let bladeLeads = id == bladeFirst.followup.ball || id == bladeFirst.followup.chains
+            let combo = {...localState, followup: Null.make(followup)}
+            {
+              localState: combo,
+              alerts: comboAlerts(combo, bladeLeads, durationMs),
+            }
+          },
+        }),
+        Mechanic.executionSources({
+          id: "combo-cleanup",
+          match: {
+            abilityId: Many([bladeFinisher, bladeFirst.followup.ball, bladeFirst.followup.chains]),
+            sources: bosses,
+          },
+          suppressMs: 1000.0,
+          postRun: _ => {localState: emptyCombo()},
+        }),
+      ],
+    ),
     onActionExecution(
       triggerIds.move,
       {abilityId: Many(ballCasts), source: grief},
       callout("global.move"),
     ),
-    bindExecutionSources({
-      id: "combo-cleanup",
-      eventKind: ActionExecution,
-      match: {
-        abilityId: Many([bladeFinisher, bladeFirst.followup.ball, bladeFirst.followup.chains]),
-        sources: bosses,
-      },
-      suppressMs: Fixed(1000.0),
-      updateState: ({state}: actionContext<'state>) => stateAccess.update(state, emptyCombo),
-    }),
   ]
 }
 

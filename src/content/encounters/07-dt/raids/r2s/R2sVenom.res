@@ -1,7 +1,10 @@
 open EncounterDefinition
 module Fight = R2sState
 type state = Fight.state
-type context = Fight.context
+module Machine = Mechanic.Timed
+type group = Short | Long
+type poison = {group: Null.t<group>}
+type message = WaveStarted | Assigned(group) | Explosion(group) | Towers
 type venomContext = EffectReminder.context<state>
 type recipient = EffectReminder.recipient
 
@@ -11,27 +14,39 @@ let betaId = "F5D"
 let beeloved: effectMatch = {effectId: Many([alphaId, betaId])}
 let mergeWarning = EffectReminder.beforeExpiry(10000.0)
 
-let poisonMessage = (state: state, exploding) =>
-  switch state.poison->Null.toOption {
+let poisonMessage = (local: poison, exploding) =>
+  switch local.group->Null.toOption {
   | None => "defamations"
   | Some(poison) => poison == exploding ? "defamationOnYou" : "avoidDefamations"
   }
 
-let poisonGroup = (event: Fight.event) => event.durationMs > 30000.0 ? "long" : "short"
-let newPoison = (context: context) =>
-  Fight.personal(context) && context.state.poison->Null.toOption != Some(poisonGroup(context.event))
-
-let rememberPoison = ({event, state}: context) => {
-  ...state,
-  poison: Null.make(poisonGroup(event)),
-}
-let warnPoison = exploding =>
-  ({state}: context): decision<state> => {
-    alerts: [authoredAlert(poisonMessage(state, exploding), ~options={durationMs: 6000.0})],
+let react = (state: poison, message, _): Machine.decision<poison, message> =>
+  switch message {
+  | WaveStarted => {timers: [After(20000.0, Explosion(Short)), After(40000.0, Explosion(Long))]}
+  | Assigned(group) if state.group->Null.toOption == Some(group) => {}
+  | Assigned(group) =>
+    // Only a personal correction moves the tower, after the opposite group's explosion.
+    let delay = group == Long ? 26000.0 : 46000.0
+    {localState: {group: Null.make(group)}, timers: [Replace(delay, Towers)]}
+  | Explosion(group) => {
+      alerts: [authoredAlert(poisonMessage(state, group), ~options={durationMs: 6000.0})],
+    }
+  | Towers => {alerts: [authoredAlert("global.getTowers")]}
   }
 
-// Towers follow the opposite duration group's explosion.
-let towerDelay = ({event}: context) => poisonGroup(event) == "long" ? 26000.0 : 46000.0
+let poisonWave = Machine.make(
+  ~id="poison",
+  ~initial=() => {group: Null.null},
+  ~react,
+  [
+    Machine.gain(poison, "poison-towers", (_, event, world) =>
+      world.player.matches(Some(event.targetId))
+        ? Now(Assigned(event.durationMs > 30000.0 ? Long : Short))
+        : Ignore
+    ),
+    Machine.gain(poison, "poison-wave", ~suppressMs=46000.0, (_, _, _) => Now(WaveStarted)),
+  ],
+)
 
 let knownDuration = duration => [12000.0, 28000.0, 44000.0, 62000.0]->Array.includes(duration)
 
@@ -105,35 +120,8 @@ let warnOthers = (context: venomContext): decision<state> => {
   }
 }
 
-// All eight gains belong to one wave. Keep both explosion times anchored to the first gain.
-let poisonWaveMs = 46000.0
 let rules = [
-  bindEffect({
-    id: "poison-towers",
-    eventKind: GainsEffect,
-    match: poison,
-    condition: newPoison,
-    updateState: rememberPoison,
-    delayMs: Computed(towerDelay),
-    task: {policy: ReplacePending},
-    alert: authoredAlert("global.getTowers"),
-  }),
-  bindEffect({
-    id: "poison-first",
-    eventKind: GainsEffect,
-    match: poison,
-    delayMs: Fixed(20000.0),
-    suppressMs: Fixed(poisonWaveMs),
-    postRun: warnPoison("short"),
-  }),
-  bindEffect({
-    id: "poison-second",
-    eventKind: GainsEffect,
-    match: poison,
-    delayMs: Fixed(40000.0),
-    suppressMs: Fixed(poisonWaveMs),
-    postRun: warnPoison("long"),
-  }),
+  poisonWave,
   bindEffect({
     id: "beeloved-collect",
     eventKind: GainsEffect,

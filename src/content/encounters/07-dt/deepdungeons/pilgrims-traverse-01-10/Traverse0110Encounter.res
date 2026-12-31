@@ -1,12 +1,12 @@
 open EncounterDefinition
 
 type state = {shrubDirections: array<string>}
-type context = {event: CompassGeometry.point, state: state}
+type context = Mechanic.context<state, CompassGeometry.point>
 
 let source = "Ornamental Leafman"
 let center: CompassGeometry.point = {x: -300.0, y: -300.0}
 let hedgeMazing: calloutOptions = {severity: Info, durationMs: 13200.0}
-let initialState = () => {shrubDirections: []}
+let empty = () => {shrubDirections: []}
 let rotate = TraverseFloor.rotate
 
 let largeSafeSpot = directions =>
@@ -25,22 +25,22 @@ let largeSafeSpot = directions =>
     }
   })
 
-let hedgeWarning = ({event, state}: context): decision<state> =>
+let hedgeWarning = ({event, localState}: context): Mechanic.decision<state> =>
   switch CompassGeometry.bearingRadians(center, event)->Option.map(TraverseFloor.octant) {
   | Some(direction)
-    if state.shrubDirections->Array.length < 3 &&
-      !(state.shrubDirections->Array.includes(direction)) =>
-    let shrubDirections = state.shrubDirections->Array.concat([direction])
+    if localState.shrubDirections->Array.length < 3 &&
+      !(localState.shrubDirections->Array.includes(direction)) =>
+    let shrubDirections = localState.shrubDirections->Array.concat([direction])
     let next = {shrubDirections: shrubDirections}
     if shrubDirections->Array.length < 3 {
-      {state: next}
+      {localState: next}
     } else {
       let alert = switch largeSafeSpot(shrubDirections) {
       | None => authoredAlert("avoidShrubs", ~options=hedgeMazing)
       | Some(safe) =>
         authoredAlert("hedgeSafe", ~options={...hedgeMazing, values: dict{"safe": safe}})
       }
-      {state: next, alerts: [alert]}
+      {localState: next, alerts: [alert]}
     }
   | _ => {}
   }
@@ -48,20 +48,15 @@ let hedgeWarning = ({event, state}: context): decision<state> =>
 let encounter = TraverseFloor.restarting(
   ~id="dt-deep-dungeon-pilgrims-traverse-01-10",
   ~zoneId="501",
-  ~initialState,
   [
-    bindCastExtra({
-      id: "hedge-mazing",
-      eventKind: StartsUsingExtra,
-      match: {id: One("AF37")},
-      postRun: hedgeWarning,
-    }),
-    bindExecution({
-      id: "hedge-cleanup",
-      eventKind: ActionExecution,
-      match: {abilityId: One("AF36"), source},
-      updateState: _ => initialState(),
-    }),
+    Mechanic.make(
+      ~id="hedge-mazing",
+      ~initial=empty,
+      [
+        Mechanic.castExtra({match: {id: One("AF37")}, postRun: hedgeWarning}),
+        Mechanic.resetOnExecution({abilityId: One("AF36"), source}),
+      ],
+    ),
     onCast(
       "leafmash",
       {abilityId: One("AC17"), source},

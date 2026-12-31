@@ -310,7 +310,8 @@ check("field-hunts", "uses only song evidence from the current Raintriller", () 
           },
         ],
       )
-      equal(current.sharedState, {"stock": Null.null, "side": Null.null})
+      equal(at(frames, 5).SessionFrame.sharedState, dict{})
+      equal(current.sharedState, dict{})
     },
   )
 )
@@ -470,4 +471,32 @@ check("field-hunts", "keeps repeated Raintriller steps but spends the song once"
     [{"messageKey": "songSequence", "values": {"first": "in", "second": "in", "third": "out"}}],
   )
   partial(current.alerts, [{"messageKey": "songUnknown"}])
+})
+
+check("field-hunts", "a stock cast alone cannot supply a second smog deadline", () => {
+  let boss = actor("이누쇼키", ())
+  let {frames, current} = runHunt(
+    "dt-hunt-ihnuxokiy",
+    [
+      Replay.raw(log(2.0, 100.0, Input.action("9B62", boss, None))),
+      Replay.raw(cast(3.0, 200.0, "9B94", boss.name, ())),
+      Replay.raw(cast(4.0, 300.0, "9B94", boss.name, ())),
+      Replay.raw(Driver.wire(Input.tick(5.0, 2200.0))),
+      Replay.raw(cast(6.0, 2250.0, "9B63", boss.name, ())),
+      Replay.raw(Driver.wire(Input.tick(7.0, 2300.0))),
+    ],
+  )
+  partial(at(frames, 4).SessionFrame.alerts, [{"dueMs": 2200.0, "values": {"stock": "out"}}])
+  partial(
+    current.alerts,
+    [
+      {
+        "messageKey": "smogSequence",
+        "dueMs": 2300.0,
+        "durationMs": 10500.0,
+        "values": {"stock": "unknown"},
+      },
+    ],
+  )
+  partial(current.ruleTrace, [{"reason": "insufficientEvidence"}])
 })

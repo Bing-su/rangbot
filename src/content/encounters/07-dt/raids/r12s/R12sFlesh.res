@@ -49,15 +49,11 @@ let reportOrder = (flesh: Model.fleshState, playerId) =>
     )
   })
 
-type reportState = {reportUntilMs: float}
-let fleshOrders_rule = Rules.localEffect({
+let fleshOrders_rule = bindEffect({
   id: "flesh-orders",
   eventKind: GainsEffect,
   match: {effectId: Many(Model.orderEffects.keys)},
-  initialLocalState: () => {reportUntilMs: 0.0},
-  task: {key: _ => "order", policy: KeepPending},
-  delayMs: Fixed(500.0),
-  updateState: ({event, state, world}: Fight.local<reportState>) =>
+  updateState: ({event, state, world}: context) =>
     switch (Model.inLineOrder(event.effectId), Fight.actorId(world, event.targetId)) {
     | (Some(order), Some(id)) =>
       let orders = state.flesh.orders->Dict.copy
@@ -65,14 +61,12 @@ let fleshOrders_rule = Rules.localEffect({
       {...state, flesh: {...state.flesh, orders}}
     | _ => state
     },
-  postRun: ({state, world, localState, nowMs}: Fight.local<reportState>) =>
-    if nowMs < localState.reportUntilMs {
-      None
-    } else {
-      switch reportOrder(state.flesh, world.player.id) {
-      | Some(alert) => Some({localState: {reportUntilMs: nowMs +. 500.0}, alerts: [alert]})
-      | None => Some({diagnostic: InsufficientEvidence})
-      }
+  delayMs: Fixed(500.0),
+  task: {policy: KeepPending},
+  postRun: ({state, world}: context): decision<state> =>
+    switch reportOrder(state.flesh, world.player.id) {
+    | Some(alert) => {alerts: [alert]}
+    | None => Rules.insufficient
     },
 })
 
@@ -206,8 +200,8 @@ let rules = [
     eventKind: GainsEffect,
     match: {effectId: One(alphaBondId)},
     condition: fleshAlphaInitial_condition,
-    task: {key: _ => alphaBondId, policy: KeepPending},
     delayMs: Computed(fleshAlphaInitial_delayMs),
+    task: {policy: KeepPending},
     postRun: fleshAlphaInitial_postRun,
   }),
   fleshOrders_rule,
@@ -216,8 +210,8 @@ let rules = [
     eventKind: StartsUsingExtra,
     match: {id: coilHit},
     suppressMs: Fixed(10000.0),
-    delayMs: Fixed(100.0),
     updateState: phagocyteSpotlight_updateState,
+    delayMs: Fixed(100.0),
     postRun: phagocyteSpotlight_postRun,
   }),
   bindAbility({

@@ -13,13 +13,8 @@ let addStatus = (statuses: array<status>, event: Input.event) =>
         {id: event.targetId, name: event.target, effectId: event.effectId, count: event.count},
       ])
 
-let roster = (world: Input.world) =>
-  world.partyRoster()->Option.mapOr([], roster =>
-    roster.event.party->Array.filter(member => member.inParty)
-  )
-
 let unmarkedParty = (world: Input.world, marked: array<member>): array<member> =>
-  roster(world)
+  Input.localParty(world)
   ->Array.filter(member => {
     let actor = world.actor(Some(member.id))
     !(marked->Array.some(marked => actor.matches(marked.id)))
@@ -31,7 +26,9 @@ let unmarkedParty = (world: Input.world, marked: array<member>): array<member> =
 
 let standardParty = world => {
   let roles =
-    roster(world)->Array.map((member: Input.member) => world.actor(Some(member.id)).role())
+    Input.localParty(world)->Array.map((member: Input.member) =>
+      world.actor(Some(member.id)).role()
+    )
   roles->Array.length == 4 &&
   roles->Array.every(Option.isSome) &&
   roles->Array.filter(role => role == Some("dps"))->Array.length == 2

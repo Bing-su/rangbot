@@ -173,7 +173,6 @@ type context = {
   query: option<PositionQueryFields.outcome>,
 }
 type captured<'capture> = {...context, capture: 'capture}
-let phantomJob = world => PhantomJob.currentPhantomJob(world)->Null.toOption
 let you = ({event, world}: context) => world.player.matches(event.targetId)
 let asMemory = (event: event) => (event :> MemoryFields.event)
 

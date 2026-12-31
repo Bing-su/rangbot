@@ -2,16 +2,13 @@ open EncounterDefinition
 module Window = PersonalTargetWindow
 module Cues = UltimaCueEvents
 
-type state = {homing: Null.t<Window.window>, boomCasts: int}
+type state = {boomCasts: int}
 type player = {matches: string => bool, isRole: string => bool}
 type world = {player: player}
 type playerContext = {world: world}
-type collectContext = {event: targetEvent, state: state, world: world, nowMs: float}
-type homingContext = {event: targetEvent, state: state, world: targetWorld}
 type stateContext = {state: state}
 
 let boss = "The Ultima Weapon"
-let homingTiming: Window.timing = {collectMs: 500.0, suppressMs: 5000.0}
 let homingAetheroplasm: castMatch = {abilityId: One("6F07")}
 let aethericBoom: castMatch = {abilityId: One("6EF6"), source: boss}
 let boomOrbDirections = ["boomCardinals", "boomNorthSouthFirst", "boomIntercardinals"]
@@ -22,7 +19,7 @@ let cue = (id, events, beforeMs, alert) =>
 let encounter = define({
   id: "ew-trial-ultima-un",
   zoneId: Zone("40B"),
-  initialState: () => {homing: Null.null, boomCasts: 0},
+  initialState: () => {boomCasts: 0},
   triggers: [
     cue("homing-lasers", Cues.homingLaserEvents, 4000.0, authoredAlert("homingLasers")),
     cue("diffractive-laser", Cues.diffractiveLaserEvents, 4000.0, tankCleaveCue()),
@@ -40,31 +37,14 @@ let encounter = define({
       condition: ({world}: playerContext) => world.player.isRole("tank"),
       alert: authoredAlert("global.tankSwap"),
     }),
-    bindAbility({
-      id: "homing-aetheroplasm-targets",
-      eventKind: ActionEffect,
-      match: homingAetheroplasm,
-      updateState: ({event, state, world, nowMs}: collectContext) => {
-        // The same mechanic can mark targets through multiple unnamed actors.
-        let homing =
-          Window.collect(
-            state.homing,
-            nowMs,
-            world.player.matches(event.targetId),
-            homingTiming,
-          )->Null.make
-        homing === state.homing ? state : {...state, homing}
-      },
-    }),
-    bindAbility({
-      id: "homing-aetheroplasm",
-      eventKind: ActionEffect,
-      match: homingAetheroplasm,
-      delayMs: Fixed(homingTiming.collectMs),
-      suppressMs: Fixed(homingTiming.suppressMs),
-      postRun: ({event, state, world}: homingContext) => {
+    // Several unnamed actors can mark targets in one batch.
+    Window.observe(
+      "homing-aetheroplasm",
+      Hits(homingAetheroplasm),
+      ~collectMs=500.0,
+      ~suppressMs=5000.0,
+      (onSelf, event, world) => {
         let relation = Responses.targetRelation(world, event.targetId)
-        let onSelf = state.homing->Null.mapOr(false, homing => homing.onSelf)
         let message = if onSelf || relation == Self {
           "homingOnYou"
         } else if relation == Other {
@@ -72,9 +52,9 @@ let encounter = define({
         } else {
           "checkHomingTarget"
         }
-        {alerts: [authoredAlert(message, ~options=info)]}
+        [authoredAlert(message, ~options=info)]
       },
-    }),
+    ),
     bindAbility({
       id: "aetheric-boom-orbs",
       eventKind: StartsUsing,
@@ -84,7 +64,7 @@ let encounter = define({
         switch boomOrbDirections->Array.get(state.boomCasts) {
         | None => {}
         | Some(direction) => {
-            state: {...state, boomCasts: state.boomCasts + 1},
+            state: {boomCasts: state.boomCasts + 1},
             alerts: [authoredAlert(direction, ~options=alarm)],
           }
         },

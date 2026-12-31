@@ -155,3 +155,13 @@ verify(
     partial(run.log(18000.0, rush).alerts, [{"messageKey": "spreadAndDodgeGrid"}])
   },
 )
+
+verify("opening a room resets Rush progress without shortening its cooldown", () => {
+  let run = enter(None)
+  let rush = Input.cast("8ED9", {id: "40000001", name: "Vanguard Sentry R8"}, None, None)
+  partial(run.log(1000.0, rush).alerts, [{"messageKey": "dodgeNorthSouth"}])
+  run.log(1500.0, "SystemLogMessage 29:80000001:7DC:0:1333:F")->ignore
+  equal(run.log(1999.0, rush).alerts, [])
+  partial(run.log(2000.0, rush).alerts, [{"messageKey": "dodgeNorthSouth"}])
+  equal(run.failures, [])
+})

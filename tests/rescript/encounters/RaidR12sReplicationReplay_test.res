@@ -600,3 +600,41 @@ check(
     partial(current.ruleTrace, [{"reason": "insufficientEvidence"}])
   },
 )
+
+check(
+  "r12s-replication-replay",
+  "a lock before the ability tethers holds immediate calls through the deadline",
+  () => {
+    let run = Driver.runEncounter(
+      EncounterCompiler.unknown(registration.encounter),
+      observations()->Array.slice(~start=0, ~end=-14),
+      None,
+      None,
+    )
+    slots->Array.forEachWithIndex((_, index) => {
+      let slot = personalSlot(index)
+      slot.ability->Option.forEach(
+        ability => {
+          let source = ability == "0176" ? boss.id : slot.cloneId
+          run.log(3000.0, tether("0175", source, slot.playerId))->ignore
+        },
+      )
+    })
+    slots->Array.forEachWithIndex((_, index) => {
+      let slot = personalSlot(index)
+      slot.ability->Option.forEach(
+        ability => {
+          let source = ability == "0176" ? boss.id : slot.cloneId
+          let atMs = index == 7 ? 3200.0 : 3100.0
+          equal(run.log(atMs, tether(ability, source, boss.id)).alerts, [])
+        },
+      )
+    })
+    partial(run.tick(3200.0).alerts, [{"messageKey": "replicationAssignednone", "dueMs": 3200.0}])
+    partial(
+      run.session.sharedState,
+      {"replication2": {"initialAnnounced": false, "plan": {"detectedStrategy": "dn"}}},
+    )
+    equal(run.failures, [])
+  },
+)

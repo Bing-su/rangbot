@@ -65,15 +65,15 @@ let barrelWarning = (route, index) => {
 
 let markRoute = (route, {state}: stateContext) => {...state, route}
 
-let recordLaunch = ({state, nowMs}: Observation.receipt<state>) => {
+let recordLaunch = ({state, nowMs}: Mechanic.receipt<state>) => {
   ...state,
   catapults: state.catapults + 1,
   barrelsUntilMs: nowMs +. 17000.0,
   catapultCastPending: true,
 }
 
-let launch = Observation.State((state: state) => {seal: state.seal, index: state.catapults - 1})
-let route = Observation.State((state: state) => state.route)
+let launch = Mechanic.State((state: state) => {seal: state.seal, index: state.catapults - 1})
+let route = Mechanic.State((state: state) => state.route)
 
 let triggers = [
   bindSystemLog({
@@ -126,7 +126,7 @@ let triggers = [
   boss.cast("colossal-strike", ["74CF"], tankBuster()),
   boss.cast("subterranean-shudder", ["74D2"], aoe()),
   boss.cast("exploding-catapult", [catapult], aoe()),
-  boss.casts([(catapult, ())])->Observation.at(
+  boss.casts([(catapult, ())])->Mechanic.at(
     AfterStart(6500.0),
     "catapult-barrels",
     ~updateState=recordLaunch,

@@ -34,7 +34,7 @@ let encounter = define({
   zoneId: Zone("4CF"),
   initialState: R4nState.initialState,
   triggers: [
-    ...R4nBlasts.rules,
+    R4nBlasts.sequence,
     ...R4nCleaves.rules,
     onHeadMarker("stack", Many(["00A1", "013C"]), stack()),
     onHeadMarker("spread", One("0159"), spread(), ~suppressMs=5000.0),

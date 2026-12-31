@@ -252,3 +252,16 @@ checkAsync(
     )
   },
 )
+
+check("p2s", "an early Coherence impact cancels only its pending stack decision", () => {
+  let run = enter()
+  let cast = Input.cast("681B", boss, None, Some({castTimeSeconds: 12.0}))
+  run.log(100.0, cast)->ignore
+  run.log(150.0, Input.gain("AD0", boss, third, Some("00"), Some(23.0)))->ignore
+  run.log(200.0, Input.action("681A", boss, None))->ignore
+  partial(run.tick(650.0).alerts, [{"messageKey": "avariceMarks"}])
+  equal(run.tick(6100.0).alerts, [])
+  run.log(7100.0, cast)->ignore
+  partial(run.tick(13100.0).alerts, [{"messageKey": "flareLineStack"}])
+  equal(run.failures, [])
+})

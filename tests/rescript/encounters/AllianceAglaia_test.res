@@ -157,3 +157,33 @@ check("aglaia", "Far-flung Fire accepts a color exactly one second old at delive
   run.log(92501.0, Input.action("73AC", nald, Some({target: me, actionSequence: "A2"})))->ignore
   equal(run.tick(93001.0).alerts, [])
 })
+
+check("aglaia", "keeps each cleave's personal rows until that cleave calls", () => {
+  let run = pull()
+  let other: Input.actor = {id: "10000002", name: "Other"}
+  let bolt = target => Input.cast("70B4", rhalgr, Some(target), None)
+  run.log(100.0, bolt(other))->ignore
+  run.log(150.0, Input.cast("711D", naldthal, Some(other), None))->ignore
+  run.log(399.0, bolt(me))->ignore
+  partial(run.tick(400.0).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  partial(run.tick(450.0).alerts, [{"messageKey": "global.avoidTankCleaves", "severity": "info"}])
+  run.log(500.0, bolt(me))->ignore
+  equal(run.tick(800.0).alerts, [])
+  run.log(1100.0, bolt(other))->ignore
+  partial(run.tick(1400.0).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  run.log(2100.0, bolt(other))->ignore
+  partial(run.tick(2400.0).alerts, [{"messageKey": "global.avoidTankCleaves"}])
+  run.log(3100.0, bolt(me))->ignore
+  partial(run.tick(3400.0).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  equal(run.failures, [])
+})
+
+check("aglaia", "counts Beacon only when each delayed call runs", () => {
+  let run = pull()
+  let beacon = Input.cast("70B8", rhalgr, None, None)
+  run.log(100.0, beacon)->ignore
+  run.log(200.0, beacon)->ignore
+  partial(run.tick(5100.0).alerts, [{"messageKey": "global.knockback"}])
+  partial(run.tick(5200.0).alerts, [{"messageKey": "knockbackOrbs"}])
+  equal(run.failures, [])
+})

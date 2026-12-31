@@ -2,6 +2,7 @@ type policy = | @as("keepPending") KeepPending | @as("replacePending") ReplacePe
 
 type slot = {
   stateKey: string,
+  trigger: string,
   taskKey: option<string>,
   policy: option<policy>,
 }
@@ -9,7 +10,10 @@ type slot = {
 let independent = slot => slot.taskKey == None && slot.policy == None
 
 let matches = (incoming, other) =>
-  incoming.stateKey == other.stateKey && incoming.taskKey == other.taskKey && !independent(other)
+  incoming.stateKey == other.stateKey &&
+  incoming.trigger == other.trigger &&
+  incoming.taskKey == other.taskKey &&
+  !independent(other)
 
 type plan<'task> =
   | KeepExisting('task)

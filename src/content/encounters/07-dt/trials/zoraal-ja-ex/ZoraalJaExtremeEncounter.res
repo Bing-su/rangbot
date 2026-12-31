@@ -306,7 +306,7 @@ let rules =
       {abilityId: One("993E"), source: boss},
       tankBusterSwap(~options={swapWithoutTarget: true}, ()),
     ),
-    Observation.onTargets(
+    Mechanic.onTargets(
       "drum-of-vollok",
       Casts({abilityId: One(drumId), source: boss}),
       ~afterFirstMs=300.0,

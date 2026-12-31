@@ -3,7 +3,6 @@ module Flesh = R12sFleshModel
 module Idyllic = R12sIdyllicModel
 module Mana = R12sManaModel
 module Replication = R12sReplicationModel
-module FirstReplication = R12sReplicationOneModel
 
 type phase =
   | @as("doorboss") Doorboss
@@ -42,7 +41,6 @@ type state = {
   flesh: Flesh.fleshState,
   slaughterDodge: Null.t<dodge>,
   replicationCounter: Null.t<int>,
-  replication1: FirstReplication.replicationOne,
   mutation: Null.t<mutation>,
   mana: Mana.manaState,
   meteor: R12sMeteor.state,
@@ -94,7 +92,6 @@ let initialState = () => {
   flesh: Flesh.initialFlesh(),
   slaughterDodge: Null.null,
   replicationCounter: Null.null,
-  replication1: FirstReplication.initialReplicationOne(),
   mutation: Null.null,
   mana: Mana.initialMana(),
   meteor: R12sMeteor.initialMeteor(),
@@ -110,17 +107,13 @@ type player = {
   hasCapability: string => bool,
 }
 type actor = {...PositionEvidence.actor, role: unit => option<role>}
-type rosterMember = {id: string}
-type rosterEvent = {party: array<rosterMember>}
-type roster = {event: rosterEvent}
-type membership = {partyCount: int, members: array<string>}
 type world = {
   player: player,
   actor: option<string> => actor,
   actorPosition: ActorPositionEvidence.read,
   combatStart: unit => option<PositionEvidence.combatStart>,
-  partyRoster: unit => option<roster>,
-  partyMembership: unit => option<membership>,
+  partyRoster: unit => option<WorldState.observation<ActorJobs.roster>>,
+  partyMembership: unit => option<WorldState.partyList>,
 }
 
 let actorId = (world: world, id) => world.actor(Some(id)).id
@@ -130,16 +123,20 @@ let roleGroup = (world: world, targetId) =>
   | _ => None
   }
 
-let completeParty = (world: world) => {
-  let candidates = switch world.partyRoster() {
+let completeParty = (
+  partyRoster: unit => option<WorldState.observation<ActorJobs.roster>>,
+  partyMembership: unit => option<WorldState.partyList>,
+  identify,
+) => {
+  let candidates = switch partyRoster() {
   | Some({event: {party}}) if party->Array.length == 8 => party->Array.map(member => member.id)
   | _ =>
-    switch world.partyMembership() {
-    | Some({partyCount: 8, members}) if members->Array.length == 8 => members
+    switch partyMembership() {
+    | Some({partyCount: 8.0, members}) if members->Array.length == 8 => members
     | _ => []
     }
   }
-  let ids = candidates->Array.filterMap(actorId(world, _))
+  let ids = candidates->Array.filterMap(identify)
   ids->Set.fromArray->Set.size == 8 ? Some(ids) : None
 }
 

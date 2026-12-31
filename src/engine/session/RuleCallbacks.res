@@ -4,20 +4,21 @@ module Transition = RuleTransition
 module Validate = RuleValidation
 
 type emission = {
+  clock: Task.clock<unknown>,
   outputId: option<string>,
   values: option<Task.values>,
 }
 type expiry = {nowMs: float, world: Task.worldQueries, lastQuery: option<Task.positionOutcome>}
 
 type admission = {
-  localState: Task.values,
+  localState: Task.state,
   sharedState: option<Task.state>,
   dueMs: float,
   taskKey: option<string>,
   capture: Task.state,
   suppressUntilMs: float,
 }
-type admissionResult = Invalid | Deferred | Collected(Task.values) | Admitted(admission)
+type admissionResult = Invalid | Deferred | Collected(Task.state) | Admitted(admission)
 
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @val @scope("Object") external hasOwn: ('object, string) => bool = "hasOwn"
@@ -32,7 +33,7 @@ external noDecision: dict<unit> => Task.decision = "%identity"
 
 let emptyState: Task.state = freeze(Dict.make())
 let emptyValues: Task.values = freeze(Dict.make())
-let readState = input => input->Validate.values->Option.map(freeze)
+let readState = input => input->Validate.state->Option.map(deepFreeze)
 
 let continuation = (context: Task.admissionContext, capture, query) => {
   let context: Task.continuation = {
@@ -49,6 +50,24 @@ let continuation = (context: Task.admissionContext, capture, query) => {
   | Some(query) => {...context, query}
   }
 }
+let schedule = (
+  rule: Task.definition,
+  context: Task.admissionContext,
+  target: t,
+  suppressUntilMs,
+  capture,
+) => {
+  let current = continuation(context, capture, None)->freeze
+  RuleScheduling.prepare(rule, current, target.elapsedMs)->Option.map(schedule => {
+    localState: context.localState,
+    sharedState: context.state->Option.orElse(target.sharedState),
+    dueMs: schedule.dueMs,
+    taskKey: schedule.taskKey,
+    capture,
+    suppressUntilMs,
+  })
+}
+
 let prepareAdmission = (
   rule: Task.definition,
   context: Task.admissionContext,
@@ -63,39 +82,41 @@ let prepareAdmission = (
     let context = freeze({...context, localState})
     let updated = switch rule.updateState {
     | None => target.sharedState
-    | Some(update) => Validate.shared(update(context))
+    | Some(update) => readState(update(context))
     }
     updated->Option.flatMap(sharedState => {
-      let sharedState = deepFreeze(sharedState)
       let updated = freeze({
         ...context,
         state: rule.scope == "territory" ? None : Some(sharedState),
       })
       let capture = switch rule.capture {
       | None => Some(emptyState)
-      | Some(capture) => Validate.capture(capture(updated))
+      | Some(capture) => readState(capture(updated))
       }
-      capture->Option.flatMap(
-        capture => {
-          let capture = deepFreeze(capture)
-          let context = continuation(updated, capture, None)->freeze
-          RuleScheduling.prepare(rule, context, target.elapsedMs)->Option.map(
-            schedule => {
-              {
-                localState,
-                sharedState: Some(sharedState),
-                dueMs: schedule.dueMs,
-                taskKey: schedule.taskKey,
-                capture,
-                suppressUntilMs,
-              }
-            },
-          )
-        },
-      )
+      capture->Option.flatMap(capture => schedule(rule, updated, target, suppressUntilMs, capture))
     })
   })
 }
+
+let admitReaction = (rule: Task.definition, context, target: t) =>
+  switch RuleScheduling.suppressionDeadline(rule, context, target.elapsedMs) {
+  | None => Invalid
+  | Some(until) =>
+    switch rule.route {
+    | None =>
+      prepareAdmission(rule, context, target, until)->Option.mapOr(Invalid, value => Admitted(
+        value,
+      ))
+    | Some(route) =>
+      switch route(context) {
+      | None => Deferred
+      | Some(message) =>
+        readState(message)
+        ->Option.flatMap(capture => schedule(rule, context, target, until, capture))
+        ->Option.mapOr(Invalid, value => Admitted(value))
+      }
+    }
+  }
 
 let admit = (
   rule: Task.definition,
@@ -107,13 +128,15 @@ let admit = (
   | None => Deferred
   | Some(_)
     if rule.collect->Option.isNone &&
-      previous->Option.mapOr(false, previous => target.elapsedMs < previous.suppressUntilMs) =>
+      previous->Option.mapOr(false, previous =>
+        Task.suppressed(previous, rule, target.elapsedMs)
+      ) =>
     Deferred
   | Some(sharedState) =>
     let initial = switch (previous, rule.initialLocalState) {
     | (Some(previous), _) => Some(previous.localState)
     | (None, Some(initial)) => readState(initial())
-    | _ => Some(emptyValues)
+    | _ => Some(emptyState)
     }
     switch initial {
     | None => Invalid
@@ -137,15 +160,7 @@ let admit = (
         switch rule.collect {
         | Some(collect) =>
           readState(collect(context))->Option.mapOr(Invalid, values => Collected(values))
-        | None =>
-          switch RuleScheduling.suppressionDeadline(
-            rule,
-            context,
-            target.elapsedMs,
-          )->Option.flatMap(prepareAdmission(rule, context, target, _)) {
-          | None => Invalid
-          | Some(admission) => Admitted(admission)
-          }
+        | None => admitReaction(rule, context, target)
         }
       }
     }
@@ -198,6 +213,18 @@ let validOutputs = (snapshot: t, task: Task.t, transition: Task.decision, output
   }
 }
 
+// A timer re-enters the original decision with a new capture. Hooks that
+// would run twice or replace that capture cannot share this delivery path.
+let acceptsTimers = (rule: Task.definition, decision: Task.decision) =>
+  rule.postRun->Option.isSome &&
+  rule.task->Option.isNone &&
+  rule.delayMs->Option.isNone &&
+  rule.request->Option.isNone &&
+  rule.capture->Option.isNone &&
+  rule.guard->Option.isNone &&
+  rule.alert->Option.isNone &&
+  decision.cancelTasks->Option.isNone
+
 let parseTransition = (task: Task.t, snapshot: t, result, outputId) =>
   switch Validate.decision(result->Option.getOr(noDecision(Dict.make()))) {
   | Some(transition)
@@ -205,12 +232,13 @@ let parseTransition = (task: Task.t, snapshot: t, result, outputId) =>
       transition.state->Option.isSome &&
         (task.rule.scope == "territory" || snapshot.encounter.initialState->Option.isNone)
     ) &&
+    (transition.timers->Option.isNone || acceptsTimers(task.rule, transition)) &&
     validOutputs(snapshot, task, transition, outputId) =>
     Some(transition)
   | _ => None
   }
 
-let prepareDecision = (task: Task.t, context: Task.continuation, snapshot) => {
+let prepareDecision = (task: Task.t, context: Task.continuation, snapshot, pending) => {
   let rule = task.rule
   let values = rule.resolve->Option.mapOr(emptyValues, resolve => resolve(context))->Validate.values
   let outputId = rule.outputId->Option.flatMap(outputId => outputId(context))
@@ -229,6 +257,7 @@ let prepareDecision = (task: Task.t, context: Task.continuation, snapshot) => {
             Dict.make(),
             context,
             {
+              clock: freeze(Task.clock(task, pending)),
               outputId,
               values: rule.resolve->Option.isSome ? Some(freeze(values)) : None,
             },
@@ -282,7 +311,7 @@ let evaluate = (snapshot: t, execution: Task.execution, query) => {
           )
         | Some(_) => RuleScheduling.continueWatch(task, context, snapshot.elapsedMs)
         },
-      decide: () => prepareDecision(task, context, snapshot),
+      decide: () => prepareDecision(task, context, snapshot, pending),
       expire: expiredAtMs => {
         let result =
           rule.watch
@@ -320,8 +349,8 @@ let initializeEncounter = (target: t) =>
   | None => Some(emptyState)
   | Some(initialize) =>
     let result = try {
-      switch Validate.shared(initialize()) {
-      | Some(state) => Ok(deepFreeze(state))
+      switch readState(initialize()) {
+      | Some(state) => Ok(state)
       | None => Error("invalidResult")
       }
     } catch {

@@ -1,18 +1,6 @@
 open EncounterDefinition
 module Fight = R5sState
-type state = Fight.state
-type context = Fight.context
 let boss = enemy(Fight.boss)
-let initialState = Fight.initialState
-
-let warnDeepCut = ({event, state, world}: context): decision<state> => {
-  let (firstDeepCut, alerts) = PairedTargetCleave.collect(
-    state.firstDeepCut,
-    event.targetId,
-    world.player.matches,
-  )
-  {state: {...state, firstDeepCut}, alerts}
-}
 
 let flip = boss.casts([("A780", "roleGroup"), ("A781", "lightParty")])
 type snap = {hits: int, direction: string}
@@ -28,7 +16,7 @@ let twistIds =
 
 let twist = boss.casts(twistIds)
 
-let announceTwist = (({hits, direction}, record)): Observation.guidance => {
+let announceTwist = (({hits, direction}, record)): Mechanic.guidance => {
   let mechanic = record->Option.getOr("unknown")
   Show([
     authoredAlert("twist." ++ mechanic, ~options={durationMs: 10000.0})->withValues(
@@ -39,14 +27,9 @@ let announceTwist = (({hits, direction}, record)): Observation.guidance => {
 
 let rules =
   [
-    bindMarker({
-      id: "deep-cut",
-      eventKind: HeadMarker,
-      match: {markerId: One(PairedTargetCleave.deepCutMarker)},
-      postRun: warnDeepCut,
-    }),
+    PairedTargetCleave.deepCut,
     flip.on("flip", Decide((_, mechanic) => announce("stored." ++ mechanic, ~options=info))),
-    Observation.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
+    Mechanic.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
     boss.cast("raidwide", ["A723", "A770"], bigAoe()),
     boss.cast("disco", ["A756"], bigAoe()),
     boss.cast("inside-out", ["A77C"], callout("insideOut", ~options={durationMs: 8500.0})),
@@ -61,6 +44,5 @@ let encounter = define({
   id: "dt-raid-r5s",
   zoneId: Zone("4E9"),
   resetOn: [actorControlReset(One("4000000F"))],
-  initialState,
   triggers: rules,
 })

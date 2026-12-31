@@ -231,15 +231,12 @@ let hauntingThrall_postRun = ({state, event, world}: context): decision<state> =
         ->Array.find(ghost => !world.player.matches(ghost.id))
         ->Option.map(ghost => ghost.name)
       | Tower =>
-        world.partyRoster()->Option.flatMap(roster =>
-          roster.event.party
-          ->Array.find(member =>
-            member.inParty &&
-            !world.player.matches(member.id) &&
-            !(ghosts->Array.some(ghost => world.actor(Some(member.id)).matches(ghost.id)))
-          )
-          ->Option.flatMap(member => member.name->Null.toOption)
+        Input.localParty(world)
+        ->Array.find(member =>
+          !world.player.matches(member.id) &&
+          !(ghosts->Array.some(ghost => world.actor(Some(member.id)).matches(ghost.id)))
         )
+        ->Option.flatMap(member => member.name->Null.toOption)
       }
       {
         state: {...state, ghosts, ghostTask: Null.make(task)},

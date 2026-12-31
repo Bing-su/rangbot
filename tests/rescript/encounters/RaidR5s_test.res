@@ -554,3 +554,18 @@ check("r5s", "Deep Cut counts both markers even when their targets coincide", ()
   )
   equal(run.log(300.0, deepCutMarker(other.id)).alerts, [])
 })
+
+check("r5s", "recovers a full Hustle wave during the unknown warning cooldown", () => {
+  let run = driver()
+  partial(run.log(100.0, cast("A725")).alerts, [{"messageKey": "unknown"}])
+  equal(run.log(150.0, cast("A725")).alerts, [])
+  run.log(200.0, Input.action("A770", boss, None))->ignore
+  let right =
+    Input.cast("A775", frog, None, None)->String.slice(~start=0, ~end=-1) ++
+      Driver.text(Math.Constants.pi /. 2.0)
+  let left =
+    Input.cast("A776", frog, None, None)->String.slice(~start=0, ~end=-1) ++
+      Driver.text(-.Math.Constants.pi /. 2.0)
+  equal(run.log(300.0, right).alerts, [])
+  partial(run.log(400.0, left).alerts, [{"messageKey": "direction", "values": {"dir": "N"}}])
+})
