@@ -94,11 +94,6 @@ let row = (route: RoutedSession.preparedRoute, scenarios) => {
     ),
     RegistryCases.batch(route),
     RegistryCases.describe(probe),
-    "passed",
-    "passed",
-    "none",
-    "partial synthetic",
-    "unknown",
   ]->Array.join("\t")
 }
 
@@ -112,11 +107,11 @@ Vitest.test(
     verifyZones(routes)
     let rows = routes->Array.map(route => row(route, scenarios))
     rows->Array.sort(String.compare)
-    let header = "id\tzones\tlanguages\tsettings\ttimeline\tstate\tevents\tfixtures\tbatch\texpected\treference\tcandidate\tdifference\tcoverage\tlive"
+    let header = "id\tzones\tlanguages\tsettings\ttimeline\tstate\tevents\tfixtures\tbatch\texpected"
     let report = [header]->Array.concat(rows)->Array.join("\n") ++ "\n"
     let path = "tests/fixtures/engine-reference.tsv"
     if env->Dict.get("ENGINE_BASELINE") == Some("write") {
-      // Publish pass status only after executing both engines for all zone bindings.
+      // Verify every zone binding before updating the registry snapshot.
       routes->Array.forEach(route => {
         let probe = RegistryCases.lookup(route.id)
         route.zoneIds->Array.forEach(zone => RegistryProbe.verify(routes, route, probe, zone))
@@ -194,26 +189,3 @@ test("comparison detects a stale deadline on the exact frame that closes its own
   let diff = Compare.firstDifference(scenario.id, expected, actual)->Option.getOrThrow
   equal((diff.sequence, diff.elapsedMs, diff.field), (3., 2000., "tasks"))
 })
-
-// The storage trials consume synthetic observations without invoking the parser in the timed loop.
-let exportPilots = () => {
-  let traces = pilots()->Array.map(scenario => {
-    let frames = replay(scenario)->Array.map(frame =>
-      {
-        "sequence": frame.sequence,
-        "ms": frame.elapsedMs,
-        "kind": frame.inputKind,
-        "zone": frame.zoneId,
-        "event": frame.logEvent,
-        "shared": frame.sharedState,
-        "alerts": frame.alerts,
-        "deadlines": frame.logRuleTasks->Array.map(task => task.dueMs),
-      }
-    )
-    {"name": scenario.name, "frames": frames}
-  })
-  write(".cache/engine-pilots.json", Driver.json(traces))
-}
-if env->Dict.get("ENGINE_PILOTS") == Some("write") {
-  test("export synthetic engine pilot observations", exportPilots)
-}
