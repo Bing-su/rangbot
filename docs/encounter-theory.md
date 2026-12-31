@@ -311,7 +311,7 @@ Keep `Once` scoped to cast assignments. The marker case describes a possible ext
 
 ### Preserve semantics through compilation
 
-[Mechanic inputs](../src/content/MechanicInput.res) register collectors and build event groups. [EncounterCompiler](../src/content/EncounterCompiler.res) lowers those groups to rules. [SessionRules](../src/engine/session/SessionRules.res) processes matching rules in order and can commit an immediate decision before the next rule runs. [RuleTransition](../src/engine/session/RuleTransition.res) handles competing tasks, including keeping the first deadline.
+[Mechanic inputs](../src/content/MechanicInput.res) register collectors and build event groups. [EncounterCompiler](../src/content/EncounterCompiler.res) lowers those groups to rules. [PlannedRules](../src/engine/plan/PlannedRules.res) processes matching rules in order and can commit an immediate decision before the next rule runs. [RuleTransition](../src/engine/session/RuleTransition.res) handles competing tasks, including keeping the first deadline.
 
 An observation can play a different role in each rule. `on` selects the leading input for that rule. Additional inputs and dependencies such as a partner lookup are sampled at delivery. Neither the order in which events arrive nor the number of times a source is referenced selects the leading input.
 

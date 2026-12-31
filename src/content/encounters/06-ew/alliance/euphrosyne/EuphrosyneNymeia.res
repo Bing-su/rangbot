@@ -4,7 +4,7 @@ module Evidence = PositionEvidence
 
 type state = Data.state
 type tether = {sourceId: string}
-type acceleratedSpinner = {state: state, event: tether, world: targetWorld}
+type pending = option<StatusEffects.identity>
 type hydroEvent = {sourceId: string, abilityId: string}
 type hydroContext = {
   state: state,
@@ -28,17 +28,16 @@ let hydroSides = ["N", "SW", "SE"]
 // The accelerated cast starts about eleven seconds after the other two.
 let hydroConfirmationWindowMs = 15000.0
 
-let useSpinner = (state: state, world): decision<state> =>
-  switch state.spinner->Null.toOption {
+let useSpinner = ({localState, world}: Mechanic.context<pending, _>): Mechanic.decision<pending> =>
+  switch localState {
   | None => {}
   | Some(effect) =>
-    let next = {...state, spinner: Null.null}
     switch spinnerEffects.get(effect.effectId) {
     | Some(spinner) if EffectReminder.hasActiveEffect(world, effect) => {
-        state: next,
+        localState: None,
         alerts: [authoredAlert(spinner.instruction)],
       }
-    | _ => {state: next}
+    | _ => {localState: None}
     }
   }
 
@@ -120,29 +119,32 @@ let rules = [
       | None => {}
       },
   }),
-  bindEffect({
-    id: "spinner",
-    eventKind: GainsEffect,
-    match: {effectId: Many(spinnerEffects.keys)},
-    condition: EffectReminder.isTarget,
-    suppressMs: Fixed(5000.0),
-    updateState: ({state, event}: EffectReminder.context<state>) => {
-      ...state,
-      spinner: Null.make(EffectReminder.identity(event)),
-    },
-    delayMs: EffectReminder.beforeExpiry(2000.0),
-    task: {policy: ReplacePending},
-    postRun: ({state, world}) => useSpinner(state, world),
-  }),
-  bindTether({
-    id: "accelerated-spinner",
-    eventKind: Tether,
-    match: {id: One("00DF"), target: "Althyk"},
-    condition: ({world, event}: acceleratedSpinner) => world.player.matches(event.sourceId),
-    delayMs: Fixed(11500.0),
-    task: {policy: ReplacePending, cancelOn: {triggerId: One("spinner")}},
-    postRun: ({state, world}: acceleratedSpinner) => useSpinner(state, world),
-  }),
+  Mechanic.make(
+    ~id="spinner-window",
+    ~initial=() => None,
+    [
+      Mechanic.gain({
+        id: "spinner",
+        match: {effectId: Many(spinnerEffects.keys)},
+        condition: ({event, world}: Mechanic.context<pending, targetedEffect>) =>
+          world.player.matches(event.targetId),
+        suppressMs: 5000.0,
+        preRun: ({event}) => Some(EffectReminder.identity(event)),
+        delayMs: EffectReminder.beforeExpiry(2000.0),
+        task: {policy: ReplacePending},
+        postRun: useSpinner,
+      }),
+      Mechanic.tether({
+        id: "accelerated-spinner",
+        match: {id: One("00DF"), target: "Althyk"},
+        condition: ({world, event}: Mechanic.context<pending, tether>) =>
+          world.player.matches(event.sourceId),
+        delayMs: Fixed(11500.0),
+        task: {policy: ReplacePending, cancelOn: {triggerId: One("spinner")}},
+        postRun: useSpinner,
+      }),
+    ],
+  ),
   bindExecution({
     id: "start-hydrostasis",
     eventKind: ActionExecution,

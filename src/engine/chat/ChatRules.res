@@ -36,6 +36,6 @@ let fromSessions = sessions => {
 }
 
 let fromEncounters = inputs =>
-  fromSessions(inputs->Array.map(input => SessionInitialize.create(input, None)))
+  fromSessions(inputs->Array.map(input => CombatSession.create(input, None)))
 
 let chatRules: api = {fromSessions, fromEncounters, rulesSchema: ChatRuleCodecs.chatRulesSchema}

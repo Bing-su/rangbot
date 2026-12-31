@@ -25,7 +25,10 @@ let pack = () => {
   check("r8s-pack", `keeps the ${Driver.text(duration)}-second Pack reminder at expiry`, () => {
     let run = pack()
     run.log(1000.0, Input.gain("B7D", boss, player, Some("00"), Some(duration)))->ignore
-    equal(run.tick(dueMs -. 1.0).alerts, [])
+    // Both applications have one millisecond left here. Only the long one counted a surge.
+    let before = run.tick(dueMs -. 1.0)
+    equal(before.alerts, [])
+    partial(before.sharedState, {"surges": severity == "alarm" ? 1 : 0})
     partial(
       run.tick(dueMs).alerts,
       [

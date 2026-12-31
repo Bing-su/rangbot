@@ -10,6 +10,7 @@ type round = {startOn: strings, endOn?: strings}
 type cancellation = RuleTask.cancellation
 type task = {cancelOn?: unknown}
 type binding = {
+  initialLocalState?: unknown,
   match?: TriggerMatch.t,
   response?: unknown,
   alert?: alert,
@@ -40,6 +41,8 @@ type definition = {
 }
 type metadata = {id: string, zoneIds: array<string>, settings?: ContentOptions.settings}
 type ruleDraft = {
+  initialLocalState?: unknown,
+  localContract: RuleTask.localContract,
   task: option<task>,
   order: int,
   phases: option<array<unknown>>,
@@ -219,20 +222,25 @@ let validateStatic = (encounter, id, alert) => {
 let bindRule = (matches: Match.resolver, encounter, parameters) => {
   let validateMessage = (alert: RuleTask.decisionAlert) =>
     parameters({messageKey: alert.messageKey, speechKey: ?alert.speechKey})->ignore
-  (binding: binding, eventKind, order, id, common) => {
+  (binding: binding, eventKind, order, id, common, contract: SessionCodecs.contract, initial) => {
     let authored = omit(binding, ["match", "response"])->bindDeadline(eventKind, id)
     let authored = switch binding.response {
     | None =>
       authored.alert->Option.forEach(validateStatic(encounter, id, _))
       authored
     | Some(_) =>
-      hooks(authored, ResponseCompiler.compileResponse(responseBinding(binding), validateMessage))
+      hooks(
+        authored,
+        ResponseCompiler.compileResponse(contract, responseBinding(binding), validateMessage),
+      )
     }
     let specific = binding.match->Option.getOr(Match.empty)
     let {on, phases} = matches.bind(eventKind, id, common, specific)
     bound(
       authored,
       {
+        initialLocalState: ?(initial->Option.orElse(binding.initialLocalState)),
+        localContract: contract.runtime,
         task: taskFor(matches, authored.task),
         order,
         phases,
@@ -273,6 +281,8 @@ let roundsFor = triggers =>
 let groupRules = (bind, rule: trigger, order) => {
   let common = rule.match->Option.getOr(Match.empty)
   let conditions = rule.condition
+  let contract =
+    rule.initialLocalState->Option.isSome ? SessionCodecs.valueLocal : SessionCodecs.recordLocal
   let results = Dict.toArray(rule.events->Option.getOrThrow)->Array.flatMap(((
     eventKind,
     handlers,
@@ -281,6 +291,9 @@ let groupRules = (bind, rule: trigger, order) => {
     let handlers = list ? manyHandlers(handlers) : [handler(handlers)]
     handlers
     ->Array.mapWithIndex((binding, index) => {
+      if rule.initialLocalState->Option.isSome && has(binding, "initialLocalState") {
+        JsError.throwWithMessage("Multiple local owners: " ++ rule.id)
+      }
       Match.observedKinds(eventKind)->Array.map(
         kind => {
           let key =
@@ -293,7 +306,15 @@ let groupRules = (bind, rule: trigger, order) => {
           | Some(value) => Some(value)
           | None => rule.suppressMs
           }
-          let compiled = bind(binding, kind, order, rule.id, common)
+          let compiled = bind(
+            binding,
+            kind,
+            order,
+            rule.id,
+            common,
+            contract,
+            rule.initialLocalState,
+          )
           let compiled = identify(compiled, {id: stringify(key), groupId: Some(rule.id), scope})
           grouped(compiled, {groupCondition: conditions, suppressMs})
         },
@@ -319,7 +340,15 @@ let logRules = (triggers, bind) =>
         Match.observedKinds(eventKind)->Array.map(kind => {
           let action = eventKind == "ActionEffect"
           let id = action ? stringify([rule.id, kind]) : rule.id
-          let compiled = bind(binding, kind, order, rule.id, Match.empty)
+          let compiled = bind(
+            binding,
+            kind,
+            order,
+            rule.id,
+            Match.empty,
+            SessionCodecs.recordLocal,
+            None,
+          )
           identify(compiled, {id, groupId: action ? Some(rule.id) : None, scope: rule.scope})
         })
       | None => groupRules(bind, rule, order)

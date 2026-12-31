@@ -43,7 +43,6 @@ type due<'state, 'message> = {
   capture: capture<'message>,
 }
 type binding<'state, 'event, 'message, 'match> = {
-  initialLocalState: unit => 'state,
   policyId: string,
   match: 'match,
   suppressMs?: float,
@@ -60,7 +59,6 @@ let listen = (
   ~suppressMs=?,
   receive,
   react: ('s, 'm, environment<'m>) => decision<'s, 'm>,
-  initial,
 ) => {
   let route = ({localState, event, world}: input<_, _>) => {
     switch receive(localState, event, world) {
@@ -74,7 +72,7 @@ let listen = (
     let output: MechanicHandler.decision<_> = {?localState, ?alerts, ?diagnostic, ?retract}
     withTimers(output, timers->Option.getOr([]))
   }
-  (kind, bind({initialLocalState: initial, policyId: id, match, ?suppressMs, route, postRun}))
+  (kind, bind({policyId: id, match, ?suppressMs, route, postRun}))
 }
 
 type castEvent = {
@@ -85,19 +83,18 @@ type castEvent = {
 type executionEvent = {abilityId: string, sourceId: string}
 type gainEvent = {effectId: string, targetId: string, durationMs: float}
 let cast = (match: castMatch, id, ~suppressMs=?, receive: (_, castEvent, world) => delivery<_>) =>
-  (react, initial) => listen("StartsUsing", match, id, ~suppressMs?, receive, react, initial)
+  react => listen("StartsUsing", match, id, ~suppressMs?, receive, react)
 let execution = (
   match: executionMatch,
   id,
   ~suppressMs=?,
   receive: (_, executionEvent, world) => delivery<_>,
-) => (react, initial) => listen("ActionExecution", match, id, ~suppressMs?, receive, react, initial)
+) => react => listen("ActionExecution", match, id, ~suppressMs?, receive, react)
 let gain = (match: effectMatch, id, ~suppressMs=?, receive: (_, gainEvent, world) => delivery<_>) =>
-  (react, initial) => listen("GainsEffect", match, id, ~suppressMs?, receive, react, initial)
+  react => listen("GainsEffect", match, id, ~suppressMs?, receive, react)
 
 let system = (match: systemMatch, id, message) =>
-  (react, initial) =>
-    listen("SystemLogMessage", match, id, (_, _, _) => Now(message), react, initial)
+  react => listen("SystemLogMessage", match, id, (_, _, _) => Now(message), react)
 
 let onCast = (source: castSource<_>, id, ~suppressMs=?, message) =>
   cast(source.match, id, ~suppressMs?, (_, event, _) => Now(
@@ -105,11 +102,10 @@ let onCast = (source: castSource<_>, id, ~suppressMs=?, message) =>
   ))
 
 type listener<'state, 'message> = (
-  ('state, 'message, environment<'message>) => decision<'state, 'message>,
-  unit => 'state,
+  ('state, 'message, environment<'message>) => decision<'state, 'message>
 ) => (string, MechanicHandler.binding)
 
 let make = (~id, ~initial, ~react, ~collectors=[], inputs: array<listener<_, _>>) => {
-  let reactions = inputs->Array.map(input => initial => input(react, initial))
+  let reactions = inputs->Array.map(input => _ => input(react))
   MechanicHandler.make(~id, ~initial, collectors->Array.concat(reactions))
 }

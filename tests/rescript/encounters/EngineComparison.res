@@ -66,3 +66,45 @@ let firstDifference = (encounter, expected: array<checkpoint>, actual: array<che
   }
   compare(0)
 }
+
+// Project queued work without the compiled closures in task.rule.
+let work = (task: RuleTask.t) =>
+  {
+    "rule": task.rule.id,
+    "owner": task.ownerId,
+    "stateKey": task.stateKey,
+    "key": task.taskKey,
+    "dueMs": task.dueMs,
+    "sequence": task.sequence,
+    "order": task.order,
+    "capture": task.capture,
+    "event": task.event,
+    "query": task.query,
+    "watch": task.watch,
+    "round": task.roundGroup,
+    "invocation": task.invocation,
+    "depth": task.timerDepth,
+  }
+
+let snapshot = (frame: SessionFrame.t): checkpoint => {
+  sequence: frame.sequence->Option.getOrThrow,
+  elapsedMs: frame.elapsedMs,
+  facts: dict{
+    "input": Replay.raw((frame.inputKind, frame.logEvent, frame.actionObservation)),
+    "zone": Replay.raw((frame.zoneId, frame.sourceChange, frame.encounterReset)),
+    "world": Replay.raw(frame.world),
+    "cleared": Replay.raw(frame.cleared),
+    "outputs": Replay.raw(frame.outputOwners),
+    "phase": Replay.raw(frame.structured->Option.flatMap(timeline => timeline.frame.phaseId)),
+    "alerts": Replay.raw(frame.alerts),
+    "changes": Replay.raw(frame.alertChanges),
+    "pending": Replay.raw(frame.pending),
+    "tasks": Replay.raw(frame.logRuleTasks->Array.map(work)),
+    "requests": Replay.raw(frame.positionRequests),
+    "failures": Replay.raw(frame.contentFailures),
+    "shared": Replay.raw(frame.sharedState),
+    "locals": Replay.raw(frame.logRuleState->InstanceStore.inspect),
+    "rounds": Replay.raw(frame.rounds.active),
+    "trace": Replay.raw(frame.ruleTrace),
+  },
+}

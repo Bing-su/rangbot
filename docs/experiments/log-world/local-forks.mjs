@@ -29,7 +29,11 @@ const prefix = [{ sequence: 1, elapsedMs: 0, kind: "zoneSnapshot", zoneId: "4D7"
 const base = replay.run(fight, prefix).current;
 const count = (frame) => frame.alerts.find((a) => a.messageKey === "stackNumber")?.values.num;
 assert.equal(count(base), 1);
-const before = JSON.stringify([...base.logRuleState]);
+const rows =
+  base.logRuleState instanceof Map
+    ? (entries) => entries
+    : (await load("engine/plan/InstanceStore")).inspect;
+const before = JSON.stringify([...rows(base.logRuleState)]);
 const branch = [cast(3, 11000), cast(3, 21001)];
 for (const [index, event] of branch.entries()) {
   const direct = session.step(base, event);
@@ -38,7 +42,7 @@ for (const [index, event] of branch.entries()) {
   assert.equal(world.actors(direct.world), world.actors(base.world));
   assert.equal(count(direct), index === 0 ? 2 : 1);
   assert.deepEqual(direct.alerts, again.alerts);
-  assert.deepEqual([...direct.logRuleState], [...again.logRuleState]);
-  assert.equal(JSON.stringify([...base.logRuleState]), before);
+  assert.deepEqual([...rows(direct.logRuleState)], [...rows(again.logRuleState)]);
+  assert.equal(JSON.stringify([...rows(base.logRuleState)]), before);
   assert.equal(count(base), 1);
 }

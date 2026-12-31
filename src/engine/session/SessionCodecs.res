@@ -81,6 +81,7 @@ let values: t<RuleTask.values> = record(
   nonempty,
   union([variant(text()), variant(finiteNumber()->finite)]),
 )
+let memory = json()
 let state = record(nonempty, json())
 let logLanguage = nonempty->limitText(32)
 let contextSchema: t<encounterContext> = strict({
@@ -135,15 +136,44 @@ let timer: t<RuleTask.timer> = strict({
   (timer: RuleTask.timer) => timer.action == Cancel ? timer.delayMs == 0.0 : timer.delayMs > 0.0,
   "Only cancellation has zero delay",
 )
-let postRunSchema: t<decision> = strict({
-  "timers": timer->array->readonly->optional,
-  "localState": state->optional,
-  "state": state->optional,
-  "retract": nonempty->array->readonly->optional,
-  "cancelTasks": union([variant(literal(true)), variant(nonempty->array->readonly)])->optional,
-  "alerts": decisionAlert->array->readonly->optional,
-  "diagnostic": nonempty->optional,
-})
+let decisionWith = local =>
+  strict({
+    "timers": timer->array->readonly->optional,
+    "localState": local->optional,
+    "state": state->optional,
+    "retract": nonempty->array->readonly->optional,
+    "cancelTasks": union([variant(literal(true)), variant(nonempty->array->readonly)])->optional,
+    "alerts": decisionAlert->array->readonly->optional,
+    "diagnostic": nonempty->optional,
+  })
+let postRunSchema: t<decision> = decisionWith(state)
+type completionFields = {alerts: bool}
+@send external omitAlerts: (t<decision>, completionFields) => t<decision> = "omit"
+type contract = {runtime: RuleTask.localContract, completion: t<decision>}
+let contract = (~groupFactory, read, decision): contract => {
+  runtime: {groupFactory, read, finish: input => safeParse(decision, input).data},
+  completion: omitAlerts(decision, {alerts: true}),
+}
+external asValue: RuleTask.state => raw = "%identity"
+@val external undefinedLocal: raw = "undefined"
+let recordLocal = contract(
+  ~groupFactory=false,
+  input => safeParse(state, input).data->Option.map(asValue),
+  postRunSchema,
+)
+// A successful None has no JSON payload. The outer option records validation success.
+let valueLocal = contract(
+  ~groupFactory=true,
+  input => input === undefinedLocal ? Some(input) : safeParse(memory, input).data,
+  decisionWith(memory),
+)
+@module("zod") @scope("z")
+external known: (RuleTask.localContract => bool) => t<RuleTask.localContract> = "custom"
+@send external fallback: (t<'a>, unit => 'a) => t<'a> = "default"
+let localContract =
+  known(c => c === recordLocal.runtime || c === valueLocal.runtime)->fallback(() =>
+    recordLocal.runtime
+  )
 let resolvedAlert: t<resolvedAlert> = strict({
   "instruction": instruction->optional,
   "messageKey": nonempty,
@@ -217,6 +247,7 @@ let ruleBase: t<raw> = strict({
   "phases": nonempty->array->minItems(1)->optional,
   "groupCondition": authored->optional,
   "policyId": trimmed->optional,
+  "localContract": localContract,
   "initialLocalState": authored->optional,
   "condition": authored->optional,
   "scope": enumeration(["encounter", "phase", "territory"])->default("encounter"),

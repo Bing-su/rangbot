@@ -135,7 +135,7 @@ let executionAbilityIds = (encounter: Frame.encounter) => {
   let matchers =
     resets
     ->Array.concat(rules)
-    ->Array.filter(matcher => matcher.eventKind == "ActionExecution")
+    ->Array.filter(RuleMatcher.usesExecution)
   let abilities = Set.make()
   let restricted = matchers->Array.every(matcher => {
     let requested = matcher.match->Dict.get("abilityId")->TriggerMatch.alternatives
@@ -172,7 +172,7 @@ let create = (input, inputContext: option<contextInput>): Frame.t => {
     cancellationTriggers: cancellationTriggers(encounter),
     positionRequests: [],
     logRuleTasks: [],
-    logRuleState: Map.make(),
+    logRuleState: InstanceStore.create(MechanicPlan.compile(encounter.encounterLogRules)),
     encounter,
     initialZonePending: true,
     rootActorId: None,

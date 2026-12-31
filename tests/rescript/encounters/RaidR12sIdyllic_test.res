@@ -187,12 +187,27 @@ check("r12s-idyllic", "recovers the final dodge after missing the eighth vision"
       )
       let state = run.tick(10000.0).sharedState
       partial(state->Option.map(item => item.idyllic), {"collection": {"conflicting": false}})
-      equal(
+      let plan =
         state
         ->Option.flatMap(state => state->Dict.get("idyllic"))
         ->Option.flatMap(value => observedPlan(value)->Null.toOption)
-        ->Option.map(Array.length),
-        Some(8),
+        ->Option.getOrThrow
+      // This fixture spawns north first and assigns stacks to the four cardinals.
+      equal(
+        plan,
+        [
+          ("N", "10000001", "stack"),
+          ("E", "10000003", "stack"),
+          ("S", "10000005", "stack"),
+          ("W", "10000007", "stack"),
+          ("NE", "10000002", "defamation"),
+          ("SE", "10000004", "defamation"),
+          ("SW", "10000006", "defamation"),
+          ("NW", "10000008", "defamation"),
+        ]->Array.map(
+          ((direction, playerId, ability)) =>
+            {"direction": direction, "playerId": playerId, "ability": ability},
+        ),
       )
       contains(
         run.alerts,

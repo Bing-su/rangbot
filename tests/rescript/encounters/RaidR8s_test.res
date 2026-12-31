@@ -515,9 +515,11 @@ check("r8s", "only the fifth distinct Circuit fang requests positions", () => {
         None,
       ),
     )
-  [0, 1, 1, 2, 3]->Array.forEachWithIndex((index, ordinal) =>
-    equal(fang(2000.0 +. Int.toFloat(ordinal), index).positionRequests, [])
-  )
+  [0, 1, 1, 2, 3]->Array.forEachWithIndex((index, ordinal) => {
+    let frame = fang(2000.0 +. Int.toFloat(ordinal), index)
+    equal(frame.positionRequests, [])
+    partial(frame.sharedState, {"barrage": fangs->Array.slice(~start=0, ~end=index + 1)})
+  })
   equal(fang(2005.0, 4).positionRequests->Array.length, 1)
   equal(fang(2006.0, 4).positionRequests, [])
   partial(run.session.sharedState, {"barrage": fangs})

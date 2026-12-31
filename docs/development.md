@@ -25,7 +25,7 @@ bun run dev
 
 ReScript modules under `src/` share one namespace. Prefix encounter modules with the encounter ID, as in [R12sMeteor](../src/content/encounters/07-dt/raids/r12s/R12sMeteor.res). Keep timeline rows in KDL. [EncounterDefinition](../src/content/EncounterDefinition.res) registers complete ReScript encounter modules through the shared content compiler. [R12sSobat](../src/content/encounters/07-dt/raids/r12s/R12sSobat.res) shows ReScript cast triggers bound through the shared content compiler.
 
-For immediate triggers, delayed tasks and position replies, [the session](../src/engine/session/SessionRules.res) supplies the current owner and state. [RuleTransition](../src/engine/session/RuleTransition.res) selects which [validated callbacks](../src/engine/session/RuleCallbacks.res) to run. [Rule effects](../src/engine/session/RuleEffects.res) prepare the entire alert batch before replacing pending work or publishing outputs.
+For immediate triggers, delayed tasks and position replies, [the session](../src/engine/plan/PlannedRules.res) supplies the current owner and state. [RuleTransition](../src/engine/session/RuleTransition.res) selects which [validated callbacks](../src/engine/session/RuleCallbacks.res) to run. [Rule effects](../src/engine/session/RuleEffects.res) prepare the entire alert batch before replacing pending work or publishing outputs.
 
 | Module                                                         | Responsibility                                                  |
 | -------------------------------------------------------------- | --------------------------------------------------------------- |

@@ -65,20 +65,16 @@ let send = (current, sourceId, input) => {
 }
 
 let create = (registration, sourceId, language, options) => {
-  let current = ref(
-    InputAdapter.create(
-      registration.encounter,
-      sourceId,
-      Some({
-        logLanguage: language->Option.getOr("en"),
-        options: options->Option.getOr(Dict.make()),
-      }),
-    ),
-  )
+  let context: option<ReplayRecording.context> = Some({
+    logLanguage: language->Option.getOr("en"),
+    options: options->Option.getOr(Dict.make()),
+  })
+  let current = ref(InputAdapter.create(registration.encounter, sourceId, context))
   let frames = []
   let next = input => {
     let previous = current.contents
-    let result = InputAdapter.step(previous, send(previous, sourceId, input))
+    let wire = send(previous, sourceId, input)
+    let result = InputAdapter.step(previous, wire)
     if result.outcome == Discontinuity {
       let before = text(previous.session.sequence)
       let after = text(result.input.sequence)

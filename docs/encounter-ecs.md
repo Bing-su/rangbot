@@ -145,13 +145,13 @@ A source scan at `8850aac6` found five direct calls constructing WorldState quer
 
 | Reader                                                                         | Required observation boundary                               |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| [SessionRules.receive](../src/engine/session/SessionRules.res)                 | Accepted input, including its own observations              |
+| [PlannedRules.receive](../src/engine/plan/PlannedRules.res)                    | Accepted input, including its own observations              |
 | [RuleCallbacks](../src/engine/session/RuleCallbacks.res), scheduled resolution | Due time, using the snapshot chosen by the scheduler        |
 | RuleCallbacks, watch expiry                                                    | Expiry time, with the last query outcome carried separately |
 | [SessionCueBinding](../src/engine/session/SessionCueBinding.res)               | Cue time, including cues crossed before a later input       |
 | [Runtime](../src/lib/shell/Runtime.res)                                        | Current event's job diagnostics                             |
 
-[RuleTask.t](../src/engine/session/RuleTask.res) carries the event, capture, owner, timing and watch/query data. It has no required World field. [CombatSession](../src/engine/session/CombatSession.res) observes the new input before SessionRules.advanceEarlier drains earlier deadlines against the previous frame. Routed sessions share source observations. A mechanic cannot fix this ordering by remembering the role at cast time. A job change between the cast and deadline can legitimately change the answer.
+[RuleTask.t](../src/engine/session/RuleTask.res) carries the event, capture, owner, timing and watch/query data. It has no required World field. [CombatSession](../src/engine/session/CombatSession.res) observes the new input before SessionWork.advanceEarlier drains earlier deadlines against the previous frame. Routed sessions share source observations. A mechanic cannot fix this ordering by remembering the role at cast time. A job change between the cast and deadline can legitimately change the answer.
 
 [ActorJobTriggers](../tests/rescript/unit/ActorJobTriggers_test.res) gives the smallest counterexample. A removal at 20 ms must leave the heal due at 13 ms intact. A removal at 13 ms must invalidate it before the closing tick. With only the latest actor table the first replay emitted nothing. The second still passed. Neither input is malformed.
 
@@ -436,7 +436,7 @@ The gain at 2,000 ms sets a normal warning for 20,000 ms. The tether at 3,000 ms
 - Removing only the clear in useSpinner repeated global.stopEverything at the normal deadline. One of 19 tests failed.
 - Keeping the clear and removing only cancelOn emitted the **new** lookAwayNymeia instruction at the **old** tether deadline. Both replacement tests failed, with a new gain at 14,499 or 14,500 ms. The new warning should wait until 18 seconds after its own gain.
 
-These controlled sequences establish the scheduling semantics. They do not claim that two such gains occur in a regular pull. [SessionRules](../src/engine/session/SessionRules.res) settles a task with the current local state. Clearing the field after a read cannot prevent a stale reader from taking the next assignment. The [round boundary](../src/engine/session/SessionRoundWork.res) discards grouped local state and queued tasks together. P7S Harvest and TOP Unlimited Wave Cannon already use that stronger boundary. It also changes admission before the opener, so it cannot silently replace a handler that accepts an early cast.
+These controlled sequences establish the scheduling semantics. They do not claim that two such gains occur in a regular pull. [SessionWork](../src/engine/session/SessionWork.res) settles a task with the current local state. Clearing the field after a read cannot prevent a stale reader from taking the next assignment. The [round boundary](../src/engine/session/SessionRoundWork.res) discards grouped local state and queued tasks together. P7S Harvest and TOP Unlimited Wave Cannon already use that stronger boundary. It also changes admission before the opener, so it cannot silently replace a handler that accepts an early cast.
 
 ### A mismatch visible to a first-time author
 
@@ -468,7 +468,7 @@ A [scratch engine and seven encounter edits](experiments/log-world/native-locals
 
 ### What ECS contributes
 
-The actor index answers questions about a normalized actor ID. The session already has a different identity for a mechanic instance. [RuleTask](../src/engine/session/RuleTask.res) combines a group or rule ID, scope owner and optional instance. [SessionRules](../src/engine/session/SessionRules.res) looks up this key before invoking a rule. An assignment shared across eight clones can have one such key. Two mechanics acting on the same player can have different keys.
+The actor index answers questions about a normalized actor ID. The session already has a different identity for a mechanic instance. [RuleTask](../src/engine/session/RuleTask.res) combines a group or rule ID, scope owner and optional instance. [PlannedRules](../src/engine/plan/PlannedRules.res) looks up this key before invoking a rule. An assignment shared across eight clones can have one such key. Two mechanics acting on the same player can have different keys.
 
 | Stored fact                                       | Owner             | What can change it                                             |
 | ------------------------------------------------- | ----------------- | -------------------------------------------------------------- |

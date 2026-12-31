@@ -111,6 +111,16 @@ check("euphrosyne", "speaks the accelerated Spinner warning once at the tether d
     run.log(2000.0, Input.gain("D3B", nymeia, me, Some("00"), Some(20.0))).alerts,
     [{"messageKey": "stopSoon", "severity": "info"}],
   )
+  let spinner = () => {
+    let key = RuleTask.stateKey(
+      "spinner-window",
+      run.session.mechanicOwner->Option.getOrThrow,
+      None,
+    )
+    (InstanceStore.get(run.session.logRuleState, key)->Option.getOrThrow).localState
+  }
+  let pending = spinner()
+  partial(pending, {"effectId": "D3B", "targetId": me.id, "sourceId": nymeia.id})
   run.log(
     3000.0,
     `Tether 23:${Driver.text(me.id)}:${Driver.text(me.name)}:${Driver.text(
@@ -118,7 +128,9 @@ check("euphrosyne", "speaks the accelerated Spinner warning once at the tether d
       )}:${Driver.text(althyk.name)}:0000:0000:00DF:0:0:0`,
   )->ignore
   equal(run.tick(14499.0).alerts, [])
+  equal(spinner(), pending)
   partial(run.tick(14500.0).alerts, [{"messageKey": "global.stopEverything"}])
+  equal(spinner(), Replay.raw(None))
   equal(run.tick(20000.0).alerts, [])
 })
 

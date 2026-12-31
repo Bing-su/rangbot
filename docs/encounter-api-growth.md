@@ -679,7 +679,7 @@ At `6f009b7c` we revisited the [72 local world records](encounter-input-views.cs
 
 ### Follow a query into the engine
 
-[SessionRules](../src/engine/session/SessionRules.res) and [RuleCallbacks](../src/engine/session/RuleCallbacks.res) obtain a [WorldState.queries](../src/engine/world/WorldState.res) value at the relevant session time. Its player and actor lookups use [ActorView](../src/engine/world/ActorView.res). Local record declarations do not create a different implementation. They tell the compiler which arguments and results the author expects.
+[PlannedRules](../src/engine/plan/PlannedRules.res) and [RuleCallbacks](../src/engine/session/RuleCallbacks.res) obtain a [WorldState.queries](../src/engine/world/WorldState.res) value at the relevant session time. Its player and actor lookups use [ActorView](../src/engine/world/ActorView.res). Local record declarations do not create a different implementation. They tell the compiler which arguments and results the author expects.
 
 | Author's call                             | Engine signature or equivalent call                       | What changes                                                                                                      |
 | ----------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |

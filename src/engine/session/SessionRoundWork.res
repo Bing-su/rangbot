@@ -4,11 +4,9 @@ let acceptBoundary = (target: SessionFrame.t, trigger) =>
   | Some(change) =>
     target.rounds = change.rounds
     let closed = change.discarded->Set.fromArray
-    target.logRuleState->Map.forEachWithKey((state, key) => {
-      if state.roundGroup->Option.mapOr(false, group => closed->Set.has(group)) {
-        target.logRuleState->Map.delete(key)->ignore
-      }
-    })
+    target.logRuleState = InstanceStore.retain(target.logRuleState, state =>
+      !(state.roundGroup->Option.mapOr(false, group => closed->Set.has(group)))
+    )
     let cancelledByRound = Map.make()
     target.logRuleTasks =
       target.logRuleTasks->Array.filter(task =>

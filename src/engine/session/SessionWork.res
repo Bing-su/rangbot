@@ -30,7 +30,7 @@ let executeTask = (target, execution, query) =>
   Effects.finish(target, execution, Callbacks.evaluate(target, execution, query))
 
 let settle = (target: t, task: Task.t, outcome) =>
-  switch target.logRuleState->Map.get(task.stateKey) {
+  switch target.logRuleState->InstanceStore.get(task.stateKey) {
   | Some(prior) if prior.ownerId == task.ownerId =>
     let active = owns(target, task.ownerId)
     try {
@@ -52,7 +52,11 @@ let settle = (target: t, task: Task.t, outcome) =>
       if active {
         next->Option.forEach(next => {
           if next.localState !== prior.localState {
-            target.logRuleState->Map.set(task.stateKey, {...prior, localState: next.localState})
+            target.logRuleState = InstanceStore.set(
+              target.logRuleState,
+              task.stateKey,
+              {...prior, localState: next.localState},
+            )
           }
           target.sharedState = next.sharedState
         })
@@ -190,85 +194,6 @@ let acceptBoundaries = (target: t, replacements, rule) => {
   }
 }
 
-let accept = (
-  target: t,
-  replacements,
-  rule: Task.definition,
-  order,
-  ownerId,
-  roundGroup,
-  observations: Task.observations,
-) =>
-  try {
-    let instance = rule.instance->Option.flatMap(instance => instance(observations.event))
-    if rule.instance->Option.isSome && !Validate.key(instance) {
-      Effects.report(target, rule, "invalidResult")
-    } else {
-      let stateKey = Task.stateKey(Task.stateOwner(rule), ownerId, instance)
-      let prior = target.logRuleState->Map.get(stateKey)
-      let result =
-        prior->Option.isNone && target.logRuleState->Map.size >= Outputs.maximumOwnedEntries
-          ? Callbacks.Invalid
-          : Callbacks.admit(rule, observations, prior, target)
-      switch (result, target.sequence) {
-      | (Callbacks.Invalid, _) => Effects.report(target, rule, "invalidResult")
-      | (Callbacks.Collected(localState), Some(_)) =>
-        // Evidence can change during suppression. Only a reaction opens a cancellation boundary.
-        target.logRuleState->Map.set(
-          stateKey,
-          {
-            localState,
-            ownerId,
-            roundGroup,
-            suppressions: Task.suppressions(prior),
-          },
-        )
-      | (Callbacks.Admitted(result), Some(sequence)) =>
-        let task: Task.t = {
-          dueMs: result.dueMs,
-          taskKey: result.taskKey,
-          capture: result.capture,
-          event: observations.event,
-          ownerId,
-          roundGroup,
-          order: rule.order->Option.getOr(order),
-          invocation: target.invocationOffset +. order,
-          rule,
-          stateKey,
-          sequence,
-        }
-        commitRoundTask(
-          target,
-          replacements,
-          task,
-          {localState: result.localState, sharedState: result.sharedState},
-        )->Option.forEach(committed => {
-          if committed.sharedState->Option.isSome {
-            target.sharedState = committed.sharedState
-            target.logRuleState->Map.set(
-              stateKey,
-              {
-                suppressions: Task.admittedWindows(
-                  prior,
-                  rule,
-                  target.elapsedMs,
-                  result.suppressUntilMs,
-                ),
-                ownerId,
-                roundGroup,
-                localState: committed.localState,
-              },
-            )
-          }
-          acceptBoundaries(target, replacements, rule)
-        })
-      | _ => ()
-      }
-    }
-  } catch {
-  | _ => Effects.report(target, rule, "exception")
-  }
-
 let execution = (target: t) =>
   target.actionObservation->Option.flatMap(observed => observed.execution)
 let mechanicOwner = (current: t, previous: t, rootId) =>
@@ -285,17 +210,17 @@ let mechanicOwner = (current: t, previous: t, rootId) =>
   | Start => Some(encode([jsonString("encounter"), jsonSequence(current.sequence)]))
   | CheckLog =>
     let execution = execution(current)->Option.map(RuleMatcher.executionEvent)
-    current.logEvent->Option.flatMap(event =>
-      current.encounter.encounterLogRules->Array.some(rule =>
-        rule.scope == "encounter" &&
-          RuleMatcher.matchingEvent(Some(event), execution, rule.on)->Option.isSome
-      )
-        ? Some(encode([jsonString("encounter"), jsonSequence(current.sequence)]))
-        : None
-    )
+    current.logEvent->Option.flatMap(event => {
+      let starts =
+        current.logRuleState.plan->Array.some(handler =>
+          handler.scope == Encounter &&
+            MechanicPlan.match(handler.observation, event, execution)->Option.isSome
+        )
+      starts ? Some(encode([jsonString("encounter"), jsonSequence(current.sequence)])) : None
+    })
   }
 
-let receive = (target: t, rootId, phase) =>
+let observe = (target: t, dispatch) =>
   switch target.logEvent {
   | Some(logEvent)
     if inZone(target) && target.sourceChange != Some(SessionLifecycle.PlayerInvalidated) =>
@@ -315,34 +240,7 @@ let receive = (target: t, rootId, phase) =>
         !(execution->Option.mapOr(false, event => cancel(target, event, task)))
       )
     let replacements = Map.make()
-    target.encounter.encounterLogRules->Array.forEachWithIndex((rule, order) => {
-      let owner = switch rule.scope {
-      | "encounter" => rootId
-      | "phase" => phase
-      | "territory" => territoryOwner(target)
-      | _ => None
-      }
-      let admission = Rounds.admit(target.rounds, rule.groupId)
-      let event = RuleMatcher.matchingEvent(Some(row), execution, rule.on)
-      let allowed = rule.phases->Option.mapOr(true, phases => {
-        let currentPhase = target.structured->Option.flatMap(timeline => timeline.frame.phaseId)
-        phases->Array.some(phase => Some(phase) == currentPhase)
-      })
-      switch (owner, event) {
-      | (Some(owner), Some(event)) if allowed && admission != Rounds.Closed =>
-        let roundGroup = admission == Rounds.Active ? rule.groupId : None
-        accept(
-          target,
-          replacements,
-          rule,
-          Int.toFloat(order),
-          owner,
-          roundGroup,
-          {context: target.triggerContext, nowMs: target.elapsedMs, world, event},
-        )
-      | _ => ()
-      }
-    })
+    dispatch(row, execution, world, replacements)
   | _ => ()
   }
 
@@ -444,7 +342,7 @@ let advanceEarlier = (
       ruleTrace: [],
       positionRequests: [],
       logRuleTasks: tasks->Array.copy,
-      logRuleState: retained.logRuleState->Map.entries->Map.fromIterator,
+      logRuleState: retained.logRuleState,
       outputOwners: retained.outputOwners->Map.entries->Map.fromIterator,
     }
     let active = owner => owns(previous, owner) || owns(current, owner)
@@ -493,66 +391,12 @@ let projectOwned = (current: t, earlier: option<t>, active) => {
     ruleTrace: earlier
     ->Option.mapOr([], source => source.ruleTrace)
     ->Array.concat(current.ruleTrace),
-    logRuleState: retainOwned(owned.logRuleState, (value: Task.local) => value.ownerId, active),
+    logRuleState: InstanceStore.retain(owned.logRuleState, value => active(value.ownerId)),
     logRuleTasks: owned.logRuleTasks->Array.filter(task => active(task.ownerId)),
     pending: current.pending
     ->Array.filter(alert =>
       earlier->Option.isNone || alert.outputId->Option.isNone || alert.dueMs >= current.elapsedMs
     )
     ->Array.concat(earlier->Option.mapOr([], source => source.pending)),
-  }
-}
-
-let apply = (update: SessionStructuredTimeline.structuredUpdate, previous: t, event) => {
-  let {session: current, cues: timeline, _} = update
-  let encounter = current.encounter
-  if (
-    encounter.encounterLogRules->Array.length == 0 &&
-    encounter.initialState->Option.isNone &&
-    !(encounter.timelineTriggers->Array.some(trigger => trigger.outputId->Option.isSome))
-  ) {
-    through(timeline, current, current.elapsedMs -. 1.0, ~previous)
-    finishCues(timeline, current)
-    current.positionRequests->Array.length == 0 ? current : {...current, positionRequests: []}
-  } else {
-    let scopes = scopeList(current)
-    let root = scopes->Array.find(scope => scope.parentId->Option.isNone)
-    let rootId = root->Option.map(scope => scope.id)
-    let phase =
-      rootId->Option.flatMap(id => scopes->Array.find(scope => scope.parentId == Some(id)))
-    let owner = mechanicOwner(current, previous, rootId)
-    let sameTerritory = current.sourceChange->Option.isNone
-    let active = ownerId =>
-      Some(ownerId) == owner ||
-      sameTerritory && Some(ownerId) == territoryOwner(current) ||
-      scopes->Array.some(scope => scope.id == ownerId)
-    let sameEncounter = owner->Option.isSome && owner == previous.mechanicOwner
-    let earlier = advanceEarlier(previous, update, sameEncounter, sameTerritory)
-    let target = projectOwned(current, earlier, active)
-    target.mechanicOwner = owner
-    let prior = earlier->Option.getOr(previous)
-    prior.logRuleTasks->Array.forEach(task => {
-      if !active(task.ownerId) {
-        let closedAt = min(target.elapsedMs, update.closesAt(task.ownerId))
-        Effects.trace(target, task, "cancel", "ownerClosed", closedAt)
-      }
-    })
-    Outputs.retractClosedOutputs(target, previous)
-    if sameEncounter {
-      let ownerFrame = earlier->Option.getOr(current)
-      target.sharedState = ownerFrame.sharedState
-    } else {
-      target.sharedState = owner->Option.isNone
-        ? Some(Callbacks.emptyState)
-        : Callbacks.initializeEncounter(target)
-      target.rounds = Rounds.clear(target.rounds)
-    }
-    if target.sharedState->Option.isSome {
-      receive(target, owner, phase->Option.map(scope => scope.id))
-    }
-    finishCues(timeline, target)
-    Outputs.deliverKeyedCues(target, active, target.elapsedMs)
-    finishInput(target, event)
-    target
   }
 }

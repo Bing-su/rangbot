@@ -963,3 +963,232 @@ test("an unindexed hit checks the recipient on each target row", () => {
   equal(result.failures, [])
   equal(result.alerts->Array.map(alert => alert.dueMs), [101.0])
 })
+
+let memoryOf = (frame: SessionFrame.t) =>
+  frame.logRuleState
+  ->InstanceStore.inspect
+  ->Map.values
+  ->Array.fromIterator
+  ->Array.map(row => row.localState)
+
+let ownedResponse = (initial, options, ()) => {
+  let handler = merge(dict{}, {"match": matchWarning}, options)
+  let group = {"id": "owned", "initialLocalState": initial, "events": {"gameLog": handler}}
+  declared("owned", [trigger(Replay.raw(group))], ())
+}
+test("keeps JSON locals through response completion, including false and null", () => {
+  [
+    Replay.raw(false),
+    Replay.raw(0),
+    Replay.raw(""),
+    Replay.raw(Null.null),
+    Replay.raw(["north"]),
+    Replay.raw({"TAG": "Waiting", "_0": [1, 2]}),
+  ]->Array.forEach(value => {
+    let current = once(
+      ownedResponse(
+        () => true,
+        {
+          "response": warning,
+          "postRun": () => {"localState": value},
+        },
+        (),
+      ),
+    ).session
+    equal(current.contentFailures, [])
+    equal(memoryOf(current), [value])
+    equal(current.alerts->Array.length, 1)
+  })
+})
+
+test("rejects invalid local output even with an initializer", () => {
+  let current = once(
+    ownedResponse(
+      () => false,
+      {
+        "response": warning,
+        "postRun": () => {"localState": Float.Constants.positiveInfinity},
+      },
+      (),
+    ),
+  ).session
+  reason(current, "invalidResult")
+  equal(current.alerts, [])
+})
+
+type trailContext = {localState: array<int>}
+test("retains the previous immutable array when the next input appends", () => {
+  let encounter = ownedResponse(
+    () => [0],
+    {
+      "preRun": ({localState}: trailContext) =>
+        localState->Array.concat([localState->Array.length]),
+      "response": warning,
+    },
+    (),
+  )
+  let inputs = [zone, chat(2.0, 1.0, ()), chat(3.0, 2.0, ())]
+  let checkFrames = () => {
+    let driver = run(encounter, inputs)
+    let old = memoryOf(at(driver.frames, 1))
+    equal(old, [Replay.raw([0, 1])])
+    equal(LogTest.frozen(old->Array.get(0)->Option.getOrThrow), true)
+    equal(memoryOf(driver.session), [Replay.raw([0, 1, 2])])
+  }
+  checkFrames()
+  checkFrames()
+})
+let _ = test("an omitted update retains the value and an explicit None clears it", () => {
+  let seen = []
+  let starts = ref(0)
+  let group = Mechanic.make(
+    ~id="optional",
+    ~initial=() => {
+      starts.contents = starts.contents + 1
+      None
+    },
+    [
+      MechanicHandler.handler(
+        "gameLog",
+        {
+          match: matchWarning,
+          postRun: ({localState}: Mechanic.context<option<int>, _>) => {
+            seen->Array.push(localState)->ignore
+            switch seen->Array.length {
+            | 1 => {localState: Some(7)}
+            | 3 => {localState: None}
+            | _ => {}
+            }
+          },
+        },
+      ),
+    ],
+  )
+  let encounter = declared("optional", [trigger(Replay.raw(group))], ())
+  equal(starts.contents, 0)
+  run(
+    encounter,
+    [zone, chat(2., 1., ()), chat(3., 2., ()), chat(4., 3., ()), chat(5., 4., ())],
+  )->ignore
+  equal(seen, [None, Some(7), Some(7), None])
+})
+
+test("an initializer alone does not widen an ordinary response", () => {
+  let current = once(
+    compile(
+      {
+        "initialLocalState": () => {"count": 0},
+        "response": warning,
+        "postRun": () => {"localState": true},
+      },
+      (),
+    ),
+  ).session
+  reason(current, "invalidResult")
+  equal(current.alerts, [])
+})
+
+test("a delayed response sees a later collection and can clear it", () => {
+  let seen = []
+  let group = Mechanic.make(
+    ~id="later",
+    ~initial=() => None,
+    [
+      MechanicHandler.handler(
+        "gameLog",
+        {
+          match: matchWarning,
+          preRun: _ => Some(1),
+          delayMs: EncounterDefinition.Fixed(10.),
+          response: warning,
+          postRun: ({localState}: Mechanic.context<option<int>, _>) => {
+            seen->Array.push(localState)->ignore
+            {localState: None}
+          },
+        },
+      ),
+      MechanicHandler.handler(
+        "gameLog",
+        {
+          match: dict{"code": Replay.raw("0038"), "text": Replay.raw("collect")},
+          collect: _ => Some(2),
+        },
+      ),
+    ],
+  )
+  let encounter = declared("later", [trigger(Replay.raw(group))], ())
+  let result = run(
+    encounter,
+    [zone, chat(2., 1., ()), chat(3., 2., ~message="collect", ()), tick(4., 11.)],
+  )
+  equal(result.session.contentFailures, [])
+  equal(seen, [Some(2)])
+  equal(result.session.alerts->Array.length, 1)
+  equal(memoryOf(at(result.frames, 1)), [Replay.raw(1)])
+  equal(memoryOf(at(result.frames, 2)), [Replay.raw(2)])
+  equal(memoryOf(result.session), [Replay.raw(None)])
+})
+
+test("a group factory is shared even when the second handler starts the row", () => {
+  let starts = ref(0)
+  let first = {
+    "match": matchWarning,
+    "response": warning,
+    "postRun": ({localState}: Mechanic.context<int, _>) => {"localState": localState + 1},
+  }
+  let second = {
+    "match": dict{"code": Replay.raw("0038"), "text": Replay.raw("other")},
+    "collect": ({localState}: Mechanic.context<int, _>) => localState + 10,
+  }
+  let group = {
+    "id": "shared",
+    "initialLocalState": () => {
+      starts.contents = starts.contents + 1
+      0
+    },
+    "events": {"gameLog": [Replay.raw(first), Replay.raw(second)]},
+  }
+  let fight = declared("owners", [trigger(Replay.raw(group))], ())
+  let rules = run(fight, []).session.encounter.encounterLogRules
+  let plan = MechanicPlan.compile(rules)
+  let firstRule = rules[0]->Option.getOrThrow
+  let secondRule = rules[1]->Option.getOrThrow
+  Vitest.expect(() =>
+    MechanicPlan.compile([firstRule, {...secondRule, initialLocalState: () => Replay.raw(42)}])
+  )->throws("Conflicting mechanic state")
+  equal(plan->Array.map(handler => handler.ordinal), [0., 1.])
+  equal((plan[0]->Option.getOrThrow).owner === (plan[1]->Option.getOrThrow).owner, true)
+  equal(starts.contents, 0)
+  let driver = run(fight, [zone, chat(2., 1., ~message="other", ()), chat(3., 2., ())])
+  equal(driver.session.contentFailures, [])
+  equal(memoryOf(driver.session), [Replay.raw(11)])
+  equal(driver.session.alerts->Array.length, 1)
+  equal(starts.contents, 1)
+})
+
+test("a handler cannot override a group factory", () => {
+  Vitest.expect(() =>
+    ownedResponse(() => 0, {"initialLocalState": () => 1, "response": warning}, ())
+  )->throws("Multiple local owners")
+})
+
+test("a hand-written group with only handler factories retains record checks", () => {
+  let handler = {
+    "match": matchWarning,
+    "initialLocalState": () => {"count": 0},
+    "response": warning,
+    "postRun": () => {"localState": true},
+  }
+  let group = {"id": "raw", "events": {"gameLog": handler}}
+  let current = once(declared("legacy", [trigger(Replay.raw(group))], ())).session
+  reason(current, "invalidResult")
+  equal(current.alerts, [])
+})
+
+@val external omittedContract: unknown = "undefined"
+test("a defaulted rule contract survives a second validation", () => {
+  let read = v => ZodSchema.safeParse(SessionCodecs.localContract, v).data->Option.getOrThrow
+  let fallback = read(omittedContract)
+  equal(fallback === SessionCodecs.recordLocal.runtime, true)
+  equal(read(Replay.raw(fallback)) === fallback, true)
+})

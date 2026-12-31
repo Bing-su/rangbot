@@ -11,14 +11,14 @@ type emission = {
 type expiry = {nowMs: float, world: Task.worldQueries, lastQuery: option<Task.positionOutcome>}
 
 type admission = {
-  localState: Task.state,
+  localState: Task.memory,
   sharedState: option<Task.state>,
   dueMs: float,
   taskKey: option<string>,
   capture: Task.state,
   suppressUntilMs: float,
 }
-type admissionResult = Invalid | Deferred | Collected(Task.state) | Admitted(admission)
+type admissionResult = Invalid | Deferred | Collected(Task.memory) | Admitted(admission)
 
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 @val @scope("Object") external hasOwn: ('object, string) => bool = "hasOwn"
@@ -31,8 +31,12 @@ external forExpiry: (dict<unit>, Task.continuation, expiry) => Task.expiryContex
 external omitQuery: (Task.continuation, array<string>) => Task.continuation = "omit"
 external noDecision: dict<unit> => Task.decision = "%identity"
 
+external asMemory: Task.state => Task.memory = "%identity"
 let emptyState: Task.state = freeze(Dict.make())
 let emptyValues: Task.values = freeze(Dict.make())
+let readMemory = (rule: Task.definition, input) => {
+  rule.localContract.read(input)->Option.map(deepFreeze)
+}
 let readState = input => input->Validate.state->Option.map(deepFreeze)
 
 let continuation = (context: Task.admissionContext, capture, query) => {
@@ -76,7 +80,7 @@ let prepareAdmission = (
 ) => {
   let local = switch rule.preRun {
   | None => Some(context.localState)
-  | Some(preRun) => readState(preRun(context))
+  | Some(preRun) => readMemory(rule, preRun(context))
   }
   local->Option.flatMap(localState => {
     let context = freeze({...context, localState})
@@ -119,6 +123,7 @@ let admitReaction = (rule: Task.definition, context, target: t) =>
   }
 
 let admit = (
+  ~factory,
   rule: Task.definition,
   observations: Task.observations,
   previous: option<Task.local>,
@@ -133,10 +138,10 @@ let admit = (
       ) =>
     Deferred
   | Some(sharedState) =>
-    let initial = switch (previous, rule.initialLocalState) {
+    let initial = switch (previous, factory) {
     | (Some(previous), _) => Some(previous.localState)
-    | (None, Some(initial)) => readState(initial())
-    | _ => Some(emptyState)
+    | (None, Some(initial)) => readMemory(rule, initial())
+    | _ => Some(asMemory(emptyState))
     }
     switch initial {
     | None => Invalid
@@ -159,7 +164,7 @@ let admit = (
       } else {
         switch rule.collect {
         | Some(collect) =>
-          readState(collect(context))->Option.mapOr(Invalid, values => Collected(values))
+          readMemory(rule, collect(context))->Option.mapOr(Invalid, values => Collected(values))
         | None => admitReaction(rule, context, target)
         }
       }
@@ -226,7 +231,7 @@ let acceptsTimers = (rule: Task.definition, decision: Task.decision) =>
   decision.cancelTasks->Option.isNone
 
 let parseTransition = (task: Task.t, snapshot: t, result, outputId) =>
-  switch Validate.decision(result->Option.getOr(noDecision(Dict.make()))) {
+  switch Validate.decision(task.rule, result->Option.getOr(noDecision(Dict.make()))) {
   | Some(transition)
     if !(
       transition.state->Option.isSome &&

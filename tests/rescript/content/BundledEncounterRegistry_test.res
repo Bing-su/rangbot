@@ -431,7 +431,7 @@ test("preserves mixed authored alert order and independent rule state in replay"
     first.contentFailures,
     [{"hook": "logRule", "messageKey": "invalid", "reason": "invalidResult"}],
   )
-  equal(first.logRuleState->Map.size, 1)
+  equal(first.logRuleState->InstanceStore.inspect->Map.size, 1)
   let invalid = merge(
     encounter,
     {

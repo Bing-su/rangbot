@@ -490,7 +490,7 @@ test("isolates structured local snapshots across collection, delayed work and ro
     let result = receive(compile("bad-snapshot", [trigger], ()), "collect")
     partial(result.failures, [{"reason": "invalidResult"}])
     equal(result.alerts, [])
-    equal(result.session.logRuleState->mapValues, [])
+    equal(result.session.logRuleState->InstanceStore.inspect->mapValues, [])
   })
 )
 
@@ -630,7 +630,11 @@ test("keeps territory state across pulls without exposing uninitialized fight da
     ],
   )
   equal(frames->Array.flatMap(frame => frame.contentFailures), [])
-  let territory = session.logRuleState->mapValues->Array.find(entry => entry.ownerId == "territory")
+  let territory =
+    session.logRuleState
+    ->InstanceStore.inspect
+    ->mapValues
+    ->Array.find(entry => entry.ownerId == "territory")
   equal(territory->Option.map(entry => entry.localState), Some(count(4)))
   equal(session.sharedState, count(2))
 })
@@ -675,7 +679,7 @@ test("keeps territory state across pulls without exposing uninitialized fight da
     let current = receive(compile("invalid-alert", [invalid], ~source=timeline, ()), "warn").session
     partial(current.contentFailures, [{"reason": "invalidResult"}])
     equal(current.alerts, [])
-    equal(current.logRuleState->mapValues, [])
+    equal(current.logRuleState->InstanceStore.inspect->mapValues, [])
   })
 )
 
@@ -904,7 +908,10 @@ test("a deadline overflow rolls back earlier timer edits, memory and alerts", ()
     [zone, chat(2.0, 1.0, "start"), chat(3.0, 2.0, "bad"), tick(4.0, 11.0)],
   )
   partial(result.failures, [{"reason": "invalidResult"}])
-  partial(at(result.frames, 2).SessionFrame.logRuleState->mapValues, [{"localState": {"count": 1}}])
+  partial(
+    at(result.frames, 2).SessionFrame.logRuleState->InstanceStore.inspect->mapValues,
+    [{"localState": {"count": 1}}],
+  )
   equal(due(result.alerts), [11.0])
 })
 
@@ -1022,7 +1029,7 @@ test("rejects match table keys that become identical after normalization", () =>
       let current = receive(encounter, "observe").session
       partial(current.contentFailures, [{"reason": "invalidResult"}])
       equal(current.sharedState, count(0))
-      equal(current.logRuleState->mapValues, [])
+      equal(current.logRuleState->InstanceStore.inspect->mapValues, [])
       equal(current.logRuleTasks, [])
       equal(current.alerts, [])
     },
@@ -1101,7 +1108,7 @@ test("rejects a territory post-run fight replacement without committing its stat
   let current = receive(encounter, "observe").session
   partial(current.contentFailures, [{"reason": "invalidResult"}])
   equal(current.sharedState, dict{})
-  equal(current.logRuleState->mapValues, [])
+  equal(current.logRuleState->InstanceStore.inspect->mapValues, [])
 })
 
 [11, 20]->Array.forEach(tickMs =>
@@ -1130,8 +1137,8 @@ test("rejects a territory post-run fight replacement without committing its stat
       let run = run(encounter, [zone, chat(2.0, 1.0, "delay"), chat(3.0, 2.0, "now")])
       let before = run.session
       let after = run.tick(Int.toFloat(tickMs))
-      partial(before.logRuleState->mapValues, [{"localState": {"seen": 2}}])
-      partial(after.logRuleState->mapValues, [{"localState": {"seen": 12}}])
+      partial(before.logRuleState->InstanceStore.inspect->mapValues, [{"localState": {"seen": 2}}])
+      partial(after.logRuleState->InstanceStore.inspect->mapValues, [{"localState": {"seen": 12}}])
       equal(after.sharedState, {"total": 22})
       equal(run.failures, [])
     },

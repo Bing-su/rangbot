@@ -32,7 +32,7 @@ let slamAt = (id, x, y) => {
     let memory = () => {
       let owner = run.session.mechanicOwner->Option.getOrThrow
       let key = RuleTask.stateKey("replication-one", owner, None)
-      run.session.logRuleState->Map.get(key)->Option.getOrThrow
+      run.session.logRuleState->InstanceStore.inspect->Map.get(key)->Option.getOrThrow
     }
     let gain = id => Input.gain(id, boss, {id: "10000001", name: "Player"}, None, None)
     partial(run.log(100.0, gain(effect)).alerts, [{"messageKey": messageKey}])

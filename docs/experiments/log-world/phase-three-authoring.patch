@@ -1,0 +1,73 @@
+--- a/tests/rescript/encounters/RaidR5s_test.res
++++ b/tests/rescript/encounters/RaidR5s_test.res
+@@ -581,3 +581,26 @@
+   equal(run.log(300.0, right).alerts, [])
+   partial(run.log(400.0, left).alerts, [{"messageKey": "direction", "values": {"dir": "N"}}])
+ })
++
++check("r5s", "author exercise selects only the cast target", () => {
++  let run = driver()
++  equal(run.log(100., Input.cast("FF01", boss, Some(other), None)).alerts, [])
++  partial(
++    run.log(200., Input.cast("FF01", boss, Some(player), None)).alerts,
++    [{"messageKey": "partner"}],
++  )
++})
++
++check("r5s", "author exercise restarts the sequence at a new execution", () => {
++  let run = driver()
++  run.log(100., Input.cast("A70C", frog, None, None))->ignore
++  run.log(200., Input.action("FF02", boss, None))->ignore
++  ["A70A", "A70D", "A70B", "A70C", "A70B", "A70D", "A70A", "A70C"]->Array.forEachWithIndex((
++    id,
++    i,
++  ) => run.log(300. +. Int.toFloat(i), Input.cast(id, frog, None, None))->ignore)
++  partial(
++    run.log(500., cast("A76A")).alerts,
++    [{"messageKey": "dance", "values": {"d1": "N", "d8": "W"}}],
++  )
++})
+--- a/tests/rescript/encounters/RaidR12sReplicationOne_test.res
++++ b/tests/rescript/encounters/RaidR12sReplicationOne_test.res
+@@ -42,8 +42,8 @@
+     equal(run.log(300.0, gain(effect)).alerts, [])
+     partial(memory(), {"localState": {"conflicting": true}})
+     partial(
+-      run.tick(1400.0).alerts,
+-      [{"messageKey": "replicationDebuffUncertain", "dueMs": 1400.0}],
++      run.tick(1700.0).alerts,
++      [{"messageKey": "replicationDebuffUncertain", "dueMs": 1700.0}],
+     )
+   })
+ )
+--- a/src/content/encounters/07-dt/raids/r5s/R5sDances.res
++++ b/src/content/encounters/07-dt/raids/r5s/R5sDances.res
+@@ -136,6 +136,7 @@
+     ~id="lets-dance",
+     ~initial=emptyDance,
+     [
++      Mechanic.resetOnExecution({abilityId: One("FF02"), source: boss}),
+       Mechanic.cast({
+         match: {abilityId: Many(feverDirections.keys), source: "Frogtourage"},
+         collect: rememberFever,
+--- a/src/content/encounters/07-dt/raids/r5s/R5sEncounter.res
++++ b/src/content/encounters/07-dt/raids/r5s/R5sEncounter.res
+@@ -35,6 +35,7 @@
+     boss.cast("inside-out", ["A77C"], callout("insideOut", ~options={durationMs: 8500.0})),
+     boss.cast("outside-in", ["A77E"], callout("outsideIn", ~options={durationMs: 8500.0})),
+     boss.cast("quarter-beats", ["A75B"], callout("partner", ~options=info)),
++    boss.cast("exercise", ["FF01"], callout("partner", ~options=info), ~condition=isTarget),
+     boss.cast("eighth-beats", ["A75D"], spread()),
+   ]
+   ->Array.concat(R5sDebuffs.rules)
+--- a/src/content/encounters/07-dt/raids/r12s/R12sFirstReplication.res
++++ b/src/content/encounters/07-dt/raids/r12s/R12sFirstReplication.res
+@@ -83,7 +83,7 @@
+     } else {
+       {localState: next}
+     }
+-  | FirstMark => {timers: [After(1300.0, CheckUnmarked)]}
++  | FirstMark => {timers: [After(1600.0, CheckUnmarked)]}
+   | CheckUnmarked =>
+     switch assignment(state, world) {
+     | Fire | Dark => {}

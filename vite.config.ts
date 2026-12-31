@@ -109,7 +109,9 @@ export default defineConfig({
   },
   plugins: [recompile, precompiledContentPlugin(), buildRevisionPlugin(root), tailwindcss()],
   // ReScript mirrors its sources in lib/bs during compilation.
-  server: { watch: { ignored: ["**/lib/bs/**", "**/lib/ocaml/**", "**/lib/build.lock"] } },
+  server: {
+    watch: { ignored: ["**/.cache/**", "**/lib/bs/**", "**/lib/ocaml/**", "**/lib/build.lock"] },
+  },
   // Optimize controls used by lazy tabs before they open and cause a dev-server reload.
   optimizeDeps: {
     include: [
@@ -158,7 +160,9 @@ export default defineConfig({
       },
     },
   },
-  resolve: { alias: { $project: root } },
+  resolve: {
+    alias: [{ find: "$project", replacement: root }],
+  },
   test: {
     pool: "threads",
     projects: [

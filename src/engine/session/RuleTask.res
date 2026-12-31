@@ -1,3 +1,4 @@
+type memory = unknown
 type state = dict<unknown>
 type event = SessionInput.logEvent
 type worldQueries = WorldState.queries
@@ -31,7 +32,7 @@ type timerAction =
 type timer = {action: timerAction, delayMs: float, capture: state}
 type decision = {
   timers?: array<timer>,
-  localState?: state,
+  localState?: memory,
   state?: state,
   retract?: array<string>,
   cancelTasks?: cancelTasks,
@@ -41,10 +42,15 @@ type decision = {
 type positionRequest = PositionQuery.request
 type positionResult = PositionQuery.reply
 type positionOutcome = PositionQueryFields.outcome
+type localContract = {
+  groupFactory: bool,
+  read: memory => option<memory>,
+  finish: decision => option<decision>,
+}
 type observations = {context: triggerContext, nowMs: float, world: worldQueries, event: event}
 type admissionContext = {
   ...observations,
-  localState: state,
+  localState: memory,
   state: option<state>,
 }
 type continuation = {
@@ -85,7 +91,7 @@ type definition = {
   id: string,
   groupId?: string,
   policyId?: string,
-  collect?: admissionContext => state,
+  collect?: admissionContext => memory,
   scope: string,
   order?: float,
   on: matcher,
@@ -99,8 +105,9 @@ type definition = {
   watch?: watchPolicy,
   groupCondition?: admissionContext => bool,
   condition?: admissionContext => bool,
-  initialLocalState?: unit => state,
-  preRun?: admissionContext => state,
+  localContract: localContract,
+  initialLocalState?: unit => memory,
+  preRun?: admissionContext => memory,
   updateState?: admissionContext => state,
   capture?: admissionContext => state,
   guard?: continuation => bool,
@@ -129,12 +136,12 @@ type t = {
 }
 type suppression = {trigger: string, untilMs: float}
 type local = {
-  localState: state,
+  localState: memory,
   suppressions: array<suppression>,
   ownerId: string,
   roundGroup: option<string>,
 }
-type executionState = RuleTransition.state<state, option<state>>
+type executionState = RuleTransition.state<memory, option<state>>
 type execution = {
   task: t,
   base: executionState,

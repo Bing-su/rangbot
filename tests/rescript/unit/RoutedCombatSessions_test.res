@@ -88,7 +88,7 @@ verify(
     equal(alerted.session.alerts->Array.length, 1)
     same(document(returned), preparedDocument)
     equal(returned.session.alerts, [])
-    equal(preparedSession.logRuleState->Map.size, 0)
+    equal(preparedSession.logRuleState->InstanceStore.inspect->Map.size, 0)
   },
 )
 

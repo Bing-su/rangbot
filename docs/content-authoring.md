@@ -2,6 +2,8 @@
 
 Register encounter reactions in ReScript, write predicted timelines and control flow in KDL, and keep localized content in TOML. Live input and replay use the same engine. Runtime loading of external user-authored files is not supported; content is compiled with the project.
 
+Write the encounter in guide order. A fixed warning can stay a single `boss.cast`. When a later step needs an earlier observation, keep the observation and its consumer together and give the mechanic an initializer. The [session](../src/engine/session/CombatSession.res) prepares the ordered handlers once. Handlers on the same input see earlier committed changes. Keep silent collection before its consumer, including when the announcement itself is suppressed. Check a second pull after a wipe when adding state or delayed work.
+
 | Reference                                                                  | Owns                                                                     |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | This guide                                                                 | Encounter structure, rule authoring, ownership and verification workflow |
@@ -96,6 +98,8 @@ Mechanic.onEach("twist", twist, ~latest=flip, ~access=Once, announceTwist),
 ```
 
 Why `Once`? Walk through a second Twist before another Flip. The first Twist uses the formation. The second has no formation to announce. In [R2S](#sharing-a-cast-assignment), another attack can still use the same assignment, so that reader uses `Repeat`. The number of preview calls tells you nothing about this choice.
+
+Check the lifetime separately. Try Flip, wipe, then Twist in the next pull. Expect `twist.unknown` because the previous assignment has expired. See [session branch tests](../tests/rescript/encounters/SessionBranches_test.res) for checks that reuse a retained frame before a deadline or wipe.
 
 **“I only want the Twist call.”** Delete the `flip.on` line. Leave the table and `onEach` alone. Try `A780 → A781 → A735 → A728` in the [R5S test driver](../tests/rescript/encounters/RaidR5s_test.res). Expect silence twice, then `twist.lightParty`, then `twist.unknown`. The reader remembers the latest Flip even when nobody announces it.
 

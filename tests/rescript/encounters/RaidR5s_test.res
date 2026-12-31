@@ -259,6 +259,8 @@ check(
     )
     equal(run.tick(20799.0).alerts, [])
     partial(run.tick(20800.0).alerts, [{"messageKey": "merge", "dueMs": 20800.0}])
+    equal(run.tick(25899.0).alerts, [])
+    partial(run.tick(25900.0).alerts, [{"messageKey": "merge", "dueMs": 25900.0}])
   },
 )
 
@@ -348,7 +350,7 @@ check("r5s", "does not retain Alpha order or a reminder across a wipe", () => {
     ids->Array.forEachWithIndex(
       (id, ordinal) => {
         let index = Int.toFloat(ordinal)
-        run.log(100.0 +. index, Input.cast(id, frog, None, None))->ignore
+        equal(run.log(100.0 +. index, Input.cast(id, frog, None, None)).alerts, [])
       },
     )
     partial(

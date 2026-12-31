@@ -79,7 +79,6 @@ type outputOwner = {ownerId: string, active: bool}
 type sharedState = RuleTask.state
 type positionRequest = RuleTask.issuedPosition
 type logRuleTask = RuleTask.t
-type localRule = RuleTask.local
 type trace = {
   contentId?: string,
   ruleId: string,
@@ -114,7 +113,7 @@ type t = {
   cancellationTriggers: Set.t<string>,
   mutable positionRequests: array<positionRequest>,
   mutable logRuleTasks: array<logRuleTask>,
-  logRuleState: Map.t<string, localRule>,
+  mutable logRuleState: InstanceStore.t,
   invocationOffset: float,
   actionObservation: option<actionObservation>,
   mutable pending: array<alert>,

@@ -1,10 +1,11 @@
 open EncounterDefinition
 
 type blastPlan = {count: int, durationMs: float}
-type state = {collecting: Null.t<blastPlan>, blasts: array<R4nMechanics.direction>}
+type blasts = array<R4nMechanics.direction>
+type state = Idle | Collecting(blastPlan, blasts) | Firing(blasts)
 type count = {count: string}
 type cast = {abilityId: string}
-let empty = () => {collecting: Null.null, blasts: []}
+let empty = () => Idle
 
 let triple: blastPlan = {count: 3, durationMs: 14400.0}
 let fourfold: blastPlan = {count: 4, durationMs: 18900.0}
@@ -20,30 +21,34 @@ let volleys = [
 let directions = matchCounts([("2D3", "S"), ("2D4", "N")])
 
 let plans = matchAbility(volleys)
-let startBlasts = ({event}: Mechanic.context<state, cast>) => {
-  collecting: Null.make(plans.require(event.abilityId)),
-  blasts: [],
-}
+let startBlasts = ({event}: Mechanic.context<state, cast>) => Collecting(
+  plans.require(event.abilityId),
+  [],
+)
 let collectBlasts = ({event, localState}: Mechanic.context<state, count>): Mechanic.decision<
   state,
 > =>
-  switch localState.collecting->Null.toOption {
-  | None => {}
-  | Some(plan) =>
-    let blasts = [...localState.blasts, directions.require(event.count)]
+  switch localState {
+  | Idle | Firing(_) => {}
+  | Collecting(plan, prefix) =>
+    let blasts = [...prefix, directions.require(event.count)]
     if blasts->Array.length == plan.count {
       {
-        localState: {blasts, collecting: Null.null},
+        localState: Firing(blasts),
         alerts: [R4nMechanics.sequenceAlert(blasts, Duration(plan.durationMs))],
       }
     } else {
-      {localState: {...localState, blasts}}
+      {localState: Collecting(plan, blasts)}
     }
   }
 
 // The first hit ends collection even when only a prefix was observed.
 let advance = ({localState}: Mechanic.context<state, _>): Mechanic.decision<state> => {
-  let alerts = switch (localState.blasts->Array.get(0), localState.blasts->Array.get(1)) {
+  let blasts = switch localState {
+  | Idle => []
+  | Collecting(_, prefix) | Firing(prefix) => prefix
+  }
+  let alerts = switch (blasts[0], blasts[1]) {
   | (Some(current), Some(next)) =>
     let severity = current == next ? Info : Alert
     [
@@ -54,7 +59,7 @@ let advance = ({localState}: Mechanic.context<state, _>): Mechanic.decision<stat
     ]
   | _ => []
   }
-  {localState: {blasts: localState.blasts->Array.slice(~start=1), collecting: Null.null}, alerts}
+  {localState: blasts->Array.length > 1 ? Firing(blasts->Array.slice(~start=1)) : Idle, alerts}
 }
 
 let sequence = Mechanic.make(

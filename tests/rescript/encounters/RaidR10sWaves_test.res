@@ -206,7 +206,10 @@ check(
     test.log(30.0, position("40000011", 120.0, 100.0))->ignore
     let first = test.log(100.0, tether(~targetId="40000010", ()))
     let second = test.log(150.0, tether(~targetId="40000011", ()))
-    equal(second.logRuleState->Map.size, first.logRuleState->Map.size)
+    equal(
+      second.logRuleState->InstanceStore.inspect->Map.size,
+      first.logRuleState->InstanceStore.inspect->Map.size,
+    )
     let firstWave = test.tick(200.0)
     equal(
       firstWave.sharedState->Option.flatMap(state => state->Dict.get("waveDirection")),

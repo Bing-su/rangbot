@@ -87,7 +87,7 @@ Retire `onCastResult` after moving both callers' combat and recipient policy int
 
 ## Proposed engine change
 
-Today [EncounterCompiler.bindRule](../src/content/EncounterCompiler.res) translates matches and binds responses. [RuleCallbacks.admit](../src/engine/session/RuleCallbacks.res) still distinguishes collection, routing and ordinary preparation from optional fields. [SessionRules.accept](../src/engine/session/SessionRules.res) already distinguishes collected state from admitted tasks. Keep those outcomes. Move the structural choice to a single preparation step after validation and event expansion.
+Today [EncounterCompiler.bindRule](../src/content/EncounterCompiler.res) translates matches and binds responses. [RuleCallbacks.admit](../src/engine/session/RuleCallbacks.res) still distinguishes collection, routing and ordinary preparation from optional fields. [PlannedRules.react](../src/engine/plan/PlannedRules.res) already distinguishes collected state from admitted tasks. Keep those outcomes. Move the structural choice to a single preparation step after validation and event expansion.
 
 The following internal type is a design sketch. It describes one expanded handler, not an entire mechanic. The payloads stand for the existing callbacks and their typed contexts.
 
@@ -431,7 +431,7 @@ All 5,089 encounter tests passed. A probe of [logRules](../src/content/Encounter
 
 #### What breaks when the handlers stop sharing memory?
 
-In a separate negative control, [SessionRules](../src/engine/session/SessionRules.res) used the expanded rule ID in place of the group owner only when constructing the local state key for five groups. Actor and instance, trigger identity, scheduling declarations and event order stayed in place. The encounter suite reported 19 failures.
+In a separate negative control, the former `SessionRules` used the expanded rule ID in place of the group owner only when constructing the local state key for five groups. Actor and instance, trigger identity, scheduling declarations and event order stayed in place. The encounter suite reported 19 failures.
 
 | Mechanic                  | Failures | What the group connects                                                               |
 | ------------------------- | -------: | ------------------------------------------------------------------------------------- |
@@ -506,7 +506,7 @@ P7S supplied two start IDs and a group condition. Its four steps stayed in guide
 
 #### Screen across the corpus
 
-The [round screen](encounter-round-screen.csv) lists all 201 definitions across the 499 encounter modules. Only TOP and P7S explicitly declared a round. In an isolated build, the 5,089 encounter tests passed while a probe compared JSON snapshots of shared and local state at collection, admission commit and active delivery in [SessionRules](../src/engine/session/SessionRules.res). It recorded 26,384 writes with a serialized difference, including first local writes, in 196 definitions. A write can include both owners. The five other definitions had no observed changes at these hooks. These numbers describe test activity, not game frequency.
+The [round screen](encounter-round-screen.csv) lists all 201 definitions across the 499 encounter modules. Only TOP and P7S explicitly declared a round. In an isolated build, the 5,089 encounter tests passed while a probe compared JSON snapshots of shared and local state at collection, admission commit and active delivery in the former `SessionRules`. It recorded 26,384 writes with a serialized difference, including first local writes, in 196 definitions. A write can include both owners. The five other definitions had no observed changes at these hooks. These numbers describe test activity, not game frequency.
 
 The second pass compared nonempty prior values at the leaves of the registered initial state. Where no nonempty initial record was available it checked the previous top-level fields. It found signals at **447 distinct encounter and trigger pairs in 134 definitions**. Entries are `trigger@path`, with a local owner prefix where it differs from the trigger. Repeated observations are collapsed and actor keys normalized. Columns are checked in this order per change.
 

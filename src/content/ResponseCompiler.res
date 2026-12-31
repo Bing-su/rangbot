@@ -15,9 +15,8 @@ type binding = {
 }
 type responseShape = {evaluate: schema<callback>}
 type selectionFields = {alerts: bool, diagnostic: bool}
-type completionFields = {alerts: bool}
 
-type compile = (binding, RuleTask.decisionAlert => unit) => hooks
+type compile = (SessionCodecs.contract, binding, RuleTask.decisionAlert => unit) => hooks
 
 @module("zod") @scope("z")
 external callable: unit => schema<callback> = "function"
@@ -27,9 +26,6 @@ external custom: (unknown => bool) => schema<'value> = "custom"
 external strictObject: responseShape => schema<response> = "strictObject"
 let decisionSchema = SessionCodecs.postRunSchema
 @send external selection: (schema<RuleTask.decision>, selectionFields) => schema<selection> = "pick"
-@send
-external completion: (schema<RuleTask.decision>, completionFields) => schema<RuleTask.decision> =
-  "omit"
 @send external parse: (schema<'value>, option<unknown>) => 'value = "parse"
 @send external safeParse: (schema<'value>, unknown) => parsed<'value> = "safeParse"
 external emptyInput: dict<unit> => unknown = "%identity"
@@ -41,8 +37,6 @@ let callableSchema = callable()
 let callback = custom(input => safeParse(callableSchema, input).data->Option.isSome)
 let responseSchema = strictObject({evaluate: callback})
 let selectionSchema = selection(decisionSchema, {alerts: true, diagnostic: true})
-let completionSchema = completion(decisionSchema, {alerts: true})
-
 @val @scope("Object")
 external combine: (dict<unit>, RuleTask.decision, selection, selection) => RuleTask.decision =
   "assign"
@@ -69,7 +63,7 @@ let compileSelection = (input, validateMessage) =>
   }
 
 // Both callbacks must finish with a valid decision before any response output can be emitted.
-let compileResponse: compile = (binding, validateMessage) => {
+let compileResponse: compile = (contract, binding, validateMessage) => {
   let evaluate = compileSelection(binding.response, validateMessage)
   if (
     binding.alert->Option.isSome ||
@@ -78,6 +72,7 @@ let compileResponse: compile = (binding, validateMessage) => {
   ) {
     JsError.throwWithMessage("A response cannot be combined with alert, resolve or outputId")
   }
+  let completionSchema = contract.completion
   let complete = binding.postRun->Option.map(input => callback->parse(Some(input)))
   {
     postRun: context => {

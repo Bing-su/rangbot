@@ -62,17 +62,17 @@ let hustleSafe = (cleaves: array<cleave>, wave) => {
   }
 }
 
-type dance = {directions: array<string>}
+type dance = array<string>
 type danceContext = Mechanic.context<dance, Fight.event>
-let emptyDance = () => {directions: []}
+let emptyDance = () => []
 let rememberFever = ({localState, event}: danceContext) => {
   let direction = feverDirections.require(event.abilityId)
-  {directions: localState.directions->Array.concat([direction])}
+  localState->Array.concat([direction])
 }
 
 let warnDance = ({localState, event}: danceContext): Mechanic.decision<dance> => {
   let durationMs = event.abilityId == "A76A" ? 23000.0 : 18000.0
-  if localState.directions->Array.length != 8 {
+  if localState->Array.length != 8 {
     {
       localState: emptyDance(),
       diagnostic: InsufficientEvidence,
@@ -80,7 +80,7 @@ let warnDance = ({localState, event}: danceContext): Mechanic.decision<dance> =>
     }
   } else {
     let values =
-      localState.directions
+      localState
       ->Array.mapWithIndex((dir, index) => ("d" ++ Int.toString(index + 1), dir))
       ->Dict.fromArray
     {

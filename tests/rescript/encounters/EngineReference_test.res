@@ -72,6 +72,7 @@ let row = (route: RoutedSession.preparedRoute, scenarios) => {
   if fight.mechanicRounds->Array.length > 0 {
     owners->Array.push("round")->ignore
   }
+  let probe = RegistryCases.lookup(route.id)
   let names = scenarios->Array.filter(s => s.id == route.id)->Array.map(s => s.name)
   route.zoneIds->Array.forEach(id => {
     check({
@@ -88,11 +89,16 @@ let row = (route: RoutedSession.preparedRoute, scenarios) => {
     fight.timeline->Option.isSome ? "yes" : "no",
     sorted(owners),
     sorted(rules->Array.map(rule => rule.on.eventKind)),
-    sorted(["entry"]->Array.concat(names)),
-    "replay+ordered",
-    "pending",
-    "uncompared",
-    names->Array.length == 0 ? "entry only" : "partial synthetic",
+    sorted(
+      ["entry", probe.expected == Timeline ? "combat transition" : "mechanic"]->Array.concat(names),
+    ),
+    RegistryCases.batch(route),
+    RegistryCases.describe(probe),
+    "passed",
+    "passed",
+    "none",
+    "partial synthetic",
+    "unknown",
   ]->Array.join("\t")
 }
 
@@ -106,10 +112,15 @@ Vitest.test(
     verifyZones(routes)
     let rows = routes->Array.map(route => row(route, scenarios))
     rows->Array.sort(String.compare)
-    let header = "id\tzones\tlanguages\tsettings\ttimeline\tstate\tevents\tfixtures\treference\tcandidate\tdifference\tcoverage"
+    let header = "id\tzones\tlanguages\tsettings\ttimeline\tstate\tevents\tfixtures\tbatch\texpected\treference\tcandidate\tdifference\tcoverage\tlive"
     let report = [header]->Array.concat(rows)->Array.join("\n") ++ "\n"
     let path = "tests/fixtures/engine-reference.tsv"
     if env->Dict.get("ENGINE_BASELINE") == Some("write") {
+      // Publish pass status only after executing both engines for all zone bindings.
+      routes->Array.forEach(route => {
+        let probe = RegistryCases.lookup(route.id)
+        route.zoneIds->Array.forEach(zone => RegistryProbe.verify(routes, route, probe, zone))
+      })
       write(path, report)
     }
     equal(report, read(path))

@@ -46,24 +46,14 @@ type sharedRule<'local, 'state, 'event, 'match, 'snapshot> = {
 }
 
 type binding
-type factory<'local> = {initialLocalState: unit => 'local}
 type handler<'local> = (unit => 'local) => (string, binding)
-
-// Every handler can be the first event of a pull, including after a reset.
-@val @scope("Object")
-external attach: (factory<'local>, rule<'local, 'event, 'match, 'kind, 'warning>) => binding =
-  "assign"
-
-@val @scope("Object")
-external attachShared: (
-  factory<'local>,
-  sharedRule<'local, 'state, 'event, 'match, 'snapshot>,
-) => binding = "assign"
-
-let handler = (kind, rule: rule<'local, _, _, _, _>): handler<'local> =>
-  initial => (kind, attach({initialLocalState: initial}, rule))
+type owner<'a> = {id: string, initialLocalState: unit => 'a, events: dict<array<binding>>}
+external group: owner<'a> => trigger = "%identity"
+external bindRule: rule<_, _, _, _, _> => binding = "%identity"
+external bindShared: sharedRule<_, _, _, _, _> => binding = "%identity"
+let handler = (kind, rule: rule<'local, _, _, _, _>): handler<'local> => _ => (kind, bindRule(rule))
 let shared = (kind, rule: sharedRule<'local, _, _, _, _>): handler<'local> =>
-  initial => (kind, attachShared({initialLocalState: initial}, rule))
+  _ => (kind, bindShared(rule))
 
 let cast = (rule: rule<_, _, castMatch, abilityEvent, castWarning>) => handler("StartsUsing", rule)
 let hit = (rule: rule<_, _, castMatch, abilityEvent, selectable<hitInput>>) =>
@@ -100,5 +90,5 @@ let make = (~id, ~initial: unit => 'local, handlers: array<handler<'local>>) => 
     | None => events->Dict.set(kind, [binding])
     }
   })
-  bindEventGroup({id, events})
+  group({id, initialLocalState: initial, events})
 }

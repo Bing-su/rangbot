@@ -5,7 +5,6 @@ type pendingHydro = {route: hydroRoute, expiresAtMs: float}
 type claw = {safeSide: string, atMs: float}
 type state = {
   march: Null.t<march>,
-  spinner: Null.t<StatusEffects.identity>,
   hydro: array<hydroCast>,
   hydroRepeatKnown: bool,
   pendingHydro: Null.t<pendingHydro>,
@@ -34,7 +33,6 @@ type personal = {
 
 let initialState = (): state => {
   march: Null.null,
-  spinner: Null.null,
   hydro: [],
   hydroRepeatKnown: false,
   pendingHydro: Null.null,

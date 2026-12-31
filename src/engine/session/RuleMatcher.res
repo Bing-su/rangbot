@@ -204,7 +204,6 @@ let matches = (event: event, matcher: matcher) =>
     })
 
 external executionEvent: ActionExecutions.execution => event = "%identity"
+let usesExecution = (matcher: matcher) => matcher.eventKind == "ActionExecution"
 let matchingEvent = (log, execution, matcher: matcher) =>
-  (matcher.eventKind == "ActionExecution" ? execution : log)->Option.filter(event =>
-    matches(event, matcher)
-  )
+  (usesExecution(matcher) ? execution : log)->Option.filter(event => matches(event, matcher))
