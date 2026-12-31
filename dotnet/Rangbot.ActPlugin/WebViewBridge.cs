@@ -249,7 +249,10 @@ internal sealed partial class Host
                 {
                     // Keep Rangbot's profile beside the registered plugin, even when ACT byte-loads its DLL.
                     UserDataFolder = Path.Combine(directory, "Rangbot.WebView2"),
-                    AdditionalBrowserArguments = "--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+                    AdditionalBrowserArguments =
+                        "--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows" +
+                        // Avoid a window class collision with OverlayPlugin's CEF that can terminate ACT when CactbotConfig opens.
+                        " --edge-webview-unique-window-class"
                 };
                 Task browserReady = view.EnsureCoreWebView2Async();
                 await Task.WhenAll(browserReady, diagnostics.PrepareAsync());
