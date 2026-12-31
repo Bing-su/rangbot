@@ -172,14 +172,14 @@ let marbleDreadDelugeClear_updateState = ({state}: context) => {
 }
 let marbleFirstDiveTowers_postRun = ({state}: context): decision<state> =>
   switch diveDirection(state.marble) {
-  | None => Rules.alert("marbleDiveTowersUnknown")
+  | None => announce("marbleDiveTowersUnknown")
   | Some(direction) =>
     let values = Input.collect(opposite(direction), "towers", towerGroup(Some(direction)))
     {alerts: [authoredAlert("marbleAxisThenTowers", ~options={values: values})]}
   }
 let marbleSecondDiveTowers_condition = context => !noDive(context)
 let marbleSecondDiveTowers_postRun = ({state}: context) =>
-  Rules.alert("marbleTowerGroup." ++ towerGroup(diveDirection(state.marble)))
+  announce("marbleTowerGroup." ++ towerGroup(diveDirection(state.marble)))
 let waterTarget = ({state} as context: context) => state.marble.tankbusterActive && you(context)
 let marbleWickedWater_updateState = ({state}: context) => {
   ...state,
@@ -189,7 +189,7 @@ let marbleGelidGaol_condition = ({state}: context) => !state.marble.wickedWater
 let marbleRainSixSevenTowers_postRun = ({event, state}: context): decision<state> => {
   let arrangement = arrangedTowers(Input.point(event.x, event.y))
   switch state.marble.clock->Null.toOption {
-  | None => Rules.alert("marbleTowerLayout." ++ arrangement)
+  | None => announce("marbleTowerLayout." ++ arrangement)
   | Some(clock) =>
     let values = dict{"arrangement": arrangement, "axis": axisKey(Pattern.nextTwisterAxis(clock))}
     {alerts: [authoredAlert("marbleTowersThenAxis", ~options={values: values})]}
@@ -198,7 +198,7 @@ let marbleRainSixSevenTowers_postRun = ({event, state}: context): decision<state
 let marbleRainSixSevenSafeSpots_postRun = ({state}: context) =>
   state.marble.clock
   ->Null.toOption
-  ->Option.map(clock => Rules.alert("marbleAxis." ++ axisKey(Pattern.nextTwisterAxis(clock))))
+  ->Option.map(clock => announce("marbleAxis." ++ axisKey(Pattern.nextTwisterAxis(clock))))
 
 let rules =
   [

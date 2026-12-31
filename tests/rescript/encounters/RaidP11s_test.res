@@ -148,3 +148,106 @@ check("p11s", "a confirming impact preserves the active Dark and Light collectio
   run.log(400.0, Input.action("81FE", boss, None))->ignore
   partial(run.tick(800.0).alerts, [{"messageKey": "lightNear", "values": {"player": "Buddy"}}])
 })
+
+[
+  ("00EC", "DE1", "lightFar"),
+  ("00ED", "DE2", "darkFar"),
+  ("00EE", "DE3", "lightFar"),
+  ("00EF", "DE4", "darkFar"),
+]->Array.forEach(((id, effect, key)) =>
+  check("p11s", "resolves the far bond " ++ id ++ " for " ++ effect, () => {
+    let run = pull()
+    run.log(100.0, Input.cast("81FE", boss, None, None))->ignore
+    run.log(200.0, Input.gain(effect, boss, player, None, None))->ignore
+    run.log(300.0, tether(id, buddy, player))->ignore
+    partial(run.tick(800.0).alerts, [{"messageKey": key, "values": {"player": "Buddy"}}])
+    equal(run.failures, [])
+  })
+)
+
+check("p11s", "uses the actual player and last color before the first tether deadline", () => {
+  let run = createDriver(registered, "p11s", None, None)
+  run.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "480", "elapsedMs": 0.0}))->ignore
+  run.log(1.0, "ChangePrimaryPlayer 02:10000003:Alpha")->ignore
+  run.log(100.0, tether("00F0", buddy, player))->ignore
+  run.log(200.0, tether("00F1", alpha, beta))->ignore
+  run.log(300.0, Input.gain("DE1", boss, alpha, None, None))->ignore
+  run.log(599.0, Input.gain("DE4", boss, alpha, None, None))->ignore
+  equal(run.alerts, [])
+  partial(
+    run.tick(600.0).alerts,
+    [
+      Replay.raw({
+        "messageKey": "darkNear",
+        "speechKey": "darkNear",
+        "durationMs": 6000.0,
+        "values": {"player": "Beta", "role": "unknown"},
+      }),
+      Replay.raw({"messageKey": "otherNear", "values": {"player1": "Buddy", "player2": "Player"}}),
+    ],
+  )
+  equal(run.tick(700.0).alerts, [])
+  equal(run.failures, [])
+})
+
+check("p11s", "discards old colors on phase advance and retries after missing evidence", () => {
+  let run = pull()
+  run.log(100.0, Input.gain("DE1", boss, player, None, None))->ignore
+  run.log(200.0, tether("00EC", buddy, player))->ignore
+  run.log(300.0, Input.cast("81FE", boss, None, None))->ignore
+  run.log(400.0, tether("00F1", player, beta))->ignore
+  equal(run.tick(700.0).alerts, [])
+  let missing = run.tick(900.0)
+  equal(missing.alerts, [])
+  partial(missing.ruleTrace, [{"reason": "insufficientEvidence"}])
+  run.log(1000.0, Input.gain("DE2", boss, player, None, None))->ignore
+  run.log(1100.0, tether("00EC", buddy, player))->ignore
+  partial(run.tick(1600.0).alerts, [{"messageKey": "darkFar", "values": {"player": "Buddy"}}])
+  equal(run.failures, [])
+})
+
+check("p11s", "reads the partner job at delivery and keeps the second pair silent", () => {
+  let run = pull()
+  run.log(50.0, Input.gain("DE1", boss, player, None, None))->ignore
+  run.log(100.0, tether("00EC", player, buddy))->ignore
+  run.log(200.0, tether("00ED", beta, alpha))->ignore
+  run.log(
+    300.0,
+    "AddCombatant 03:10000002:Buddy:18:64:0000:00::0:0:1:1:0:0:0:0:100:100:0:0",
+  )->ignore
+  let current = run.tick(600.0)
+  partial(
+    current.alerts,
+    [
+      Replay.raw({"messageKey": "lightFar", "values": {"player": "Buddy", "role": "healer"}}),
+      Replay.raw({
+        "messageKey": "otherFar",
+        "durationMs": 6000.0,
+        "values": {"player1": "Alpha", "player2": "Beta"},
+      }),
+    ],
+  )
+  equal(
+    current.alerts->Array.map((alert: SessionFrame.alert) => alert.speechKey),
+    [Some("lightFar"), None],
+  )
+  equal(run.failures, [])
+})
+
+check(
+  "p11s",
+  "a new phase reopens a completed assignment without reusing the previous pair",
+  () => {
+    let run = pull()
+    run.log(100.0, Input.gain("DE1", boss, player, None, None))->ignore
+    run.log(200.0, tether("00EC", player, buddy))->ignore
+    partial(run.tick(700.0).alerts, [{"messageKey": "lightFar"}])
+    run.log(800.0, Input.cast("81FE", boss, None, None))->ignore
+    run.log(900.0, Input.gain("DE2", boss, player, None, None))->ignore
+    run.log(1000.0, tether("00EC", alpha, beta))->ignore
+    equal(run.tick(1500.0).alerts, [])
+    run.log(1600.0, tether("00F0", alpha, player))->ignore
+    partial(run.tick(2100.0).alerts, [{"messageKey": "darkNear", "values": {"player": "Alpha"}}])
+    equal(run.failures, [])
+  },
+)

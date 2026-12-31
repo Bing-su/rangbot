@@ -6,9 +6,9 @@ let dragons = Many([nidhogg, hraesvelgr])
 let greatWyrmsbreathBusters_postRun = ({event, world}: context) => {
   let nid = event.abilityId == "6D32"
   if world.player.isRole("tank") {
-    Rules.alert(nid ? "nidhogg.tanksApart" : "hraesvelgr.tanksApart")
+    announce(nid ? "nidhogg.tanksApart" : "hraesvelgr.tanksApart")
   } else {
-    Rules.infoAlert(nid ? "nidhogg.nidTankbuster" : "hraesvelgr.hraesvelgrTankbuster")
+    announce(nid ? "nidhogg.nidTankbuster" : "hraesvelgr.hraesvelgrTankbuster", ~options=info)
   }
 }
 let greatWyrmsbreathGlowCollect_condition = ({state, event}: context) =>
@@ -73,13 +73,16 @@ let hallowedWings_postRun = ({event, world, capture, query}: captured<wingCaptur
     ("wings.wingsDiveHead", Input.collect(values, "dive", dive))
   | _ => ("wings.wingsHead", values)
   }
-  Rules.alerts([authoredAlert(key, ~options={durationMs: 6000.0, values})])
+  announce(key, ~options={durationMs: 6000.0, values})
 }
 type breathReminder = EffectReminder.context<state>
 let breathStillActive = ({state} as context: breathReminder) =>
   state.phase != DragonKing && EffectReminder.isActive(context)
 let warnBreath = ({event}: breathReminder) =>
-  Rules.infoAlert(event.effectId == "B52" ? "wyrmsbreath.hraesvelgr" : "wyrmsbreath.nidhogg")
+  announce(
+    event.effectId == "B52" ? "wyrmsbreath.hraesvelgr" : "wyrmsbreath.nidhogg",
+    ~options=info,
+  )
 
 let flameAssignments_condition = ({state}: context) => !state.flameCalled
 let flameAssignments_postRun = ({state, event, world}: context): Rules.decision => {

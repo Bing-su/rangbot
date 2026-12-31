@@ -14,44 +14,42 @@ let fireClone = (world: Fight.world, id) =>
 let assignment = (state: state, world: Fight.world) =>
   Model.replicationAssignment(state.replication1, world.player.id, Fight.completeParty(world))
 
+type effect = {debuff: Model.debuff, message: string}
+let debuffs = matchEffects([
+  ("CFB", {debuff: Dark, message: "replicationDebuffDark"}),
+  ("B79", {debuff: Fire, message: "replicationDebuffFire"}),
+])
+
+let beforeFollowup = (state: state) => !state.replication1.followup
 type announced = {announced: int}
 let replicationOneDebuffs_rule = Rules.localEffect({
   id: "replication-one-debuffs",
   eventKind: GainsEffect,
-  match: {effectId: Many(["CFB", "B79"])},
-  condition: ({state}: Fight.local<announced>) => !state.replication1.followup,
+  match: {effectId: Many(debuffs.keys)},
+  condition: ({state}: Fight.local<announced>) => beforeFollowup(state),
   initialLocalState: () => {announced: 0},
   updateState: ({event, state, world}: Fight.local<announced>) =>
     switch Fight.actorId(world, event.targetId) {
     | None => state
     | Some(id) =>
-      let debuff: Model.debuff = event.effectId == "CFB" ? Dark : Fire
+      let {debuff} = debuffs.require(event.effectId)
       {...state, replication1: Model.collectDebuff(state.replication1, id, debuff)}
     },
   postRun: ({event, world, localState}: Fight.local<announced>) =>
     if !world.player.matches(event.targetId) || localState.announced == 1 {
       None
     } else {
-      let key = event.effectId == "CFB" ? "replicationDebuffDark" : "replicationDebuffFire"
-      Some({localState: {announced: 1}, alerts: [authoredAlert(key, ~options=info)]})
+      let {message} = debuffs.require(event.effectId)
+      Some({localState: {announced: 1}, alerts: [authoredAlert(message, ~options=info)]})
     },
 })
 
-let replicationOneUnmarked_condition = ({state}: context) => !state.replication1.followup
 let replicationOneUnmarked_postRun = ({state, world}: context): Rules.result =>
   switch assignment(state, world) {
   | Fire | Dark => None
-  | Unmarked =>
-    let diagnostic: option<diagnostic> = None
-    Some({
-      alerts: [authoredAlert("replicationDebuffUnmarked", ~options=info)],
-      ?diagnostic,
-    })
+  | Unmarked => Some(announce("replicationDebuffUnmarked", ~options=info))
   | Unknown =>
-    Some({
-      alerts: [authoredAlert("replicationDebuffUncertain", ~options=info)],
-      diagnostic: InsufficientEvidence,
-    })
+    Some(announce("replicationDebuffUncertain", ~options=info, ~diagnostic=InsufficientEvidence))
   }
 
 let replicationOneFollowup_updateState = ({state}: context) => {
@@ -62,12 +60,12 @@ let replicationOneFollowup_updateState = ({state}: context) => {
 let wingedScourge_postRun = ({event, state}: context): decision<state> => {
   let axis = event.abilityId == "B4DA" ? "NorthSouth" : "EastWest"
   if state.replication1.followup {
-    Rules.infoAlert("replicationWinged" ++ axis ++ "Followup")
+    announce("replicationWinged" ++ axis ++ "Followup", ~options=info)
   } else {
     switch event.x {
     | CompassGeometry.Measured(x) =>
       let location = x < 87.0 || x > 113.0 ? "EastWest" : "NorthSouth"
-      Rules.infoAlert("replicationWinged" ++ location ++ axis)
+      announce("replicationWinged" ++ location ++ axis, ~options=info)
     | _ => Rules.insufficient
     }
   }
@@ -141,8 +139,8 @@ let rules = [
   bindEffectDecision({
     id: "replication-one-unmarked",
     eventKind: GainsEffect,
-    match: {effectId: Many(["CFB", "B79"])},
-    condition: replicationOneUnmarked_condition,
+    match: {effectId: Many(debuffs.keys)},
+    condition: ({state}: context) => beforeFollowup(state),
     delayMs: Fixed(1300.0),
     suppressMs: Fixed(9999000.0),
     postRun: replicationOneUnmarked_postRun,

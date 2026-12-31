@@ -1,16 +1,15 @@
 open EncounterDefinition
 module Data = JeunoState
 
-let boss = "Shadow Lord"
-let shadow = "Lordly Shadow"
-let cast = castFrom(boss)
+let boss = enemy("Shadow Lord")
+let shadow = enemy("Lordly Shadow")
 
 type fireKeys = {alone: string, battlements: string, keep: string}
 let fire = (id, abilityId, keys) =>
   bindAbility({
     id,
     eventKind: StartsUsing,
-    match: {source: boss, abilityId: One(abilityId)},
+    match: {source: boss.name, abilityId: One(abilityId)},
     suppressMs: Fixed(1000.0),
     delayMs: Fixed(200.0),
     postRun: ({state}: Data.stateContext) => {
@@ -38,63 +37,42 @@ let darkNebula = ({state}: Data.stateContext): decision<Data.state> => {
   }
 }
 
-let announceCast = (messages: matchTable<string>, durationMs, {event}: Data.castContext): decision<
-  Data.state,
-> =>
-  switch messages.get(event.abilityId) {
-  | None => {diagnostic: InsufficientEvidence}
-  | Some(key) => {alerts: [authoredAlert(key, ~options={durationMs: durationMs})]}
-  }
-
-let mappedCast = (id, source, messages: matchTable<string>, durationMs) =>
-  bindAbility({
-    id,
-    eventKind: StartsUsing,
-    match: {source, abilityId: Many(messages.keys)},
-    postRun: announceCast(messages, durationMs, _),
-  })
-
-let shadowImplosion = matchAbility([
-  ("9F44", "lordly-shadow-implosion.rightAndOut"),
-  ("9F45", "lordly-shadow-implosion.leftAndOut"),
-])
+let warnFor = durationMs => (_, key) => announce(key, ~options={durationMs: durationMs})
 
 let rules = [
-  mappedCast(
+  boss.mappedCast(
     "shadow-lord-giga-slash",
-    boss,
-    matchAbility([
+    [
       ("9F3E", "shadow-lord-giga-slash.rightThenLeft"),
       ("9F3F", "shadow-lord-giga-slash.leftThenRight"),
-    ]),
-    10000.0,
+    ],
+    Decide(warnFor(10000.0)),
   ),
-  mappedCast(
+  shadow.mappedCast(
     "lordly-shadow-giga-slash",
-    shadow,
-    matchAbility([
+    [
       ("9F3E", "lordly-shadow-giga-slash.rightThenLeftShadow"),
       ("9F3F", "lordly-shadow-giga-slash.leftThenRightShadow"),
-    ]),
-    10000.0,
+    ],
+    Decide(warnFor(10000.0)),
   ),
-  cast(
+  boss.cast(
     "shadow-lord-umbra-smash",
-    One("9F5B"),
+    ["9F5B"],
     callout("shadow-lord-umbra-smash.avoidRadiatingLines", ~options=Data.infoFor(5000.0)),
   ),
-  cast("shadow-lord-flames-of-hatred", One("9F69"), aoe(~options={durationMs: 3000.0}, ())),
-  cast("shadow-lord-cthonic-fury", Many(["9F4A", "9F4B"]), aoe(~options={durationMs: 6000.0}, ())),
+  boss.cast("shadow-lord-flames-of-hatred", ["9F69"], aoe(~options={durationMs: 3000.0}, ())),
+  boss.cast("shadow-lord-cthonic-fury", ["9F4A", "9F4B"], aoe(~options={durationMs: 6000.0}, ())),
   bindAbility({
     id: "shadow-lord-burning-battlements",
     eventKind: StartsUsing,
-    match: {source: boss, abilityId: One("9F4F")},
+    match: {source: boss.name, abilityId: One("9F4F")},
     updateState: ({state}: Data.stateContext) => {...state, burningBattlements: true},
   }),
   bindAbility({
     id: "shadow-lord-burning-keep",
     eventKind: StartsUsing,
-    match: {source: boss, abilityId: One("9F4E")},
+    match: {source: boss.name, abilityId: One("9F4E")},
     updateState: ({state}: Data.stateContext) => {...state, burningKeep: true},
   }),
   fire(
@@ -115,34 +93,31 @@ let rules = [
       keep: "shadow-lord-burning-court.courtWithKeep",
     },
   ),
-  mappedCast(
+  boss.mappedCast(
     "shadow-lord-implosion",
-    boss,
-    matchAbility([
-      ("9F44", "shadow-lord-implosion.rightAndOut"),
-      ("9F45", "shadow-lord-implosion.leftAndOut"),
-    ]),
-    7000.0,
+    [("9F44", "shadow-lord-implosion.rightAndOut"), ("9F45", "shadow-lord-implosion.leftAndOut")],
+    Decide(warnFor(7000.0)),
   ),
-  bindAbility({
-    id: "lordly-shadow-implosion",
-    eventKind: StartsUsing,
-    match: {source: shadow, abilityId: Many(shadowImplosion.keys)},
-    delayMs: Fixed(3000.0),
-    postRun: announceCast(shadowImplosion, 7000.0, _),
-  }),
+  shadow.mappedCast(
+    "lordly-shadow-implosion",
+    [
+      ("9F44", "lordly-shadow-implosion.rightAndOut"),
+      ("9F45", "lordly-shadow-implosion.leftAndOut"),
+    ],
+    DecideAfter(_ => 3000.0, warnFor(7000.0)),
+  ),
   bindExecution({
     id: "shadow-lord-nebula-progress",
     eventKind: ActionExecution,
     // Both knockback actions and the later milestones follow the first Nebula cast.
-    match: {source: boss, abilityId: Many(["A23C", "9F51", "A0B9", "A177"])},
+    match: {source: boss.name, abilityId: Many(["A23C", "9F51", "A0B9", "A177"])},
     updateState: ({state}: Data.stateContext) =>
       state.pastFirstNebula ? state : {...state, pastFirstNebula: true},
   }),
   bindAbility({
     id: "shadow-lord-dark-nebula",
     eventKind: StartsUsing,
-    match: {source: boss, abilityId: One("9F50")},
+    match: {source: boss.name, abilityId: One("9F50")},
     postRun: darkNebula,
   }),
   onHeadMarker(
@@ -172,16 +147,15 @@ let rules = [
     {abilityId: One("9F57")},
     callout("global.getTowers", ~options=Data.infoFor(7000.0)),
   ),
-  mappedCast(
+  boss.mappedCast(
     "shadow-lord-nightfall-slash",
-    boss,
-    matchAbility([
+    [
       ("A424", "shadow-lord-nightfall-slash.rightLeftBack"),
       ("A425", "shadow-lord-nightfall-slash.rightLeftFront"),
       ("A426", "shadow-lord-nightfall-slash.leftRightBack"),
       ("A427", "shadow-lord-nightfall-slash.leftRightFront"),
-    ]),
-    10000.0,
+    ],
+    Decide(warnFor(10000.0)),
   ),
   onCast(
     "lordly-shadow-umbra-smash",
@@ -189,15 +163,15 @@ let rules = [
     callout("lordly-shadow-umbra-smash.smashDodge", ~options=Data.infoFor(3000.0)),
     ~suppressMs=1000.0,
   ),
-  cast(
+  boss.cast(
     "shadow-lord-doom-arc",
-    One("9F66"),
+    ["9F66"],
     callout("common.bleedAoe", ~options=Data.infoFor(14000.0)),
   ),
 ]->Array.concat(
   JeunoCleave.rules(
     ~id="shadow-lord-unbridled-rage",
-    ~source=boss,
+    ~source=boss.name,
     ~abilityId="9F67",
     ~markerId="01D7",
     ~durationMs=3000.0,

@@ -5,9 +5,7 @@ module Rules = R12sRules
 type context = Fight.context
 type state = Fight.state
 
-let coilStarts = dict{"B4B8": "E", "B4B9": "W", "B4BA": "N", "B4BB": "S"}
-let personalOrder = (flesh: Model.fleshState, id) =>
-  id->Option.flatMap(id => flesh.orders->Dict.get(id))
+let coilStarts = matchAbility([("B4B8", "E"), ("B4B9", "W"), ("B4BA", "N"), ("B4BB", "S")])
 let personalTower = (flesh: Model.fleshState, order) =>
   flesh.towers->Array.get(Model.towerIndex(order))
 
@@ -33,7 +31,7 @@ let fleshAlphaInitial_postRun = ({event, state}: context): decision<state> => {
 }
 
 let reportOrder = (flesh: Model.fleshState, playerId) =>
-  personalOrder(flesh, playerId)->Option.map(order => {
+  Model.personalOrder(flesh, playerId)->Option.map(order => {
     let num = Model.orderNumber(order)
     let bond = flesh.bond->Null.toOption
     let key = switch bond {
@@ -50,7 +48,7 @@ type reportState = {reportUntilMs: float}
 let fleshOrders_rule = Rules.localEffect({
   id: "flesh-orders",
   eventKind: GainsEffect,
-  match: {effectId: Many(["BBC", "BBD", "BBE", "D7B"])},
+  match: {effectId: Many(Model.orderEffects.keys)},
   initialLocalState: () => {reportUntilMs: 0.0},
   task: {key: _ => "order", policy: KeepPending},
   delayMs: Fixed(500.0),
@@ -84,7 +82,7 @@ let phagocyteSpotlight_postRun = ({state, world}: context): Rules.result => {
     None
   } else {
     let tower =
-      personalOrder(flesh, world.player.id)->Option.flatMap(order =>
+      Model.personalOrder(flesh, world.player.id)->Option.flatMap(order =>
         personalTower(flesh, order)->Option.map(direction => (order, direction))
       )
     switch tower {
@@ -109,14 +107,14 @@ let phagocyteSpotlight_postRun = ({state, world}: context): Rules.result => {
 
 let cursedCoilStart_updateState = ({event, state}: context) => {
   ...state,
-  flesh: {...state.flesh, coilStart: coilStarts->Dict.get(event.abilityId)->Null.fromOption},
+  flesh: {...state.flesh, coilStart: Null.make(coilStarts.require(event.abilityId))},
 }
 let skinsplitter_updateState = ({state}: context) => {
   ...state,
   flesh: {...state.flesh, splits: state.flesh.splits + 1},
 }
 let skinsplitter_postRun = ({state}: context) =>
-  state.flesh.splits == 7 ? Some(Rules.alert("fleshOutOfCoil")) : None
+  state.flesh.splits == 7 ? Some(announce("fleshOutOfCoil")) : None
 
 let cellChain_condition = Fight.isDoorboss
 let cellChain_postRun = ({event, state, world}: context): Rules.result =>
@@ -126,20 +124,16 @@ let cellChain_postRun = ({event, state, world}: context): Rules.result =>
     if flesh === state.flesh {
       None
     } else {
-      let count = flesh.chainLinks->Array.length
-      let order = personalOrder(flesh, world.player.id)
       let next = {...state, flesh}
-      if (
-        flesh.bond->Null.toOption != Some(Model.Beta) ||
-          order->Option.map(Model.orderNumber) == Some(count)
-      ) {
-        Some({state: next})
-      } else {
-        let tower = order->Option.mapOr(false, order => Model.towerIndex(order) + 1 == count)
-        let key = tower ? "fleshTetherTower" : "fleshTether"
+      let tether = (key, count): decision<state> => {
         let alert =
           authoredAlert(key, ~options=info)->withValues(dict{"num": Numeric(Int.toFloat(count))})
-        Some({state: next, alerts: [alert]})
+        {state: next, alerts: [alert]}
+      }
+      switch Model.betaChain(flesh, world.player.id) {
+      | NoCall => Some({state: next})
+      | Tether(count) => Some(tether("fleshTether", count))
+      | Tower(count) => Some(tether("fleshTetherTower", count))
       }
     }
   | _ => Some(Rules.insufficient)
@@ -147,8 +141,8 @@ let cellChain_postRun = ({event, state, world}: context): Rules.result =>
 
 let fleshChains_condition = context => Fight.isDoorboss(context) && Fight.isYou(context)
 let fleshChains_postRun = ({event, state, world}: context): decision<state> =>
-  switch personalOrder(state.flesh, world.player.id) {
-  | None => Rules.alert("global.getTowers")
+  switch Model.personalOrder(state.flesh, world.player.id) {
+  | None => announce("global.getTowers")
   | Some(order) =>
     let alpha = event.effectId == "1291"
     let direction = alpha ? personalTower(state.flesh, order) : None
@@ -172,22 +166,23 @@ let fleshTowerFollowup_rule = Instanced.abilityDecision({
   suppressMs: Computed(({event}: context) => event.abilityId == "B4B4" ? 1000.0 : 0.0),
   postRun: ({event, state, world}: context): Rules.result => {
     let flesh = state.flesh
-    let order = personalOrder(flesh, world.player.id)
     let bond = flesh.bond->Null.toOption
     if event.abilityId == "B4B4" {
-      let count = flesh.chainLinks->Array.length
-      let tower = order->Option.mapOr(false, order => Model.towerIndex(order) + 1 == count)
-      bond == Some(Model.Beta) && tower ? Some({alerts: [towerFollowup(count)]}) : None
+      switch Model.betaChain(flesh, world.player.id) {
+      | Tower(count) => Some({alerts: [towerFollowup(count)]})
+      | NoCall | Tether(_) => None
+      }
     } else if !world.player.matches(event.targetId) {
       None
     } else if event.abilityId == "B4B3" && bond == Some(Model.Beta) {
-      Some(Rules.infoAlert(flesh.splits < 5 ? "fleshMiddle" : "fleshOut"))
+      Some(announce(flesh.splits < 5 ? "fleshMiddle" : "fleshOut", ~options=info))
     } else if (
       event.abilityId == "B4B7" &&
       bond == Some(Model.Alpha) &&
-      order->Option.map(Model.orderNumber) == Some(flesh.splits)
+      Model.personalOrder(flesh, world.player.id)->Option.map(Model.orderNumber) ==
+        Some(flesh.splits)
     ) {
-      Some(Rules.infoAlert("fleshMiddle"))
+      Some(announce("fleshMiddle", ~options=info))
     } else {
       None
     }
@@ -224,7 +219,7 @@ let rules = [
   bindAbility({
     id: "cursed-coil-start",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["B4B8", "B4B9", "B4BA", "B4BB"]), source: "Lindwurm"},
+    match: {abilityId: Many(coilStarts.keys), source: "Lindwurm"},
     updateState: cursedCoilStart_updateState,
   }),
   onActionExecution(

@@ -1,7 +1,5 @@
 open EncounterDefinition
 type decision = EncounterDefinition.decision<MadState.state>
-let alert = (key): decision => {alerts: [authoredAlert(key)]}
-let infoAlert = (key): decision => {alerts: [authoredAlert(key, ~options=info)]}
 let alerts = (alerts): decision => {alerts: alerts}
 let beforeExpiration = leadMs =>
   ({event}: MadState.context) => ReactionTiming.remaining(event.durationMs, leadMs)

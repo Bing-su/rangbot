@@ -101,7 +101,7 @@ let warnSecondSlap = ({event, state, world} as context: context) => {
   let local = isYou(context)
   let severity = local || world.player.isRole("healer") ? Alert : Info
   if local {
-    Rules.alerts([authoredAlert("global.tankBusterOnYou", ~options={severity: severity})])
+    announce("global.tankBusterOnYou", ~options={severity: severity})
   } else {
     let status = world.statusEffect({
       effectId: "1042",
@@ -113,7 +113,7 @@ let warnSecondSlap = ({event, state, world} as context: context) => {
       status.kind == "active" &&
       world.player.hasCapability("cleanse")
     let key = cleanse ? "slapCleanse" : "global.tankBusterOnPlayer"
-    Rules.alerts([authoredAlert(key, ~options={severity, values: dict{"player": event.target}})])
+    announce(key, ~options={severity, values: dict{"player": event.target}})
   }
 }
 let rememberKick = ({event, state}: context) =>
@@ -182,26 +182,21 @@ let warnHolyRotation = ({event, state, context}: context): option<Rules.decision
   ) {
   | (Some(player), Some(add)) =>
     let key = rotation(player, add, context.options.sinboundRotate)
-    Some(Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 5000.0})]))
+    Some(announce(key, ~options={...info, durationMs: 5000.0}))
   | _ => None
   }
 let warnFirstSilence = ({context, event}: context) => {
   let stillness = event.abilityId == "9D01"
   if !stillness && context.options.sinboundRotate == "aacc" {
-    Rules.alerts([authoredAlert("stayFront", ~options={...info, durationMs: 2800.0})])
+    announce("stayFront", ~options={...info, durationMs: 2800.0})
   } else {
-    Rules.alerts([
-      authoredAlert(
-        stillness ? "global.getBehind" : "global.goFront",
-        ~options={durationMs: 2800.0},
-      ),
-    ])
+    announce(stillness ? "global.getBehind" : "global.goFront", ~options={durationMs: 2800.0})
   }
 }
 let warnSecondSilence = ({event}: context) =>
-  Rules.alert(event.abilityId == "9D01" ? "global.goFront" : "global.getBehind")
+  announce(event.abilityId == "9D01" ? "global.goFront" : "global.getBehind")
 let warnMirrorBanish = ({event}: context) =>
-  Rules.infoAlert(event.abilityId == "9D1C" ? "global.stackWithPartner" : "global.spread")
+  announce(event.abilityId == "9D1C" ? "global.stackWithPartner" : "global.spread", ~options=info)
 
 let assignRampantPuddles = ({event, state, world}: context): option<Rules.decision> => {
   let puddles = state.frost.puddles
@@ -257,6 +252,7 @@ let junctionRaidwide = Rules.bindDefeat({
   response: bigAoe(),
 })
 
+let boss = enemy(frost)
 let rules = frostRoutines->Array.concat([
   bindAbility({
     id: "quadruple-slap-first",
@@ -346,12 +342,12 @@ let rules = frostRoutines->Array.concat([
     delayMs: Fixed(2900.0),
     postRun: warnSecondSilence,
   }),
-  onCast(
+  boss.cast(
     "mirror-mirror-bait",
-    {source: frost, abilityId: One("9D0B")},
+    ["9D0B"],
     callout("baitCleave"),
     ~condition=inMechanic(Mirror),
-    ~delayMs=Fixed(1000.0),
+    ~delayMs=1000.0,
   ),
   onCast(
     "reflected-scythe-bait",
@@ -390,13 +386,8 @@ let rules = frostRoutines->Array.concat([
     delayMs: Fixed(500.0),
     postRun: warnRampantBanish,
   }),
-  onCast("the-house-of-light", {source: frost, abilityId: One("9CFD")}, callout("global.protean")),
-  onCast(
-    "absolute-zero",
-    {source: frost, abilityId: One("9D20")},
-    bigAoe(),
-    ~delayMs=Fixed(4000.0),
-  ),
+  boss.cast("the-house-of-light", ["9CFD"], callout("global.protean")),
+  boss.cast("absolute-zero", ["9D20"], bigAoe(), ~delayMs=4000.0),
   onLosesEffect(
     "ice-veil-vulnerable",
     {target: "Ice Veil", effectId: One("307")},

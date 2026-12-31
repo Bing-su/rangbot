@@ -80,8 +80,8 @@ let imageTowerAnimation_postRun = ({event, state, world, nowMs}: context): optio
             : None
         })
       switch knownKind->Option.orElse(offsetKind) {
-      | Some(Purple) => Some(Rules.alert("imageTowerEast"))
-      | Some(Yellow) => Some(Rules.alert("imageTowerWest"))
+      | Some(Purple) => Some(announce("imageTowerEast"))
+      | Some(Yellow) => Some(announce("imageTowerWest"))
       | Some((Eye | FakeEye) as kind) =>
         let gaze = kind == Eye ? Away : Towards
         let key = "imageGazeLater." ++ gazeKey(gaze)

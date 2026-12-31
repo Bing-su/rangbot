@@ -1,20 +1,17 @@
-type flickering = {east: array<string>, west: array<string>}
+type turret = {side: string, lane: string}
 type state = {
-  sweeps: array<string>,
+  sweeps: OrigenicsSweeps.t,
   sawDroids: bool,
-  turretSide: Null.t<string>,
-  flickering: flickering,
+  turrets: array<turret>,
   blockedCages: array<string>,
   sawCages: bool,
   sawCharge: bool,
 }
 
-let emptyTurrets = (): flickering => {east: [], west: []}
 let initialState = () => {
-  sweeps: [],
+  sweeps: OrigenicsSweeps.empty(),
   sawDroids: false,
-  turretSide: Null.null,
-  flickering: emptyTurrets(),
+  turrets: [],
   blockedCages: [],
   sawCages: false,
   sawCharge: false,

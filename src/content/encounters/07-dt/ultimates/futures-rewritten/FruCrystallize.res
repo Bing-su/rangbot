@@ -152,7 +152,7 @@ let crystallizeInitialDebuff_postRun = ({state, world}: context) => {
   | None => ("ctDebuff", dict{"role": role})
   | Some(partner) => ("ctDebuffPartner", dict{"role": role, "partner": partner})
   }
-  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 8000.0, values})])
+  announce(key, ~options={...info, durationMs: 8000.0, values})
 }
 let crystallizeHourglass_postRun = ({event, state, world, context}: context) =>
   positionDir(event.x, event.y)->Option.map(direction => {
@@ -171,10 +171,9 @@ let crystallizeCleanse_postRun = ({state, world, context}: context) => {
   let appearance = {...info, durationMs: 8000.0}
   switch localRole(world, state.crystallize) {
   | None => None
-  | Some(RedIce | RedWind) =>
-    Some(Rules.alerts([authoredAlert("ctAvoidCleanse", ~options=appearance)]))
+  | Some(RedIce | RedWind) => Some(announce("ctAvoidCleanse", ~options=appearance))
   | Some(_) if context.options.ct != "earlyPopSouth" =>
-    Some(Rules.alerts([authoredAlert("ctCleanse", ~options=appearance)]))
+    Some(announce("ctCleanse", ~options=appearance))
   | Some(role) =>
     let direction = switch role {
     | BlueWater => "SE"
@@ -183,14 +182,7 @@ let crystallizeCleanse_postRun = ({state, world, context}: context) => {
     | BlueIce => "SW"
     | RedIce | RedWind => "unknown"
     }
-    Some(
-      Rules.alerts([
-        authoredAlert(
-          "ctCleanseSpot",
-          ~options={...appearance, values: dict{"direction": direction}},
-        ),
-      ]),
-    )
+    Some(announce("ctCleanseSpot", ~options={...appearance, values: dict{"direction": direction}}))
   }
 }
 let crystallizeTidalLight_condition = ({state} as context: context) =>

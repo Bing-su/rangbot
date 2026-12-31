@@ -20,9 +20,17 @@ type durationOverride = {durationMs: option<float>}
 external withDuration: (dict<unit>, authoredAlert, durationOverride) => authoredAlert = "assign"
 let withoutDuration = alert => withDuration(Dict.make(), alert, {durationMs: None})
 
-let alert = (key): decision<state> => {alerts: [authoredAlert(key)]}
-let infoAlert = (key): decision<state> => {alerts: [authoredAlert(key, ~options=info)]}
 let insufficient: decision<state> = {diagnostic: InsufficientEvidence}
 
 external localExtraControl: localRule<extraControl, extraControlMatch, 'local> => trigger =
   "%identity"
+
+let requestPlayerPosition = (playerId, ~remainingMs=?) => {
+  let limit = 1000.0
+  let timeoutMs = remainingMs->Option.mapOr(limit, ms => min(limit, ms))
+  switch playerId {
+  | Some(id) if timeoutMs > 0.0 =>
+    Some(PositionQueryFields.actors({actorIds: [id], maxAgeMs: 100.0, timeoutMs}))
+  | _ => None
+  }
+}

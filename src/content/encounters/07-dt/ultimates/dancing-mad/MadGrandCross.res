@@ -233,7 +233,7 @@ let grandCrossChaosOrder_postRun = ({state, event, nowMs}: context) =>
       "element": truth.real == first ? "puddles" : "donuts",
       "timing": first ? "short" : "long",
     }
-    Some(Rules.alerts([authoredAlert("crossChaosOrder", ~options={...info, values})]))
+    Some(announce("crossChaosOrder", ~options={...info, values}))
   | _ => None
   }
 let eventDetail = (event: event) => personalEffect(event.effectId, event.durationMs)
@@ -275,7 +275,7 @@ let grandCrossFlood_postRun = ({state, event}: context) =>
 let grandCrossShort_postRun = ({state}: context) =>
   crossPersonalPlan(state.grandCross, Short)->Option.map(plan => {
     let key = plan.bomb->Option.isNone ? "crossPersonalAction" : "crossPersonalBomb"
-    Rules.alerts([authoredAlert(key, ~options={values: planValues(plan)})])
+    announce(key, ~options={values: planValues(plan)})
   })
 let bombWave = event =>
   eventDetail(event)->Option.mapOr("unknown", detail =>
@@ -286,7 +286,7 @@ let grandCrossBombReminder_postRun = ({state, event}: context) =>
   ->Option.flatMap(detail => state.grandCross.truth->Dict.get(setKey(detail.set)))
   ->Option.map(truth => {
     let key = truth ? "crossStopEverything" : "crossKeepMoving"
-    Rules.alerts([authoredAlert(key, ~options={durationMs: 3000.0})])
+    announce(key, ~options={durationMs: 3000.0})
   })
 let shriekInstance = (event: event) => setKey(shriekGroup(event.durationMs))
 let grandCrossShriekPreview_delayMs = ({event}: context) =>

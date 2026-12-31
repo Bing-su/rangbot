@@ -10,9 +10,12 @@ let guardianGolemToxicMinerals_condition = (context: context) => {
 let guardianGolemToxicMinerals_delayMs = ({event}: context) =>
   ReactionTiming.remaining(event.durationMs, 19500.0)
 let towerManticoreHammer_postRun = ({event}: context) =>
-  Rules.infoAlert(event.abilityId == "A7BF" ? "global.rightThenLeft" : "global.leftThenRight")
+  announce(
+    event.abilityId == "A7BF" ? "global.rightThenLeft" : "global.leftThenRight",
+    ~options=info,
+  )
 let towerManticoreHammerFollowUp_postRun = ({event}: context) =>
-  Rules.alert(event.abilityId == "A7BF" ? "global.goLeft" : "global.goRight")
+  announce(event.abilityId == "A7BF" ? "global.goLeft" : "global.goRight")
 
 let rules = [
   onCast(

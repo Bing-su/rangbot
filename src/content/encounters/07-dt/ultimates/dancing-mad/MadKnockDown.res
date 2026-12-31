@@ -47,7 +47,7 @@ let knockDownPuddles_postRun = ({state, world}: context): option<Rules.decision>
   } else {
     stackRole(world, state.knockDown.target)->Option.map(stack => {
       let key = stack ? "knockDownStackThenTowers" : "knockDownTowersThenStack"
-      Rules.alerts([authoredAlert(key, ~options={durationMs: 2800.0})])
+      announce(key, ~options={durationMs: 2800.0})
     })
   }
 let knockDownFirstImpact_condition = ({state} as context: context) =>

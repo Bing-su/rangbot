@@ -55,7 +55,7 @@ let deadStarsAvalaunchTethers_postRun = (
     let bearing =
       ownerPosition(context, query)->Option.flatMap(Compass.bearingRadians(starsCenter, _))
     switch bearing {
-    | None => Some(Rules.alert("snowballKnockback"))
+    | None => Some(announce("snowballKnockback"))
     | Some(bearing) =>
       let direction = rotate8(direction8(bearing), 4.0)
       Some({
@@ -73,7 +73,7 @@ let deadStarsAvalaunchTethers_postRun = (
   ) {
     None
   } else {
-    Some(Rules.alert("snowballKnockback"))
+    Some(announce("snowballKnockback"))
   }
 }
 

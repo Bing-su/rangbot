@@ -870,3 +870,61 @@ test("matches normalized collector effect IDs and rejects empty or ambiguous tab
     "Duplicate effectId in matchTable: D24",
   )
 })
+
+test("a delayed mapped cast keeps its cast value and reads state at delivery", () => {
+  let boss = EncounterDefinition.enemy("Boss")
+  let collect = boss.mappedCast("collect", [("A001", 3)], Collect((_, n) => count(n)))
+  let resolve = boss.mappedCast(
+    "resolve",
+    [("A002", 2)],
+    DecideAfter(
+      n => Int.toFloat(n) *. 100.0,
+      (state: shared, n) => EncounterDefinition.announce("warning", ~state=count(state.count + n)),
+    ),
+  )
+  let encounter = compile(
+    "mapped",
+    [rule(collect), rule(resolve)],
+    ~initialize=raw(() => count(0)),
+    (),
+  )
+  let cast = (seq, at, id) =>
+    Input.log(seq, at, Input.cast(id, {id: "40000001", name: "Boss"}, None, None))->raw
+  let {frames, session} = run(
+    encounter,
+    [zone, cast(2.0, 10.0, "A002"), cast(3.0, 100.0, "A001"), tick(4.0, 209.0), tick(5.0, 210.0)],
+  )
+  equal(at(frames, 3).SessionFrame.alerts, [])
+  equal(due(at(frames, 4).SessionFrame.alerts), [210.0])
+  equal(session.sharedState, count(5))
+})
+
+test("mapped casts reject ambiguous IDs before registering the trigger", () => {
+  let boss = EncounterDefinition.enemy("Boss")
+  Vitest.expect(() =>
+    boss.mappedCast(
+      "model",
+      [("A001", 1), ("0000a001", 2)],
+      Collect((state: shared, step) => {count: state.count + step}),
+    )
+  )->throws("Duplicate abilityId in matchTable: A001")
+})
+
+test("enemy methods reject an empty ability selection", () => {
+  let boss = EncounterDefinition.enemy("Boss")
+  Vitest.expect(() => boss.cast("missing", [], EncounterDefinition.aoe()))->throws(
+    "Missing ability IDs for Boss",
+  )
+})
+
+test("tether tables distinguish optional lookup from a required matched ID", () => {
+  let elements = EncounterDefinition.matchTethers([("f9", "fire"), ("011F", "lightning")])
+  equal(elements.keys, ["00F9", "011F"])
+  equal(elements.require("00f9"), "fire")
+  equal(elements.require("11f"), "lightning")
+  equal(elements.get("0001"), None)
+  Vitest.expect(() => elements.require("0001"))->throws("Unmatched Tether.id in matchTable: 0001")
+  Vitest.expect(() => EncounterDefinition.matchTethers([("F9", 1), ("00f9", 2)]))->throws(
+    "Duplicate id in matchTable: 00F9",
+  )
+})

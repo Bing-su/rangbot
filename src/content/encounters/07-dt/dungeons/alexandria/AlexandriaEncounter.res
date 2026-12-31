@@ -13,12 +13,9 @@ type purgeContext = {state: state, event: combatant}
 type markContext = {state: state, event: targetEvent, world: targetWorld}
 type arena = {source: string, room: string, marker: Null.t<marker>}
 
-let antivirus = "Antivirus X"
-let amalgam = "Amalgam"
-let eliminator = "Eliminator"
-let antivirusCast = castFrom(antivirus)
-let amalgamCast = castFrom(amalgam)
-let eliminatorCast = castFrom(eliminator)
+let antivirus = enemy("Antivirus X")
+let amalgam = enemy("Amalgam")
+let eliminator = enemy("Eliminator")
 
 let initialState = () => {
   interferons: [],
@@ -28,9 +25,9 @@ let initialState = () => {
 
 // Either a seal or a cast from the arena boss identifies which mechanic uses 00DA.
 let arenaEvidence = [
-  {source: antivirus, room: "1104", marker: Null.null},
-  {source: amalgam, room: "118F", marker: Null.make(Tankbuster)},
-  {source: eliminator, room: "1193", marker: Null.make(Spread)},
+  {source: antivirus.name, room: "1104", marker: Null.null},
+  {source: amalgam.name, room: "118F", marker: Null.make(Tankbuster)},
+  {source: eliminator.name, room: "1193", marker: Null.make(Spread)},
 ]
 let markerEvidence = arenaEvidence->Array.flatMap(({source, room, marker}) => {
   let setMarker = ({state}: stateContext) => {...state, marker00DA: marker}
@@ -92,8 +89,8 @@ let encounter = define({
   triggers: [
     DungeonArena.opening(Many(arenaEvidence->Array.map(arena => arena.room)), initialState),
     ...markerEvidence,
-    antivirusCast("immune-response-front", One("8E1A"), callout("global.sides")),
-    antivirusCast("immune-response-sides", One("8E1C"), callout("goFront")),
+    antivirus.cast("immune-response-front", ["8E1A"], callout("global.sides")),
+    antivirus.cast("immune-response-sides", ["8E1C"], callout("goFront")),
     bindCombatantDecision({
       id: "interferon-order",
       eventKind: AddedCombatant,
@@ -134,55 +131,46 @@ let encounter = define({
     bindExecution({
       id: "disinfection-resolved",
       eventKind: ActionExecution,
-      match: {abilityId: One("8E21"), source: antivirus},
+      match: {abilityId: One("8E21"), source: antivirus.name},
       updateState: ({state}: stateContext) => {...state, markedForDisinfection: false},
     }),
-    antivirusCast("cytolysis", One("8E23"), aoe()),
-    amalgamCast("amalgam-raidwide", Many(["8DF1", "8DE3"]), aoe()),
-    amalgamCast("supercell-matrix-triangle", One("98E0"), callout("outsideLightningTriangle")),
-    onCast(
+    antivirus.cast("cytolysis", ["8E23"], aoe()),
+    amalgam.cast("amalgam-raidwide", ["8DF1", "8DE3"], aoe()),
+    amalgam.cast("supercell-matrix-triangle", ["98E0"], callout("outsideLightningTriangle")),
+    amalgam.cast(
       "supercell-matrix-lasers",
-      {abilityId: One("98E2"), source: amalgam},
+      ["98E2"],
       callout("avoidWallLasers"),
       ~suppressMs=1000.0,
     ),
-    amalgamCast("centralized-current", One("8DE7"), callout("global.sides")),
-    amalgamCast("split-current", One("8DEB"), callout("getMiddle")),
+    amalgam.cast("centralized-current", ["8DE7"], callout("global.sides")),
+    amalgam.cast("split-current", ["8DEB"], callout("getMiddle")),
     onHeadMarker("static-spark", One("008B"), spread(), ~condition=isTarget),
     onHeadMarker("amalgamight", One("00DA"), tankBuster(), ~condition=({state}: stateContext) =>
       state.marker00DA->Null.toOption == Some(Tankbuster)
     ),
     onHeadMarker("superbolt", One("00A1"), stack()),
-    amalgamCast("ternary-charge", One("9955"), callout("outThenIn", ~options=info)),
-    eliminatorCast("disruption", One("8F9D"), aoe()),
-    eliminatorCast("partition-left", One("9951"), goRight()),
-    eliminatorCast("partition-right", Many(["985F", "9946"]), goLeft()),
-    eliminatorCast("terminate", One("9ABF"), callout("avoidHandLaser")),
-    onCast(
-      "halo-of-destruction",
-      {abilityId: One("9AC0"), source: eliminator},
-      callout("underElimbit"),
-      ~suppressMs=1000.0,
-    ),
+    amalgam.cast("ternary-charge", ["9955"], callout("outThenIn", ~options=info)),
+    eliminator.cast("disruption", ["8F9D"], aoe()),
+    eliminator.cast("partition-left", ["9951"], goRight()),
+    eliminator.cast("partition-right", ["985F", "9946"], goLeft()),
+    eliminator.cast("terminate", ["9ABF"], callout("avoidHandLaser")),
+    eliminator.cast("halo-of-destruction", ["9AC0"], callout("underElimbit"), ~suppressMs=1000.0),
     onHeadMarker("electray", One("00DA"), spread(), ~condition=(context: markContext) =>
       context.state.marker00DA->Null.toOption == Some(Spread) && isOnPlayer(context)
     ),
-    onActionEffect(
-      "eliminator-stack",
-      {abilityId: Many(["8FAA", "8FB2"]), source: eliminator, targetIndex: 0},
-      stack(),
-    ),
+    eliminator.hit("eliminator-stack", ["8FAA", "8FB2"], stack(), ~targetIndex=0),
     bindExecution({
       id: "holo-ark",
       eventKind: ActionExecution,
-      match: {abilityId: One("8FB5"), source: eliminator},
+      match: {abilityId: One("8FB5"), source: eliminator.name},
       updateState: ({state}: stateContext) => {...state, marker00DA: Null.make(Spread)},
       delayMs: Fixed(5000.0),
       task: {cancelOn: DungeonArena.cancelOnOpening},
       response: aoe(),
     }),
-    eliminatorCast("impact", One("8FBA"), knockback()),
+    eliminator.cast("impact", ["8FBA"], knockback()),
     onHeadMarker("light-of-salvation", One("0216"), spread(), ~condition=isTarget),
-    eliminatorCast("elimination", One("8FBB"), callout("avoidMultipleLasers")),
+    eliminator.cast("elimination", ["8FBB"], callout("avoidMultipleLasers")),
   ],
 })

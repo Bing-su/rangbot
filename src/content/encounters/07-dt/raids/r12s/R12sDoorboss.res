@@ -224,10 +224,7 @@ let curtainDirection = bindEffectPositionDecision({
   guard: ({context, state}: curtainContext) =>
     context.options.curtainCallStrat == "ns" &&
       Option.isSome(state.doorboss.curtainCorner->Null.toOption),
-  request: ({world}: curtainContext) =>
-    world.player.id->Option.map(id =>
-      PositionQueryFields.actors({actorIds: [id], maxAgeMs: 100.0, timeoutMs: 1000.0})
-    ),
+  request: ({world}: curtainContext) => Rules.requestPlayerPosition(world.player.id),
   postRun: ({state, query, world, capture}: curtainContext) =>
     query
     ->PositionQueryFields.positions

@@ -2,19 +2,21 @@ open EncounterDefinition
 open! FruState
 module Rules = FruRules
 
-let fatebreaker = "Fatebreaker"
-let image = "Fatebreaker's Image"
-let casters = Many([fatebreaker, image])
+let fatebreaker = enemy("Fatebreaker")
+let image = enemy("Fatebreaker's Image")
+let casters = Many([fatebreaker.name, image.name])
+let faithElements = matchTethers([("00F9", Fire), ("011F", Lightning)])
 let powderBuster = Responses.responses.tankBuster(None)
 let powderMarkTrail_postRun = ({world} as context: Responses.context<Responses.target>) =>
   if world.player.isRole("tank", None) && !Responses.isYou(context) {
-    Rules.alerts([authoredAlert("tankSwap", ~options=alarm)])
+    announce("tankSwap", ~options=alarm)
   } else {
     powderBuster.evaluate(context)->responseDecision
   }
+let utopianPlans = matchAbility([("9CDA", Stacks), ("9CDB", Spread)])
 let utopianSky_updateState = ({state, event}: context) => {
   ...state,
-  utopian: Null.make(event.abilityId == "9CDA" ? Stacks : Spread),
+  utopian: Null.make(utopianPlans.require(event.abilityId)),
 }
 let concealClonePlacement_condition = ({state, event}: context) =>
   state.placements->Null.toOption->Option.isSome && event.id->String.startsWith("4")
@@ -68,7 +70,7 @@ let fallOfFaith_postRun = ({state, event, world}: context): option<Rules.decisio
     if tethers->Array.some(tether => tether.id == id) {
       None
     } else {
-      let element = event.id == "00F9" ? Fire : Lightning
+      let element = faithElements.require(event.id)
       let faithTethers = tethers->Array.concat([{id, element}])
       let next = {...state, faithTethers: Null.make(faithTethers)}
       let alert = switch faithTethers {
@@ -113,16 +115,11 @@ let rules = [
     match: {sources: casters, abilityId: Many(["9CD4", "9D8A"])},
     alert: authoredAlert("clockSpread", ~options={durationMs: 8000.0}),
   }),
-  bindAbility({
-    id: "powder-mark-trail",
-    eventKind: StartsUsing,
-    match: {source: fatebreaker, abilityId: One("9CE8")},
-    postRun: powderMarkTrail_postRun,
-  }),
+  fatebreaker.decideCast("powder-mark-trail", ["9CE8"], powderMarkTrail_postRun),
   bindAbility({
     id: "utopian-sky",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9CDA", "9CDB"])},
+    match: {abilityId: Many(utopianPlans.keys)},
     updateState: utopianSky_updateState,
   }),
   observeActor({
@@ -132,37 +129,36 @@ let rules = [
     updateState: concealClonePlacement_updateState,
   }),
   concealSafe,
-  bindAbility({
-    id: "burnished-glory",
-    eventKind: StartsUsing,
-    match: {source: fatebreaker, abilityId: One("9CEA")},
-    alert: authoredAlert("bleedAoe", ~options=info),
-    updateState: burnishedGlory_updateState,
-  }),
-  onCast(
+  fatebreaker.cast(
+    "burnished-glory",
+    ["9CEA"],
+    callout("bleedAoe", ~options=info),
+    ~updateState=burnishedGlory_updateState,
+  ),
+  fatebreaker.cast(
     "burnt-strike-fire",
-    {source: fatebreaker, abilityId: One("9CC1")},
+    ["9CC1"],
     callout("lineThenKnockback", ~options={durationMs: 8000.0}),
   ),
-  onCast(
+  fatebreaker.cast(
     "burnt-strike-lightning",
-    {source: fatebreaker, abilityId: One("9CC5")},
+    ["9CC5"],
     callout("lineThenOut", ~options={durationMs: 8000.0}),
   ),
-  onCast(
+  image.cast(
     "turn-of-the-heavens-fire",
-    {source: image, abilityId: One("9CD6")},
+    ["9CD6"],
     callout("lightningSafe", ~options={severity: Info, durationMs: 10000.0}),
   ),
-  onCast(
+  image.cast(
     "turn-of-the-heavens-lightning",
-    {source: image, abilityId: One("9CD7")},
+    ["9CD7"],
     callout("fireSafe", ~options={severity: Info, durationMs: 10000.0}),
   ),
   bindTetherSourcesDecision({
     id: "fall-of-faith",
     eventKind: Tether,
-    match: {sources: casters, id: Many(["00F9", "011F"])},
+    match: {sources: casters, id: Many(faithElements.keys)},
     postRun: fallOfFaith_postRun,
   }),
 ]

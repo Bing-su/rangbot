@@ -2,7 +2,7 @@ open EncounterDefinition
 module Geometry = EnuoGeometry
 
 type portal = {sourceId: string, direction: Geometry.portal}
-type state = {rotation: Geometry.rotation, portals: array<portal>, flareTargets: array<string>}
+type state = {rotation: Geometry.rotation, portals: array<portal>}
 type stateContext = {state: state}
 type observedPortal = {x: float, y: float, sourceId: string}
 type portalContext = {state: state, event: observedPortal}
@@ -11,7 +11,7 @@ type rotationContext = {state: state, event: ability}
 type heading = {heading: float}
 type gazeContext = {state: state, event: heading}
 
-let initialState = () => {rotation: Geometry.Clockwise, portals: [], flareTargets: []}
+let initialState = () => {rotation: Geometry.Clockwise, portals: []}
 let portalWarning: calloutOptions = {severity: Info, durationMs: 6000.0}
 
 let portalAdvice = (first, second) => {

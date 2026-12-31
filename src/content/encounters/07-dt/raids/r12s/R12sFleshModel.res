@@ -14,16 +14,31 @@ type fleshState = {
   chainLinks: Geometry.ordered<string>,
 }
 
-let inLineOrder = (effectId): option<inLineOrder> =>
-  switch effectId {
-  | "BBC" => Some(First)
-  | "BBD" => Some(Second)
-  | "BBE" => Some(Third)
-  | "D7B" => Some(Fourth)
-  | _ => None
-  }
+let orderEffects = EncounterDefinition.matchEffects([
+  ("BBC", First),
+  ("BBD", Second),
+  ("BBE", Third),
+  ("D7B", Fourth),
+])
+let inLineOrder = orderEffects.get
 
 let towerIndex = order => mod(orderNumber(order) + 1, 4)
+
+let personalOrder = (flesh, id) => id->Option.flatMap(id => flesh.orders->Dict.get(id))
+
+type chainDuty = NoCall | Tether(int) | Tower(int)
+let betaChain = (state, playerId) => {
+  let count = state.chainLinks->Array.length
+  if state.bond->Null.toOption != Some(Beta) {
+    NoCall
+  } else {
+    switch personalOrder(state, playerId) {
+    | Some(order) if orderNumber(order) == count => NoCall
+    | Some(order) if towerIndex(order) + 1 == count => Tower(count)
+    | _ => Tether(count)
+    }
+  }
+}
 
 let initialFlesh = () => {
   orders: dict{},

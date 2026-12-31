@@ -182,6 +182,7 @@ check(
       None,
     )
     let request = run.request(None)
+    partial(request, {"maxAgeMs": 100.0, "timeoutMs": 1000.0})
     equal(run.session.alertChanges, [])
     equal(run.session.alerts, [])
     let firstResult =

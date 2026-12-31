@@ -61,14 +61,10 @@ let releasedTell = state =>
   }
 let releaseCall = (state: state) =>
   switch (state.grandCross.elements->Dict.get("fluid"), releasedTell(state)) {
-  | (Some(true), None) => Some(Rules.infoAlert("crossInDonut"))
+  | (Some(true), None) => Some(announce("crossInDonut", ~options=info))
   | (Some(true), Some(tell)) =>
-    Some(
-      Rules.alerts([
-        authoredAlert("crossReleaseDonut", ~options={...info, values: dict{"tell": tell}}),
-      ]),
-    )
-  | (_, Some(tell)) => Some(Rules.infoAlert(tell))
+    Some(announce("crossReleaseDonut", ~options={...info, values: dict{"tell": tell}}))
+  | (_, Some(tell)) => Some(announce(tell, ~options=info))
   | _ => None
   }
 
@@ -90,7 +86,7 @@ let grandCrossElementPreparation_postRun = ({state, event}: context) => {
   ->Dict.get(short ? "entropy" : "fluid")
   ->Option.map(real => {
     let key = real == short ? "global.baitPuddles" : "crossStackDonuts"
-    Rules.alerts([authoredAlert(key, ~options={durationMs: 6900.0})])
+    announce(key, ~options={durationMs: 6900.0})
   })
 }
 let late = raidwide =>
@@ -100,7 +96,7 @@ let grandCrossLongDebuffs_delayMs = ({state, event}: context) =>
   event.durationMs +. (state.grandCross.elements->Dict.get("entropy") == Some(false) ? 4700.0 : 0.0)
 let grandCrossFakeStraySpray_postRun = ({state}: context) =>
   state.grandCross.elements->Dict.get("fluid") == Some(false)
-    ? Some(Rules.alert("crossMoveAway"))
+    ? Some(announce("crossMoveAway"))
     : None
 let updateMana = (state: state, mana) => Cross.update(state, {...state.grandCross, mana})
 let grandCrossChargeOpens_condition = ({state} as context: context) =>
@@ -129,7 +125,7 @@ let grandCrossChargedCast_postRun = ({state, event}: context) => {
   ->Dict.get(isIce ? "ice" : "thunder")
   ->Option.map(tell => {
     let inward = isIce ? "crossIntoIce" : "crossIntoThunder"
-    Rules.infoAlert(tell ? "crossAvoidTell" : inward)
+    announce(tell ? "crossAvoidTell" : inward, ~options=info)
   })
 }
 let grandCrossReleasePreparation_updateState = ({state, nowMs}: context) =>

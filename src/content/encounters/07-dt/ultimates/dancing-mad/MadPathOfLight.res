@@ -170,7 +170,7 @@ let pathTowerPreview_postRun = ({state, world, context}: context) =>
   switch state.path.nextRound->Null.toOption {
   | None =>
     let values = dict{"marker": localMarker(state.path, world)}
-    Some(Rules.alerts([authoredAlert("pathPersonalMarker", ~options={...preview, values})]))
+    Some(announce("pathPersonalMarker", ~options={...preview, values}))
   | Some(1) => Some(Rules.alerts([firstTower(state.path, world, context.options.forsaken)]))
   | Some((2 | 4 | 6) as round) =>
     Some(Rules.alerts([evenTower(state.path, world, round, context.options.forsaken)]))
@@ -197,7 +197,7 @@ let pathBowtieTankLimitBreak_condition = ({state, world, context} as input: cont
   context.options.forsaken == "bowtie"
 let pathEndingFollowup_postRun = ({event, state, world, context}: context) =>
   switch state.path.nextRound->Null.toOption {
-  | Some(9) if event.abilityId == "BADC" => Some(Rules.alert("global.getBehind"))
+  | Some(9) if event.abilityId == "BADC" => Some(announce("global.getBehind"))
   | Some((3 | 5 | 7) as round) =>
     Some(Rules.alerts([oddTower(state.path, world, round, context.options.forsaken)]))
   | _ => None

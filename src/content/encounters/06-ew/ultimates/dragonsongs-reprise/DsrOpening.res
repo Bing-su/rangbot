@@ -26,9 +26,7 @@ let adelphelJump = Rules.positionToggle({
         Compass.bearingRadians(center, {x: sample.x, y: sample.y})
       )
     let dir = bearing->Option.mapOr("unknown", bearing => rotate8(Input.direction4(bearing), 4.0))
-    Rules.alerts([
-      authoredAlert("adelphel.adelphelLocation", ~options={...info, values: dict{"dir": dir}}),
-    ])
+    announce("adelphel.adelphelLocation", ~options={...info, values: dict{"dir": dir}})
   },
 })
 let emptyDimension_postRun = ({state}: context): Rules.decision => {
@@ -39,7 +37,7 @@ let faithUnmoving_condition = ({state}: context) => state.phase != ThordanReturn
 let doorMarkers_condition = ({state} as context: context) => state.phase == Door && isYou(context)
 let doorMarkers_postRun = context =>
   switch markerId(context) {
-  | Some(marker) if marker == slashMarker => Rules.alert("slash.slashOnYou")
+  | Some(marker) if marker == slashMarker => announce("slash.slashOnYou")
   | Some(marker) =>
     Rules.alerts(
       chainByMarker(marker)->Option.mapOr([], mark => [authoredAlert("shapes." ++ markKey(mark))]),

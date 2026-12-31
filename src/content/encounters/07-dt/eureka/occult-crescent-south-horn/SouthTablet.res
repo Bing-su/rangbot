@@ -55,7 +55,7 @@ let tabletGravityTowersSide_postRun = ({event, state}: context): decision<state>
         ),
       ],
     }
-  | None => Rules.alert(near ? "towersSideOut" : "towersSideIn")
+  | None => announce(near ? "towersSideOut" : "towersSideIn")
   }
 }
 let tabletGravityStatueCollect_updateState = ({event, state}: context) =>
@@ -73,7 +73,7 @@ let tabletGravityTowersAndStatues_postRun = ({state}: context): decision<state> 
   }
 }
 let tabletGravityExplosion_postRun = ({state}: context) =>
-  Rules.alert(
+  announce(
     "tabletCorner." ++
     state.tablet.statueCorner->Null.toOption->Option.mapOr("avoidStatues", Fight.statueKey),
   )

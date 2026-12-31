@@ -352,3 +352,20 @@ effects->Array.forEach(effect =>
     },
   )
 )
+
+check("r12s-flesh", "uses an order received between a beta tether and its tower hit", () => {
+  let run = Driver.runEncounter(
+    EncounterCompiler.unknown(registration.encounter),
+    beginning,
+    None,
+    None,
+  )
+  run.log(1.0, gain("1292", ()))->ignore
+  let link = "Tether 23:10000010:One:10000020:Two:0000:0000:016E:0000:0000:0000"
+  partial(run.log(100.0, link).alerts, [{"messageKey": "fleshTether", "values": {"num": 1.0}}])
+  run.log(200.0, gain("BBE", ()))->ignore
+  partial(
+    run.log(300.0, action("B4B4")).alerts,
+    [{"messageKey": "fleshChainTower", "values": {"num": 1.0}}],
+  )
+})

@@ -29,8 +29,8 @@ let enter = (~job=24.0, ~strategy="aacc", ()) => {
 }
 let conceal = actorId => `273 111:${actorId}:003F:4:0:0:0`
 let placement = (actorId, heading) => `271 10F:${actorId}:${Driver.text(heading)}:00:00:100:100:0`
-let tether = (id, target: Input.actor) =>
-  `Tether 23:${Driver.text(fatebreaker.id)}:${Driver.text(fatebreaker.name)}:${Driver.text(
+let tether = (id, target: Input.actor, ~source: Input.actor=fatebreaker) =>
+  `Tether 23:${Driver.text(source.id)}:${Driver.text(source.name)}:${Driver.text(
       target.id,
     )}:${Driver.text(target.name)}:0000:0000:${id}:00000000:0000:0000`
 let marker = (id, targetId, name) =>
@@ -233,6 +233,60 @@ checkAsync(
       translatedMessage(ko, "faithOrder", Some({values: ?renderValues(last)})),
       Some("불 => 번개 => 불 => 번개"),
     )
+  },
+)
+
+check(
+  "futures-rewritten",
+  "Fall of Faith retains distinct sources across repeated Glory casts",
+  () => {
+    let run = enter()
+    let inputs = [
+      Replay.raw(Input.zone(1.0, 0.0, "4D6")),
+      Replay.raw({
+        "kind": "playerSnapshot",
+        "sequence": 2.0,
+        "elapsedMs": 0.0,
+        "playerId": local.id,
+        "playerName": local.name,
+        "job": 24.0,
+      }),
+    ]
+    let observe = (at, line) => {
+      let sequence = Int.toFloat(inputs->Array.length + 1)
+      inputs->Array.push(Replay.raw(Input.log(sequence, at, line)))->ignore
+      run.log(at, line)
+    }
+    let clone: Input.actor = {id: "40000011", name: "Fatebreaker's Image"}
+    let glory = Input.cast("9CEA", fatebreaker, None, None)
+    observe(100.0, glory)->ignore
+    observe(200.0, tether("00F9", local))->ignore
+    observe(300.0, glory)->ignore
+    equal(observe(350.0, tether("00F9", local)).alerts, [])
+    equal(observe(360.0, tether("00F9", local, ~source=image)).alerts, [])
+    partial(
+      observe(400.0, tether("00F9", local, ~source=clone)).alerts,
+      [{"messageKey": "faithOnYou", "values": {"number": 2.0, "element": "fire"}}],
+    )
+    observe(500.0, tether("011F", local))->ignore
+    partial(
+      observe(600.0, tether("011F", tank)).alerts,
+      [
+        {
+          "messageKey": "faithOrder",
+          "values": {
+            "first": "fire",
+            "second": "fire",
+            "third": "lightning",
+            "fourth": "lightning",
+          },
+        },
+      ],
+    )
+    equal(observe(700.0, tether("00F9", tank)).alerts, [])
+    let replay = Replay.run(Replay.raw(futures.encounter), Replay.raw(inputs), None)
+    equal(replay.frames->Array.flatMap(frame => frame.alerts), run.alerts)
+    equal(run.failures, [])
   },
 )
 

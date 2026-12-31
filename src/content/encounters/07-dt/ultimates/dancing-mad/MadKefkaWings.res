@@ -31,7 +31,7 @@ let trineDirections = ({first}: trines) => {
   }
 }
 let futureOrPast_postRun = ({event}: context) =>
-  Rules.infoAlert(event.abilityId == "BAD2" ? "future" : "past")
+  announce(event.abilityId == "BAD2" ? "future" : "past", ~options=info)
 let trineStart_condition = ({state} as context: context) =>
   inP2(context) && state.trines.startedAtMs->Null.toOption->Option.isNone
 let trineStart_updateState = ({state, nowMs}: context) => {
@@ -66,7 +66,7 @@ let trinePositions_postRun = ({event, nowMs, state}: context): option<Rules.deci
   }
 }
 let wingsOfDestructionSide_postRun = ({event}: context) =>
-  Rules.infoAlert(event.abilityId == "BACD" ? "global.goRight" : "global.goLeft")
+  announce(event.abilityId == "BACD" ? "global.goRight" : "global.goLeft", ~options=info)
 let wingsOfDestructionTrines_postRun = ({state, world}: context) => {
   let wings = switch world.player.role() {
   | None => "unknown"

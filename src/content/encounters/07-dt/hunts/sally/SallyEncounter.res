@@ -1,64 +1,38 @@
 open EncounterDefinition
 
 type safe = | @as("out") Out | @as("in") In | @as("cardinals") Cardinals
-type state = {safe: array<safe>}
-type castEvent = {abilityId: string}
-type context = {state: state, event: castEvent}
+type order = Forward | Reverse
 
-let source = "Sally the Sweeper"
-let models = matchAbility([("9636", Out), ("9637", In), ("9638", Cardinals)])
-let initialState = () => {safe: []}
+let boss = enemy("Sally the Sweeper")
+let models = Observation.sequence(
+  boss,
+  [("9636", Out), ("9637", In), ("9638", Cardinals)],
+  ~limit=3,
+)
+let finishers = Observation.latestCast(
+  boss,
+  [("9639", Forward), ("963A", Forward), ("963B", Reverse), ("963C", Reverse)],
+)
+let safeName = (safe: safe) => (safe :> string)
 
-let safeName = safe =>
-  switch safe {
-  | Out => "out"
-  | In => "in"
-  | Cardinals => "cardinals"
+let executeModels = ((order, steps)) =>
+  switch steps {
+  | [start, second, end] =>
+    let (first, third) = switch order {
+    | Forward => (start, end)
+    | Reverse => (end, start)
+    }
+    let values = dict{
+      "first": safeName(first),
+      "second": safeName(second),
+      "third": safeName(third),
+    }
+    Observation.show("modelSequence", ~options={...info, durationMs: 12000.0, values})
+  | _ => MissingEvidence
   }
-
-let collectModel = ({state, event}: context) =>
-  switch models.get(event.abilityId) {
-  | Some(safe) => {safe: HuntCasts.collectTriple(state.safe, safe)}
-  | _ => state
-  }
-
-let executeModels = ({state, event}: context): decision<state> => {
-  let cleared = initialState()
-  switch state.safe {
-  | [start, middle, end] =>
-    let reversed = event.abilityId == "963B" || event.abilityId == "963C"
-    let first = safeName(reversed ? end : start)
-    let second = safeName(middle)
-    let third = safeName(reversed ? start : end)
-    let alert = authoredAlert(
-      "modelSequence",
-      ~options={
-        severity: Info,
-        durationMs: 12000.0,
-        values: dict{"first": first, "second": second, "third": third},
-      },
-    )
-    {state: cleared, alerts: [alert]}
-  | _ => {state: cleared, diagnostic: InsufficientEvidence}
-  }
-}
 
 let encounter = HuntCasts.encounter(
   ~id="dt-hunt-sally",
   ~zones=Zone("4A8"),
-  ~initialState,
-  [
-    bindAbility({
-      id: "collect-model",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(models.keys), source},
-      updateState: collectModel,
-    }),
-    bindAbility({
-      id: "execute-models",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["9639", "963A", "963B", "963C"]), source},
-      postRun: executeModels,
-    }),
-  ],
+  [Observation.on(finishers).withLatest(models).consume("execute-models", executeModels)],
 )

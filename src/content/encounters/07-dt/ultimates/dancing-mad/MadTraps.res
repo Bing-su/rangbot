@@ -43,7 +43,7 @@ let recipientAlert = (state: state, world, wave, preview) => {
     let options = preview
       ? {...info, values}
       : {severity: personal ? Alert : Info, durationMs: 3900.0, values}
-    Some(Rules.alerts([authoredAlert(key, ~options)]))
+    Some(announce(key, ~options))
   }
 }
 let doubleTroubleTargets_updateState = ({state, event}: context) => {

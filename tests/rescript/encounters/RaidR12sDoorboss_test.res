@@ -204,6 +204,7 @@ check(
 check("r12s-doorboss", "recovers Curtain Call direction once and retracts it on wipe", () => {
   let run = curtain("ns")
   let request = run.request(None)
+  partial(request, {"maxAgeMs": 100.0, "timeoutMs": 1000.0})
   let id =
     run.session.alertChanges
     ->Array.get(0)

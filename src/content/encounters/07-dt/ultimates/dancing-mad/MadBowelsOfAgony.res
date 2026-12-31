@@ -48,7 +48,7 @@ let boaDebuffPreview_postRun = ({state, event, world}: context) => {
       dict{"short": elementKey(short), "element": elementKey(element), "wind": wind},
     )
   }
-  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 14900.0, values})])
+  announce(key, ~options={...info, durationMs: 14900.0, values})
 }
 let boaCrystalPositions_condition = ({event} as context: context) =>
   inP3(context) && event.change == "Add"
@@ -98,7 +98,7 @@ let boaNextLongCrystal_postRun = ({state, event}: context) => {
     "longDir": Crystal.direction(state.bowels, long),
     "windDir": Crystal.direction(state.bowels, "wind"),
   }
-  Rules.alerts([authoredAlert("boaLongWindLater", ~options={...info, durationMs: 27000.0, values})])
+  announce("boaLongWindLater", ~options={...info, durationMs: 27000.0, values})
 }
 let boaShockwaveComplete_updateState = ({state}: context) =>
   update(state, {...state.bowels, afterShockwave: true})
@@ -113,30 +113,31 @@ let boaNextWind_postRun = ({state, world, context}: context) => {
       strategy,
     )->Option.getOr("Unknown")
   let key = strategy == "lb3" ? "boaKnockbackLater" : "boaWindLater"
-  Rules.alerts([authoredAlert(key, ~options={...info, values: dict{"dir": dir}})])
+  announce(key, ~options={...info, values: dict{"dir": dir}})
 }
 let boaWindResolved_updateState = ({state, event}: context) =>
   state.bowels.wind->Null.toOption == Some(debuffWind(event.effectId))
     ? update(state, {...state.bowels, wind: Null.null})
     : state
 let p3ThunderRaidwide_postRun = ({event}: context) =>
-  Rules.alerts([
-    authoredAlert("thunderAwayFromExdeath", ~options={...info, durationMs: event.castTimeMs}),
-  ])
+  announce("thunderAwayFromExdeath", ~options={...info, durationMs: event.castTimeMs})
 let p3ThunderCleave_postRun = ({world}: context) => {
   let (key, severity) = switch world.player.role() {
   | Some("tank") => ("thunderCleaveSwap", Alert)
   | Some("healer") => ("thunderAvoidCleaves", Alert)
   | _ => ("thunderAvoidCleaves", Info)
   }
-  Rules.alerts([authoredAlert(key, ~options={severity: severity})])
+  announce(key, ~options={severity: severity})
 }
 let p3ThunderSwap_condition = ({world, event}: context) =>
   world.player.isRole("tank") && world.actor(Some(event.targetId)).id->Option.isSome
 let p3ThunderSwap_postRun = context =>
-  Rules.alert(isYou(context) ? "thunderSwapAway" : "thunderSwapNear")
+  announce(isYou(context) ? "thunderSwapAway" : "thunderSwapNear")
 let p3Implosion_postRun = ({event}: context) =>
-  Rules.infoAlert(event.abilityId == "BAFD" ? "implosionSidesFirst" : "implosionFrontBackFirst")
+  announce(
+    event.abilityId == "BAFD" ? "implosionSidesFirst" : "implosionFrontBackFirst",
+    ~options=info,
+  )
 let vacuumWave_postRun = ({state, event, world, context}: context) => {
   let dir = Crystal.windDestination(
     state.bowels.directions->Dict.get("wind"),

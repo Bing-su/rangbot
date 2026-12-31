@@ -230,18 +230,18 @@ let apocalypseSafe_postRun = ({state, world, context}: spawnContext) =>
   | _ => None
   }
 let apocalypseSecondStacks_postRun = ({state}: context) =>
-  isSwapped(state.apocalypse) ? Rules.alert("apocStacksSwapped") : Rules.infoAlert("global.stacks")
+  isSwapped(state.apocalypse)
+    ? announce("apocStacksSwapped")
+    : announce("global.stacks", ~options=info)
 let apocalypseTankJumpBait_condition = ({world} as context: context) =>
   isApocalypse(context) && world.player.isRole("tank")
 let apocalypseTankJumpBait_postRun = ({state}: context) =>
   safePair(state.apocalypse, 2.0)->Option.map(pair =>
-    Rules.alerts([
-      authoredAlert("apocBait", ~options={...info, durationMs: 2000.0, values: pairValues(pair)}),
-    ])
+    announce("apocBait", ~options={...info, durationMs: 2000.0, values: pairValues(pair)})
   )
 let darkestDance_postRun = ({state}: context) => {
   let key = isSwapped(state.apocalypse) ? "apocKnockbackSwapped" : "apocKnockback"
-  Rules.alerts([authoredAlert(key, ~options={durationMs: 7000.0})])
+  announce(key, ~options={durationMs: 7000.0})
 }
 
 let rules = [

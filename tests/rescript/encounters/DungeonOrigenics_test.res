@@ -148,3 +148,105 @@ verify("late Laser Lash targets cannot reopen the lane warning", () => {
   run.log(1000.0, primary)->ignore
   equal(run.log(4000.0, late).alerts, [])
 })
+
+verify("Poison Heart delays only the player's spread and an arena opening cancels it", () => {
+  let run = enter(Some("en"))
+  let player: Input.actor = {id: "10000001", name: "Player"}
+  run.next(
+    Driver.wire({"kind": "playerSnapshot", "elapsedMs": 1.0, "playerId": player.id, "job": 24.0}),
+  )->ignore
+  let poison = target => Input.cast("9421", herpekaris, Some(target), None)
+  run.log(100.0, poison({id: "10000002", name: "Other"}))->ignore
+  run.log(200.0, poison(player))->ignore
+  equal(run.tick(3199.0).alerts, [])
+  partial(run.tick(3200.0).alerts, [{"messageKey": "global.spread", "dueMs": 3200.0}])
+  run.log(5000.0, poison(player))->ignore
+  run.log(5100.0, "SystemLogMessage 29:80000001:7DC:0:139C:F")->ignore
+  equal(run.tick(8000.0).alerts, [])
+  equal(run.failures, [])
+})
+
+verify("Bionic Thrash changes its advice after the first droid", () => {
+  let run = enter(None)
+  partial(
+    run.log(100.0, Input.cast("8E10", deceiver, None, None)).alerts,
+    [{"messageKey": "thrash.frontRight"}],
+  )
+  let sentry: Input.actor = {id: "40000011", name: "Origenics Sentry G9"}
+  run.log(200.0, Input.cast("8E15", sentry, None, None))->ignore
+  partial(
+    run.log(300.0, Input.cast("8E11", deceiver, None, None)).alerts,
+    [{"messageKey": "thrashWithDroids", "values": {"safe": "frontLeft"}}],
+  )
+  equal(run.failures, [])
+})
+
+verify("Shriek clears the sequence without cancelling the delayed sweep", () => {
+  let run = enter(None)
+  let cast = (at, id) => run.log(at, Input.cast(id, herpekaris, None, None))
+  run.log(1000.0, Input.action("8E71", herpekaris, None))->ignore
+  cast(1100.0, "8E71")->ignore
+  cast(1200.0, "8E72")->ignore
+  cast(1300.0, "8EA7")->ignore
+  equal(cast(1400.0, "8E73").alerts, [])
+  equal(cast(1500.0, "8E72").alerts, [])
+  partial(cast(8100.0, "8E71").alerts, [{"messageKey": "sweepSequence"}])
+  partial(run.tick(8100.0).alerts, [{"messageKey": "rightLeftAvoidRear", "dueMs": 8100.0}])
+  equal(run.failures, [])
+})
+
+verify("opening the arena clears earlier directions and cancels the delayed sweep", () => {
+  let run = enter(None)
+  run.log(1000.0, Input.action("8E71", herpekaris, None))->ignore
+  run.log(1100.0, Input.cast("8E71", herpekaris, None, None))->ignore
+  run.log(1200.0, "SystemLogMessage 29:80000001:7DC:0:139C:F")->ignore
+  run.log(1300.0, Input.cast("8E72", herpekaris, None, None))->ignore
+  equal(run.log(1400.0, Input.cast("8E73", herpekaris, None, None)).alerts, [])
+  equal(run.tick(8100.0).alerts, [])
+  equal(run.failures, [])
+})
+
+verify(
+  "a duplicate turret cannot change sides and conflicting north evidence gives no direction",
+  () => {
+    let run = enter(None)
+    let west = turret("40000010", -180.0, -157.0)
+    run.log(100.0, west)->ignore
+    run.log(200.0, turret("40000011", -160.0, -157.0))->ignore
+    run.log(300.0, turret("40000012", -160.0, -137.0))->ignore
+    run.log(400.0, west)->ignore
+    partial(
+      run.log(500.0, Input.action("8E4A", deceiver, None)).alerts,
+      [{"messageKey": "middleSouthLane", "values": {"side": "east"}}],
+    )
+    run.log(600.0, Input.cast("8E0F", deceiver, None, None))->ignore
+    let result = run.tick(3100.0)
+    equal(result.alerts, [])
+    partial(result.ruleTrace, [{"reason": "insufficientEvidence"}])
+    equal(run.failures, [])
+  },
+)
+
+[
+  ("8E71", "8E72", "8E73", "sideAvoidRear", Some("right")),
+  ("8E71", "8E73", "8E72", "sideAvoidRear", Some("right")),
+  ("8E72", "8E71", "8E73", "sideAvoidRear", Some("left")),
+  ("8E72", "8E73", "8E71", "sideAvoidRear", Some("left")),
+  ("8E73", "8E71", "8E72", "leftRightAvoidRear", None),
+  ("8E73", "8E72", "8E71", "rightLeftAvoidRear", None),
+]->Array.forEach(((a, b, c, key, side)) =>
+  verify("replays the sweep follow-up for " ++ a ++ "/" ++ b ++ "/" ++ c, () => {
+    let cast = (n, t, id) => Replay.raw(Input.log(n, t, Input.cast(id, herpekaris, None, None)))
+    let inputs = [
+      Replay.raw(Input.zone(1.0, 0.0, "4B8")),
+      Replay.raw(Input.log(2.0, 100.0, Input.action(a, herpekaris, None))),
+      cast(3.0, 200.0, a),
+      cast(4.0, 300.0, b),
+      cast(5.0, 400.0, c),
+      Replay.raw(Input.tick(6.0, 7200.0)),
+    ]
+    let result = Replay.run(Replay.raw(registration.encounter), Replay.raw(inputs), None)
+    partial(result.current.alerts, [{"messageKey": key, "dueMs": 7200.0, "durationMs": 4500.0}])
+    side->Option.forEach(value => partial(result.current.alerts, [{"values": {"side": value}}]))
+  })
+)

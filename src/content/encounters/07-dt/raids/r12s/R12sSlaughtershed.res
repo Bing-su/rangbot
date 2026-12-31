@@ -5,13 +5,22 @@ module Rules = R12sRules
 type context = Fight.context
 type state = Fight.state
 
-let dodgeFor = (id): option<Fight.dodge> =>
-  switch id {
-  | "B4CB" => Some(Right)
-  | "B4CD" => Some(Left)
-  | "B4CC" => Some(KnockbackNW)
-  | "B4CE" => Some(KnockbackNE)
-  | _ => None
+let dodges = matchAbility([
+  ("B4CB", Fight.Right),
+  ("B4CD", Fight.Left),
+  ("B4CC", Fight.KnockbackNW),
+  ("B4CE", Fight.KnockbackNE),
+])
+let followups = matchAbility([
+  ("B4D1", Fight.Left),
+  ("B4D2", Fight.Right),
+  ("B4D0", Fight.KnockbackNW),
+  ("B4CF", Fight.KnockbackNE),
+])
+let isKnockback = (dodge: Fight.dodge) =>
+  switch dodge {
+  | KnockbackNE | KnockbackNW => true
+  | Left | Right => false
   }
 let sequence = (dodge: Fight.dodge) =>
   switch dodge {
@@ -20,40 +29,34 @@ let sequence = (dodge: Fight.dodge) =>
   | KnockbackNE => "slaughterKnockbackNEThenNW"
   | KnockbackNW => "slaughterKnockbackNWThenNE"
   }
-let followups = dict{
-  "B4D1": "global.goLeft",
-  "B4D2": "global.goRight",
-  "B4D0": "slaughterKnockbackNW",
-  "B4CF": "slaughterKnockbackNE",
-}
+let followupMessage = (dodge: Fight.dodge) =>
+  switch dodge {
+  | Left => "global.goLeft"
+  | Right => "global.goRight"
+  | KnockbackNW => "slaughterKnockbackNW"
+  | KnockbackNE => "slaughterKnockbackNE"
+  }
 
 let slaughtershed = ({state}: context) => state.phase == Slaughtershed
 let recordedDodge = ({state}: context) => Option.isSome(state.slaughterDodge->Null.toOption)
 let uptimeKnockback = ({event, context}: context) =>
-  (event.abilityId == "B4CC" || event.abilityId == "B4CE") && context.options.uptimeKnockbackStrat
+  context.options.uptimeKnockbackStrat && isKnockback(dodges.require(event.abilityId))
 
 let slaughtershedDodgeCollect_rule = Instanced.executionDecision({
   id: "slaughtershed-dodge-collect",
   eventKind: ActionExecution,
-  match: {abilityId: Many(["B4CB", "B4CD", "B4CC", "B4CE"]), source: "Lindwurm"},
+  match: {abilityId: Many(dodges.keys), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   condition: slaughtershed,
   guard: slaughtershed,
   delayMs: Computed(context => uptimeKnockback(context) ? 11500.0 : 0.0),
-  updateState: ({event, state}: context) =>
-    switch dodgeFor(event.abilityId) {
-    | None => state
-    | Some(dodge) => {...state, slaughterDodge: Null.make(dodge)}
-    },
+  updateState: ({event, state}: context) => {
+    ...state,
+    slaughterDodge: Null.make(dodges.require(event.abilityId)),
+  },
   postRun: context =>
     uptimeKnockback(context)
-      ? Some(
-          (
-            {alerts: [authoredAlert("global.knockback", ~options={durationMs: 1800.0})]}: decision<
-              state,
-            >
-          ),
-        )
+      ? Some(announce("global.knockback", ~options={durationMs: 1800.0}))
       : None,
 })
 
@@ -67,29 +70,28 @@ let slaughtershedDodgeSequence_rule = Instanced.execution({
   postRun: ({state}: context): decision<state> =>
     switch state.slaughterDodge->Null.toOption {
     | None => Rules.insufficient
-    | Some(dodge) => {alerts: [authoredAlert(sequence(dodge), ~options={durationMs: 5500.0})]}
+    | Some(dodge) => announce(sequence(dodge), ~options={durationMs: 5500.0})
     },
 })
 
 let slaughtershedDodgeFollowup_rule = Instanced.execution({
   id: "slaughtershed-dodge-followup",
   eventKind: ActionExecution,
-  match: {abilityId: Many(["B4D1", "B4D2", "B4D0", "B4CF"]), source: "Lindwurm"},
+  match: {abilityId: Many(followups.keys), source: "Lindwurm"},
   instance: Fight.abilityInstance,
   condition: recordedDodge,
   guard: slaughtershed,
   delayMs: Computed(
-    ({event}: context) => event.abilityId == "B4D0" || event.abilityId == "B4CF" ? 800.0 : 0.0,
+    ({event}: context) => isKnockback(followups.require(event.abilityId)) ? 800.0 : 0.0,
   ),
   updateState: ({state}: context) => {...state, slaughterDodge: Null.null},
-  postRun: ({event}: context) =>
-    followups->Dict.get(event.abilityId)->Option.mapOr(Rules.insufficient, Rules.alert),
+  postRun: ({event}: context) => announce(followupMessage(followups.require(event.abilityId))),
 })
 
 let slaughtershedEarlySpots_postRun = ({state}: context) =>
   switch state.doorboss.stackCorner->Null.toOption {
   | None => Rules.insufficient
-  | Some(corner) => Rules.infoAlert("slaughterEarly" ++ Model.cornerKey(corner))
+  | Some(corner) => announce("slaughterEarly" ++ Model.cornerKey(corner), ~options=info)
   }
 
 let slaughtershedMarkers_rule = Instanced.markerDecision({

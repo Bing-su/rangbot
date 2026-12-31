@@ -1,8 +1,6 @@
 open EncounterDefinition
 
 type decision = EncounterDefinition.decision<TopState.state>
-let alert = (key): decision => {alerts: [authoredAlert(key)]}
-let infoAlert = (key): decision => {alerts: [authoredAlert(key, ~options=info)]}
 let alerts = (alerts): decision => {alerts: alerts}
 let castTime = ({event}: TopState.context) => event.castTimeMs
 let numeric = value => Numeric(Int.toFloat(value))

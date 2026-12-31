@@ -229,12 +229,10 @@ let darklitChains_postRun = ({state, world, context} as input: context): option<
     }
   }
 let darklitHallowedWings_postRun = ({event}: context) =>
-  Rules.alerts([
-    authoredAlert(
-      "darklitWingStacks",
-      ~options={...info, values: dict{"dir": event.abilityId == "9D23" ? "E" : "W"}},
-    ),
-  ])
+  announce(
+    "darklitWingStacks",
+    ~options={...info, values: dict{"dir": event.abilityId == "9D23" ? "E" : "W"}},
+  )
 
 let rules = [
   bindEffect({

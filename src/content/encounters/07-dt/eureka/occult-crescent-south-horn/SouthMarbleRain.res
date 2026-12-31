@@ -161,8 +161,8 @@ let marbleRainTwoDodge_postRun = ({event, state, capture}: captured<volleyCaptur
     | None => "marbleAxis.eastWest"
     | Some(side) => "marbleSide." ++ sideKey(side)
     }
-    Some(Rules.alert(key))
-  | 3 => Some(Rules.infoAlert("marbleAvoidTwister"))
+    Some(announce(key))
+  | 3 => Some(announce("marbleAvoidTwister", ~options=info))
   | _ => None
   }
 

@@ -47,8 +47,9 @@ let cosmoArrowFirst_postRun = ({state}: context): Rules.decision => {
 let hasArrowOrder = ({state}: context) =>
   state.alphaOmega.arrowInsideFirst->Null.toOption->Option.isSome
 let cosmoArrowWait_postRun = ({state}: context) =>
-  Rules.infoAlert(
+  announce(
     state.alphaOmega.arrowInsideFirst->Null.toOption == Some(true) ? "arrowInWait" : "arrowOutWait",
+    ~options=info,
   )
 let cosmoArrowDodges_postRun = ({state}: context): Rules.decision => {
   let round = state.alphaOmega.nextArrowDodge + 1
@@ -68,7 +69,7 @@ let cosmoArrowDodges_postRun = ({state}: context): Rules.decision => {
 }
 let cosmoDive_postRun = ({world}: context) => {
   let key = world.player.isRole("tank") ? "cosmoDiveTank" : "cosmoDiveParty"
-  Rules.alerts([authoredAlert(key, ~options={durationMs: 5000.0})])
+  announce(key, ~options={durationMs: 5000.0})
 }
 let unlimitedWaveCannonCasters_updateState = ({state, event, nowMs}: context) => {
   let casters = switch state.alphaOmega.latestFlareCasts->Null.toOption {
@@ -132,7 +133,7 @@ let flareDodge = ({localState, query}: flareContext) => {
       let clockwise = rotation > 0.0
       let start = rotate8(Input.direction8(start), clockwise ? -1.0 : 1.0)
       let values = dict{"start": start, "rotation": clockwise ? "clockwise" : "counterclockwise"}
-      Rules.alerts([authoredAlert("flareDodge", ~options={...info, durationMs: 10600.0, values})])
+      announce("flareDodge", ~options={...info, durationMs: 10600.0, values})
     }
   | _ => Rules.diagnostic(WaveCannonPositions)
   }

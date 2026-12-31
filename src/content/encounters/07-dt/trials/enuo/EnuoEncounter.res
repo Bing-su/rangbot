@@ -40,15 +40,7 @@ let encounter = define({
     cast("meteorain", One("C333"), aoe(~options={durationMs: 4700.0}, ())),
     cast("almagest", One("C308"), aoe(~options={durationMs: 5000.0}, ())),
     cast("lightless-world", One("C327"), bigAoe(~options={durationMs: 8300.0}, ())),
-    EnuoDeepFreeze.rule(
-      ~abilityId="C32E",
-      ~personal="tankFlareOnYou",
-      ~away="awayFromFlares",
-      ~field={
-        read: (state: state) => state.flareTargets,
-        write: (state, flareTargets) => {...state, flareTargets},
-      },
-    ),
+    EnuoDeepFreeze.rule(~abilityId="C32E", ~personal="tankFlareOnYou", ~away="awayFromFlares"),
     cast("shrouded-holy", One("C32F"), stack(~options={durationMs: 5000.0}, ())),
     bindMarker({
       id: "dimension-zero",

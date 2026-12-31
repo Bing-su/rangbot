@@ -15,6 +15,28 @@ let slamAt = (id, x, y) => {
   fields->Array.setUnsafe(43, "0")
   fields->Array.join("|")
 }
+[
+  ("CFB", "dark", "replicationDebuffDark", "B79"),
+  ("B79", "fire", "replicationDebuffFire", "CFB"),
+]->Array.forEach(((effect, debuff, messageKey, conflicting)) =>
+  check("r12s-replication-one", `announces the first ${debuff} but records later conflicts`, () => {
+    let run = Driver.runEncounter(
+      EncounterCompiler.unknown(registration.encounter),
+      [
+        Driver.wire(Input.zone(1.0, 0.0, "52F")),
+        Driver.wire(Input.log(2.0, 0.0, "ChangePrimaryPlayer 02:10000001:Player")),
+      ],
+      None,
+      None,
+    )
+    let gain = id => Input.gain(id, boss, {id: "10000001", name: "Player"}, None, None)
+    partial(run.log(100.0, gain(effect)).alerts, [{"messageKey": messageKey}])
+    partial(run.session.sharedState, {"replication1": {"debuffs": {"10000001": debuff}}})
+    equal(run.log(200.0, gain(conflicting)).alerts, [])
+    partial(run.session.sharedState, {"replication1": {"conflicting": true}})
+  })
+)
+
 check(
   "r12s-replication-one",
   "uses the first fire clone when both valid clones are observed",

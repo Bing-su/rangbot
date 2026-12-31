@@ -68,7 +68,7 @@ let ultimaBlasterNumber_postRun = ({state, event}: context) => {
   }
 }
 let slapHappy_postRun = ({event}: context) =>
-  Rules.alert(event.abilityId == "BAE6" ? "slapHappyRight" : "slapHappyLeft")
+  announce(event.abilityId == "BAE6" ? "slapHappyRight" : "slapHappyLeft")
 
 let rules = [
   bindExecution({

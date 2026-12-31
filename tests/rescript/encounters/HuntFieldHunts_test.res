@@ -354,3 +354,65 @@ check("field-hunts", "a late stock target cannot replace Ihnuxokiy's newer attac
   )
   partial(current.alerts, [{"messageKey": "smogSequence", "values": {"stock": "in"}}])
 })
+
+check(
+  "field-hunts",
+  "Sally ignores other casters and clears incomplete models before reversing",
+  () => {
+    let run = start(registration("dt-hunt-sally"), "sally", "4A8", Some("en"))
+    let boss = actor("Sally the Sweeper", ())
+    let observe = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+    observe(100.0, "9636")->ignore
+    observe(200.0, "9637")->ignore
+    run.log(250.0, Input.cast("9638", actor("Other", ~id="40000002", ()), None, None))->ignore
+    let incomplete = observe(300.0, "9639")
+    equal(incomplete.alerts, [])
+    partial(incomplete.ruleTrace, [{"reason": "insufficientEvidence"}])
+    observe(400.0, "9637")->ignore
+    observe(500.0, "9637")->ignore
+    observe(600.0, "9638")->ignore
+    let resolved = observe(700.0, "963b")
+    partial(
+      resolved.alerts,
+      [
+        {
+          "messageKey": "modelSequence",
+          "dueMs": 700.0,
+          "values": {"first": "cardinals", "second": "in", "third": "in"},
+        },
+      ],
+    )
+    equal(run.failures, [])
+  },
+)
+
+check(
+  "field-hunts",
+  "Sally consumes an overflowing sequence without reusing its last three casts",
+  () => {
+    let run = start(registration("dt-hunt-sally"), "sally", "4A8", Some("en"))
+    let boss = actor("Sally the Sweeper", ())
+    let observe = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+    ["9636", "9637", "9636", "9637", "9638"]->Array.forEachWithIndex((id, index) => {
+      equal(observe(100.0 +. Int.toFloat(index), id).alerts, [])
+    })
+    let overflow = observe(200.0, "9639")
+    equal(overflow.alerts, [])
+    partial(overflow.ruleTrace, [{"reason": "insufficientEvidence"}])
+    observe(300.0, "9638")->ignore
+    observe(400.0, "9637")->ignore
+    observe(500.0, "9637")->ignore
+    partial(
+      observe(600.0, "963A").alerts,
+      [
+        {
+          "messageKey": "modelSequence",
+          "dueMs": 600.0,
+          "values": {"first": "cardinals", "second": "in", "third": "in"},
+        },
+      ],
+    )
+    equal(observe(700.0, "963C").alerts, [])
+    equal(run.failures, [])
+  },
+)

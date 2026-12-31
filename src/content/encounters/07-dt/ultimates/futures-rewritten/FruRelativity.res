@@ -121,7 +121,7 @@ let relativityStep = (delayMs, step) =>
               : actionOnly
           let values = Input.collect(values, "action", action)
           let durationMs = step == 0 ? 7000.0 : 3000.0
-          Some(Rules.alerts([authoredAlert(key, ~options={values, durationMs})]))
+          Some(announce(key, ~options={values, durationMs}))
         }
       }
     },

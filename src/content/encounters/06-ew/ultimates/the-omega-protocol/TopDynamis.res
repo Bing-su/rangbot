@@ -82,7 +82,7 @@ let deltaTethers_postRun = ({event, state, world}: context): Rules.decision => {
 }
 let swivelCannon_postRun = ({event}: context) => {
   let key = event.abilityId == "7B95" ? "awayFromEye" : "towardsEye"
-  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: event.castTimeMs})])
+  announce(key, ~options={...info, durationMs: event.castTimeMs})
 }
 let trioDebuffCollector_updateState = ({event, state}: context) => {
   let status: trio = event.effectId == "D72" ? Near : Distant
@@ -95,10 +95,9 @@ let deltaDebuffs_postRun = ({world, state}: context): Rules.decision =>
   | None => {}
   | Some(id) =>
     switch state.dynamis.trio->Dict.get(id) {
-    | Some(debuff) =>
-      Rules.alerts([authoredAlert("trio." ++ trioKey(debuff), ~options={durationMs: 8000.0})])
+    | Some(debuff) => announce("trio." ++ trioKey(debuff), ~options={durationMs: 8000.0})
     | None if state.dynamis.deltaTethers->Dict.get(id) == Some(Blue) =>
-      Rules.alerts([authoredAlert("unmarkedBlue", ~options={...info, durationMs: 8000.0})])
+      announce("unmarkedBlue", ~options={...info, durationMs: 8000.0})
     | _ => {}
     }
   }
@@ -115,15 +114,14 @@ let sigmaLocation_postRun = ({event, query}: context) => {
   | None => Rules.diagnostic(SigmaPosition)
   | Some(bearing) =>
     let values = dict{"direction": Input.direction8(bearing)}
-    Rules.alerts([authoredAlert("sigmaLocation", ~options={durationMs: 26000.0, values})])
+    announce("sigmaLocation", ~options={durationMs: 26000.0, values})
   }
 }
 let inSigma = ({state}: context) => state.phase == Sigma
 let sigmaDebuffs_postRun = ({state, world}: context) =>
   switch world.player.id->Option.flatMap(id => state.dynamis.trio->Dict.get(id)) {
-  | None => Rules.alerts([authoredAlert("noTrioDebuff", ~options={...info, durationMs: 5000.0})])
-  | Some(debuff) =>
-    Rules.alerts([authoredAlert("trio." ++ trioKey(debuff), ~options={durationMs: 16000.0})])
+  | None => announce("noTrioDebuff", ~options={...info, durationMs: 5000.0})
+  | Some(debuff) => announce("trio." ++ trioKey(debuff), ~options={durationMs: 16000.0})
   }
 let cloneMemory_condition = ({state}: context) => state.phase == Sigma || state.phase == Omega
 let cloneMemory_updateState = ({state, event}: context) => {
@@ -163,14 +161,14 @@ let cloneMemory_updateState = ({state, event}: context) => {
 let sigmaSteelBlizzard_postRun = ({event, state}: context) =>
   switch state.dynamis.weapons->Dict.get(event.sourceId) {
   | None => Rules.diagnostic(SigmaWeapon)
-  | Some(weapon) => Rules.alert(weapon == 4.0 ? "sigmaMoveIn" : "sigmaWait")
+  | Some(weapon) => announce(weapon == 4.0 ? "sigmaMoveIn" : "sigmaWait")
   }
 let inOmega = ({state}: context) => state.phase == Omega
 let omegaDebuffs_condition = context => inOmega(context) && isYou(context)
 let omegaDebuffs_delayMs = ({event}: context) => event.durationMs > 40000.0 ? 35000.0 : 20000.0
 let omegaDebuffs_postRun = ({event}: context) => {
   let key = event.effectId == "D72" ? "trio.near" : "trio.distant"
-  Rules.alerts([authoredAlert(key, ~options={durationMs: 8000.0})])
+  announce(key, ~options={durationMs: 8000.0})
 }
 let omegaTetherDetector_updateState = ({state}: context) =>
   update(state, {...state.dynamis, omegaTetherSeen: true})
@@ -266,7 +264,7 @@ let omegaSafeSpotReminder_postRun = ({state}: context): Rules.decision =>
       "direction": spots.second.direction,
       "rotation": spots.rotation,
     }
-    Rules.alerts([authoredAlert("omegaSafeReminder", ~options={values: values})])
+    announce("omegaSafeReminder", ~options={values: values})
   | None => {}
   }
 

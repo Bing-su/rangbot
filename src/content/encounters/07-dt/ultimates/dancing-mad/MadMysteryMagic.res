@@ -46,12 +46,12 @@ let mysteryMagicIceFire_postRun = ({state}: context) =>
   switch (state.magic.tells->Dict.get("ice"), fireMovement(state.magic)) {
   | (Some(ice), Some(fire)) =>
     let values = dict{"fire": fire, "ice": ice ? "avoid" : "inCone"}
-    Some(Rules.alerts([authoredAlert("magicIceFire", ~options={...info, values})]))
+    Some(announce("magicIceFire", ~options={...info, values}))
   | _ => None
   }
 let mysteryMagicIceThunder_postRun = ({state}: context) =>
   switch (state.magic.tells->Dict.get("ice"), state.magic.tells->Dict.get("thunder")) {
-  | (Some(ice), Some(thunder)) => Some(Rules.infoAlert(iceAndThunder(ice, thunder)))
+  | (Some(ice), Some(thunder)) => Some(announce(iceAndThunder(ice, thunder), ~options=info))
   | _ => None
   }
 let mysteryMagicIcePuddles_condition = ({state} as context: context) =>

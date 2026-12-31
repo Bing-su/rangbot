@@ -453,3 +453,27 @@ check("jeuno-first-walk", "a new breath cast retires the previous heading", () =
     equal(run.tick(620.0).alerts, [])
   })
 })
+
+let clone: Input.actor = {id: "40000003", name: "Lordly Shadow"}
+[
+  (shadow, "9F44", "shadow-lord-implosion.rightAndOut", 0.0, 7000.0),
+  (clone, "9F44", "lordly-shadow-implosion.rightAndOut", 3000.0, 7000.0),
+  (prishe, "9FE8", "prishe-knuckle-sandwich.smallCircle", 4000.0, 7700.0),
+  (prishe, "9FE9", "prishe-knuckle-sandwich.midCircle", 6000.0, 5700.0),
+  (prishe, "9FF6", "prishe-auroral-uppercut.shortKnockback", 4000.0, 7700.0),
+  (prishe, "9FF8", "prishe-auroral-uppercut.bigKnockback", 6000.0, 5700.0),
+]->Array.forEach(((source, ability, messageKey, delay, durationMs)) =>
+  check("jeuno-first-walk", `times ${messageKey} from the matched caster and charge`, () => {
+    let run = Driver.runEncounter(encounter, [zone, player], None, None)
+    let cast = run.log(100.0, Input.cast(ability, source, None, None))
+    let dueMs = 100.0 +. delay
+    let result = if delay == 0.0 {
+      cast
+    } else {
+      equal(cast.alerts, [])
+      equal(run.tick(dueMs -. 1.0).alerts, [])
+      run.tick(dueMs)
+    }
+    partial(result.alerts, [{"messageKey": messageKey, "dueMs": dueMs, "durationMs": durationMs}])
+  })
+)

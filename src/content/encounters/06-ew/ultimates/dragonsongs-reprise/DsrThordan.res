@@ -74,12 +74,7 @@ let spiralThrustSafe_postRun = context => {
     let safe = orderedOctants->Array.filter(direction => !(blocked->Set.has(direction)))
     switch safe {
     | [dir1, dir2] =>
-      Rules.alerts([
-        authoredAlert(
-          "spiral.safeSpots",
-          ~options={...info, values: dict{"dir1": dir1, "dir2": dir2}},
-        ),
-      ])
+      announce("spiral.safeSpots", ~options={...info, values: dict{"dir1": dir1, "dir2": dir2}})
     | _ => Rules.alerts([])
     }
   }
@@ -112,7 +107,7 @@ let sanctityDirection_postRun = context => {
   | Some(knight) if knight.x > 100.0 => "sanctity.counterclock"
   | _ => "sanctity.unknown"
   }
-  Rules.alerts([authoredAlert(key, ~options={...info, durationMs: 13000.0})])
+  announce(key, ~options={...info, durationMs: 13000.0})
 }
 
 let collectKnight = name =>
@@ -188,7 +183,7 @@ let meteors = ({state, event, world}: context): Rules.decision => {
 
 let thordanMarkers_postRun = context =>
   switch markerId(context) {
-  | Some(marker) if marker == tripleLeapMarker && isYou(context) => Rules.alert("leap.leapOnYou")
+  | Some(marker) if marker == tripleLeapMarker && isYou(context) => announce("leap.leapOnYou")
   | Some(marker) if marker == swordOneMarker || marker == swordTwoMarker => swords(context, marker)
   | Some(marker) if marker == meteorMarker => meteors(context)
   | _ => {}

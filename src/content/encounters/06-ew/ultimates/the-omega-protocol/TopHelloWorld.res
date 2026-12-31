@@ -95,7 +95,7 @@ let latentDefectTower_postRun = ({state, world}: context): Rules.decision =>
   | (Some(_), None) => insufficient
   | (Some(color), Some(defamation)) =>
     let key = color == defamation ? "towerDefamation" : "towerStack"
-    Rules.alerts([authoredAlert(key, ~options={...info, values: dict{"color": colorKey(color)}})])
+    announce(key, ~options={...info, values: dict{"color": colorKey(color)}})
   }
 let rotMatch: effectMatch = {effectId: Many(["D65", "DC6"])}
 let rememberRot = ({state, event}: context) => {
@@ -137,7 +137,7 @@ let warnTowerTether = ({event, state}: helloReminder): Rules.decision =>
     } else {
       ("nearTowerTether", defamation)
     }
-    Rules.alerts([authoredAlert(key, ~options={values: dict{"color": colorKey(color)}})])
+    announce(key, ~options={values: dict{"color": colorKey(color)}})
   }
 let warnRegressionBreak = ({state, event}: helloReminder): Rules.decision => {
   let patches = state.helloWorld.brokenPatches
@@ -146,7 +146,7 @@ let warnRegressionBreak = ({state, event}: helloReminder): Rules.decision => {
   | "DCA" => patches == 7
   | _ => false
   }
-  shouldBreak ? Rules.alert("breakTether") : {}
+  shouldBreak ? announce("breakTether") : {}
 }
 
 let regressionBreakCounter_updateState = ({state}: context) =>

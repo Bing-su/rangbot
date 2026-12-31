@@ -50,7 +50,7 @@ let prongedBhootInterrupt_postRun = ({event, world, query}: context): Rules.resu
     Some(bridge) == bridgeOf(world, query, world.player.id)
       ? Some({alerts: [authoredAlert("interruptBhoot", ~options=alarm)]})
       : None
-  | Some(bridge) => Some(Rules.infoAlert("interruptBhoot." ++ Fight.bridgeKey(bridge)))
+  | Some(bridge) => Some(announce("interruptBhoot." ++ Fight.bridgeKey(bridge), ~options=info))
   }
 
 let bothPositions = ({event, world}: context) =>
@@ -58,7 +58,7 @@ let bothPositions = ({event, world}: context) =>
 let prongedArcaneSpearFirst_request = bothPositions
 let prongedArcaneSpearFirst_postRun = ({event, world, query}: context): Rules.result =>
   switch (bridgeOf(world, query, Some(event.sourceId)), bridgeOf(world, query, world.player.id)) {
-  | (Some(trap), Some(player)) => trap == player ? Some(Rules.alert("arcaneSpearCharge")) : None
+  | (Some(trap), Some(player)) => trap == player ? Some(announce("arcaneSpearCharge")) : None
   | _ => Some(Rules.insufficient)
   }
 
@@ -67,7 +67,7 @@ let prongedDenseDarkness_request = ({event, world}: context) =>
 let prongedDenseDarkness_postRun = ({event, world, query}: context): decision<state> =>
   switch bridgeOf(world, query, Some(event.sourceId)) {
   | None => Rules.insufficient
-  | Some(bridge) => Rules.infoAlert("denseDarkness." ++ Fight.bridgeKey(bridge))
+  | Some(bridge) => announce("denseDarkness." ++ Fight.bridgeKey(bridge), ~options=info)
   }
 
 let phantomCanFreeze = ({world}: context) =>
@@ -102,14 +102,14 @@ let prongedCloseOrFar_postRun = ({event, world, query}: context): decision<state
   let apart = event.abilityId == "A620"
   let key = "detonate." ++ (apart ? "apart" : "together")
   switch bridgeOf(world, query, world.player.id) {
-  | None => Rules.infoAlert(key)
+  | None => announce(key, ~options=info)
   | Some(bridge) =>
     let row = (bridge == North) == apart ? "top" : "bottom"
     {alerts: [authoredAlert(key ++ "." ++ row, ~options={severity: tank(world) ? Alert : Info})]}
   }
 }
 let prongedBombshellDrop_postRun = ({world}: context) =>
-  Rules.alert(tank(world) ? "bombshellPull" : "bombshellKill")
+  announce(tank(world) ? "bombshellPull" : "bombshellKill")
 let prongedPunishingPounce = Rules.phaseMarker({
   id: "pronged-punishing-pounce",
   eventKind: HeadMarker,

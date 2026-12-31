@@ -30,7 +30,7 @@ let stackAlert = (state: state, second): decision<state> =>
     }
   | (_, Some(first)) =>
     let cardinal = Geometry.cardinals->Array.includes(first.direction) != second
-    Rules.alert(cardinal ? "idyllicStackCardinals" : "idyllicStackIntercardinals")
+    announce(cardinal ? "idyllicStackCardinals" : "idyllicStackIntercardinals")
   | _ => Rules.insufficient
   }
 
@@ -310,7 +310,7 @@ let temporalEight_rule = Instanced.executionDecision({
   postRun: ({state}: context) =>
     state.idyllic.visionEight
     ->Null.toOption
-    ->Option.map(sides => Rules.infoAlert("idyllicLater" ++ Model.dodgeKey(sides))),
+    ->Option.map(sides => announce("idyllicLater" ++ Model.dodgeKey(sides), ~options=info)),
 })
 
 let temporalSeven_updateState = ({state, event, world}: context) => {

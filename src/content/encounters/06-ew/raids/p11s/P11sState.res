@@ -2,18 +2,13 @@ open EncounterDefinition
 
 type phase = | @as("messengers") Messengers | @as("darkLight") DarkLight | @as("letter") Letter
 type color = | @as("dark") Dark | @as("light") Light
-type range = Near | Far
 type upheld = {sourceId: string, targetId: string, name: string}
-type bond = {buddyId: string, buddyName: string, name: string, range: range}
 type dike = {atMs: float, abilityId: string, onYou: bool, called: bool}
 type state = {
   offset: Null.t<float>,
   phase: Null.t<phase>,
   upheld: array<upheld>,
   divisive: Null.t<color>,
-  colors: dict<color>,
-  bonds: dict<bond>,
-  darkLightCalled: bool,
   cylinders: dict<int>,
   styx: int,
   dike: Null.t<dike>,
@@ -40,9 +35,6 @@ let initialState = (): state => {
   phase: Null.null,
   upheld: [],
   divisive: Null.null,
-  colors: Dict.make(),
-  bonds: Dict.make(),
-  darkLightCalled: false,
   cylinders: Dict.make(),
   styx: 4,
   dike: Null.null,
@@ -68,9 +60,6 @@ let changePhase = ({state, event}: context) => {
   upheld: [],
   divisive: Null.null,
   cylinders: Dict.make(),
-  colors: Dict.make(),
-  bonds: Dict.make(),
-  darkLightCalled: false,
 }
 
 let phaseRule = (id, eventKind) =>

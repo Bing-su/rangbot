@@ -5,8 +5,9 @@ type field =
   | @as("flags") Flags
   | @as("location") Location
   | @as("markerId") MarkerId
+  | @as("id") TetherId
 
-type table<'value> = {keys: array<string>, get: string => option<'value>}
+type table<'value> = {keys: array<string>, get: string => option<'value>, require: string => 'value}
 
 external fieldName: field => string = "%identity"
 
@@ -16,6 +17,7 @@ let eventKind = field =>
   | Count | EffectId => "GainsEffect"
   | Flags | Location => "MapEffect"
   | MarkerId => "headMarker"
+  | TetherId => "Tether"
   }
 
 let build = (field, entries) => {
@@ -36,10 +38,17 @@ let build = (field, entries) => {
     values->Map.set(key, value)
     key
   })
-  {
-    keys,
-    get: key => ZodSchema.safeParse(schema, key).data->Option.flatMap(key => values->Map.get(key)),
-  }
+  let get = key =>
+    ZodSchema.safeParse(schema, key).data->Option.flatMap(key => values->Map.get(key))
+  let require = key =>
+    switch get(key) {
+    | Some(value) => value
+    | None =>
+      JsError.throwWithMessage(
+        "Unmatched " ++ eventKind(field) ++ "." ++ name ++ " in matchTable: " ++ key,
+      )
+    }
+  {keys, get, require}
 }
 
 let buildEffects = entries => {

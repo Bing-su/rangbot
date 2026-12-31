@@ -95,7 +95,7 @@ let combinedFire = bindPositionCastSourcesDecision({
       let strikes = state.starTargets.fire->Dict.valuesToArray
       switch targetNames(strikes) {
       | None => None
-      | Some(_) if hasLocalTarget(strikes, world) => Some(Rules.alert("starsLineStackAvoidCleave"))
+      | Some(_) if hasLocalTarget(strikes, world) => Some(announce("starsLineStackAvoidCleave"))
       | Some(_) if hasLocalTarget(state.starTargets.slice, world) => None
       | Some(values) => Some({alerts: [lineStacks(values)]})
       }

@@ -13,12 +13,12 @@ let daggerPattern = y =>
   }
 
 let magitaurAutoAttackBait_postRun = ({event}: context) =>
-  Rules.alert(event.abilityId == "A241" ? "magitaurTanksNear" : "magitaurTanksFar")
+  announce(event.abilityId == "A241" ? "magitaurTanksNear" : "magitaurTanksFar")
 let magitaurDaggerFormation_condition = ({event}: context) => daggerPattern(event.y)->Option.isSome
 let magitaurDaggerFormation_postRun = ({event, context}: context): decision<state> => {
   let letters = daggerPattern(event.y) == Some(Letters)
   if context.options.magitaurDaggers == "bap" {
-    Rules.infoAlert(letters ? "daggersStartLetters" : "daggersStartNumbers")
+    announce(letters ? "daggersStartLetters" : "daggersStartNumbers", ~options=info)
   } else if letters {
     {
       alerts: [
@@ -26,30 +26,33 @@ let magitaurDaggerFormation_postRun = ({event, context}: context): decision<stat
       ],
     }
   } else {
-    Rules.infoAlert("daggersY")
+    announce("daggersY", ~options=info)
   }
 }
 let magitaurCriticalBlow_postRun = ({event, state, nowMs}: context): decision<state> => {
   if event.abilityId == "A247" {
-    Rules.alert("magitaurOut")
+    announce("magitaurOut")
   } else {
     switch state.rune->Null.toOption {
     | Some(rune)
       if rune.anticipatedLanceblow && nowMs -. rune.startedAtMs < SouthRuneAxe.secondHitFromMs => {
         state: SouthRuneAxe.updateRune(state, {...rune, anticipatedLanceblow: false}),
       }
-    | _ => Rules.alert("magitaurIn")
+    | _ => announce("magitaurIn")
     }
   }
 }
 let magitaurForkedFury_postRun = ({world}: context) =>
   switch world.player.role() {
-  | None => Rules.alert("magitaurFury")
-  | Some("tank") => Rules.alert("magitaurFuryTank")
-  | Some(_) => Rules.alert("magitaurFuryParty")
+  | None => announce("magitaurFury")
+  | Some("tank") => announce("magitaurFuryTank")
+  | Some(_) => announce("magitaurFuryParty")
   }
 let magitaurCanisterColor_postRun = ({event}: context) =>
-  Rules.infoAlert(event.abilityId == "A25A" ? "magitaurYellowCanisters" : "magitaurBlueCanisters")
+  announce(
+    event.abilityId == "A25A" ? "magitaurYellowCanisters" : "magitaurBlueCanisters",
+    ~options=info,
+  )
 let magitaurCanisterRaidwide_delayMs = Rules.beforeCastEnds(5000.0)
 let resetLance = ({state}: context) => {...state, lancelight: initialLancelight()}
 let magitaurLancepointPrey_postRun = ({event}: context): decision<state> => {

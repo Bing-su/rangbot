@@ -79,13 +79,96 @@ Omit `actionAbilityId` when the ability ID is unchanged. Both IDs refer to abili
 
 GameLog matching defaults to exact. Other modes must be explicit; use catalog patterns for localized text. [Translation](translation-contract.md#matching-game-input) defines name replacement and KDL `@logText` expansion. The compiled filters are shared with host subscription, so unsupported input requirements fail preparation instead of silently executing a subset.
 
-Use `matchAbility([("A001", "left"), ("A002", "right")])` when a trigger both matches IDs and looks up a value from each ID. The table exposes `keys` for the match and `get(id)` for lookup. Tables for `abilityId`, `markerId`, status `count` and `effectId`, and MapEffect `flags` and `location` use the same hexadecimal value comparison as event matchers. Two keys that differ only in case or leading zeroes are an authoring error.
+Use `matchAbility([("A001", "left"), ("A002", "right")])` when a trigger both matches IDs and looks up a value from each ID. Use `table.keys` for the match. In a handler filtered by those keys, `table.require(id)` returns the mapped value and reports an unexpected ID as an error. Use `table.get(id)` when the lookup can legitimately miss.
+
+For tethers, `matchTethers([("00F9", Fire), ("011F", Lightning)])` maps the tether ID to its meaning. [Fall of Faith](../src/content/encounters/07-dt/ultimates/futures-rewritten/FruFatebreaker.res) separately checks the source, target and tether ID to avoid counting a repeated observation twice.
+
+Tables for `abilityId`, `markerId`, tether `id`, status `count` and `effectId`, and MapEffect `flags` and `location` use the same hexadecimal value comparison as event matchers. Two keys that differ only in case or leading zeroes are an authoring error.
 
 The log schema marks fields that compare as hexadecimal values, including status `count` and `effectId`, ability IDs, head markers, and actor IDs. Write either `"02"` or `"2"` in a `match` or `cancelOn` filter. Trigger callbacks receive uppercase hexadecimal strings in a consistent form. Status `count` and ability IDs use the shortest spelling, such as `"2"`; head markers use at least four digits and actor IDs use at least eight. Use the corresponding match table to look up a value regardless of the spelling of its key. Empty values stay distinct from zero. Name and chat text comparisons use their own matching rules, and GameLog codes retain their host-filter spelling.
 
 Use [`CriterionActions.actionTable`](../src/content/CriterionActions.res) with explicit pairs when a shared Criterion rule matches and looks up different action IDs in each difficulty. Each row contains the normal ID, the Savage ID, and the mechanic value for both. Spells observed with a common ID can use an ordinary match field.
 
 For match-only rules, use explicit normal and Savage IDs or a verified common ID.
+
+### Rules for one enemy
+
+Use `enemy(name)` to bind a source once. Each method returns a trigger in declaration order. Pass a nonempty array of ability IDs even for one ability. Names and IDs use the same matching rules as other encounter triggers.
+
+```rescript
+let boss = enemy("Herpekaris")
+let rules = [
+  boss.cast("collective-agony", ["8E79"], stack()),
+  boss.cast("venomspill-right", ["924B", "8E66"], goLeft()),
+  boss.cast(
+    "poison-heart",
+    ["9421"],
+    spread(),
+    ~condition=isTarget,
+    ~delayMs=3000.0,
+    ~cancelOn=DungeonArena.cancelOnOpening,
+  ),
+]
+```
+
+| Method                                    | Observation and behavior                                                                             |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `boss.cast`                               | Warn on cast start. An optional `updateState` runs at receipt, even when the warning is delayed.     |
+| `boss.execute`                            | Warn once per action. Only target-independent responses are allowed.                                 |
+| `boss.hit`                                | Warn on individual target rows. Use `~targetIndex=0` for the primary target even if it arrives late. |
+| `boss.decideCast`, `boss.decideExecution` | Return a decision from the cast or execution context at the scheduled time.                          |
+| `boss.mappedCast`                         | Translate a cast ID to a mechanic value before updating state or deciding.                           |
+
+Use fixed milliseconds for `delayMs` and `suppressMs` on these methods. For computed timing, multiple sources or optional decisions, use the underlying helpers and bindings. `boss.name` is the original source name for explicit matches.
+
+Use `boss.mappedCast` for a single cast that updates shared state or returns a decision. The filter and lookup share the same validated `matchAbility` table. Both callbacks receive the state and mapped value. `Collect` returns new state at receipt. `Decide` returns a decision through `postRun`. [Nechuciho](../src/content/encounters/07-dt/hunts/nechuciho/NechucihoEncounter.res) shares its stored direction with later action executions.
+
+Use `DecideAfter(delayMs, decide)` when the mapped value controls timing. At receipt, `delayMs(value)` returns the delay in milliseconds. At delivery, `decide(state, value)` receives the latest encounter state and the original cast’s value. [Prishe](../src/content/encounters/07-dt/alliance/jeuno-first-walk/JeunoPrishe.res) uses the charge size to time both the cue and its display duration.
+
+### Combining observations
+
+Start with the event that drives the call. In [Sally](../src/content/encounters/07-dt/hunts/sally/SallyEncounter.res), only the finisher triggers a decision. Each attempt consumes the model casts, even if the evidence was incomplete.
+
+```rescript
+let models = Observation.sequence(boss, [("9636", Out), ("9637", In), ("9638", Cardinals)], ~limit=3)
+let finishers = Observation.latestCast(boss, [
+  ("9639", Forward), ("963A", Forward), ("963B", Reverse), ("963C", Reverse),
+])
+let rule = Observation.on(finishers).withLatest(models).consume("execute-models", executeModels)
+```
+
+`sequence` preserves order and repeated values. An empty sequence or one longer than the positive limit counts as missing evidence. Shorter sequences reach the decision function, so match the exact length there if needed.
+
+In [P11S Dark and Light](../src/content/encounters/06-ew/raids/p11s/P11sDarkLight.res), the first tether starts a 500 ms timer. Further tethers and effects update the observations without moving that deadline.
+
+```rescript
+let colors = Observation.byTarget([("DE1", Light), ("DE2", Dark), ("DE3", Light), ("DE4", Dark)])
+let myPair = Observation.partnerOf(
+  Observation.player,
+  [("00EC", Far), ("00ED", Far), ("00EE", Far), ("00EF", Far), ("00F0", Near), ("00F1", Near)],
+)
+let myColor = colors(Observation.player)
+let rule = Observation.on(myPair).withLatest(myColor).oncePerPhase(
+  "dark-light-pair",
+  ~phase,
+  ~cancelOn=onPhaseChange,
+  ~afterFirstMs=500.0,
+  assignment => Show(alerts(assignment)),
+)
+```
+
+For a mechanic that also needs the partner's color, use `colors(Observation.actorOf(myPair))`. Both lookups share the same effect collector. The partner is resolved at delivery, so a new tether can change whose color is read.
+
+| [Observation](../src/content/Observation.resi) method | What happens                                                                                                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `on(a)`                                               | An event matching `a` starts the decision. Omit `~afterFirstMs` for immediate delivery.                                                                                                                      |
+| `.withLatest(b)`                                      | Read both observations at delivery. Chaining another `.withLatest(c)` gives the callback `((a, b), c)`. All inputs must be available.                                                                        |
+| `.consume`                                            | Clear the observations after every attempt. [Enuo](../src/content/encounters/07-dt/trials/enuo/EnuoDeepFreeze.res) uses this to collect distinct flare targets for 100 ms.                                   |
+| `.oncePerPhase`                                       | Keep the observations for retries until a successful call. Return a distinct phase key for each active phase and `None` to disable collection. Use `~cancelOn` to discard pending calls at phase boundaries. |
+
+Return `Observation.show("warning", ~options=info)` for one callout or `Show(alerts)` for a list. Return `MissingEvidence` if the observations are present but incomplete. A missing input produces the same diagnostic without calling the decision function.
+
+### Other event helpers
 
 Choose the helper by the observation that should trigger the warning.
 
@@ -203,7 +286,7 @@ For state-only triggers, [RaidCollector](../src/content/RaidCollector.res) takes
 
 See [R12S Sadistic Sobat](../src/content/encounters/07-dt/raids/r12s/R12sSobat.res) for a ReScript declaration and its registration.
 
-When several simple casts share a source, use `let cast = castFrom(boss)`. Each `cast(id, abilityId, output)` produces a trigger in declaration order.
+For simple warnings with existing `One` or `Many` selectors, `let cast = castFrom(source)` also binds a source. Each `cast(id, abilityId, output)` produces a trigger in declaration order.
 
 Use `ActionEffect` for each affected target and `ActionExecution` for one observation per action. An execution carries the caster and ability fields from the first received 21 or 22 row, including when the first target row is missing. Target fields belong to `ActionEffect`. The same source, ability and packet sequence identify a single action until the next territory entry or source reset. Choosing which executions belong to a mechanic round still belongs to the encounter.
 
@@ -267,6 +350,8 @@ Phase tasks, including position query timeouts and watch retries, must be due st
 Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state. A task policy applies to one pending invocation per rule or event group, owner, and instance. Use `task.key` when several pending invocations within that scope need separate identities.
 
 For instance-wide cleanup, return `{ localState: {}, cancelTasks: true }` from `postRun`. This clears that instance's facts and cancels all its pending work, including unnamed tasks and queries, without touching other instances or groups. Use `cancelTasks: ["key"]` to select named tasks instead. For example, R1N's Mouser group joins teleport, cast and actor-lifetime handlers by actor ID: removal cancels the old actor's casts before a replacement actor can provide new tile evidence.
+
+Keep separate trigger IDs when observations must continue during another trigger's suppression window. [Herpekaris](../src/content/encounters/07-dt/dungeons/origenics/OrigenicsHerpekaris.res) collects directions while the first hit and its follow-up each suppress repeated executions for ten seconds. [The sweep module](../src/content/encounters/07-dt/dungeons/origenics/OrigenicsSweeps.res) owns the sequence rules. Strident Shriek clears the recorded directions but leaves the pending follow-up active. A new arena opening clears the directions and cancels the follow-up.
 
 For an encounter-scoped group with repeating rounds, declare `round: { startOn: "round-opener", endOn: "round-resolution" }`. The names refer to other accepted encounter triggers or groups. `endOn` is optional when the next opener already supplies the boundary. A boundary discards that group's local state and pending tasks or queries. Only a start makes its handlers active. Declare boundary rules before dependent handlers if both can accept the same observation. Each `events` entry can be one handler or an ordered list of handlers of the same event kind. Use named task keys for distinct deadlines in one group. Encounter-wide state and output retractions are controlled separately.
 
@@ -358,7 +443,9 @@ onCast("minor-buster", {abilityId: One("A004")}, tankBuster(~options=info, ()))
 
 Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
 
-Use `~options=info` or `~options=alarm` when only the severity changes. For local decisions, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
+Use `~options=info` or `~options=alarm` when only the severity changes. For a decision with one alert, use `announce("warning", ~state=next, ~options=info)`. Omit `~state` to keep the current state. A fallback can report missing observations alongside the alert with `~diagnostic=InsufficientEvidence`.
+
+For individual alerts in a list, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
 
 When multiple occurrences of a mechanic overlap, use `Instanced.ability` or `Instanced.effect` and provide an `instance` function that identifies the occurrence. Use the corresponding `abilityDecision` or `effectDecision` when `postRun` can return `None`. See [R12S Slaughtershed](../src/content/encounters/07-dt/raids/r12s/R12sSlaughtershed.res).
 

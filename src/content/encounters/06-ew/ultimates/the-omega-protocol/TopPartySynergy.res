@@ -84,7 +84,7 @@ let partySynergy_postRun = ({state}: context) => {
     | (false, true) => "superliminalBladework"
     | (false, false) => "blizzardBladework"
     }
-    Rules.alert(key)
+    announce(key)
   }
 }
 let synergyPartner_postRun = ({state, world}: context) => {
@@ -93,7 +93,7 @@ let synergyPartner_postRun = ({state, world}: context) => {
   let options = {...info, durationMs: 14000.0}
   let current = world.player.id->Option.flatMap(id => partners->Dict.get(id))
   switch current {
-  | None => Rules.alerts([authoredAlert("glitch." ++ glitch, ~options)])
+  | None => announce("glitch." ++ glitch, ~options)
   | Some(current) =>
     let partner =
       partners
@@ -115,12 +115,10 @@ let opticalUnitLocation_postRun = ({event}: context): Rules.decision =>
   switch eyes.get(event.location) {
   | None => {}
   | Some(direction) =>
-    Rules.alerts([
-      authoredAlert(
-        "eyeLocation",
-        ~options={...info, durationMs: 4000.0, values: dict{"direction": direction}},
-      ),
-    ])
+    announce(
+      "eyeLocation",
+      ~options={...info, durationMs: 4000.0, values: dict{"direction": direction}},
+    )
   }
 let spotlight_condition = context => markerNumber(context) == 100.0
 let spotlight_postRun = ({event, state, world}: context): Rules.decision => {
@@ -145,13 +143,13 @@ let spotlight_postRun = ({event, state, world}: context): Rules.decision => {
 let optimizedMeteor_condition = context => markerNumber(context) == 346.0 && isYou(context)
 let beyondDefense_postRun = ({event, state, world}: context): Rules.decision =>
   if world.player.matches(event.targetId) {
-    Rules.alerts([authoredAlert("dontStack", ~options=alarm)])
+    announce("dontStack", ~options=alarm)
   } else if (
     world.player.id->Option.flatMap(id => state.dynamis.deltaTethers->Dict.get(id)) == Some(Green)
   ) {
     {}
   } else {
-    Rules.infoAlert("global.stackMarker")
+    announce("global.stackMarker", ~options=info)
   }
 
 let rules = [

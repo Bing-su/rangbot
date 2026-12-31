@@ -35,7 +35,7 @@ let doubleSobatTurn_postRun = ({event}: context): decision<state> => {
         Geometry.rotate16(Geometry.heading16(bearing), turn +. 8.0)
       )
     {alerts: [behindAlert(direction)]}
-  | _ => Rules.alert("global.getBehind")
+  | _ => announce("global.getBehind")
   }
 }
 let snakingKick =

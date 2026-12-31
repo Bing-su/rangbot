@@ -29,18 +29,6 @@ let meteorStatus = RaidCollector.onGain(
   [("12A0", Meteor.gainPyretic), ("1044", Meteor.gainLight), ("D24", Meteor.gainDoom)],
 )
 
-let requestPosition = (state: Meteor.state, playerId, remainingMs) => {
-  let timeoutMs = switch remainingMs {
-  | Some(limit) => min(1000.0, limit)
-  | None => 1000.0
-  }
-  switch playerId {
-  | Some(id) if Meteor.known(state.pattern) && timeoutMs > 0.0 =>
-    Some(PositionQueryFields.actors({actorIds: [id], maxAgeMs: 100.0, timeoutMs}))
-  | _ => None
-  }
-}
-
 let towerKey = (value: Meteor.towerAssignment) => (value :> string)
 let directionKey = (value: Meteor.direction) => (value :> string)
 
@@ -49,7 +37,7 @@ let towerAssignment = (state: state, world: Fight.world) =>
 
 let personalLightTowerGuidance_condition = (context: context) =>
   context.state.idyllic.vision->Null.toOption == Some(3) && Fight.isYou(context)
-let personalLightTowerGuidance_postRun = _ => Rules.infoAlert("idyllicFireEarthTowerLater")
+let personalLightTowerGuidance_postRun = _ => announce("idyllicFireEarthTowerLater", ~options=info)
 let lightTowerGuidance_rule = Rules.localEffect({
   id: "light-tower-guidance",
   eventKind: GainsEffect,
@@ -71,8 +59,10 @@ let lightTowerGuidance_rule = Rules.localEffect({
     },
 })
 
-let requestSelf = ({world, state}: guidanceContext) =>
-  requestPosition(state.meteor, world.player.id, None)
+let requestSelf = ({world, state}: guidanceContext, ~remainingMs=?) =>
+  Meteor.known(state.meteor.pattern)
+    ? Rules.requestPlayerPosition(world.player.id, ~remainingMs?)
+    : None
 let playerX = ({query, world}: guidanceContext) =>
   switch query->PositionQueryFields.positions {
   | Some([point]) if world.player.matches(point.actorId) => Some(point.x)
@@ -114,8 +104,8 @@ let stoneThree_condition = (context: guidanceContext) =>
   !context.state.meteor.pyretic && !canCleanse(context)
 let stoneThree_capture = ({nowMs, event}: guidanceContext) =>
   Fight.captureGuidance("stone-three", nowMs, event.castTimeMs)
-let stoneThree_request = ({state, world, capture, nowMs}: guidanceContext) =>
-  requestPosition(state.meteor, world.player.id, Some(capture.expiresAtMs -. nowMs))
+let stoneThree_request = (context: guidanceContext) =>
+  requestSelf(context, ~remainingMs=context.capture.expiresAtMs -. context.nowMs)
 let stoneThree_postRun = (context: guidanceContext) =>
   earthAvoidance(context, context.event.castTimeMs)
 
@@ -153,10 +143,10 @@ let personalPortent = ({event, world}: portentContext) => isEffectTarget({event,
 let activePortent = ({event, world}: portentContext) =>
   EffectReminder.hasActiveEffect(world, EffectReminder.identity(event))
 let warnPortent = ({event, context}: portentContext) =>
-  Rules.infoAlert(Meteor.selfPortentKey(event.effectId, context.options.portentStrategy))
+  announce(Meteor.selfPortentKey(event.effectId, context.options.portentStrategy), ~options=info)
 let needsBait = ({state}: portentContext) => state.meteor.lightResistanceDown
 let warnBait = ({state, context}: portentContext) =>
-  Rules.infoAlert(Meteor.baitPortentKey(state.meteor, context.options.portentStrategy))
+  announce(Meteor.baitPortentKey(state.meteor, context.options.portentStrategy), ~options=info)
 
 let rules = [
   meteorPattern,
@@ -200,7 +190,7 @@ let rules = [
     delayMs: Fixed(500.0),
     guard: missingDooms_guard,
     capture: missingDooms_capture,
-    request: requestSelf,
+    request: context => requestSelf(context),
     postRun: missingDooms_postRun,
   }),
   bindEffect({

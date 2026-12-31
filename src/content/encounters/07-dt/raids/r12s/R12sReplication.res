@@ -270,7 +270,7 @@ let heavySlam_postRun = ({state, world}: context): decision<state> => {
       tether => tether.ability == Projection,
     )
   }
-  Rules.alert(projection ? "replicationHeavySlamLookAway" : "replicationHeavySlam")
+  announce(projection ? "replicationHeavySlamLookAway" : "replicationHeavySlam")
 }
 
 let replicationTwoSideReplayFollowup_rule = Instanced.executionDecision({
@@ -312,7 +312,7 @@ let replicationTwoDnReplayFollowup_rule = Instanced.execution({
     if event.abilityId == "B8E1" {
       {state: {...state, replication2: {...state.replication2, followupStarted: true}}}
     } else {
-      Rules.alert(event.abilityId == "BBE3" ? "replicationCloneStacksEW" : "global.dirN")
+      announce(event.abilityId == "BBE3" ? "replicationCloneStacksEW" : "global.dirN")
     },
 })
 

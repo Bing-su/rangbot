@@ -6,6 +6,9 @@ type context = Fight.context
 let settings = R12sSettings.settings
 let initialState = Fight.initialState
 
+let lindwurm = enemy("Lindwurm")
+let lindschrat = enemy("Lindschrat")
+
 let phases = matchAbility([
   ("BEC0", Fight.CurtainCall),
   ("B4C6", Fight.Slaughtershed),
@@ -17,7 +20,7 @@ let observePhase = ({event, state}: context) =>
 
 let phaseTracker = observeCastAndExecution({
   id: "phase-tracker",
-  source: "Lindwurm",
+  source: lindwurm.name,
   castAbilityId: Many(phases.keys),
   updateState: observePhase,
 })
@@ -71,7 +74,8 @@ let mitoticPhase_rule = bindEventGroup({
           let pattern: R12sEntrance.entrancePattern =
             event.abilityId == "B4A1" ? Cardinal : Intercardinal
           switch R12sEntrance.solveEntrance(state.towerAssignment, pattern) {
-          | Some(direction) => Rules.infoAlert(CompassGeometry.directionMessageKey(direction))
+          | Some(direction) =>
+            announce(CompassGeometry.directionMessageKey(direction), ~options=info)
           | None => Rules.insufficient
           }
         },
@@ -94,8 +98,8 @@ let ravenousReachTwo_postRun = ({event, state}: context): decision<state> => {
       alerts: [authoredAlert(east ? "rotUnknownEast" : "rotUnknownWest")],
       diagnostic: InsufficientEvidence,
     }
-  | Some(true) => Rules.alert(east ? "getHitEast" : "getHitWest")
-  | Some(false) => Rules.alert(east ? "safeWest" : "safeEast")
+  | Some(true) => announce(east ? "getHitEast" : "getHitWest")
+  | Some(false) => announce(east ? "safeWest" : "safeEast")
   }
 }
 
@@ -127,12 +131,12 @@ let rules =
   ->Array.concat(R12sReplication.rules)
   ->Array.concat([
     phaseTracker,
-    onCast(
+    lindwurm.cast(
       "the-fixer",
-      {abilityId: One("B4D7"), source: "Lindwurm"},
+      ["B4D7"],
       bigAoe(~options={severity: Alert, durationMs: 4700.0}, ()),
     ),
-    onCast("splattershed", {abilityId: Many(["B9C3", "B9C4"]), source: "Lindwurm"}, aoe()),
+    lindwurm.cast("splattershed", ["B9C3", "B9C4"], aoe()),
     mitoticPhase_rule,
     bindEffect({
       id: "rotting-flesh",
@@ -152,31 +156,19 @@ let rules =
     bindExecution({
       id: "ravenous-reach-2",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["B49A", "B49B"]), source: "Lindwurm"},
+      match: {abilityId: Many(["B49A", "B49B"]), source: lindwurm.name},
       condition: ravenousReachTwo_condition,
       postRun: ravenousReachTwo_postRun,
     }),
-    onCast(
-      "curtain-call-spreads",
-      {abilityId: One("BEC0"), source: "Lindwurm"},
-      callout("baitPuddles", ~options=info),
-    ),
-    onCast(
-      "slaughtershed",
-      {abilityId: Many(["B4C6", "B4C3"]), source: "Lindwurm"},
-      bigAoe(~options={severity: Alert}, ()),
-    ),
-    onActionExecution(
+    lindwurm.cast("curtain-call-spreads", ["BEC0"], callout("baitPuddles", ~options=info)),
+    lindwurm.cast("slaughtershed", ["B4C6", "B4C3"], bigAoe(~options={severity: Alert}, ())),
+    lindwurm.execute(
       "refreshing-overkill",
-      {abilityId: One("B539"), source: "Lindwurm"},
+      ["B539"],
       bigAoe(~options={severity: Alert, durationMs: 5000.0}, ()),
       ~suppressMs=9999000.0,
     ),
-    onCast(
-      "arcadia-aflame",
-      {abilityId: One("B528"), source: "Lindwurm"},
-      bigAoe(~options={severity: Alert}, ()),
-    ),
+    lindwurm.cast("arcadia-aflame", ["B528"], bigAoe(~options={severity: Alert}, ())),
     bindEffect({
       id: "mutation",
       eventKind: GainsEffect,
@@ -185,12 +177,12 @@ let rules =
       updateState: mutation_updateState,
       postRun: mutation_postRun,
     }),
-    onCast(
+    lindwurm.cast(
       "idyllic-dream",
-      {abilityId: One("B509"), source: "Lindwurm"},
+      ["B509"],
       bigAoe(~options={severity: Alert, durationMs: 4700.0}, ()),
     ),
-    onCast("arcadian-arcanum", {abilityId: One("B529"), source: "Lindwurm"}, spread()),
+    lindwurm.cast("arcadian-arcanum", ["B529"], spread()),
     bindEffect({
       id: "hot-blooded",
       eventKind: GainsEffect,
@@ -198,15 +190,15 @@ let rules =
       condition: Fight.isYou,
       postRun: hotBlooded_postRun,
     }),
-    onCast(
+    lindwurm.cast(
       "arcadian-hell-1",
-      {abilityId: One("B533"), source: "Lindwurm"},
+      ["B533"],
       aoe(~options={durationMs: 4700.0}, ()),
       ~suppressMs=9999000.0,
     ),
-    onCast(
+    lindschrat.cast(
       "arcadian-hell-2",
-      {abilityId: One("B535"), source: "Lindschrat"},
+      ["B535"],
       bigAoe(~options={durationMs: 4700.0}, ()),
       ~suppressMs=9999000.0,
     ),

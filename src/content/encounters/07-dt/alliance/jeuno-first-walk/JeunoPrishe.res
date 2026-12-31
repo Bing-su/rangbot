@@ -1,37 +1,27 @@
 open EncounterDefinition
 module Data = JeunoState
 
-let boss = "Prishe Of The Distant Chains"
-let cast = castFrom(boss)
+let boss = enemy("Prishe Of The Distant Chains")
 
-let chargedAttack = (id, smallCast, table: matchTable<string>) =>
-  bindAbility({
-    id,
-    eventKind: StartsUsing,
-    match: {source: boss, abilityId: Many(table.keys)},
-    // Wait for the audible charge cue before announcing its size.
-    delayMs: Computed(
-      ({event}: Data.castContext) => event.abilityId == smallCast ? 4000.0 : 6000.0,
-    ),
-    postRun: ({event}: Data.castContext) =>
-      switch table.get(event.abilityId) {
-      | None => {diagnostic: InsufficientEvidence}
-      | Some(key) =>
-        let duration = event.abilityId == smallCast ? 7700.0 : 5700.0
-        {alerts: [authoredAlert(key, ~options=Data.infoFor(duration))]}
-      },
-  })
+type charge = {key: string, delayMs: float}
+// The audible cue changes with charge size, but all warnings end at the same point.
+let shortCharge = key => {key, delayMs: 4000.0}
+let longCharge = key => {key, delayMs: 6000.0}
+let chargedAttack = DecideAfter(
+  (charge: charge) => charge.delayMs,
+  (_, {key, delayMs}) => announce(key, ~options=Data.infoFor(11700.0 -. delayMs)),
+)
 
 let rules = [
-  cast("prishe-banishga", One("9FE7"), aoe(~options={durationMs: 3000.0}, ())),
-  chargedAttack(
+  boss.cast("prishe-banishga", ["9FE7"], aoe(~options={durationMs: 3000.0}, ())),
+  boss.mappedCast(
     "prishe-knuckle-sandwich",
-    "9FE8",
-    matchAbility([
-      ("9FE8", "prishe-knuckle-sandwich.smallCircle"),
-      ("9FE9", "prishe-knuckle-sandwich.midCircle"),
-      ("9FEA", "prishe-knuckle-sandwich.bigCircle"),
-    ]),
+    [
+      ("9FE8", shortCharge("prishe-knuckle-sandwich.smallCircle")),
+      ("9FE9", longCharge("prishe-knuckle-sandwich.midCircle")),
+      ("9FEA", longCharge("prishe-knuckle-sandwich.bigCircle")),
+    ],
+    chargedAttack,
   ),
   onHeadMarker(
     "prishe-nullifying-dropkick",
@@ -40,7 +30,7 @@ let rules = [
   ),
   onActionExecution(
     "prishe-banish-storm",
-    {source: boss, abilityId: One("9FF2")},
+    {source: boss.name, abilityId: One("9FF2")},
     callout("prishe-banish-storm.avoidCircles", ~options=Data.alertFor(3000.0)),
   ),
   onHeadMarker(
@@ -49,25 +39,25 @@ let rules = [
     spread(~options={durationMs: 3000.0}, ()),
     ~condition=isTarget,
   ),
-  chargedAttack(
+  boss.mappedCast(
     "prishe-auroral-uppercut",
-    "9FF6",
-    matchAbility([
-      ("9FF6", "prishe-auroral-uppercut.shortKnockback"),
-      ("9FF7", "prishe-auroral-uppercut.midKnockback"),
-      ("9FF8", "prishe-auroral-uppercut.bigKnockback"),
-    ]),
+    [
+      ("9FF6", shortCharge("prishe-auroral-uppercut.shortKnockback")),
+      ("9FF7", longCharge("prishe-auroral-uppercut.midKnockback")),
+      ("9FF8", longCharge("prishe-auroral-uppercut.bigKnockback")),
+    ],
+    chargedAttack,
   ),
-  cast("prishe-banishga-iv", One("9FFA"), aoe(~options={durationMs: 3000.0}, ())),
+  boss.cast("prishe-banishga-iv", ["9FFA"], aoe(~options={durationMs: 3000.0}, ())),
   onActionExecution(
     "prishe-banishga-iv-orbs",
-    {source: boss, abilityId: One("9FFA")},
+    {source: boss.name, abilityId: One("9FFA")},
     callout("prishe-banishga-iv-orbs.avoidOrbs", ~options=Data.alertFor(6000.0)),
     ~suppressMs=1000.0,
   ),
-  cast(
+  boss.cast(
     "prishe-asuran-fists",
-    One("9FFC"),
+    ["9FFC"],
     callout("common.stackMarker", ~options=Data.alertFor(6000.0)),
   ),
   bindAbility({

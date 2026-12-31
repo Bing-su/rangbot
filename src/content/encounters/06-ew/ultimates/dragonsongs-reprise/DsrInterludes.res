@@ -29,8 +29,8 @@ let spearTankLb_guard = ({state}: context) => state.phase == Rescue
 
 let wrathLeapAndCauterize_postRun = context =>
   switch markerId(context) {
-  | Some(14.0) => Rules.alerts([authoredAlert("wrathLeap.leapOnYou", ~options=alarm)])
-  | Some(20.0) => Rules.alerts([authoredAlert("cauterizeMarker.diveOnYou", ~options=alarm)])
+  | Some(14.0) => announce("wrathLeap.leapOnYou", ~options=alarm)
+  | Some(20.0) => announce("cauterizeMarker.diveOnYou", ~options=alarm)
   | _ => {}
   }
 let beforeDragons = ({state}: context) => DsrPhases.order(state.phase) < DsrPhases.order(Dragons)
@@ -95,7 +95,7 @@ let deathUnmarked_postRun = ({state, world}: context): Rules.decision =>
     switch missing {
     | [mark] if received->Array.length >= 6 =>
       let doom = hasTarget(state.doom, world.player.matches)
-      Rules.alerts([authoredAlert(personalChain("deathMissing", mark, doom), ~options=alarm)])
+      announce(personalChain("deathMissing", mark, doom), ~options=alarm)
     | _ => {}
     }
   | _ => {}
@@ -111,9 +111,7 @@ let deathSharedNonDoom_postRun = ({state, world} as context: context): Rules.dec
     switch partner {
     | Some(partner) if !hasTarget(state.doom, id => world.player.matches(id) || id == partner.id) =>
       let key = mark == Triangle ? "deathUnexpected.doubleTriangle" : "deathUnexpected.doubleSquare"
-      Rules.alerts([
-        authoredAlert(key, ~options={severity: Alarm, values: dict{"player": partner.name}}),
-      ])
+      announce(key, ~options={severity: Alarm, values: dict{"player": partner.name}})
     | _ => {}
     }
   | _ => {}

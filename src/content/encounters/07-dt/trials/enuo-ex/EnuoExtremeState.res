@@ -11,7 +11,6 @@ type state = {
   stack: stack,
   portals: array<portal>,
   passages: array<passage>,
-  flareTargets: array<string>,
   towers: array<Geometry.direction>,
   cones: array<string>,
 }
@@ -35,7 +34,6 @@ let initialState = () => {
   stack: Unknown,
   portals: [],
   passages: [],
-  flareTargets: [],
   towers: [],
   cones: [],
 }

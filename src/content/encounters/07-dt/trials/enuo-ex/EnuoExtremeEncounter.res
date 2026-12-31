@@ -30,10 +30,6 @@ let rules =
       ~abilityId="C37C",
       ~personal="tankFlareKeepMoving",
       ~away="awayFromFlaresKeepMoving",
-      ~field={
-        read: (state: Data.state) => state.flareTargets,
-        write: (state, flareTargets) => {...state, flareTargets},
-      },
     ),
     onCast("dimension-zero", {abilityId: One("C37F"), source: boss}, callout("global.stackMarker")),
     onTether(

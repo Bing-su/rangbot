@@ -72,26 +72,20 @@ let gravenImagePersonalTether_postRun = (
 let gravenImageIceTether_condition = ({state} as context: captured<tetherCapture>) =>
   personalTether(context) && imageRound(state) == 2 && hasOnlyIceTell(state.magic)
 let gravenImageIceTether_postRun = context =>
-  Rules.alerts([
-    authoredAlert(tetherCallout(imageTetherRole(context)), ~options={...info, durationMs: 6000.0}),
-  ])
+  announce(tetherCallout(imageTetherRole(context)), ~options={...info, durationMs: 6000.0})
 let gravenImageTetherReminder_condition = ({state} as context: captured<tetherCapture>) =>
   personalTether(context) && state.image.count == 3
 let gravenImageTetherReminder_postRun = context =>
-  Rules.alerts([
-    authoredAlert(tetherCallout(imageTetherRole(context)), ~options={durationMs: 4000.0}),
-  ])
+  announce(tetherCallout(imageTetherRole(context)), ~options={durationMs: 4000.0})
 
 let revoltingRuinCleave_postRun = ({event, world}: context) =>
   if world.player.matches(event.targetId) {
-    Rules.alert("global.tankCleaveOnYou")
+    announce("global.tankCleaveOnYou")
   } else {
     switch world.player.role() {
     | Some("tank" | "healer") if event.target != "" =>
-      Rules.alerts([
-        authoredAlert("imageCleaveOnPlayer", ~options={values: dict{"player": event.target}}),
-      ])
-    | _ => Rules.alert("global.avoidTankCleaves")
+      announce("imageCleaveOnPlayer", ~options={values: dict{"player": event.target}})
+    | _ => announce("global.avoidTankCleaves")
     }
   }
 let gravenImageRound_updateState = ({state}: context) => {
@@ -133,18 +127,18 @@ let waveCannonTowers_postRun = ({state, world}: context) => {
   let targets = state.image.cannonTargets
   if targets->Array.some(world.player.matches) {
     targets->Array.length > 4
-      ? Rules.infoAlert("waveCannonExtraTower")
-      : Rules.alert("waveCannonAvoidTowers")
+      ? announce("waveCannonExtraTower", ~options=info)
+      : announce("waveCannonAvoidTowers")
   } else {
     let key =
       world.player.id->Option.isSome && targets->Array.length >= 4
         ? "global.getTowers"
         : "waveCannonCheckTowers"
-    Rules.alert(key)
+    announce(key)
   }
 }
 let vitrophyreMovement_postRun = ({state}: context) =>
-  Rules.alert(
+  announce(
     state.image.tether->Null.toOption == Some(Vitrophyre)
       ? "imageSpreadPuddles"
       : "imageAvoidTethers",

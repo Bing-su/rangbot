@@ -4,15 +4,13 @@ module Rules = FruRules
 
 let blackHalo_postRun = ({event, world}: context) =>
   if world.player.matches(event.targetId) {
-    Rules.alert("haloCleaveOnYou")
+    announce("haloCleaveOnYou")
   } else {
     switch world.player.role() {
     | Some("tank") if event.target != "" =>
-      Rules.alerts([
-        authoredAlert("haloCleaveOnTarget", ~options={values: dict{"target": event.target}}),
-      ])
-    | Some("healer" | "dps") => Rules.infoAlert("global.avoidTankCleave")
-    | _ => Rules.infoAlert("global.sharedTankBuster")
+      announce("haloCleaveOnTarget", ~options={values: dict{"target": event.target}})
+    | Some("healer" | "dps") => announce("global.avoidTankCleave", ~options=info)
+    | _ => announce("global.sharedTankBuster", ~options=info)
     }
   }
 
