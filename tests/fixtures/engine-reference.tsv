@@ -1,0 +1,202 @@
+id	zones	languages	settings	timeline	state	events	fixtures	reference	candidate	difference	coverage
+dt-alliance-cloud-of-darkness-chaotic	4D9	en,ko		yes	local,shared	ActionExecution,AddedCombatant,GainsEffect,LosesEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-alliance-jeuno-first-walk	4E0	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,LosesEffect,NetworkAOEAbility,StartsUsing,SystemLogMessage,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-alliance-windurst-third-walk	558	en,ko		yes	shared	ActionExecution,GainsEffect,MapEffect,StartsUsing,StartsUsingExtra,SystemLogMessage,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse	501,502,503,504,505,506,507,508,509,50A	en,ko		no		AddedCombatant,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-01-10	501	en,ko		no	local	ActionExecution,StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-11-20	502	en,ko		no	local	ActionExecution,GainsEffect,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-21-30	503	en,ko		no		ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-31-40	504	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-41-50	505	en,ko		no		StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-51-60	506	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-61-70	507	en,ko		no	local	ActionExecution,StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-71-80	508	en,ko		no	local	GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-81-90	509	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-pilgrims-traverse-91-100	50A	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-the-final-verse	50A,535	en,ko		no	local	AbilityExtra,ActionExecution,AddedCombatant,GainsEffect,StartsUsing,StartsUsingExtra,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-deep-dungeon-the-final-verse-quantum	51F	en,ko		yes	local,shared	Ability,AbilityExtra,ActionExecution,AddedCombatant,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-alexandria	4AF	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,NetworkAOEAbility,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-ihuykatumu	48F	en,ko		yes		ActionExecution,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-meso-terminal	50C	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,StartsUsingExtra,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-mistwake	522	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-origenics	4B8	en,ko		yes	local,shared	ActionExecution,StartsUsing,StartsUsingExtra,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-skydeep-cenote	4AA	en,ko		yes	shared	ActionExecution,ActorSetPos,StartsUsing,StartsUsingExtra,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-strayborough-deadwalk	4B4	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-the-underkeep	4F2	en,ko		yes	shared	ActionExecution,ActorControlExtra,MapEffect,StartsUsing,SystemLogMessage,Tether	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-vanguard	4AE	en,ko		yes	local	GainsEffect,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-worqor-zormor	4A9	en,ko		yes	shared	ActionExecution,MapEffect,StartsUsing,SystemLogMessage,Tether	entry	replay+ordered	pending	uncompared	entry only
+dt-dungeon-yuweyawata	4DA	en,ko		yes		ActionExecution,AddedCombatant,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+dt-eureka-occult-crescent-north-horn	542	en,ko		no	shared	ActorControl	entry	replay+ordered	pending	uncompared	entry only
+dt-eureka-occult-crescent-south-horn	4E4	en,ko	deadStarsVengefulDirection,demonTabletRotation,imitationRainStrategy,magitaurDaggers	yes	local,shared	Ability,AbilityExtra,ActionExecution,ActorControl,AddedCombatant,CombatantMemory,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,StartsUsingExtra,SystemLogMessage,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-fate-mica	4A8	en,ko		no	shared	ActionExecution,CombatantMemory,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-arch-aethereater	4A3,4A4,4A5,4A6,4A7,4A8	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-atticus	4A7	en,ko		no	shared	ActionExecution,NpcYell,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-cats-eye	4A8	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-forecaster	4A8	en,ko		no	shared	NpcYell,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-heshuala	4A7	en,ko		no	local	GainsEffect,LosesEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-ihnuxokiy	4A4	en,ko		no	local	ActionExecution,GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-keheniheyamewi	4A6	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-kirlirger	4A3	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-nechuciho	4A3	en,ko		no	shared	ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-neyoozoteel	4A5	en,ko		no		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-pkuucha	4A4	en,ko		no		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-queen-hawk	4A3	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-raintriller	4A4	en,ko		no	shared	NpcYell,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-rrax	4A5	en,ko		no	shared	StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-sally	4A8	en,ko		no	local	StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-sansheya	4A6	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-starcrier	4A5	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-ttokrrone	4A6	en,ko		no	shared	StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-urna-variabilis	4A7	en,ko		no	local	GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-hunt-yehehetoauapyo	4A6	en,ko		no	shared	ActionExecution,GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-map-cenote-ja-ja-gural	4B9	en,ko		no		AddedCombatant,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r10n	52A	en,ko		yes	shared	ActionExecution,ActorControlExtra,MapEffect,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r10s	52B	en,ko		yes	shared	ActionExecution,GainsEffect,LosesEffect,MapEffect,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r11n	52C	en,ko		yes	local,shared	ActionExecution,ActorControlExtra,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r11s	52D	en,ko	majesticMeteowrathTetherDir,twoWayFireballBaitDir	yes	keyed,local,shared	Ability,ActionExecution,ActorControlExtra,AddedCombatant,MapEffect,NetworkAOEAbility,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r12n	52E	en,ko		yes	shared	ActionExecution,ActorControl,ActorControlExtra,GainsEffect,StartsUsing,StartsUsingExtra,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r12s	52F	en,ko	curtainCallStrat,portentStrategy,replication2Strategy,replication4Strategy,uptimeKnockbackStrat	yes	keyed,local,shared	Ability,AbilityExtra,ActionExecution,ActorControl,ActorControlExtra,AddedCombatant,CombatantMemory,GainsEffect,LosesEffect,NetworkAOEAbility,RemovedCombatant,StartsUsing,StartsUsingExtra,Tether,headMarker	entry,idyllic	replay+ordered	pending	uncompared	partial synthetic
+dt-raid-r1n	4C9	en,ko		yes	keyed	ActorSetPos,AddedCombatant,CombatantMemory,RemovedCombatant,StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r1s	4CA	en,ko		yes	shared	ActorSetPos,AddedCombatant,CombatantMemory,MapEffect,RemovedCombatant,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r2n	4CB	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r2s	4CC	en,ko		yes	local,shared	ActionExecution,GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r3n	4CD	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r3s	4CE	en,ko	barbarousBarrageKnockback	yes	shared	GainsEffect,StartsUsing,StartsUsingExtra,Tether	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r4n	4CF	en,ko		yes	local,shared	ActionExecution,ActorControlExtra,GainsEffect,StartsUsing,StartsUsingExtra,headMarker	entry,triple	replay+ordered	pending	uncompared	partial synthetic
+dt-raid-r4s	4D0	en,ko	ionCluster,sunrise,sunriseUptime,witchHunt	yes	shared	Ability,ActionExecution,ActorControlExtra,ActorMove,AddedCombatant,GainsEffect,NetworkAOEAbility,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r5n	4E8	en,ko		yes	local	StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r5s	4E9	en,ko		yes	local	ActionExecution,GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r6n	4EA	en,ko		yes	local	StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r6s	4EB	en,ko		yes	shared	ActorMove,ActorSetPos,AddedCombatant,CombatantMemory,GainsEffect,MapEffect,RemovedCombatant,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r7n	4EC	en,ko		yes			entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r7s	4ED	en,ko		yes	shared	ActionExecution,MapEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r8n	4EE	en,ko		yes	shared	ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r8s	4EF	en,ko		yes	shared	ActionExecution,ActorControlExtra,GainsEffect,LosesEffect,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r9n	528	en,ko		yes	local,shared	ActionExecution,ActorControlExtra,StartsUsing,StartsUsingExtra,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-raid-r9s	529	en,ko		yes	local,shared	ActorControlExtra,GainsEffect,StartsUsing,StartsUsingExtra,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-arkveld	514	en,ko		yes			entry	replay+ordered	pending	uncompared	entry only
+dt-trial-arkveld-ex	51A	en,ko		yes			entry	replay+ordered	pending	uncompared	entry only
+dt-trial-byakko-un	4D7	en,ko		yes	shared	ActionExecution,BattleTalk2,GainsEffect,StartsUsing,headMarker	entry,leave-and-return,stakes	replay+ordered	pending	uncompared	partial synthetic
+dt-trial-doomtrain	51B	en,ko		yes	shared	Ability,ActionExecution,ActorMove,CombatantMemory,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-doomtrain-ex	51C	en,ko		yes	shared	ActionExecution,ActorMove,CombatantMemory,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-enuo	551	en,ko		yes	local,shared	MapEffect,NameToggle,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-enuo-ex	552	en,ko	addPhaseStrat,gazeOrbStrat	yes	local,shared	Ability,ActionExecution,NetworkAOEAbility,StartsUsing,StartsUsingExtra,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-necron-ex	510	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-queen-eternal	4B2	en,ko		yes	shared	ActionExecution,GainsEffect,MapEffect,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-queen-eternal-ex	4DB	en,ko		yes	shared	ActionExecution,GainsEffect,MapEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-seiryu-un	516	en,ko		yes	shared	ActionExecution,AddedCombatant,StartsUsing,StartsUsingExtra,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-shinryu-un	55C	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-suzaku-un	4F8	en,ko		yes		ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-tsukuyomi-un	526	en,ko		yes	shared	ActionExecution,BattleTalk2,GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-valigarmanda	4AB	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,MapEffect,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-valigarmanda-ex	4AC	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,MapEffect,StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-zelenia	4F6	en,ko		yes			entry	replay+ordered	pending	uncompared	entry only
+dt-trial-zelenia-ex	4F7	en,ko	escelonsFall	yes	shared	ActionExecution,ActorSetPos,GainsEffect,MapEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-zoraal-ja	4B0	en,ko		yes	local	Ability,NetworkAOEAbility,StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+dt-trial-zoraal-ja-ex	4B1	en,ko	chasmVollokPriority	yes	local,shared	ActionExecution,GainsEffect,LosesEffect,MapEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-ultimate-dancing-mad	553	en,ko	accretion,blackHole,blackHoleTether,boa,forsaken,teleportent	yes	keyed,shared	Ability,AbilityExtra,ActionExecution,ActorControl,ActorControlExtra,ActorSetPos,AddedCombatant,CombatantMemory,GainsEffect,LosesEffect,NetworkAOEAbility,SpawnNpcExtra,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+dt-ultimate-futures-rewritten	4D6	en,ko	apoc,ct,darklit,sinboundRotate,ultimateRel	yes	shared	Ability,ActionExecution,ActorControlExtra,ActorSetPos,AddedCombatant,CombatantMemory,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,StartsUsingExtra,Tether,WasDefeated,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-alliance-aglaia	41E	en,ko		yes	local,shared	Ability,ActionExecution,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-alliance-euphrosyne	45E	en,ko		yes	shared	ActionExecution,GainsEffect,LosesEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-alliance-thaleia	49A	en,ko		yes	shared	ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos	44B,44C,44D,44E,44F,450,451,452,453,454	en,ko		no		AddedCombatant,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-01-10	44B	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-11-20	44C	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-21-30	44D	en,ko		no		StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-31-40	44E	en,ko		no		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-41-50	44F	en,ko		no		StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-51-60	450	en,ko		no	local	ActionExecution,GainsEffect,StartsUsing,StartsUsingExtra	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-61-70	451	en,ko		no		GainsEffect,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-71-80	452	en,ko		no	shared	GainsEffect,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-81-90	453	en,ko		no	shared	StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-deep-dungeon-eureka-orthos-91-100	454	en,ko		no	shared	GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-aloalo-island	498	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-alzadaals-legacy	41A	en,ko		yes	shared	ActionExecution,MapEffect,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-another-aloalo-island	49B	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-another-aloalo-island-savage	49C	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-another-mount-rokkon	483	en,ko	stackOrder	yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,LosesEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-another-mount-rokkon-savage	484	en,ko	stackOrder	yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,LosesEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-another-sildihn-subterrane	433	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-another-sildihn-subterrane-savage	434	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-ktisis-hyperboreia	3CE	en,ko		yes	shared	ActionExecution,GainsEffect,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-lapis-manalis	449	en,ko		yes		ActionExecution,GainsEffect,MapEffect,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-mount-rokkon	471	en,ko		yes	local,shared	Ability,GainsEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-smileton	3D0	en,ko		yes	shared	ActionExecution,GainsEffect,LosesEffect,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-aetherfont	466	en,ko		yes		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-aitiascope	3D2	en,ko		yes		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-dead-ends	3CD	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-fell-court-of-troia	42E	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-lunar-subterrane	48C	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,NetworkAOEAbility,StartsUsing,SystemLogMessage	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-sildihn-subterrane	42D	en,ko		yes	local,shared	ActionExecution,MapEffect,StartsUsing,SystemLogMessage,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-stigma-dreamscape	3DA	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,RemovedCombatant,StartsUsing,SystemLogMessage,Tether,WasDefeated,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-tower-of-babil	3C9	en,ko		yes	shared	ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-the-tower-of-zot	3B8	en,ko		yes	shared	ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-dungeon-vanaspati	3CA	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-aegeiros	3BE	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-arch-eta	3C0	en,ko		no		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-chi	3C0	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-daivadipa	3BD	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-fan-ail	3C0	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-gurangatch	3C1	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-hulder	3BC	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-ker	3BC,3BD,3BE,3BF,3C0,3C1	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-lunatender-queen	3BF	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-minerva	3BE	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-mousse-princess	3BF	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-narrow-rift	3C0	en,ko		no		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-ophioneus	3C1	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-petalodus	3C1	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-ruminator	3BF	en,ko		no	shared	ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-sphatika	3BD	en,ko		no	shared	ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-storsie	3BC	en,ko		no		ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-sugriva	3BD	en,ko		no		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-hunt-yilan	3BD	en,ko		no		GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-map-the-excitatron-6000	3E8	en,ko		no	keyed	AddedCombatant,GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-map-the-shifting-gymnasion-agonon	463	en,ko		no		AddedCombatant,GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p10n	47D	en,ko		yes	shared	Ability,ActionExecution,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p10s	47E	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p11n	47F	en,ko		yes		GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p11s	480	en,ko		yes	local,shared	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p12n	481	en,ko		yes	shared	ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p12s	482	en,ko	classicalConcepts2ActualNoFlip,classicalConceptsPairOrder,engravement1DropTower,pangenesisFirstTower	yes	shared	Ability,ActionExecution,AddedCombatant,CombatantMemory,GainsEffect,LosesEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p1n	3EA	en,ko		yes		GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p1s	3EB	en,ko		yes	local	GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p2n	3EC	en,ko		yes	local	Ability,ActionExecution,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p2s	3ED	en,ko		yes	local	ActionExecution,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p3n	3EE	en,ko		yes	local	ActionExecution,AddedCombatant,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p3s	3EF	en,ko		yes	shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p4n	3F0	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p4s	3F1	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p5n	439	en,ko		yes	shared	ActionExecution,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p5s	43A	en,ko		yes	shared	Ability,ActionExecution,NetworkAOEAbility,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p6n	43B	en,ko		yes		ActionExecution,GainsEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p6s	43C	en,ko		yes	local,shared	Ability,ActionExecution,GainsEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p7n	43D	en,ko		yes		StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p7s	43E	en,ko		yes	round,shared	ActionExecution,AddedCombatant,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p8n	43F	en,ko		yes	shared	ActionExecution,AddedCombatant,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p8s	440	en,ko		yes	keyed,shared	Ability,ActionExecution,AddedCombatant,GainsEffect,MapEffect,NetworkAOEAbility,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p9n	47B	en,ko		yes		StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-raid-p9s	47C	en,ko		yes	local,shared	ActionExecution,AddedCombatant,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-asura	470	en,ko		yes	shared	ActionExecution,ActorSetPos,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-barbariccia	42F	en,ko		yes	shared	Ability,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-barbariccia-ex	430	en,ko		yes	local,shared	Ability,ActionExecution,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-endsinger	3E5	en,ko		yes	shared	ActionExecution,NameToggle,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-endsinger-ex	3E6	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-golbez	474	en,ko		yes	local	ActionExecution,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-golbez-ex	475	en,ko		yes	shared	ActionExecution,GainsEffect,MapEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-hydaelyn	3E3	en,ko		yes	local	ActionExecution,GainsEffect,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-hydaelyn-ex	3E4	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-rubicante	447	en,ko		yes	shared	ActionExecution,MapEffect,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-rubicante-ex	448	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-sephirot-un	442	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,NameToggle,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-sophia-un	461	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,NetworkAOEAbility,RemovedCombatant,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-thordan-un	497	en,ko		yes	shared	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-ultima-un	40B	en,ko		yes	shared	Ability,GainsEffect,NetworkAOEAbility,StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-zeromus	490	en,ko		yes	local	Ability,ActionExecution,GainsEffect,NetworkAOEAbility,StartsUsing,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-zeromus-ex	491	en,ko		yes	local,shared	Ability,ActionExecution,GainsEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-zodiark	3E0	en,ko		yes		StartsUsing	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-zodiark-ex	3E1	en,ko		yes	shared	ActionExecution,AddedCombatant,MapEffect,StartsUsing,Tether	entry	replay+ordered	pending	uncompared	entry only
+ew-trial-zurvan-un	485	en,ko		yes	local,shared	ActionExecution,GainsEffect,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-ultimate-dragonsongs-reprise	3C8	en,ko		yes	shared	Ability,ActionExecution,AddedCombatant,GainsEffect,NameToggle,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+ew-ultimate-the-omega-protocol	462	en,ko	staffSwordDodge	yes	round,shared	Ability,ActionExecution,CombatantMemory,GainsEffect,LosesEffect,MapEffect,NetworkAOEAbility,StartsUsing,Tether,headMarker	entry	replay+ordered	pending	uncompared	entry only
+summerford	86	en,ko		yes	shared	gameLog	entry	replay+ordered	pending	uncompared	entry only

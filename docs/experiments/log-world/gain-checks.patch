@@ -1,0 +1,66 @@
+--- a/tests/rescript/encounters/AllianceWindurstThirdWalk_test.res
++++ b/tests/rescript/encounters/AllianceWindurstThirdWalk_test.res
+@@ -577,3 +577,27 @@
+   partial(run.tick(5600.0).alerts, [{"messageKey": "global.avoidTankCleaves"}])
+   equal(run.failures, [])
+ })
++
++[("14E8", "upLightSafe"), ("14E9", "downDarkSafe")]->Array.forEach(((id, key)) =>
++  [10099.0, 10100.0]->Array.forEach(at =>
++    check(
++      "windurst-third-walk",
++      "nebula " ++ id ++ " at " ++ Float.toString(at),
++      () => {
++        let run = driver()
++        let boss: Input.actor = {id: "40000001", name: "Shinryu Paradox"}
++        run.next(
++          Driver.wire({
++            "kind": "playerSnapshot",
++            "elapsedMs": 0.0,
++            "playerId": platformPlayer.id,
++            "playerName": platformPlayer.name,
++            "job": 24.0,
++          }),
++        )->ignore
++        run.log(100.0, Input.gain(id, boss, platformPlayer, None, Some(10.0)))->ignore
++        partial(run.log(at, Input.cast("BFD9", boss, None, None)).alerts, [{"messageKey": key}])
++      },
++    )
++  )
++)
+--- a/tests/rescript/encounters/RaidR6s_test.res
++++ b/tests/rescript/encounters/RaidR6s_test.res
+@@ -324,3 +324,11 @@
+   })
+   partial(run.log(300.0, effect("00020001", "58")).alerts, [{"messageKey": "towersNE"}])
+ })
++
++[10099.0, 10100.0]->Array.forEach(at =>
++  check("r6s", "tint at " ++ Float.toString(at), () => {
++    let run = driver(~job=19.0, ())
++    run.log(100.0, Input.gain("1163", boss, player, None, Some(10.0)))->ignore
++    partial(run.log(at, cast("A691")).alerts, [{"messageKey": "blue.in"}])
++  })
++)
+--- a/tests/rescript/encounters/WickedThunderSavageWitchHunt_test.res
++++ b/tests/rescript/encounters/WickedThunderSavageWitchHunt_test.res
+@@ -190,3 +190,19 @@
+   )
+   partial(result.session.alerts, [{"messageKey": "spreadAvoid"}])
+ })
++
++[10049.0, 10050.0, 10250.0]->Array.forEach(at =>
++  verify("forked at " ++ Float.toString(at), () => {
++    let result = run(
++      [
++        line(100.0, burst(120.0)),
++        line(200.0, bait("2F6")),
++        line(250.0, Input.gain("24B", Raid.boss, Raid.player, None, Some(10.0))),
++        line(at, cast("95DE")),
++        pause(at +. 200.0),
++      ],
++      (),
++    )
++    partial(result.session.alerts, [{"messageKey": "basicWitch", "values": {"distance": "far"}}])
++  })
++)

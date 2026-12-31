@@ -26,21 +26,11 @@ let actorChange = (event: event) =>
   | _ => None
   }
 
-let replacedActor = event =>
-  switch actorChange(event) {
+let replacedActor = change =>
+  switch change {
   | Some(Added(id) | MemoryAdded(id) | Removed(id)) => Some(id)
   | _ => None
   }
 
 @val @scope("Object")
 external copy: (dict<'a>, dict<'a>) => dict<'a> = "assign"
-
-let dropping = (previous, matches) => {
-  let cells = Dict.toArray(previous)
-  let retained = cells->Array.filter(((key, _)) => !matches(key))
-  if cells->Array.length == retained->Array.length {
-    previous
-  } else {
-    retained->Dict.fromArray->freeze
-  }
-}

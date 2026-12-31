@@ -67,3 +67,5 @@ Keep the current boss call and registration order as the control. First compare 
 Compare edited author declarations, repeated engine field lists, errors on invalid examples, and ordered traces of collection, delivery and cancellation. A registration count alone cannot catch a read at the wrong time. Reject a design that saves engine lines by making each author choose an extraction scheme, declare an event twice or separate a simple warning from its trigger.
 
 The [callback comparison](encounter-callback-inputs.md#follow-up-at-3ba40150--direct-reads-versus-typed-projections) records the implementation and replay results.
+
+The [ECS integration trial](encounter-ecs.md) tests position and R12S assignment queries against Map, Miniplex and bitECS in isolated builds.

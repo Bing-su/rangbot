@@ -55,8 +55,7 @@ type overlay = OverlayDecoder.event
 type message = OverlayInput.message
 
 type t = {
-  actorJobs?: ActorJobs.state,
-  actorPositions?: ActorPositions.t,
+  actors?: ActorStore.state,
   combat?: combatObservation,
   gauge?: gaugeObservation,
   unboundJob?: ActorJobs.observation,
@@ -64,8 +63,6 @@ type t = {
   party?: observation<ActorJobs.roster>,
   partyList?: partyList,
   player?: player,
-  statusEffects?: StatusEffects.t,
-  statusSnapshots?: StatusSnapshots.t,
 }
 
 type identity =
@@ -87,14 +84,11 @@ external roster: overlay => ActorJobs.roster = "%identity"
 @get external partyCount: event => float = "partyCount"
 
 let empty = freeze(({}: t))
-let jobs = (world: t) => world.actorJobs->Option.getOr(ActorJobs.empty)
-let positions = (world: t) => world.actorPositions->Option.getOr(ActorPositions.empty)
-let effects = (world: t) => world.statusEffects->Option.getOr(StatusEffects.empty)
-let snapshots = (world: t) => world.statusSnapshots->Option.getOr(StatusSnapshots.empty)
+let actors = (world: t) => world.actors->Option.getOr(ActorStore.initial)
 
 let playerId = (world: t) => world.player->Option.map(player => player.id)
 let playerJob = (world: t, elapsedMs) =>
-  ActorView.observedJob(jobs(world), playerId(world), world.unboundJob, elapsedMs)
+  ActorView.observedJob(actors(world), playerId(world), world.unboundJob, elapsedMs)
 
 let withdrawCombat = world => freeze(omit(world, ["combat"]))
 let withdrawGauge = world => freeze(omit(world, ["gauge"]))
@@ -145,9 +139,9 @@ let observe = (previous: t, source: source, message: option<message>) =>
       let roster = reviseRoster(roster(event), draft =>
         draft.party->Array.forEach(member => member.id = HexFields.contentHex(member.id, 8))
       )
-      let actorJobs = ActorJobs.observeRoster(jobs(previous), roster, {elapsedMs, sequence})
+      let actors = ActorJobs.observeRoster(actors(previous), roster, {elapsedMs, sequence})
       let party = freeze({elapsedMs, sequence, kind, event: roster})
-      freeze({...previous, actorJobs, party})
+      freeze({...previous, actors, party})
     | "JobGaugeChanged" =>
       // Keep the decoder's layout choice together with its raw event.
       let observed = freeze({
@@ -175,43 +169,46 @@ let observePartyList = (previous: t, source: receipt, event) => {
 }
 
 let observeActor = (previous: t, event, receipt: receipt) => {
-  let currentPositions = positions(previous)
-  let currentEffects = effects(previous)
-  let currentSnapshots = snapshots(previous)
-  let currentJobs = jobs(previous)
-  let nextPositions = ActorPositions.observe(currentPositions, event, receipt)
-  let nextEffects = StatusEffects.observe(currentEffects, event, receipt)
-  let nextSnapshots = StatusSnapshots.observe(currentSnapshots, event, receipt)
-  let nextJobs = ActorJobs.observeLog(currentJobs, event, receipt)
-  if (
-    nextPositions === currentPositions &&
-    nextEffects === currentEffects &&
-    nextSnapshots === currentSnapshots &&
-    nextJobs === currentJobs
-  ) {
-    previous
-  } else {
-    let next =
-      nextPositions === currentPositions ? previous : {...previous, actorPositions: nextPositions}
-    let next = nextEffects === currentEffects ? next : {...next, statusEffects: nextEffects}
-    let next = nextSnapshots === currentSnapshots ? next : {...next, statusSnapshots: nextSnapshots}
-    let next = nextJobs === currentJobs ? next : {...next, actorJobs: nextJobs}
-    freeze(next)
+  let current = actors(previous)
+  let change = actorChange(event)
+  let replacement = replacedActor(change)
+  let moved = ActorPositions.observe(current.records, event, receipt, ~replacement)
+  let records = switch event.kind {
+  | "GainsEffect" | "LosesEffect" => StatusEffects.apply(moved, event, receipt)
+  | "StatusEffect" =>
+    StatusSnapshots.record(moved, event, StatusSnapshots.statusTarget(event), receipt)
+  | "StatusList3" | "StatusEffectListForay3" =>
+    StatusSnapshots.record(moved, event, actorId(event), receipt)
+  | _ =>
+    switch replacement {
+    | Some(id) => ActorStore.clearStatus(moved, HexFields.contentHex(id, 8))
+    | None => moved
+    }
   }
+  let updated = records === current.records ? current : freeze({...current, records})
+  let actors = ActorJobs.observeLog(updated, event, receipt, change)
+  actors === current ? previous : freeze({...previous, actors})
 }
 
 let clearPlayer = (previous: t, identity) => {
   // Evidence collected before a new player identity cannot be attributed to that identity.
   let environment = omit(
     previous,
-    ["gauge", "unboundJob", "party", "partyList", "player", "actorJobs"],
+    ["gauge", "unboundJob", "party", "partyList", "player", "actors"],
   )
   switch (identity, previous.partyList) {
   | (Established, Some(partyList)) =>
-    freeze({...environment, actorJobs: ActorJobs.withdrawRoster(jobs(previous), None), partyList})
+    freeze({...environment, actors: ActorJobs.withdrawRoster(actors(previous), None), partyList})
   | (Established, None) =>
-    freeze({...environment, actorJobs: ActorJobs.withdrawRoster(jobs(previous), None)})
-  | (LostOrReplaced, _) => freeze({...environment, actorJobs: ActorJobs.empty})
+    freeze({...environment, actors: ActorJobs.withdrawRoster(actors(previous), None)})
+  | (LostOrReplaced, _) =>
+    freeze({
+      ...environment,
+      actors: freeze({
+        ...ActorStore.initial,
+        records: ActorStore.clearJobs(actors(previous).records),
+      }),
+    })
   }
 }
 
@@ -221,9 +218,9 @@ let observePlayer = (previous: t, id, receipt: playerReceipt) =>
     switch ActorIdentity.normalizeActorId(id) {
     | None => previous
     | Some(id) =>
-      let actorJobs = ActorJobs.establishPlayer(jobs(previous), id, sequence)
+      let actors = ActorJobs.establishPlayer(actors(previous), id, sequence)
       let player = freeze({id, sequence, elapsedMs: receipt.elapsedMs})
-      freeze({...previous, actorJobs, player})
+      freeze({...previous, actors, player})
     }
   | _ => previous
   }
@@ -231,8 +228,8 @@ let observePlayer = (previous: t, id, receipt: playerReceipt) =>
 let observeLocalJob = (previous: t, job, receipt: receipt, source) =>
   switch previous.player {
   | Some(player) =>
-    let next = ActorJobs.observePlayer(jobs(previous), player.id, job, receipt, source)
-    freeze({...previous, actorJobs: next})
+    let next = ActorJobs.observePlayer(actors(previous), player.id, job, receipt, source)
+    freeze({...previous, actors: next})
   | None =>
     let observation: ActorJobs.observation = {
       elapsedMs: receipt.elapsedMs,
@@ -248,7 +245,7 @@ let withdrawRoster = (previous: t, receipt: receipt, reason) => {
   let issue: option<ActorJobs.issue> = reason->Option.map((reason): ActorJobs.issue => {
     {elapsedMs: receipt.elapsedMs, sequence: receipt.sequence, reason}
   })
-  freeze({...remaining, actorJobs: ActorJobs.withdrawRoster(jobs(previous), issue)})
+  freeze({...remaining, actors: ActorJobs.withdrawRoster(actors(previous), issue)})
 }
 
 type positionScope =
@@ -275,21 +272,21 @@ type queries = {
 
 let queries = (current: t, elapsedMs, sequenceFloor): queries => {
   let sequenceFloor = sequenceFloor->Option.getOr(0.0)
-  let jobs = jobs(current)
+  let actors = actors(current)
   freeze({
-    player: ActorView.actorView(jobs, playerId(current), elapsedMs, current.unboundJob),
+    player: ActorView.actorView(actors, playerId(current), elapsedMs, current.unboundJob),
     actor: id =>
       ActorView.actorView(
-        jobs,
+        actors,
         id->Option.flatMap(ActorIdentity.normalizeActorId),
         elapsedMs,
         None,
       ),
-    jobDiagnostics: () => jobs.issues,
+    jobDiagnostics: () => actors.issues,
     actorPosition: (id, query) => {
       let minimumSequence = query.scope == Some(Territory) ? 0.0 : sequenceFloor
       ActorPositions.lookup(
-        positions(current),
+        actors.records,
         id,
         {elapsedMs, maxAgeMs: query.maxAgeMs, minimumSequence},
       )
@@ -307,13 +304,16 @@ let queries = (current: t, elapsedMs, sequenceFloor): queries => {
     partyRoster: () => current.party,
     primaryPlayer: () => current.player,
     statusEffect: (identity, applicationSequence) =>
-      StatusEffects.lookup(effects(current), identity, {applicationSequence, elapsedMs}),
-    statusSnapshot: (actorId, family) =>
-      StatusSnapshots.lookup(snapshots(current), actorId, family),
+      StatusEffects.lookup(
+        StatusEffects.forActor(actors.records, identity.targetId),
+        identity,
+        {applicationSequence, elapsedMs},
+      ),
+    statusSnapshot: (actorId, family) => StatusSnapshots.lookup(actors.records, actorId, family),
     currentPlayerEffect: ids =>
       current.player->Option.flatMap(player =>
         StatusEffects.currentEffect(
-          effects(current),
+          StatusEffects.forActor(actors.records, player.id),
           player.id,
           ids,
           ~elapsedMs,
@@ -321,6 +321,6 @@ let queries = (current: t, elapsedMs, sequenceFloor): queries => {
         )
       ),
     latestStatusApplication: (id, ids) =>
-      StatusEffects.latestApplication(effects(current), id, ids),
+      StatusEffects.latestApplication(StatusEffects.forActor(actors.records, id), id, ids),
   })
 }

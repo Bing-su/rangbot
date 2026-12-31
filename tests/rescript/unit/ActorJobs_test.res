@@ -129,7 +129,7 @@ let kind = (value: ActorView.job) =>
 let jobKinds = (run, age) => views(run)->Array.map(view => kind(view.actor(Some(id)).job(age)))
 let generations = run => views(run)->Array.map(view => view.actor(Some(id)).generation)
 let records = (run: Replay.orderedRun) =>
-  World.jobs(run.current.session.world).records->Dict.keysToArray
+  ActorStore.jobs(World.actors(run.current.session.world).records)->Array.map(((id, _)) => id)
 let unknownJob = {"kind": "unobserved"}
 
 Vitest.verify("reads roles without inventing missing, expired or unknown job evidence", () => {

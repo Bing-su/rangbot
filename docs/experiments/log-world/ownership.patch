@@ -1,0 +1,248 @@
+--- a/src/content/encounters/07-dt/raids/r10s/R10sState.res
++++ b/src/content/encounters/07-dt/raids/r10s/R10sState.res
+@@ -17,7 +17,6 @@
+   waveDirection: string,
+   pendingSnake: Null.t<snaking>,
+   progress: progress,
+-  snakingDebuff: Null.t<element>,
+ }
+ let initialState = () => {
+   phase: One,
+@@ -25,13 +24,13 @@
+   waveDirection: "unknown",
+   pendingSnake: Null.null,
+   progress: Unseen,
+-  snakingDebuff: Null.null,
+ }
+
+ type jobDefinition = {category: option<string>}
+ type job = {kind: string, definition: option<jobDefinition>}
+ type player = {matches: string => bool, ...ActorView.roles, job: unit => job}
+ type world = {
++  currentPlayerEffect: StatusEffects.effectIds => option<StatusEffects.identity>,
+   player: player,
+   combatStart: unit => option<PositionEvidence.combatStart>,
+   actorPosition: ActorPositionEvidence.read,
+--- a/src/content/encounters/07-dt/raids/r10s/R10sSnaking.res
++++ b/src/content/encounters/07-dt/raids/r10s/R10sSnaking.res
+@@ -84,15 +84,13 @@
+
+ let localTarget = ({event, world}: context) => world.player.matches(event.targetId)
+ let elements = matchEffects([("136E", Fight.Fire), ("136F", Fight.Water)])
+-let gainElement = ({state, event}: context): decision<state> => {
++let gainElement = ({event}: context): decision<state> => {
+   let element = elements.require(event.effectId)
+   let key = element == Fight.Fire ? "redTarget" : "blueTarget"
+-  announce(key, ~options=info, ~state={...state, snakingDebuff: Null.make(element)})
++  announce(key, ~options=info)
+ }
+-let loseElement = ({state, event}: context) =>
+-  state.snakingDebuff->Null.toOption == Some(elements.require(event.effectId))
+-    ? {...state, snakingDebuff: Null.null}
+-    : state
++let current = (world: Fight.world) =>
++  world.currentPlayerEffect(elements.keys)->Option.map(effect => elements.require(effect.effectId))
+
+ // The final-phase debuffs announce assignments. 136E and 136F control targeting filters.
+ let xtremeSnakingDebuff_postRun = ({event}: context): decision<state> => {
+@@ -139,13 +137,6 @@
+     postRun: gainElement,
+   }),
+   bindEffect({
+-    id: "snaking-debuff-cleanup",
+-    eventKind: LosesEffect,
+-    match: {effectId: Many(elements.keys)},
+-    condition: localTarget,
+-    updateState: loseElement,
+-  }),
+-  bindEffect({
+     id: "xtreme-snaking-debuff",
+     eventKind: GainsEffect,
+     match: {effectId: Many(["12DB", "12DC"])},
+--- a/src/content/encounters/07-dt/raids/r10s/R10sEncounter.res
++++ b/src/content/encounters/07-dt/raids/r10s/R10sEncounter.res
+@@ -82,8 +82,7 @@
+     }
+   }
+
+-let cutbackBlaze_condition = ({state}: context) =>
+-  state.snakingDebuff->Null.toOption != Some(Fight.Water)
++let cutbackBlaze_condition = ({world}: context) => R10sSnaking.current(world) != Some(Fight.Water)
+ let pyrotationStack_postRun = ({event, state, world}: context): decision<state> => {
+   let final = state.phase == XtremeSnaking
+   if final && !Fight.knownJob(world.player) {
+@@ -109,18 +108,18 @@
+   ("3EF", #WaterStack),
+   ("3F0", #AvoidWater),
+ ])
+-let sickestTakeOffDebuff_postRun = ({event, state}: context): decision<state> => {
++let sickestTakeOffDebuff_postRun = ({event, world}: context): decision<state> => {
+   let key = switch takeOff.require(event.count) {
+   | #HealerGroups => "global.healerGroups"
+   | #Spread => "global.spread"
+   | #AvoidWater =>
+-    state.snakingDebuff->Null.toOption == Some(Fight.Fire) ? "avoidWaterPlayers" : "global.spread"
++    R10sSnaking.current(world) == Some(Fight.Fire) ? "avoidWaterPlayers" : "global.spread"
+   | #WaterStack => "waterStack"
+   }
+   {alerts: [authoredAlert(key, ~options={...info, durationMs: 9000.0})]}
+ }
+
+-let fire = ({state}: context) => state.snakingDebuff->Null.toOption == Some(Fight.Fire)
++let fire = ({world}: context) => R10sSnaking.current(world) == Some(Fight.Fire)
+ let alleyOop = matchAbility([("B5E0", #Reverse), ("B5DD", #DoubleDip)])
+ let alleyAttack: executionMatch = {abilityId: Many(alleyOop.keys), source: "Deep Blue"}
+ let alleyOopFirstHit_condition = context => !fire(context)
+--- a/src/content/encounters/07-dt/dungeons/strayborough-deadwalk/StrayboroughEncounter.res
++++ b/src/content/encounters/07-dt/dungeons/strayborough-deadwalk/StrayboroughEncounter.res
+@@ -1,8 +1,8 @@
+ open EncounterDefinition
+ module Compass = CompassGeometry
+
+-type state = {playerIsGhost: bool, solidLinesNext: bool}
+-type stateContext = {state: state}
++type state = {solidLinesNext: bool}
++type stateContext = {state: state, world: targetWorld}
+ type targetContext = {state: state, event: targetEvent, world: targetWorld}
+ type line = {x: option<Compass.logCoordinate>}
+ type lineContext = {event: line, state: state}
+@@ -12,19 +12,12 @@
+ let traumerei = "Träumerei"
+ let traumereiCast = castFrom(traumerei)
+ let phantagenitrix = "Stray Phantagenitrix"
+-let initialState = () => {playerIsGhost: false, solidLinesNext: false}
++let initialState = () => {solidLinesNext: false}
+
+ // Lines centered at x=148 do not produce an x=0 sample.
+ let lineX = ({event}: lineContext) => event.x->Compass.measured->Option.filter(x => x != 0.0)
+
+-let ghostRule = (id, eventKind, playerIsGhost) =>
+-  bindEffect({
+-    id,
+-    eventKind,
+-    match: {effectId: One("F6D")},
+-    condition: ({event, world}: targetContext) => isTarget({event, world}),
+-    updateState: ({state}: targetContext) => {...state, playerIsGhost},
+-  })
++let ghost = (world: WorldState.queries) => world.currentPlayerEffect(["F6D"])->Option.isSome
+
+ let encounter = define({
+   id: "dt-dungeon-strayborough-deadwalk",
+@@ -43,8 +36,6 @@
+     onHeadMarker("looming-nightmare", One("00C5"), callout("chasingPuddles"), ~condition=isTarget),
+     onHeadMarker("last-drop", One("00DA"), tankBuster()),
+     onCast("sordid-steam", {abilityId: One("8F75"), source: "Jack-in-the-Pot"}, aoe()),
+-    ghostRule("ghostly-guise-gained", GainsEffect, true),
+-    ghostRule("ghostly-guise-lost", LosesEffect, false),
+     traumereiCast("bitter-regret-middle", One("9113"), callout("global.sides")),
+     traumereiCast("bitter-regret-sides", One("9114"), callout("getMiddle")),
+     bindAbility({
+@@ -52,16 +43,16 @@
+       eventKind: StartsUsing,
+       match: {abilityId: One("9AB7"), source: "Stray Geist"},
+       condition: ({event, world}: targetContext) => isTarget({event, world}),
+-      postRun: ({state}: targetContext) => {
+-        alerts: [authoredAlert(state.playerIsGhost ? "stretchTether" : "ghostThenStretch")],
++      postRun: ({world}: targetContext) => {
++        alerts: [authoredAlert(ghost(world) ? "stretchTether" : "ghostThenStretch")],
+       },
+     }),
+     bindAbility({
+       id: "fleshbuster",
+       eventKind: StartsUsing,
+       match: {abilityId: One("911C"), source: traumerei},
+-      postRun: ({state}: stateContext) => {
+-        let alert = state.playerIsGhost
++      postRun: ({world}: stateContext) => {
++        let alert = ghost(world)
+           ? authoredAlert("stayGhost", ~options=info)
+           : authoredAlert("becomeGhost")
+         {alerts: [alert]}
+@@ -71,8 +62,8 @@
+       id: "ghostduster",
+       eventKind: StartsUsing,
+       match: {abilityId: One("9119"), source: traumerei},
+-      postRun: ({state}: stateContext) => {
+-        let alert = state.playerIsGhost
++      postRun: ({world}: stateContext) => {
++        let alert = ghost(world)
+           ? authoredAlert("clearGhost")
+           : authoredAlert("avoidGhostTiles", ~options=info)
+         {alerts: [alert]}
+@@ -83,13 +74,13 @@
+       id: "alternating-lines-next",
+       eventKind: ActionExecution,
+       match: {abilityId: Many(["9119", "911C"]), source: traumerei},
+-      updateState: ({state}: stateContext) => {...state, solidLinesNext: false},
++      updateState: (_: stateContext) => {solidLinesNext: false},
+     }),
+     bindExecution({
+       id: "solid-lines-next",
+       eventKind: ActionExecution,
+       match: {abilityId: One("910D"), source: traumerei},
+-      updateState: ({state}: stateContext) => {...state, solidLinesNext: true},
++      updateState: (_: stateContext) => {solidLinesNext: true},
+     }),
+     onCast(
+       "alternating-lines",
+--- a/src/content/encounters/07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessState.res
++++ b/src/content/encounters/07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessState.res
+@@ -11,7 +11,6 @@
+
+ type state = {
+   embrace: embrace,
+-  outerDarkness: bool,
+   playerSide: Null.t<location>,
+   sideInvalidatedAt: float,
+   arts: dict<array<art>>,
+@@ -19,7 +18,6 @@
+
+ let initialState = () => {
+   embrace: Unknown,
+-  outerDarkness: false,
+   playerSide: Null.null,
+   sideInvalidatedAt: 0.0,
+   arts: Dict.make(),
+--- a/src/content/encounters/07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res
++++ b/src/content/encounters/07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res
+@@ -10,8 +10,10 @@
+   ...ActorView.capabilities,
+   ...ActorView.roles,
+ }
+-type playerWorld = {player: player}
+-type targetedState = {...targetContext, state: state}
++type playerWorld = {
++  player: player,
++  currentPlayerEffect: StatusEffects.effectIds => option<StatusEffects.identity>,
++}
+ type evidenceWorld = {
+   ...Evidence.world,
+   player: player,
+@@ -63,7 +65,7 @@
+
+ let sameOuterSide = ({event, state, world}: tileCast) => {
+   switch state.playerSide->Null.toOption {
+-  | Some(location) if state.outerDarkness =>
++  | Some(location) if world.currentPlayerEffect(["1052"])->Option.isSome =>
+     Some(location.side) == event.x->CompassGeometry.measured->Option.flatMap(positionSide) &&
+       world.player.matchesReference(Null.make(location.player))
+   | _ => false
+@@ -110,18 +112,7 @@
+     postRun,
+   })
+
+-let outerDarkness = (id, eventKind, outerDarkness) =>
+-  bindEffect({
+-    id,
+-    eventKind,
+-    match: {effectId: One("1052")},
+-    condition: ({event, world}: targetedState) => isTarget({event, world}),
+-    updateState: ({state}: targetedState) => {...state, outerDarkness},
+-  })
+-
+ let rules = [
+-  outerDarkness("outer-darkness-gain", GainsEffect, true),
+-  outerDarkness("outer-darkness-lose", LosesEffect, false),
+   bindPositionExecution({
+     id: "tile-side",
+     eventKind: ActionExecution,

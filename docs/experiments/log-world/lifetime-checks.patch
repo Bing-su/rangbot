@@ -1,0 +1,98 @@
+--- a/tests/rescript/encounters/AllianceEuphrosyne_test.res
++++ b/tests/rescript/encounters/AllianceEuphrosyne_test.res
+@@ -332,3 +332,15 @@
+   partial(run.log(10400.0, self).alerts, [{"messageKey": "tankLaserOnYou"}])
+   equal(run.tick(10400.0).alerts, [])
+ })
++
++[14499.0, 14500.0]->Array.forEach(at =>
++  check("euphrosyne", "a new spinner replaces the tether at " ++ Float.toString(at), () => {
++    let run = pull()
++    run.log(2000.0, Input.gain("D3B", nymeia, me, None, Some(20.0)))->ignore
++    run.log(3000.0, "Tether 23:10000001:Player:40000002:Althyk:0000:0000:00DF:0:0:0")->ignore
++    equal(run.log(at, Input.gain("D39", nymeia, me, None, Some(20.0))).alerts, [])
++    equal(run.tick(14500.0).alerts, [])
++    equal(run.tick(20000.0).alerts, [])
++    partial(run.tick(at +. 18000.0).alerts, [{"messageKey": "lookAwayNymeia"}])
++  })
++)
+--- a/tests/rescript/encounters/AllianceWindurstThirdWalk_test.res
++++ b/tests/rescript/encounters/AllianceWindurstThirdWalk_test.res
+@@ -577,3 +577,54 @@
+   partial(run.tick(5600.0).alerts, [{"messageKey": "global.avoidTankCleaves"}])
+   equal(run.failures, [])
+ })
++
++[("14E8", "upLightSafe"), ("14E9", "downDarkSafe")]->Array.forEach(((id, key)) =>
++  [10099.0, 10100.0]->Array.forEach(at =>
++    check(
++      "windurst-third-walk",
++      "nebula " ++ id ++ " at " ++ Float.toString(at),
++      () => {
++        let run = driver()
++        let boss: Input.actor = {id: "40000001", name: "Shinryu Paradox"}
++        run.next(
++          Driver.wire({
++            "kind": "playerSnapshot",
++            "elapsedMs": 0.0,
++            "playerId": platformPlayer.id,
++            "playerName": platformPlayer.name,
++            "job": 24.0,
++          }),
++        )->ignore
++        run.log(100.0, Input.gain(id, boss, platformPlayer, None, Some(10.0)))->ignore
++        partial(run.log(at, Input.cast("BFD9", boss, None, None)).alerts, [{"messageKey": key}])
++      },
++    )
++  )
++)
++
++check("windurst-third-walk", "announces both changes and reuses the last aspect", () => {
++  let run = driver()
++  let boss: Input.actor = {id: "40000001", name: "Shinryu Paradox"}
++  run.next(
++    Driver.wire({
++      "kind": "playerSnapshot",
++      "elapsedMs": 0.0,
++      "playerId": platformPlayer.id,
++      "playerName": platformPlayer.name,
++      "job": 24.0,
++    }),
++  )->ignore
++  let nebula = Input.cast("BFD9", boss, None, None)
++  partial(run.log(100.0, nebula).alerts, [{"messageKey": "unknownSafe"}])
++  partial(
++    run.log(200.0, Input.gain("14E8", boss, platformPlayer, None, None)).alerts,
++    [{"messageKey": "lightLater"}],
++  )
++  partial(run.log(300.0, nebula).alerts, [{"messageKey": "upLightSafe"}])
++  partial(run.log(400.0, nebula).alerts, [{"messageKey": "upLightSafe"}])
++  partial(
++    run.log(500.0, Input.gain("14E9", boss, platformPlayer, None, None)).alerts,
++    [{"messageKey": "darkLater"}],
++  )
++  partial(run.log(600.0, nebula).alerts, [{"messageKey": "downDarkSafe"}])
++})
+--- a/tests/rescript/encounters/RaidR6s_test.res
++++ b/tests/rescript/encounters/RaidR6s_test.res
+@@ -324,3 +324,20 @@
+   })
+   partial(run.log(300.0, effect("00020001", "58")).alerts, [{"messageKey": "towersNE"}])
+ })
++
++[10099.0, 10100.0]->Array.forEach(at =>
++  check("r6s", "tint at " ++ Float.toString(at), () => {
++    let run = driver(~job=19.0, ())
++    run.log(100.0, Input.gain("1163", boss, player, None, Some(10.0)))->ignore
++    partial(run.log(at, cast("A691")).alerts, [{"messageKey": "blue.in"}])
++  })
++)
++
++check("r6s", "retains tint through two attacks until a new gain", () => {
++  let run = driver(~job=19.0, ())
++  run.log(100.0, Input.gain("1163", boss, player, None, None))->ignore
++  partial(run.log(200.0, cast("A691")).alerts, [{"messageKey": "blue.in"}])
++  partial(run.log(300.0, cast("A692")).alerts, [{"messageKey": "blue.out"}])
++  run.log(400.0, Input.gain("1164", boss, player, None, None))->ignore
++  partial(run.log(500.0, cast("A692")).alerts, [{"messageKey": "red.in"}])
++})

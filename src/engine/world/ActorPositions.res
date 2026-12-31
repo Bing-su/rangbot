@@ -1,16 +1,7 @@
 open WorldLog
 
-type position = {id: string, kind: string, x: float, y: float, z: float, heading: option<float>}
-type sample = {elapsedMs: float, event: position, sequence: float}
-type invalidationReason =
-  | @as("RemovedCombatant") RemovedActor
-  | @as("CombatantMemory") ReplacedFromMemory
-  | @as("AddedCombatant") ReplacedActor
-  | @as("encounter") BeforeEncounter
-type entry =
-  | Observed(sample)
-  | Withdrawn({elapsedMs: float, sequence: float, reason: invalidationReason})
-type t = Map.t<string, entry>
+include Actor.Position
+type t = ActorStore.t
 type freshness = {elapsedMs: float, maxAgeMs: float, minimumSequence?: float}
 @tag("kind")
 type result =
@@ -30,7 +21,6 @@ type result =
 @get external z: event => wireNumber = "z"
 @get external heading: event => wireNumber = "heading"
 @val @scope("Number") external isSafeInteger: float => bool = "isSafeInteger"
-@module("immer") external freezeMap: t => t = "freeze"
 @val @scope("Object")
 external withPosition: (dict<unit>, event, position) => position = "assign"
 @val @scope("Object")
@@ -38,12 +28,7 @@ external withHeading: (dict<unit>, event, {..}) => position = "assign"
 external position: event => position = "%identity"
 external memory: event => MemoryFields.event = "%identity"
 
-let empty: t = freezeMap(Map.make())
-let withEntry = (positions, actorId, entry) => {
-  let next = Map.fromIterator(positions->Map.entries)
-  next->Map.set(actorId, entry)
-  freezeMap(next)
-}
+let empty = ActorStore.empty
 
 let memoryPosition = event => {
   let memory = memory(event)
@@ -86,22 +71,27 @@ let positionEvent = (event: WorldLog.event) =>
 
 let invalidate = (positions, actorId, receipt: receipt, reason) => {
   let key = HexFields.contentHex(actorId, 8)
-  switch positions->Map.get(key) {
+  switch positions->ActorStore.position(key) {
   | Some(Observed(_)) =>
     let entry = Withdrawn({reason, elapsedMs: receipt.elapsedMs, sequence: receipt.sequence})
-    withEntry(positions, key, freeze(entry))
+    ActorStore.move(positions, key, freeze(entry))
   // Preserve the first invalidation until the actor is observed again or the territory changes.
   | Some(Withdrawn(_)) | None => positions
   }
 }
 
-let observe = (positions, event, receipt: receipt) =>
+let observe = (
+  positions,
+  event,
+  receipt: receipt,
+  ~replacement=replacedActor(actorChange(event)),
+) =>
   switch positionEvent(event) {
   | Some(event) =>
     let observation = freeze({elapsedMs: receipt.elapsedMs, event, sequence: receipt.sequence})
-    withEntry(positions, HexFields.contentHex(event.id, 8), freeze(Observed(observation)))
+    ActorStore.move(positions, HexFields.contentHex(event.id, 8), freeze(Observed(observation)))
   | None =>
-    switch replacedActor(event) {
+    switch replacement {
     | Some(id) =>
       let reason = switch event.kind {
       | "AddedCombatant" => ReplacedActor
@@ -122,7 +112,7 @@ let lookup = (positions, actorId, freshness: freshness) => {
     )
   }
   let key = HexFields.contentHex(actorId, 8)
-  switch positions->Map.get(key) {
+  switch positions->ActorStore.position(key) {
   | None => freeze(Unobserved({}))
   | Some(Observed({sequence})) | Some(Withdrawn({sequence})) if sequence < minimumSequence =>
     freeze(Invalidated({reason: BeforeEncounter}))

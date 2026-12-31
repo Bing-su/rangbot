@@ -1,0 +1,12 @@
+--- a/src/engine/session/CombatSession.res
++++ b/src/engine/session/CombatSession.res
+@@ -221,7 +221,9 @@
+   | _ => current
+   }
+
++@module("../world/store.mjs") external beginActors: ActorStore.t => unit = "begin"
+ let advance = (current: state, event: Input.t) => {
++  beginActors(WorldState.positions(current.world))
+   let received = {
+     ...current,
+     alerts: [],

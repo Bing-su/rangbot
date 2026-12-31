@@ -1,14 +1,7 @@
 open WorldLog
 
 type identity = {targetId: string, effectId: string, sourceId: string}
-type status = event
-type observation = {
-  applicationSequence: option<float>,
-  elapsedMs: float,
-  event: status,
-  sequence: float,
-}
-type t = dict<observation>
+include Actor.Effect
 type freshness = {elapsedMs: float, applicationSequence: option<float>}
 @tag("kind")
 type result =
@@ -26,10 +19,8 @@ external identity: event => identity = "%identity"
 let empty: t = freeze(Dict.make())
 let keyOf = ({targetId, effectId, sourceId}) =>
   [targetId, effectId, sourceId]->Array.map(HexFields.hexKey)->Array.join(":")
-let clearTarget = (effects, target) => {
-  let prefix = HexFields.hexKey(target) ++ ":"
-  dropping(effects, key => key->String.startsWith(prefix))
-}
+let forActor = (store, id) =>
+  ActorStore.effects(store, HexFields.contentHex(id, 8))->Option.getOr(empty)
 
 let record = (effects, key, event, receipt: receipt, applicationSequence) => {
   let next = copy(Dict.make(), effects)
@@ -57,12 +48,15 @@ let observe = (effects: t, event: event, receipt: receipt) =>
       let application = previous->Option.flatMap(observation => observation.applicationSequence)
       record(effects, key, event, receipt, application)
     }
-  | _ =>
-    switch replacedActor(event) {
-    | Some(id) => clearTarget(effects, id)
-    | None => effects
-    }
+  | _ => effects
   }
+
+let apply = (store, event, receipt) => {
+  let id = HexFields.contentHex(identity(event).targetId, 8)
+  let previous = ActorStore.effects(store, id)->Option.getOr(empty)
+  let next = observe(previous, event, receipt)
+  next === previous ? store : ActorStore.setEffects(store, id, next)
+}
 
 let evaluate = (observation: option<observation>, freshness: freshness) => {
   freeze(

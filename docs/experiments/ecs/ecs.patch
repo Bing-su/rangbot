@@ -1,0 +1,55 @@
+--- a/src/engine/world/ActorPositions.res
++++ b/src/engine/world/ActorPositions.res
+@@ -84,9 +84,10 @@
+   | _ => None
+   }
+
++@module("./ecs/index.mjs") external read: (t, string) => option<entry> = "lookup"
+ let invalidate = (positions, actorId, receipt: receipt, reason) => {
+   let key = HexFields.contentHex(actorId, 8)
+-  switch positions->Map.get(key) {
++  switch positions->read(key) {
+   | Some(Observed(_)) =>
+     let entry = Withdrawn({reason, elapsedMs: receipt.elapsedMs, sequence: receipt.sequence})
+     withEntry(positions, key, freeze(entry))
+@@ -122,7 +123,7 @@
+     )
+   }
+   let key = HexFields.contentHex(actorId, 8)
+-  switch positions->Map.get(key) {
++  switch positions->read(key) {
+   | None => freeze(Unobserved({}))
+   | Some(Observed({sequence})) | Some(Withdrawn({sequence})) if sequence < minimumSequence =>
+     freeze(Invalidated({reason: BeforeEncounter}))
+--- a/src/content/encounters/07-dt/raids/r12s/R12sReplicationModel.res
++++ b/src/content/encounters/07-dt/raids/r12s/R12sReplicationModel.res
+@@ -48,11 +48,17 @@
+   detectedStrategy: detected,
+ }
+
++@module("../../../../../engine/world/ecs/index.mjs")
++external cloneFor: (replicationCollection, string) => option<cloneAssignment> = "playerClone"
++@module("../../../../../engine/world/ecs/index.mjs")
++external lockFor: (replicationCollection, string) => option<lockedTether> = "playerLock"
+ let playerClone = (collection, playerId) =>
+-  playerId->Option.flatMap(id => collection.clones->Array.find(clone => clone.playerId == id))
++  playerId->Option.flatMap(id => cloneFor(collection, id))
+
++@module("../../../../../engine/world/ecs/index.mjs")
++external findAbility: (replicationCollection, abilityTether => bool) => option<abilityTether> = "findAbility"
+ let abilityFor = (collection, lock: lockedTether) =>
+-  collection.abilities->Array.find(tether =>
++  collection->findAbility(tether =>
+     tether.ability == Boss ? tether.sourceId == lock.sourceId : tether.direction == lock.direction
+   )
+
+@@ -61,8 +67,8 @@
+     None
+   } else {
+     playerId
+-    ->Option.flatMap(id => collection.locks->Array.find(lock => lock.playerId == id))
++    ->Option.flatMap(id => lockFor(collection, id))
+     ->Option.flatMap(abilityFor(collection, _))
+   }
+
+ let playerAssignment = (plan: Null.t<replicationPlan>, playerId) =>

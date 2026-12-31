@@ -52,8 +52,8 @@ check("accepts the repository player fixture produced by the C# host", () => {
   equal(session.playerId, Some("10000001"))
   equal(session.job, Some(23))
   partial(
-    session.world,
-    {"actorJobs": {"records": {"10000001": {"observation": {"source": "repository"}}}}},
+    ActorStore.job(WorldState.actors(session.world).records, "10000001"),
+    {"observation": {"source": "repository"}},
   )
 })
 [

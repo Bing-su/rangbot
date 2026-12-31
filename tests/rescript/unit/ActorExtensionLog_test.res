@@ -276,7 +276,7 @@ Vitest.verify(
       | _ => JsError.throwWithMessage("Expected the original movement sample")
       }
     let first = original()
-    equal(beforeZone.session.world.actorPositions, None)
+    equal(positionKind(position(beforeZone.session, "40000001", 0.0)), "unobserved")
     matches(first, {"elapsedMs": 3, "event": {"kind": "ActorMove", "y": 0}, "sequence": 3})
     equal(
       position(removedFrame.session, "40000001", 0.0),

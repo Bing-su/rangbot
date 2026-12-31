@@ -117,14 +117,14 @@ let observationFor = (record: option<ActorJobs.record>, id, unbound) =>
   | Some(_) => record->Option.flatMap(record => record.observation)
   }
 
-let recordFor = (state: ActorJobs.state, id) =>
-  id->Option.flatMap(id => state.records->Dict.get(id))
+let recordFor = (state: ActorStore.state, id) =>
+  id->Option.flatMap(id => ActorStore.job(state.records, id))
 
 let observedJob = (state, id, unbound, elapsedMs) =>
   jobResult(observationFor(recordFor(state, id), id, unbound), elapsedMs, None)
 
 // Each callback closes over its own observation and the actor generation it belongs to.
-let actorView = (state: ActorJobs.state, id, elapsedMs, unbound) => {
+let actorView = (state: ActorStore.state, id, elapsedMs, unbound) => {
   let record = recordFor(state, id)
   let removed = record->Option.flatMap(record => record.removed)->Option.getOr(false)
   let generation = record->Option.map(record => record.generation)

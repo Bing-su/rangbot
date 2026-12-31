@@ -1,0 +1,446 @@
+--- a/src/content/EncounterCompiler.res
++++ b/src/content/EncounterCompiler.res
+@@ -10,6 +10,7 @@
+ type cancellation = RuleTask.cancellation
+ type task = {cancelOn?: unknown}
+ type binding = {
++  initialLocalState?: unknown,
+   match?: TriggerMatch.t,
+   response?: unknown,
+   alert?: alert,
+@@ -40,6 +41,8 @@
+ }
+ type metadata = {id: string, zoneIds: array<string>, settings?: ContentOptions.settings}
+ type ruleDraft = {
++  initialLocalState?: unknown,
++  localContract: RuleTask.localContract,
+   task: option<task>,
+   order: int,
+   phases: option<array<unknown>>,
+@@ -219,20 +222,25 @@
+ let bindRule = (matches: Match.resolver, encounter, parameters) => {
+   let validateMessage = (alert: RuleTask.decisionAlert) =>
+     parameters({messageKey: alert.messageKey, speechKey: ?alert.speechKey})->ignore
+-  (binding: binding, eventKind, order, id, common) => {
++  (binding: binding, eventKind, order, id, common, contract: SessionCodecs.contract, initial) => {
+     let authored = omit(binding, ["match", "response"])->bindDeadline(eventKind, id)
+     let authored = switch binding.response {
+     | None =>
+       authored.alert->Option.forEach(validateStatic(encounter, id, _))
+       authored
+     | Some(_) =>
+-      hooks(authored, ResponseCompiler.compileResponse(responseBinding(binding), validateMessage))
++      hooks(
++        authored,
++        ResponseCompiler.compileResponse(contract, responseBinding(binding), validateMessage),
++      )
+     }
+     let specific = binding.match->Option.getOr(Match.empty)
+     let {on, phases} = matches.bind(eventKind, id, common, specific)
+     bound(
+       authored,
+       {
++        initialLocalState: ?(initial->Option.orElse(binding.initialLocalState)),
++        localContract: contract.runtime,
+         task: taskFor(matches, authored.task),
+         order,
+         phases,
+@@ -273,6 +281,8 @@
+ let groupRules = (bind, rule: trigger, order) => {
+   let common = rule.match->Option.getOr(Match.empty)
+   let conditions = rule.condition
++  let contract =
++    rule.initialLocalState->Option.isSome ? SessionCodecs.valueLocal : SessionCodecs.recordLocal
+   let results = Dict.toArray(rule.events->Option.getOrThrow)->Array.flatMap(((
+     eventKind,
+     handlers,
+@@ -281,6 +291,9 @@
+     let handlers = list ? manyHandlers(handlers) : [handler(handlers)]
+     handlers
+     ->Array.mapWithIndex((binding, index) => {
++      if rule.initialLocalState->Option.isSome && has(binding, "initialLocalState") {
++        JsError.throwWithMessage("Multiple local owners: " ++ rule.id)
++      }
+       Match.observedKinds(eventKind)->Array.map(
+         kind => {
+           let key =
+@@ -293,7 +306,15 @@
+           | Some(value) => Some(value)
+           | None => rule.suppressMs
+           }
+-          let compiled = bind(binding, kind, order, rule.id, common)
++          let compiled = bind(
++            binding,
++            kind,
++            order,
++            rule.id,
++            common,
++            contract,
++            rule.initialLocalState,
++          )
+           let compiled = identify(compiled, {id: stringify(key), groupId: Some(rule.id), scope})
+           grouped(compiled, {groupCondition: conditions, suppressMs})
+         },
+@@ -319,7 +340,15 @@
+         Match.observedKinds(eventKind)->Array.map(kind => {
+           let action = eventKind == "ActionEffect"
+           let id = action ? stringify([rule.id, kind]) : rule.id
+-          let compiled = bind(binding, kind, order, rule.id, Match.empty)
++          let compiled = bind(
++            binding,
++            kind,
++            order,
++            rule.id,
++            Match.empty,
++            SessionCodecs.recordLocal,
++            None,
++          )
+           identify(compiled, {id, groupId: action ? Some(rule.id) : None, scope: rule.scope})
+         })
+       | None => groupRules(bind, rule, order)
+--- a/src/content/MechanicHandler.res
++++ b/src/content/MechanicHandler.res
+@@ -46,24 +46,14 @@
+ }
+
+ type binding
+-type factory<'local> = {initialLocalState: unit => 'local}
+ type handler<'local> = (unit => 'local) => (string, binding)
+-
+-// Every handler can be the first event of a pull, including after a reset.
+-@val @scope("Object")
+-external attach: (factory<'local>, rule<'local, 'event, 'match, 'kind, 'warning>) => binding =
+-  "assign"
+-
+-@val @scope("Object")
+-external attachShared: (
+-  factory<'local>,
+-  sharedRule<'local, 'state, 'event, 'match, 'snapshot>,
+-) => binding = "assign"
+-
+-let handler = (kind, rule: rule<'local, _, _, _, _>): handler<'local> =>
+-  initial => (kind, attach({initialLocalState: initial}, rule))
++type owner<'a> = {id: string, initialLocalState: unit => 'a, events: dict<array<binding>>}
++external group: owner<'a> => trigger = "%identity"
++external bindRule: rule<_, _, _, _, _> => binding = "%identity"
++external bindShared: sharedRule<_, _, _, _, _> => binding = "%identity"
++let handler = (kind, rule: rule<'local, _, _, _, _>): handler<'local> => _ => (kind, bindRule(rule))
+ let shared = (kind, rule: sharedRule<'local, _, _, _, _>): handler<'local> =>
+-  initial => (kind, attachShared({initialLocalState: initial}, rule))
++  _ => (kind, bindShared(rule))
+
+ let cast = (rule: rule<_, _, castMatch, abilityEvent, castWarning>) => handler("StartsUsing", rule)
+ let hit = (rule: rule<_, _, castMatch, abilityEvent, selectable<hitInput>>) =>
+@@ -91,17 +81,14 @@
+
+ let resetOnExecution = match => initial => execution({match, collect: _ => initial()})(initial)
+
+-@val @scope("Object")
+-external own: (dict<unit>, binding, {"valueLocal": bool}) => binding = "assign"
+ let make = (~id, ~initial: unit => 'local, handlers: array<handler<'local>>) => {
+   let events = Dict.make()
+   handlers->Array.forEach(install => {
+     let (kind, binding) = install(initial)
+-    let binding = own(dict{}, binding, {"valueLocal": true})
+     switch events->Dict.get(kind) {
+     | Some(bindings) => bindings->Array.push(binding)->ignore
+     | None => events->Dict.set(kind, [binding])
+     }
+   })
+-  bindEventGroup({id, events})
++  group({id, initialLocalState: initial, events})
+ }
+--- a/src/content/MechanicMachine.res
++++ b/src/content/MechanicMachine.res
+@@ -43,7 +43,6 @@
+   capture: capture<'message>,
+ }
+ type binding<'state, 'event, 'message, 'match> = {
+-  initialLocalState: unit => 'state,
+   policyId: string,
+   match: 'match,
+   suppressMs?: float,
+@@ -60,7 +59,6 @@
+   ~suppressMs=?,
+   receive,
+   react: ('s, 'm, environment<'m>) => decision<'s, 'm>,
+-  initial,
+ ) => {
+   let route = ({localState, event, world}: input<_, _>) => {
+     switch receive(localState, event, world) {
+@@ -74,7 +72,7 @@
+     let output: MechanicHandler.decision<_> = {?localState, ?alerts, ?diagnostic, ?retract}
+     withTimers(output, timers->Option.getOr([]))
+   }
+-  (kind, bind({initialLocalState: initial, policyId: id, match, ?suppressMs, route, postRun}))
++  (kind, bind({policyId: id, match, ?suppressMs, route, postRun}))
+ }
+
+ type castEvent = {
+@@ -85,19 +83,18 @@
+ type executionEvent = {abilityId: string, sourceId: string}
+ type gainEvent = {effectId: string, targetId: string, durationMs: float}
+ let cast = (match: castMatch, id, ~suppressMs=?, receive: (_, castEvent, world) => delivery<_>) =>
+-  (react, initial) => listen("StartsUsing", match, id, ~suppressMs?, receive, react, initial)
++  react => listen("StartsUsing", match, id, ~suppressMs?, receive, react)
+ let execution = (
+   match: executionMatch,
+   id,
+   ~suppressMs=?,
+   receive: (_, executionEvent, world) => delivery<_>,
+-) => (react, initial) => listen("ActionExecution", match, id, ~suppressMs?, receive, react, initial)
++) => react => listen("ActionExecution", match, id, ~suppressMs?, receive, react)
+ let gain = (match: effectMatch, id, ~suppressMs=?, receive: (_, gainEvent, world) => delivery<_>) =>
+-  (react, initial) => listen("GainsEffect", match, id, ~suppressMs?, receive, react, initial)
++  react => listen("GainsEffect", match, id, ~suppressMs?, receive, react)
+
+ let system = (match: systemMatch, id, message) =>
+-  (react, initial) =>
+-    listen("SystemLogMessage", match, id, (_, _, _) => Now(message), react, initial)
++  react => listen("SystemLogMessage", match, id, (_, _, _) => Now(message), react)
+
+ let onCast = (source: castSource<_>, id, ~suppressMs=?, message) =>
+   cast(source.match, id, ~suppressMs?, (_, event, _) => Now(
+@@ -105,11 +102,10 @@
+   ))
+
+ type listener<'state, 'message> = (
+-  ('state, 'message, environment<'message>) => decision<'state, 'message>,
+-  unit => 'state,
++  ('state, 'message, environment<'message>) => decision<'state, 'message>
+ ) => (string, MechanicHandler.binding)
+
+ let make = (~id, ~initial, ~react, ~collectors=[], inputs: array<listener<_, _>>) => {
+-  let reactions = inputs->Array.map(input => initial => input(react, initial))
++  let reactions = inputs->Array.map(input => _ => input(react))
+   MechanicHandler.make(~id, ~initial, collectors->Array.concat(reactions))
+ }
+--- a/src/content/ResponseCompiler.res
++++ b/src/content/ResponseCompiler.res
+@@ -7,7 +7,6 @@
+ type hooks = {postRun: callback}
+
+ type binding = {
+-  valueLocal?: bool,
+   response?: unknown,
+   alert?: unknown,
+   resolve?: unknown,
+@@ -17,7 +16,7 @@
+ type responseShape = {evaluate: schema<callback>}
+ type selectionFields = {alerts: bool, diagnostic: bool}
+
+-type compile = (binding, RuleTask.decisionAlert => unit) => hooks
++type compile = (SessionCodecs.contract, binding, RuleTask.decisionAlert => unit) => hooks
+
+ @module("zod") @scope("z")
+ external callable: unit => schema<callback> = "function"
+@@ -64,7 +63,7 @@
+   }
+
+ // Both callbacks must finish with a valid decision before any response output can be emitted.
+-let compileResponse: compile = (binding, validateMessage) => {
++let compileResponse: compile = (contract, binding, validateMessage) => {
+   let evaluate = compileSelection(binding.response, validateMessage)
+   if (
+     binding.alert->Option.isSome ||
+@@ -73,7 +72,7 @@
+   ) {
+     JsError.throwWithMessage("A response cannot be combined with alert, resolve or outputId")
+   }
+-  let completionSchema = SessionCodecs.localContract(binding.valueLocal).completion
++  let completionSchema = contract.completion
+   let complete = binding.postRun->Option.map(input => callback->parse(Some(input)))
+   {
+     postRun: context => {
+--- a/src/engine/session/RuleCallbacks.res
++++ b/src/engine/session/RuleCallbacks.res
+@@ -35,7 +35,7 @@
+ let emptyState: Task.state = freeze(Dict.make())
+ let emptyValues: Task.values = freeze(Dict.make())
+ let readMemory = (rule: Task.definition, input) => {
+-  SessionCodecs.localContract(rule.valueLocal).read(input)->Option.map(deepFreeze)
++  rule.localContract.read(input)->Option.map(deepFreeze)
+ }
+ let readState = input => input->Validate.state->Option.map(deepFreeze)
+
+--- a/src/engine/session/RuleTask.res
++++ b/src/engine/session/RuleTask.res
+@@ -42,6 +42,7 @@
+ type positionRequest = PositionQuery.request
+ type positionResult = PositionQuery.reply
+ type positionOutcome = PositionQueryFields.outcome
++type localContract = {read: memory => option<memory>, finish: decision => option<decision>}
+ type observations = {context: triggerContext, nowMs: float, world: worldQueries, event: event}
+ type admissionContext = {
+   ...observations,
+@@ -100,7 +101,7 @@
+   watch?: watchPolicy,
+   groupCondition?: admissionContext => bool,
+   condition?: admissionContext => bool,
+-  valueLocal?: bool,
++  localContract: localContract,
+   initialLocalState?: unit => memory,
+   preRun?: admissionContext => memory,
+   updateState?: admissionContext => state,
+--- a/src/engine/session/RuleValidation.res
++++ b/src/engine/session/RuleValidation.res
+@@ -6,6 +6,6 @@
+ let values = value => safeParse(schemas.valuesSchema, value).data
+ let state = value => safeParse(schemas.stateSchema, value).data
+ let decision = (rule: RuleTask.definition, value) => {
+-  safeParse(SessionCodecs.localContract(rule.valueLocal).decision, value).data
++  rule.localContract.finish(value)
+ }
+ let positionRequest = value => safeParse(PositionQuery.request, value).data
+--- a/src/engine/session/SessionCodecs.res
++++ b/src/engine/session/SessionCodecs.res
+@@ -149,10 +149,9 @@
+ let postRunSchema: t<decision> = decisionWith(state)
+ type completionFields = {alerts: bool}
+ @send external omitAlerts: (t<decision>, completionFields) => t<decision> = "omit"
+-type contract = {read: raw => option<raw>, decision: t<decision>, completion: t<decision>}
+-let contract = (read, decision) => {
+-  read,
+-  decision,
++type contract = {runtime: RuleTask.localContract, completion: t<decision>}
++let contract = (read, decision): contract => {
++  runtime: {read, finish: input => safeParse(decision, input).data},
+   completion: omitAlerts(decision, {alerts: true}),
+ }
+ external asValue: RuleTask.state => raw = "%identity"
+@@ -166,7 +165,13 @@
+   input => input === undefinedLocal ? Some(input) : safeParse(memory, input).data,
+   decisionWith(memory),
+ )
+-let localContract = flag => flag == Some(true) ? valueLocal : recordLocal
++@module("zod") @scope("z")
++external known: (RuleTask.localContract => bool) => t<RuleTask.localContract> = "custom"
++@send external fallback: (t<'a>, unit => 'a) => t<'a> = "default"
++let localContract =
++  known(c => c === recordLocal.runtime || c === valueLocal.runtime)->fallback(() =>
++    recordLocal.runtime
++  )
+ let resolvedAlert: t<resolvedAlert> = strict({
+   "instruction": instruction->optional,
+   "messageKey": nonempty,
+@@ -240,7 +245,7 @@
+   "phases": nonempty->array->minItems(1)->optional,
+   "groupCondition": authored->optional,
+   "policyId": trimmed->optional,
+-  "valueLocal": literal(true)->optional,
++  "localContract": localContract,
+   "initialLocalState": authored->optional,
+   "condition": authored->optional,
+   "scope": enumeration(["encounter", "phase", "territory"])->default("encounter"),
+--- a/tests/rescript/content/TriggerResponseContracts_test.res
++++ b/tests/rescript/content/TriggerResponseContracts_test.res
+@@ -967,6 +967,11 @@
+ let memoryOf = (frame: SessionFrame.t) =>
+   frame.logRuleState->Map.values->Array.fromIterator->Array.map(row => row.localState)
+
++let ownedResponse = (initial, options, ()) => {
++  let handler = merge(dict{}, {"match": matchWarning}, options)
++  let group = {"id": "owned", "initialLocalState": initial, "events": {"gameLog": handler}}
++  declared("owned", [trigger(Replay.raw(group))], ())
++}
+ test("keeps JSON locals through response completion, including false and null", () => {
+   [
+     Replay.raw(false),
+@@ -977,10 +982,9 @@
+     Replay.raw({"TAG": "Waiting", "_0": [1, 2]}),
+   ]->Array.forEach(value => {
+     let current = once(
+-      compile(
++      ownedResponse(
++        () => true,
+         {
+-          "valueLocal": true,
+-          "initialLocalState": () => true,
+           "response": warning,
+           "postRun": () => {"localState": value},
+         },
+@@ -995,10 +999,9 @@
+
+ test("rejects invalid local output even with an initializer", () => {
+   let current = once(
+-    compile(
++    ownedResponse(
++      () => false,
+       {
+-        "valueLocal": true,
+-        "initialLocalState": () => false,
+         "response": warning,
+         "postRun": () => {"localState": Float.Constants.positiveInfinity},
+       },
+@@ -1011,10 +1014,9 @@
+
+ type trailContext = {localState: array<int>}
+ test("retains the previous immutable array when the next input appends", () => {
+-  let encounter = compile(
++  let encounter = ownedResponse(
++    () => [0],
+     {
+-      "valueLocal": true,
+-      "initialLocalState": () => [0],
+       "preRun": ({localState}: trailContext) =>
+         localState->Array.concat([localState->Array.length]),
+       "response": warning,
+@@ -1122,3 +1124,58 @@
+   equal(memoryOf(at(result.frames, 2)), [Replay.raw(2)])
+   equal(memoryOf(result.session), [Replay.raw(None)])
+ })
++
++test("a group factory is shared even when the second handler starts the row", () => {
++  let starts = ref(0)
++  let first = {
++    "match": matchWarning,
++    "response": warning,
++    "postRun": ({localState}: Mechanic.context<int, _>) => {"localState": localState + 1},
++  }
++  let second = {
++    "match": dict{"code": Replay.raw("0038"), "text": Replay.raw("other")},
++    "collect": ({localState}: Mechanic.context<int, _>) => localState + 10,
++  }
++  let group = {
++    "id": "shared",
++    "initialLocalState": () => {
++      starts.contents = starts.contents + 1
++      0
++    },
++    "events": {"gameLog": [Replay.raw(first), Replay.raw(second)]},
++  }
++  let fight = declared("owners", [trigger(Replay.raw(group))], ())
++  equal(starts.contents, 0)
++  let driver = run(fight, [zone, chat(2., 1., ~message="other", ()), chat(3., 2., ())])
++  equal(driver.session.contentFailures, [])
++  equal(memoryOf(driver.session), [Replay.raw(11)])
++  equal(driver.session.alerts->Array.length, 1)
++  equal(starts.contents, 1)
++})
++
++test("a handler cannot override a group factory", () => {
++  Vitest.expect(() =>
++    ownedResponse(() => 0, {"initialLocalState": () => 1, "response": warning}, ())
++  )->throws("Multiple local owners")
++})
++
++test("a hand-written group with only handler factories retains record checks", () => {
++  let handler = {
++    "match": matchWarning,
++    "initialLocalState": () => {"count": 0},
++    "response": warning,
++    "postRun": () => {"localState": true},
++  }
++  let group = {"id": "raw", "events": {"gameLog": handler}}
++  let current = once(declared("legacy", [trigger(Replay.raw(group))], ())).session
++  reason(current, "invalidResult")
++  equal(current.alerts, [])
++})
++
++@val external omittedContract: unknown = "undefined"
++test("a defaulted rule contract survives a second validation", () => {
++  let read = v => ZodSchema.safeParse(SessionCodecs.localContract, v).data->Option.getOrThrow
++  let fallback = read(omittedContract)
++  equal(fallback === SessionCodecs.recordLocal.runtime, true)
++  equal(read(Replay.raw(fallback)) === fallback, true)
++})

@@ -1,0 +1,344 @@
+--- a/src/engine/world/ActorJobs.res
++++ b/src/engine/world/ActorJobs.res
+@@ -15,7 +15,7 @@
+ }
+ type record = {generation: float, observation?: observation, removed?: bool}
+ type issue = {elapsedMs: float, sequence: float, reason: string, actorId?: string}
+-type state = {records: dict<record>, issues: array<issue>}
++type state = {records: ActorStore.t, issues: array<issue>}
+ type rosterMember = {id: string, job: int}
+ type roster = {party: array<rosterMember>}
+
+@@ -25,15 +25,14 @@
+ @val @scope("Number") external isInteger: float => bool = "isInteger"
+
+ let emptyIssues: array<issue> = freeze([])
+-let empty: state = freeze({records: freeze(Dict.make()), issues: emptyIssues})
+-let update = (records, id, value) => {
+-  let next = copy(Dict.make(), records)
+-  next->Dict.set(id, value)
+-  freeze(next)
+-}
++@module("./store.mjs") external read: (ActorStore.t, string) => option<record> = "job"
++@module("./store.mjs") external update: (ActorStore.t, string, record) => ActorStore.t = "assign"
++@module("./store.mjs") external entries: ActorStore.t => array<(string, record)> = "jobs"
++@module("./store.mjs") external clear: ActorStore.t => ActorStore.t = "clearJobs"
++let empty: state = freeze({records: ActorStore.empty, issues: emptyIssues})
+
+ let establishPlayer = (previous, id, sequence) =>
+-  switch previous.records->Dict.get(id) {
++  switch previous.records->read(id) {
+   | Some(record) if record.removed->Option.isNone => previous
+   | _ =>
+     freeze({...previous, records: update(previous.records, id, freeze({generation: sequence}))})
+@@ -44,19 +43,19 @@
+   record.observation->Option.mapOr(false, observation => observation.source == PartyRoster)
+
+ let put = (records, id, observation: observation) => {
+-  let generation = switch records->Dict.get(id) {
++  let generation = switch records->read(id) {
+   | Some(record) if record.removed->Option.isNone => record.generation
+   | _ => observation.sequence
+   }
+-  records->Dict.set(id, freeze({generation, observation}))
++  records->update(id, freeze({generation, observation}))
+ }
+
++let withdraw = (records,keep) =>
++  entries(records)->Array.reduce(records,(next,(id,record)) =>
++    fromRoster(record) && !keep(id) ? update(next,id,withoutJob(record)) : next)
++
+ let withdrawRoster = (previous, issue) => {
+-  let records =
+-    Dict.toArray(previous.records)
+-    ->Array.map(((id, record)) => (id, fromRoster(record) ? withoutJob(record) : record))
+-    ->Dict.fromArray
+-    ->freeze
++  let records = withdraw(previous.records,_=>false)
+   let issues = issue->Option.mapOr(emptyIssues, issue => freeze([freeze(issue)]))
+   freeze({records, issues})
+ }
+@@ -68,14 +67,8 @@
+     )
+   let ids = members->Array.map(((id, _)) => id)->Set.fromArray
+   // A missing roster entry only withdraws the job learned from the roster.
+-  let records =
+-    Dict.toArray(previous.records)
+-    ->Array.map(((id, record)) => (
+-      id,
+-      fromRoster(record) && !(ids->Set.has(id)) ? withoutJob(record) : record,
+-    ))
+-    ->Dict.fromArray
+-  members->Array.forEach(((id, job)) =>
++  let records = withdraw(previous.records,id=>ids->Set.has(id))
++  let records = members->Array.reduce(records,(records,(id, job)) =>
+     put(
+       records,
+       id,
+@@ -89,9 +82,8 @@
+   switch ActorIdentity.normalizeActorId(id) {
+   | None => previous
+   | Some(id) =>
+-    let records = copy(Dict.make(), previous.records)
+-    put(
+-      records,
++    let records = put(
++      previous.records,
+       id,
+       freeze({elapsedMs: receipt.elapsedMs, sequence: receipt.sequence, job, source}),
+     )
+@@ -117,7 +109,7 @@
+ }
+
+ let invalidJob = (records, id, receipt: receipt) => {
+-  let record = records->Dict.get(id)->Option.getOr({generation: receipt.sequence})
++  let record = records->read(id)->Option.getOr({generation: receipt.sequence})
+   let issue = freeze({
+     elapsedMs: receipt.elapsedMs,
+     sequence: receipt.sequence,
+@@ -138,9 +130,8 @@
+     switch decodeJob(value, source) {
+     | None => invalidJob(records, id, receipt)
+     | Some(job) =>
+-      let updated = copy(Dict.make(), records)
+-      put(
+-        updated,
++      let updated = put(
++        records,
+         id,
+         freeze({elapsedMs: receipt.elapsedMs, sequence: receipt.sequence, job, source}),
+       )
+--- a/src/engine/world/ActorPositions.res
++++ b/src/engine/world/ActorPositions.res
+@@ -10,7 +10,7 @@
+ type entry =
+   | Observed(sample)
+   | Withdrawn({elapsedMs: float, sequence: float, reason: invalidationReason})
+-type t = Map.t<string, entry>
++type t = ActorStore.t
+ type freshness = {elapsedMs: float, maxAgeMs: float, minimumSequence?: float}
+ @tag("kind")
+ type result =
+@@ -30,7 +30,6 @@
+ @get external z: event => wireNumber = "z"
+ @get external heading: event => wireNumber = "heading"
+ @val @scope("Number") external isSafeInteger: float => bool = "isSafeInteger"
+-@module("immer") external freezeMap: t => t = "freeze"
+ @val @scope("Object")
+ external withPosition: (dict<unit>, event, position) => position = "assign"
+ @val @scope("Object")
+@@ -38,12 +37,9 @@
+ external position: event => position = "%identity"
+ external memory: event => MemoryFields.event = "%identity"
+
+-let empty: t = freezeMap(Map.make())
+-let withEntry = (positions, actorId, entry) => {
+-  let next = Map.fromIterator(positions->Map.entries)
+-  next->Map.set(actorId, entry)
+-  freezeMap(next)
+-}
++@module("./store.mjs") external read: (t, string) => option<entry> = "position"
++@module("./store.mjs") external withEntry: (t, string, entry) => t = "move"
++let empty = ActorStore.empty
+
+ let memoryPosition = event => {
+   let memory = memory(event)
+@@ -86,7 +82,7 @@
+
+ let invalidate = (positions, actorId, receipt: receipt, reason) => {
+   let key = HexFields.contentHex(actorId, 8)
+-  switch positions->Map.get(key) {
++  switch positions->read(key) {
+   | Some(Observed(_)) =>
+     let entry = Withdrawn({reason, elapsedMs: receipt.elapsedMs, sequence: receipt.sequence})
+     withEntry(positions, key, freeze(entry))
+@@ -122,7 +118,7 @@
+     )
+   }
+   let key = HexFields.contentHex(actorId, 8)
+-  switch positions->Map.get(key) {
++  switch positions->read(key) {
+   | None => freeze(Unobserved({}))
+   | Some(Observed({sequence})) | Some(Withdrawn({sequence})) if sequence < minimumSequence =>
+     freeze(Invalidated({reason: BeforeEncounter}))
+--- /dev/null
++++ b/src/engine/world/ActorStore.res
+@@ -0,0 +1,3 @@
++type t
++@module("./store.mjs") external create: unit => t = "empty"
++let empty = create()
+--- a/src/engine/world/ActorView.res
++++ b/src/engine/world/ActorView.res
+@@ -118,7 +118,7 @@
+   }
+
+ let recordFor = (state: ActorJobs.state, id) =>
+-  id->Option.flatMap(id => state.records->Dict.get(id))
++  id->Option.flatMap(id => ActorJobs.read(state.records,id))
+
+ let observedJob = (state, id, unbound, elapsedMs) =>
+   jobResult(observationFor(recordFor(state, id), id, unbound), elapsedMs, None)
+--- a/src/engine/world/WorldState.res
++++ b/src/engine/world/WorldState.res
+@@ -55,8 +55,7 @@
+ type message = OverlayInput.message
+
+ type t = {
+-  actorJobs?: ActorJobs.state,
+-  actorPositions?: ActorPositions.t,
++  actors?: ActorJobs.state,
+   combat?: combatObservation,
+   gauge?: gaugeObservation,
+   unboundJob?: ActorJobs.observation,
+@@ -87,8 +86,8 @@
+ @get external partyCount: event => float = "partyCount"
+
+ let empty = freeze(({}: t))
+-let jobs = (world: t) => world.actorJobs->Option.getOr(ActorJobs.empty)
+-let positions = (world: t) => world.actorPositions->Option.getOr(ActorPositions.empty)
++let jobs = (world: t) => world.actors->Option.getOr(ActorJobs.empty)
++let positions = (world: t) => jobs(world).records
+ let effects = (world: t) => world.statusEffects->Option.getOr(StatusEffects.empty)
+ let snapshots = (world: t) => world.statusSnapshots->Option.getOr(StatusSnapshots.empty)
+
+@@ -145,9 +144,9 @@
+       let roster = reviseRoster(roster(event), draft =>
+         draft.party->Array.forEach(member => member.id = HexFields.contentHex(member.id, 8))
+       )
+-      let actorJobs = ActorJobs.observeRoster(jobs(previous), roster, {elapsedMs, sequence})
++      let actors = ActorJobs.observeRoster(jobs(previous), roster, {elapsedMs, sequence})
+       let party = freeze({elapsedMs, sequence, kind, event: roster})
+-      freeze({...previous, actorJobs, party})
++      freeze({...previous, actors, party})
+     | "JobGaugeChanged" =>
+       // Keep the decoder's layout choice together with its raw event.
+       let observed = freeze({
+@@ -182,7 +181,8 @@
+   let nextPositions = ActorPositions.observe(currentPositions, event, receipt)
+   let nextEffects = StatusEffects.observe(currentEffects, event, receipt)
+   let nextSnapshots = StatusSnapshots.observe(currentSnapshots, event, receipt)
+-  let nextJobs = ActorJobs.observeLog(currentJobs, event, receipt)
++  let moved = nextPositions === currentPositions ? currentJobs : freeze({...currentJobs, records: nextPositions})
++  let nextJobs = ActorJobs.observeLog(moved, event, receipt)
+   if (
+     nextPositions === currentPositions &&
+     nextEffects === currentEffects &&
+@@ -191,11 +191,9 @@
+   ) {
+     previous
+   } else {
+-    let next =
+-      nextPositions === currentPositions ? previous : {...previous, actorPositions: nextPositions}
+-    let next = nextEffects === currentEffects ? next : {...next, statusEffects: nextEffects}
++    let next = nextEffects === currentEffects ? previous : {...previous, statusEffects: nextEffects}
+     let next = nextSnapshots === currentSnapshots ? next : {...next, statusSnapshots: nextSnapshots}
+-    let next = nextJobs === currentJobs ? next : {...next, actorJobs: nextJobs}
++    let next = nextJobs === currentJobs ? next : {...next, actors: nextJobs}
+     freeze(next)
+   }
+ }
+@@ -204,14 +202,14 @@
+   // Evidence collected before a new player identity cannot be attributed to that identity.
+   let environment = omit(
+     previous,
+-    ["gauge", "unboundJob", "party", "partyList", "player", "actorJobs"],
++    ["gauge", "unboundJob", "party", "partyList", "player", "actors"],
+   )
+   switch (identity, previous.partyList) {
+   | (Established, Some(partyList)) =>
+-    freeze({...environment, actorJobs: ActorJobs.withdrawRoster(jobs(previous), None), partyList})
++    freeze({...environment, actors: ActorJobs.withdrawRoster(jobs(previous), None), partyList})
+   | (Established, None) =>
+-    freeze({...environment, actorJobs: ActorJobs.withdrawRoster(jobs(previous), None)})
+-  | (LostOrReplaced, _) => freeze({...environment, actorJobs: ActorJobs.empty})
++    freeze({...environment, actors: ActorJobs.withdrawRoster(jobs(previous), None)})
++  | (LostOrReplaced, _) => freeze({...environment, actors: freeze({...ActorJobs.empty,records:ActorJobs.clear(positions(previous))})})
+   }
+ }
+
+@@ -221,9 +219,9 @@
+     switch ActorIdentity.normalizeActorId(id) {
+     | None => previous
+     | Some(id) =>
+-      let actorJobs = ActorJobs.establishPlayer(jobs(previous), id, sequence)
++      let actors = ActorJobs.establishPlayer(jobs(previous), id, sequence)
+       let player = freeze({id, sequence, elapsedMs: receipt.elapsedMs})
+-      freeze({...previous, actorJobs, player})
++      freeze({...previous, actors, player})
+     }
+   | _ => previous
+   }
+@@ -232,7 +230,7 @@
+   switch previous.player {
+   | Some(player) =>
+     let next = ActorJobs.observePlayer(jobs(previous), player.id, job, receipt, source)
+-    freeze({...previous, actorJobs: next})
++    freeze({...previous, actors: next})
+   | None =>
+     let observation: ActorJobs.observation = {
+       elapsedMs: receipt.elapsedMs,
+@@ -248,7 +246,7 @@
+   let issue: option<ActorJobs.issue> = reason->Option.map((reason): ActorJobs.issue => {
+     {elapsedMs: receipt.elapsedMs, sequence: receipt.sequence, reason}
+   })
+-  freeze({...remaining, actorJobs: ActorJobs.withdrawRoster(jobs(previous), issue)})
++  freeze({...remaining, actors: ActorJobs.withdrawRoster(jobs(previous), issue)})
+ }
+
+ type positionScope =
+--- a/tests/rescript/unit/ActorExtensionLog_test.res
++++ b/tests/rescript/unit/ActorExtensionLog_test.res
+@@ -276,7 +276,7 @@
+       | _ => JsError.throwWithMessage("Expected the original movement sample")
+       }
+     let first = original()
+-    equal(beforeZone.session.world.actorPositions, None)
++    equal(positionKind(position(beforeZone.session,"40000001",0.0)), "unobserved")
+     matches(first, {"elapsedMs": 3, "event": {"kind": "ActorMove", "y": 0}, "sequence": 3})
+     equal(
+       position(removedFrame.session, "40000001", 0.0),
+--- a/tests/rescript/unit/ActorJobs_test.res
++++ b/tests/rescript/unit/ActorJobs_test.res
+@@ -129,7 +129,7 @@
+ let jobKinds = (run, age) => views(run)->Array.map(view => kind(view.actor(Some(id)).job(age)))
+ let generations = run => views(run)->Array.map(view => view.actor(Some(id)).generation)
+ let records = (run: Replay.orderedRun) =>
+-  World.jobs(run.current.session.world).records->Dict.keysToArray
++  ActorJobs.entries(World.jobs(run.current.session.world).records)->Array.map(((id,_))=>id)
+ let unknownJob = {"kind": "unobserved"}
+
+ Vitest.verify("reads roles without inventing missing, expired or unknown job evidence", () => {
+--- a/tests/rescript/unit/ActorObservations_test.res
++++ b/tests/rescript/unit/ActorObservations_test.res
+@@ -17,7 +17,7 @@
+   Check.generator<'value>,
+   {"nil": option<'value>},
+ ) => Check.generator<option<'value>> = "option"
+-@val @scope(("Map", "prototype")) external isMap: Positions.t => bool = "isPrototypeOf"
++@set external overwrite: (Positions.t, string) => unit = "position"
+
+ module Freshness = {
+   let receipt: World.source = {kind: OverlayEvent, elapsedMs: 10.0, sequence: 1.0}
+@@ -227,8 +227,7 @@
+
+   Vitest.verify("keeps the position collection immutable at runtime", () => {
+     equal(LogTest.frozen(observed), true)
+-    equal(isMap(observed), true)
+-    (() => observed->Map.clear)->Vitest.expect->throws(/frozen/)
++    (() => observed->overwrite("bad"))->Vitest.expect->throws(/extensible|frozen|read only/)
+     matches(Positions.lookup(observed, id, at(100.0, 0.0)), available)
+   })
+
+--- a/tests/rescript/unit/OrderedInputAdapter_test.res
++++ b/tests/rescript/unit/OrderedInputAdapter_test.res
+@@ -52,8 +52,8 @@
+   equal(session.playerId, Some("10000001"))
+   equal(session.job, Some(23))
+   partial(
+-    session.world,
+-    {"actorJobs": {"records": {"10000001": {"observation": {"source": "repository"}}}}},
++    ActorJobs.read(WorldState.jobs(session.world).records,"10000001"),
++    {"observation": {"source": "repository"}},
+   )
+ })
+ [

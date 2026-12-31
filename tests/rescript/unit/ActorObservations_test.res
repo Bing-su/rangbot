@@ -17,7 +17,7 @@ external optional: (
   Check.generator<'value>,
   {"nil": option<'value>},
 ) => Check.generator<option<'value>> = "option"
-@val @scope(("Map", "prototype")) external isMap: Positions.t => bool = "isPrototypeOf"
+@set external overwrite: (Actor.t, string) => unit = "position"
 
 module Freshness = {
   let receipt: World.source = {kind: OverlayEvent, elapsedMs: 10.0, sequence: 1.0}
@@ -99,6 +99,25 @@ module Combat = {
 module Identity = {
   let id = "400000AB"
   let memory = (change, fields) => "261 105:" ++ change ++ ":" ++ id ++ fields
+
+  Vitest.verify("forks actor replacement and player changes from the same observations", () => {
+    let gain = "StatusAdd 1A:D71:Effect:1.00:40000001:Boss:400000AB:Target:0A:50000:60000"
+    let base =
+      World.empty
+      ->observeActor(memory("Add", ":Job:36"), 1.0, 1.0)
+      ->observeActor(gain, 2.0, 2.0)
+      ->observeActor("261 105:Add:400000AC:Job:23", 3.0, 3.0)
+    let replaced = observeActor(base, memory("Add", ""), 4.0, 4.0)
+    let switched = World.clearPlayer(base, LostOrReplaced)
+    let row = (world, id) => ActorStore.read(World.actors(world).records, id)
+    let latest = world => views(world, 4.0).latestStatusApplication(id, ["D71"])
+    equal(latest(replaced), None)
+    equal(latest(switched)->Option.isSome, true)
+    equal(row(switched, id).job, None)
+    equal(row(base, id).job->Option.isSome, true)
+    equal(latest(base)->Option.isSome, true)
+    equal(row(base, "400000AC") === row(replaced, "400000AC"), true)
+  })
 
   Vitest.verify(
     "compares canonical identities without requiring a job or position observation",
@@ -227,8 +246,10 @@ module Coordinates = {
 
   Vitest.verify("keeps the position collection immutable at runtime", () => {
     equal(LogTest.frozen(observed), true)
-    equal(isMap(observed), true)
-    (() => observed->Map.clear)->Vitest.expect->throws(/frozen/)
+    equal(LogTest.frozen(observed.byId), true)
+    let row = ActorStore.read(observed, id)
+    equal(LogTest.frozen(row), true)
+    (() => row->overwrite("bad"))->Vitest.expect->throws(/extensible|frozen|read only/)
     matches(Positions.lookup(observed, id, at(100.0, 0.0)), available)
   })
 
