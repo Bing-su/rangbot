@@ -26,7 +26,7 @@ type stateContext = {state: state}
 type coordinate = option<CompassGeometry.logCoordinate>
 type coordinateEvent = {x: coordinate, y: coordinate}
 type coordinateContext = {event: coordinateEvent}
-type player = {isRole: string => bool, isJob: string => bool}
+type player = {...ActorView.roles, isJob: string => bool}
 type world = {player: player}
 type playerContext = {world: world}
 
@@ -207,8 +207,7 @@ let encounter = define({
       "ultimate-fate",
       {abilityId: One("6B59"), source},
       callout("tankLimitBreak", ~options=alarm),
-      ~condition=({world}: playerContext) =>
-        world.player.isRole("tank") || world.player.isJob("BLU"),
+      ~condition=({world}: playerContext) => world.player.isTank || world.player.isJob("BLU"),
     ),
   ],
 })

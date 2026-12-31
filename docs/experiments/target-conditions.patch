@@ -1,0 +1,389 @@
+--- a/docs/experiments/check-encounter-scope.mjs
++++ b/docs/experiments/check-encounter-scope.mjs
+@@ -6,6 +6,8 @@
+   const error = compile(
+     `open EncounterDefinition
+     module S = EncounterScope
++    let isTarget = Condition.isTarget
++    let mine = ({event, world}: targetContext) => EncounterDefinition.isTarget({event,world})
+     type fight = {phase:int}
+     type local = {remaining:float}
+     let start = ():fight => {phase:1}
+@@ -101,14 +103,14 @@
+   false,
+ );
+ check('boss.casts([("1234",1)]).on("raw", Collect((s,_)=>s))', true);
+-check('boss.cast("target", ["1234"],aoe(), ~condition=isTarget)', false);
+-check('boss.hit("target", ["1234"],aoe(), ~condition=isTarget)', false);
++check('boss.cast("target", ["1234"],aoe(), ~condition=isTarget)', true);
++check('boss.hit("target", ["1234"],aoe(), ~condition=isTarget)', true);
+ check(
+-  'boss.cast("target", ["1234"],aoe(), ~condition=({world,event})=>isTarget({world,event:{targetId:event.targetId}}))',
++  'boss.cast("target", ["1234"],aoe(), ~condition=({world,event})=>mine({world,event:{targetId:event.targetId}}))',
+   true,
+ );
+ check(
+-  'boss.hit("target", ["1234"],aoe(), ~condition=({world,event})=>isTarget({world,event:{targetId:event.targetId}}))',
++  'boss.hit("target", ["1234"],aoe(), ~condition=({world,event})=>mine({world,event:{targetId:event.targetId}}))',
+   true,
+ );
+ check('boss.casts([("1234",1)]).on("wrong", Decide((state,_)=>{state:{stacks:1}}))', false);
+@@ -120,3 +122,33 @@
+   'boss.casts([("1234",1)]).on("delayed", DecideAfter(_=>10.0, (state,n)=>{state:{phase:state.phase+n}}))',
+   true,
+ );
++
++check('boss.execute("bad",["1234"],aoe(),~condition=isTarget)', false);
++check('boss.cast("target", ["1234"],aoe(),~condition=mine)', false);
++check(
++  'boss.cast("target", ["1234"],aoe(),~condition=c=>isTarget(c) && c.event.castTimeMs>0.0 && c.state.phase>0)',
++  true,
++);
++for (const [kind, match] of [
++  ["cast", "abilityId"],
++  ["hit", "abilityId"],
++  ["tether", "id"],
++  ["gain", "effectId"],
++  ["loss", "effectId"],
++])
++  on(kind, match, "condition:isTarget", true);
++on("execution", "abilityId", "condition:isTarget", false);
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:"X"},condition:isTarget})])',
++  false,
++);
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:"X"},condition:_=>true})])',
++  true,
++);
++on(
++  "gain",
++  "effectId",
++  "condition:c=>isTarget(c) && c.event.durationMs>0.0 && c.localState.remaining==0.0 && c.state.phase>0",
++  true,
++);
+--- a/src/content/EncounterDefinition.res
++++ b/src/content/EncounterDefinition.res
+@@ -1171,7 +1171,19 @@
+ type castId = {abilityId: string}
+ type mappedCastContext<'state> = {state: 'state, event: castId}
+
+-type enemyContext<'s, 'event> = {state: 's, event: 'event, world: WorldState.queries, nowMs: float}
++module Condition = {
++  type input<'s, 'l, 'event, 'target> = {
++    state: 's,
++    localState: 'l,
++    event: 'event,
++    world: WorldState.queries,
++    nowMs: float,
++    targetId: 'target,
++  }
++  let isTarget = ({world, targetId}: input<_, _, _, string>) => world.player.matches(targetId)
++}
++
++type enemyContext<'s, 'event> = Condition.input<'s, unknown, 'event, string>
+ type enemy<'s, 'output> = {
+   name: string,
+   casts: 'value. array<(string, 'value)> => castSource<
+@@ -1182,7 +1194,7 @@
+     string,
+     array<string>,
+     castWarning,
+-    ~condition: enemyContext<'s, castInput> => bool=?,
++    ~condition: Condition.input<'s, unknown, castInput, string> => bool=?,
+     ~updateState: enemyContext<'s, castInput> => 's=?,
+     ~at: castTime=?,
+     ~suppressMs: float=?,
+@@ -1217,7 +1229,7 @@
+     array<string>,
+     selectable<hitInput>,
+     ~targetIndex: int=?,
+-    ~condition: enemyContext<'s, hitInput> => bool=?,
++    ~condition: Condition.input<'s, unknown, hitInput, string> => bool=?,
+     ~delayMs: float=?,
+     ~suppressMs: float=?,
+   ) => 'output,
+@@ -1308,7 +1320,10 @@
+     hit: (id, values, output, ~targetIndex=?, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
+       onActionEffect(
+         id,
+-        {...castMatch(values), ?targetIndex},
++        switch targetIndex {
++        | None => castMatch(values)
++        | Some(index) => {...castMatch(values), targetIndex: index}
++        },
+         output,
+         ~condition?,
+         ~delayMs?,
+--- a/src/content/MechanicHandler.res
++++ b/src/content/MechanicHandler.res
+@@ -12,16 +12,16 @@
+   retract?: array<string>,
+ }
+ type decision<'local> = {...output, localState?: 'local}
+-type admission<'local, 'context, 'match, 'kind> = {
++type admission<'local, 'test, 'context, 'match, 'kind> = {
+   match: 'match,
+   task?: pendingTask<'context>,
+-  condition?: 'context => bool,
++  condition?: 'test => bool,
+   preRun?: 'context => 'local,
+   delayMs?: delay<'context, 'kind>,
+   suppressMs?: float,
+ }
+ type rule<'local, 'event, 'match, 'kind, 'warning> = {
+-  ...admission<'local, context<'local, 'event>, 'match, 'kind>,
++  ...admission<'local, context<'local, 'event>, context<'local, 'event>, 'match, 'kind>,
+   @as("policyId") id?: string,
+   alert?: authoredAlert,
+   response?: 'warning,
+@@ -37,14 +37,15 @@
+   capture: 'snapshot,
+ }
+ type sharedDecision<'local, 'state> = {...EncounterDefinition.decision<'state>, localState?: 'local}
+-type sharedRule<'local, 'state, 'event, 'match, 'snapshot> = {
+-  ...admission<'local, sharedContext<'local, 'state, 'event>, 'match, unknown>,
++type checkedRule<'test, 'local, 'state, 'event, 'match, 'snapshot> = {
++  ...admission<'local, 'test, sharedContext<'local, 'state, 'event>, 'match, unknown>,
+   updateState?: sharedContext<'local, 'state, 'event> => 'state,
+   capture?: sharedContext<'local, 'state, 'event> => 'snapshot,
+   guard?: delivery<'local, 'state, 'event, 'snapshot> => bool,
+   postRun?: delivery<'local, 'state, 'event, 'snapshot> => sharedDecision<'local, 'state>,
+ }
+
++type sharedRule<'l, 's, 'e, 'm, 'a> = checkedRule<sharedContext<'l, 's, 'e>, 'l, 's, 'e, 'm, 'a>
+ type binding
+ type factory<'local> = {initialLocalState: unit => 'local}
+ type handler<'local> = (unit => 'local) => (string, binding)
+@@ -57,13 +58,14 @@
+ @val @scope("Object")
+ external attachShared: (
+   factory<'local>,
+-  sharedRule<'local, 'state, 'event, 'match, 'snapshot>,
++  checkedRule<'test, 'local, 'state, 'event, 'match, 'snapshot>,
+ ) => binding = "assign"
+
+ let handler = (kind, rule: rule<'local, _, _, _, _>): handler<'local> =>
+   initial => (kind, attach({initialLocalState: initial}, rule))
+-let shared = (kind, rule: sharedRule<'local, _, _, _, _>): handler<'local> =>
++let checked = (kind, rule: checkedRule<_, 'local, _, _, _, _>): handler<'local> =>
+   initial => (kind, attachShared({initialLocalState: initial}, rule))
++let shared = (kind, rule: sharedRule<'local, _, _, _, _>): handler<'local> => checked(kind, rule)
+
+ let cast = (rule: rule<_, _, castMatch, abilityEvent, castWarning>) => handler("StartsUsing", rule)
+ let hit = (rule: rule<_, _, castMatch, abilityEvent, selectable<hitInput>>) =>
+--- a/src/engine/log/LogInput.res
++++ b/src/engine/log/LogInput.res
+@@ -1,4 +1,5 @@
+ type event = {
++  targetId?: string,
+   kind: string,
+   zoneId?: string,
+   playerId?: string,
+--- a/src/engine/session/RuleCallbacks.res
++++ b/src/engine/session/RuleCallbacks.res
+@@ -41,6 +41,7 @@
+     nowMs: context.nowMs,
+     world: context.world,
+     event: context.event,
++    targetId: ?context.event.targetId,
+     localState: context.localState,
+     state: context.state,
+     capture,
+@@ -146,6 +147,7 @@
+         nowMs: observations.nowMs,
+         world: observations.world,
+         event: observations.event,
++        targetId: ?observations.event.targetId,
+         localState,
+         state: rule.scope == "territory" ? None : Some(sharedState),
+       }
+@@ -288,6 +290,7 @@
+     let observations: Task.admissionContext = {
+       context: snapshot.triggerContext,
+       event: task.event,
++      targetId: ?task.event.targetId,
+       nowMs: task.dueMs,
+       localState: base.localState,
+       state: rule.scope == "territory" ? None : Some(sharedState),
+--- a/src/engine/session/RuleTask.res
++++ b/src/engine/session/RuleTask.res
+@@ -43,6 +43,7 @@
+ type positionOutcome = PositionQueryFields.outcome
+ type observations = {context: triggerContext, nowMs: float, world: worldQueries, event: event}
+ type admissionContext = {
++  targetId?: string,
+   ...observations,
+   localState: state,
+   state: option<state>,
+--- a/tests/rescript/unit/EncounterScope.res
++++ b/tests/rescript/unit/EncounterScope.res
+@@ -2,19 +2,19 @@
+ module H = MechanicHandler
+ type item<'s> = trigger
+ type part<'s, 'l> = H.handler<'l>
+-type observation<'event, 'match> = string
+-let cast: observation<castInput, castMatch> = "StartsUsing"
+-let gain: observation<gainInput, effectMatch> = "GainsEffect"
+-let loss: observation<effectInput, effectMatch> = "LosesEffect"
+-let tether: observation<tetherInput, tetherMatch> = "Tether"
+-let execution: observation<ActionExecutions.execution, executionMatch> = "ActionExecution"
+-let hit: observation<hitInput, castMatch> = "ActionEffect"
+-let added: observation<unknown, combatantNameMatch> = "AddedCombatant"
++type observation<'event, 'match, 't> = string
++let cast: observation<castInput, castMatch, string> = "StartsUsing"
++let gain: observation<gainInput, effectMatch, string> = "GainsEffect"
++let loss: observation<effectInput, effectMatch, string> = "LosesEffect"
++let tether: observation<tetherInput, tetherMatch, string> = "Tether"
++let execution: observation<ActionExecutions.execution, executionMatch, unit> = "ActionExecution"
++let hit: observation<hitInput, castMatch, string> = "ActionEffect"
++let added: observation<unknown, combatantNameMatch, unit> = "AddedCombatant"
+
+ type mechanic<'s, 'l> = {
+-  on: 'event 'match 'snapshot. (
+-    observation<'event, 'match>,
+-    H.sharedRule<'l, 's, 'event, 'match, 'snapshot>,
++  on: 'event 'match 'snapshot 't. (
++    observation<'event, 'match, 't>,
++    H.checkedRule<Condition.input<'s, 'l, 'event, 't>, 'l, 's, 'event, 'match, 'snapshot>,
+   ) => part<'s, 'l>,
+ }
+ type scope<'s> = {
+@@ -26,7 +26,7 @@
+   ) => item<'s>,
+ }
+
+-let mechanic = (~id, ~initial, build) => H.make(~id, ~initial, build({on: H.shared}))
++let mechanic = (~id, ~initial, build) => H.make(~id, ~initial, build({on: H.checked}))
+ let define = (
+   ~id,
+   ~zoneId,
+--- a/tests/rescript/unit/EncounterScope.resi
++++ b/tests/rescript/unit/EncounterScope.resi
+@@ -2,19 +2,19 @@
+ module H = MechanicHandler
+ type item<'s>
+ type part<'s, 'l>
+-type observation<'event, 'match>
+-let cast: observation<castInput, castMatch>
+-let gain: observation<gainInput, effectMatch>
+-let loss: observation<effectInput, effectMatch>
+-let tether: observation<tetherInput, tetherMatch>
+-let execution: observation<ActionExecutions.execution, executionMatch>
+-let hit: observation<hitInput, castMatch>
+-let added: observation<unknown, combatantNameMatch>
++type observation<'event, 'match, 't>
++let cast: observation<castInput, castMatch, string>
++let gain: observation<gainInput, effectMatch, string>
++let loss: observation<effectInput, effectMatch, string>
++let tether: observation<tetherInput, tetherMatch, string>
++let execution: observation<ActionExecutions.execution, executionMatch, unit>
++let hit: observation<hitInput, castMatch, string>
++let added: observation<unknown, combatantNameMatch, unit>
+
+ type mechanic<'s, 'l> = {
+-  on: 'event 'match 'snapshot. (
+-    observation<'event, 'match>,
+-    H.sharedRule<'l, 's, 'event, 'match, 'snapshot>,
++  on: 'event 'match 'snapshot 't. (
++    observation<'event, 'match, 't>,
++    H.checkedRule<Condition.input<'s, 'l, 'event, 't>, 'l, 's, 'event, 'match, 'snapshot>,
+   ) => part<'s, 'l>,
+ }
+ type scope<'s> = {
+--- a/tests/rescript/unit/EncounterScope_test.res
++++ b/tests/rescript/unit/EncounterScope_test.res
+@@ -109,3 +109,93 @@
+   LogTest.equal(read(countLeft), ["left"])
+   LogTest.equal(read(rememberSide), ["right"])
+ })
++
++type window = {seen: int}
++type phase = {active: bool}
++let isTarget = Condition.isTarget
++let personal = S.define(
++  ~id="personal",
++  ~zoneId=Zone("123"),
++  ~initialState=() => {active: true},
++  f => {
++    let boss = f.boss("Boss")
++    [
++      boss.cast("cast", ["1234"], callout("cast"), ~condition=isTarget),
++      boss.hit("hit", ["1235"], callout("hit"), ~condition=isTarget),
++      f.mechanic(
++        ~id="window",
++        ~initial=() => {seen: 0},
++        m => [
++          m.on(
++            S.gain,
++            {
++              match: {effectId: One("E22")},
++              condition: c =>
++                isTarget(c) &&
++                c.state.active &&
++                c.localState.seen == 0 &&
++                c.event.durationMs == 3000.0,
++              preRun: ({localState}) => {seen: localState.seen + 1},
++              postRun: _ => {alerts: [authoredAlert("gain")]},
++            },
++          ),
++          m.on(
++            S.loss,
++            {
++              match: {effectId: One("E22")},
++              condition: isTarget,
++              postRun: _ => {alerts: [authoredAlert("loss")]},
++            },
++          ),
++          m.on(
++            S.tether,
++            {
++              match: {id: One("0175")},
++              condition: isTarget,
++              postRun: _ => {alerts: [authoredAlert("link")]},
++            },
++          ),
++        ],
++      ),
++    ]
++  },
++)
++Vitest.verify("the same predicate filters recipients before collection", () => {
++  let catalog = "[messages]\ncast='Cast'\nhit='Hit'\ngain='Gain'\nloss='Loss'\nlink='Link'"
++  let compiled = EncounterCompiler.compileEncounter(
++    compilerInput(personal),
++    None,
++    {en: catalog, ko: catalog},
++  )
++  let d = Driver.create({encounter: Replay.raw(compiled.encounter)}, "personal", None, None)
++  d.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0, "zoneId": "123"}))->ignore
++  let log = (time, line) => d.log(time, line)->ignore
++  log(1.0, "ChangePrimaryPlayer 02:10000001:Player")
++  let boss: Input.actor = {id: "40000001", name: "Boss"}
++  let send = (t, target: Input.actor) => {
++    log(t, Input.cast("1234", boss, Some(target), None))
++    log(t +. 1.0, Input.action("1235", boss, Some({target: target})))
++    log(t +. 2.0, Input.gain("E22", boss, target, None, Some(3.0)))
++    log(
++      t +. 3.0,
++      "StatusRemove 1E:E22:Effect:0.00:40000001:Boss:" ++
++      target.id ++
++      ":" ++
++      target.name ++ ":00:50000:50000",
++    )
++    log(
++      t +. 4.0,
++      "Tether 23:40000001:Boss:" ++
++      target.id ++
++      ":" ++
++      target.name ++ ":0000:0000:0175:0000:0000:0000",
++    )
++  }
++  send(10.0, {id: "10000002", name: "Other"})
++  send(20.0, {id: "10000001", name: "Player"})
++  LogTest.equal(d.failures, [])
++  LogTest.equal(
++    d.alerts->Array.map(a => (a.messageKey, a.dueMs)),
++    [("cast", 20.0), ("hit", 21.0), ("gain", 22.0), ("loss", 23.0), ("link", 24.0)],
++  )
++})

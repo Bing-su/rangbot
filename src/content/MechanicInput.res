@@ -195,16 +195,6 @@ let react = (~id, ~read: t<_>, ~react, inputs) => {
   )
 }
 
-let consumeOnCast = (source: castSource<_>, id, ~read: t<_>, decide) => {
-  let deliver = (value, abilityId, _) => {
-    let input = value->Option.map(value => (source.decode(abilityId), value))
-    let {?alerts, ?diagnostic} = outcome(evaluate(input, decide))
-    {consume: true, ?alerts, ?diagnostic}
-  }
-  let receive = MechanicMachine.cast(source.match, id, (_, event, _) => Now(event.abilityId))
-  react(~id, ~read, ~react=deliver, [receive])
-}
-
 let compile = (delayMs, prepare, id, lifetime, decide) => {
   let registry = Map.make()
   let read = prepare(registry, Lead)
@@ -272,8 +262,7 @@ let observeEffect = (~accept=?, eventKind: effectEvent, entries, matchEffectsOn)
 
 let personalEffect = (~fromBoss: option<enemy>=?, entries) =>
   observeEffect(
-    ~accept=(event: effect, world: WorldState.queries) =>
-      world.player.matches(Some(event.targetId)),
+    ~accept=(event: effect, world: WorldState.queries) => world.player.matches(event.targetId),
     GainsEffect,
     entries,
     effectId =>
@@ -427,9 +416,9 @@ type delivery<'state, 'a> = MechanicHandler.delivery<history, 'state, castEvent,
 
 let delay = timing =>
   switch castDelay(timing) {
+  | Relative(deadline) => Relative(deadline)
   | Fixed(ms) => Fixed(ms)
-  | Computed(calculate) =>
-    Computed(({event}: context<_, castEvent>) => calculate({event: {castTimeMs: event.castTimeMs}}))
+  | Computed(calculate) => Computed(calculate)
   }
 
 let at = (
@@ -560,6 +549,13 @@ let attackReader = (
 
 let rule = ({id, on, at, read, consume, decide}: castRule<_, _>) =>
   attackReader(id, on, read, consume, OnCast(at), decide)
+
+let consumeOnCast = (source, id, ~read, decide) =>
+  attackReader(id, source, read, OnAttempt, OnCast(CastStart), ((attack, value)) => {
+    let input = value->Option.map(value => (attack, value))
+    let {?alerts, ?diagnostic} = outcome(evaluate(input, decide))
+    {?alerts, ?diagnostic}
+  })
 
 let onEach = (
   id,

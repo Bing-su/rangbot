@@ -112,23 +112,17 @@ let diveNumbers_postRun = ({state, event, world} as context: context): Rules.dec
     {state: next, alerts}
   }
 }
-let diveDirectionCollect_updateState = ({state, event}: context) =>
-  switch event.effectId {
-  | "AC3" => updateDive(state, event.targetId, dive => {...dive, direction: Circle})
-  | "AC4" =>
-    updateDive(state, event.targetId, dive => {
-      ...dive,
-      direction: Up,
-      arrowGroup: arrowGroup(event.durationMs),
-    })
-  | "AC5" =>
-    updateDive(state, event.targetId, dive => {
-      ...dive,
-      direction: Down,
-      arrowGroup: arrowGroup(event.durationMs),
-    })
-  | _ => state
-  }
+let diveDirections = matchEffects([("AC3", (Circle: diveDirection)), ("AC4", Up), ("AC5", Down)])
+
+let diveDirectionCollect_updateState = ({state, event}: context) => {
+  let direction = diveDirections.require(event.effectId)
+  updateDive(state, event.targetId, dive =>
+    switch direction {
+    | Circle => {...dive, direction}
+    | Up | Down => {...dive, direction, arrowGroup: arrowGroup(event.durationMs)}
+    }
+  )
+}
 let diveDirection_postRun = ({state} as context: context): Rules.decision =>
   switch (mineNumber(context), mine(context)->Option.flatMap(dive => dive.direction)) {
   | (Some(num), Some(direction)) =>
@@ -246,13 +240,13 @@ let rules = [
   bindEffect({
     id: "dive-direction-collect",
     eventKind: GainsEffect,
-    match: {effectId: Many(["AC3", "AC4", "AC5"])},
+    match: {effectId: Many(diveDirections.keys)},
     updateState: diveDirectionCollect_updateState,
   }),
   bindEffect({
     id: "dive-direction",
     eventKind: GainsEffect,
-    match: {effectId: Many(["AC3", "AC4", "AC5"])},
+    match: {effectId: Many(diveDirections.keys)},
     condition: isYou,
     delayMs: Fixed(500.0),
     guard: onNidhogg,

@@ -8,7 +8,7 @@ let restarting = (~id, ~zoneId, ~initialState=?, triggers) =>
 type effectReference = {targetId: string, sourceId: string, effectId: string}
 type statusObservation = {applicationSequence: float}
 type status = {kind: string, observation: option<statusObservation>}
-type actor = {id: option<string>, matches: option<string> => bool}
+type actor = {id: option<string>, matches: string => bool, matchesOptional: option<string> => bool}
 type player = ActorView.t
 type world = {
   actor: string => actor,

@@ -3,7 +3,7 @@ module Window = PersonalTargetWindow
 module Cues = UltimaCueEvents
 
 type state = {boomCasts: int}
-type player = {matches: string => bool, isRole: string => bool}
+type player = {matches: string => bool, ...ActorView.roles}
 type world = {player: player}
 type playerContext = {world: world}
 type stateContext = {state: state}
@@ -34,7 +34,7 @@ let encounter = define({
       id: "viscous-aetheroplasm",
       eventKind: GainsEffect,
       match: {effectId: One("171"), count: One("04")},
-      condition: ({world}: playerContext) => world.player.isRole("tank"),
+      condition: ({world}: playerContext) => world.player.isTank,
       alert: authoredAlert("global.tankSwap"),
     }),
     // Several unnamed actors can mark targets in one batch.

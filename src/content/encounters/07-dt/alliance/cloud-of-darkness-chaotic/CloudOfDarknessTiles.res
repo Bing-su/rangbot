@@ -7,8 +7,8 @@ type player = {
   reference: Null.t<Evidence.reference>,
   matchesReference: Null.t<Evidence.reference> => bool,
   matches: string => bool,
-  hasCapability: string => bool,
-  isRole: string => bool,
+  ...ActorView.capabilities,
+  ...ActorView.roles,
 }
 type playerWorld = {player: player}
 type targetedState = {...targetContext, state: state}
@@ -162,8 +162,7 @@ let rules = [
     "shadow-flood",
     {abilityId: One("9E37"), source: shadow},
     callout("interruptShadow"),
-    ~condition=(context: tileCast) =>
-      sameOuterSide(context) && context.world.player.hasCapability("silence"),
+    ~condition=(context: tileCast) => sameOuterSide(context) && context.world.player.canInterrupt,
   ),
   onCast(
     "chaos-condensed-particle-beam",
@@ -274,7 +273,7 @@ let rules = [
     "looming-chaos-enmity",
     {abilityId: One("A2CB"), source: boss},
     callout("provokeBoss"),
-    ~condition=({world}: executionCheck<state, playerWorld>) => world.player.isRole("tank"),
+    ~condition=({world}: executionCheck<state, playerWorld>) => world.player.isTank,
     ~delayMs=3000.0,
     ~suppressMs=1000.0,
   ),

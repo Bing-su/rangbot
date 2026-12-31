@@ -49,8 +49,7 @@ let mitoticPhase_rule = bindEventGroup({
       assignment: {
         match: {effectId: One("DE6")},
         condition: (context: context) =>
-          Fight.isYou(context) &&
-          !(["40C", "40D", "40E", "40F"]->Array.includes(context.event.count)),
+          Fight.isYou(context) && R12sDoorboss.cleaveFor(context.event.count) == None,
         instance: _ => "assignment",
         postRun: ({event, state}: context) => {
           let assignment = R12sEntrance.towerAssignment(event.count)
@@ -92,14 +91,14 @@ let curtainCallBurstingCollect_updateState = ({state}: context) =>
 
 let ravenousReachTwo_condition = Fight.isCurtain
 let ravenousReachTwo_postRun = ({event, state}: context): decision<state> => {
-  let east = event.abilityId == "B49A"
+  let hitEast = Rules.reachHitSide.require(event.abilityId) == #East
   switch state.hasRot->Null.toOption {
   | None => {
-      alerts: [authoredAlert(east ? "rotUnknownEast" : "rotUnknownWest")],
+      alerts: [authoredAlert(hitEast ? "rotUnknownEast" : "rotUnknownWest")],
       diagnostic: InsufficientEvidence,
     }
-  | Some(true) => announce(east ? "getHitEast" : "getHitWest")
-  | Some(false) => announce(east ? "safeWest" : "safeEast")
+  | Some(true) => announce(hitEast ? "getHitEast" : "getHitWest")
+  | Some(false) => announce(hitEast ? "safeWest" : "safeEast")
   }
 }
 
@@ -156,7 +155,7 @@ let rules =
     bindExecution({
       id: "ravenous-reach-2",
       eventKind: ActionExecution,
-      match: {abilityId: Many(["B49A", "B49B"]), source: lindwurm.name},
+      match: {abilityId: Many(Rules.reachHitSide.keys), source: lindwurm.name},
       condition: ravenousReachTwo_condition,
       postRun: ravenousReachTwo_postRun,
     }),

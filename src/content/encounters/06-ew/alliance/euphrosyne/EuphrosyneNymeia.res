@@ -138,7 +138,7 @@ let rules = [
     id: "accelerated-spinner",
     eventKind: Tether,
     match: {id: One("00DF"), target: "Althyk"},
-    condition: ({world, event}: acceleratedSpinner) => world.player.matches(Some(event.sourceId)),
+    condition: ({world, event}: acceleratedSpinner) => world.player.matches(event.sourceId),
     delayMs: Fixed(11500.0),
     task: {policy: ReplacePending, cancelOn: {triggerId: One("spinner")}},
     postRun: ({state, world}: acceleratedSpinner) => useSpinner(state, world),

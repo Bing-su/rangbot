@@ -20,7 +20,7 @@ let secondRayDirections = Map.fromArray([
   ("W", ("N", "S")),
   ("NW", ("NE", "SW")),
 ])
-let geocentrismCast = Map.fromArray([
+let geocentrismCast = matchAbility([
   ("8329", "vertical"),
   ("832A", "circle"),
   ("832B", "horizontal"),
@@ -75,7 +75,7 @@ let warnRay = ({state, event, world}: context): decision<state> => {
 }
 
 let warnGeocentrism = ({state, event}: context): decision<state> =>
-  switch geocentrismCast->Map.get(event.abilityId) {
+  switch geocentrismCast.get(event.abilityId) {
   | Some(position) if firstGaiaochos(state) => {alerts: [authoredAlert(position)]}
   | Some(position) => {
       state: {...state, gaiaochos: {...state.gaiaochos, geocentrism: Null.make(position)}},
@@ -84,8 +84,8 @@ let warnGeocentrism = ({state, event}: context): decision<state> =>
   }
 
 let warnPartner = ({state, event, world}: context): decision<state> => {
-  let fromYou = world.player.matches(Some(event.sourceId))
-  if !fromYou && !world.player.matches(Some(event.targetId)) {
+  let fromYou = world.player.matches(event.sourceId)
+  if !fromYou && !world.player.matches(event.targetId) {
     {}
   } else {
     let partner = fromYou ? event.target : event.source
@@ -126,7 +126,7 @@ let rememberBlowTarget = ({state, event, world}: context) =>
   }
 
 let warnBlow = ({state, world}: context): decision<state> => {
-  let stretch = state.gaiaochos.targets->Array.some(id => world.player.matches(Some(id)))
+  let stretch = state.gaiaochos.targets->Array.some(id => world.player.matches(id))
   let alert = stretch ? authoredAlert("stretchTether", ~options=info) : authoredAlert("blockTether")
   {state: {...state, gaiaochos: {...state.gaiaochos, targets: []}}, alerts: [alert]}
 }
@@ -153,7 +153,7 @@ let rules = [
   bindAbility({
     id: "geocentrism",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["8329", "832A", "832B"]), source: pallas},
+    match: {abilityId: Many(geocentrismCast.keys), source: pallas},
     condition: inGaiaochos,
     postRun: warnGeocentrism,
   }),

@@ -10,7 +10,7 @@ type sphere = {y: CompassGeometry.logCoordinate}
 type sphereContext = {state: state, event: sphere}
 type map = {flags: string}
 type mapContext = {event: map}
-type player = {isRole: string => bool}
+type player = {...ActorView.roles}
 type world = {player: player}
 type towerContext = {world: world}
 
@@ -89,7 +89,7 @@ let encounter = define({
       eventKind: StartsUsing,
       match: {abilityId: One("8D5B"), source: boss},
       postRun: ({world}: towerContext) => {
-        let key = world.player.isRole("tank") ? "soakTower" : "avoidTower"
+        let key = world.player.isTank ? "soakTower" : "avoidTower"
         {alerts: [authoredAlert(key, ~options=info)]}
       },
     }),

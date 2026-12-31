@@ -28,8 +28,8 @@ let stackType = (world: Input.world, marked: array<string>, order: Fight.stackOr
     if marked->Array.length != 2 || actors->Array.some(actor => Option.isNone(actor.role())) {
       Stack
     } else {
-      let melee = (actor: Input.actor) => actor.isRole("tank") || actor.isCategory("melee")
-      let support = (actor: Input.actor) => actor.isRole("tank") || actor.isRole("healer")
+      let melee = (actor: Input.actor) => actor.isTank || actor.isCategory("melee")
+      let support = (actor: Input.actor) => actor.isSupport
       let count = (group, predicate) => group->Array.filter(predicate)->Array.length
       let markedSupport = count(marked, support)
       let unmarkedSupport = count(unmarked, support)

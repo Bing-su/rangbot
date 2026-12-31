@@ -812,6 +812,10 @@ A personal warning specifies an audience. It does not establish which events can
 
 **Decision.** Preserve the short cast path and typed examples. Teach the effect of a filter or window at the edit that introduces it, with a second event that exposes the difference. The first candidate for a future API experiment is the audience of a personal warning. Test both R2S and P3S before offering any shortcut that filters receipts. All experimental edits were restored. The restored marker, tower, Twist and observation suites passed 195 tests across six files.
 
+## Does the message determine priority?
+
+The [severity study](encounter-severity.md) covers 201 registrations and observed outputs for 196. In 32 encounter/key pairs the same key appeared at two levels. Replaying simultaneous calls through the effect selector showed that merging Alarm into Alert lets an earlier instruction outrank a gaze warning in Futures Rewritten.
+
 ## When does spelling predict behavior?
 
 At `49766134` we revisited every entry in the [declaration audit](encounter-api-audit.csv) and scanned all 499 encounter ReScript files and their generated modules. The [meaning index](encounter-api-meanings.csv) assigns each of 266 entries across eleven modules to one of 29 author questions. These include internal adapters and record members. The index covers the audited surface. It does not enumerate every option combination, response catalog entry or encounter-local helper.

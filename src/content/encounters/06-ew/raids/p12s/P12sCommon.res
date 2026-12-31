@@ -145,7 +145,7 @@ let warnRays = ({event}: context): decision<state> =>
 
 let warnTankParty = ({event, world}: context): decision<state> => {
   let tanksIn = event.abilityId == "82FF"
-  let tank = world.player.isRole("tank")
+  let tank = world.player.isTank
   let key = switch (tanksIn, tank) {
   | (true, true) => "tanksIn"
   | (true, false) => "partyOut"

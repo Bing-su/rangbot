@@ -180,7 +180,7 @@ let carpetBeater_postRun = ({state, event, world}: context): decision<state> => 
         ? authoredAlert("beaterPuffs")
         : authoredAlert("global.tankBusterOnYou", ~options=info)
     {state: next, alerts: [warning]}
-  } else if world.player.isRole("tank") || world.player.isRole("healer") {
+  } else if world.player.isSupport {
     {
       state: next,
       alerts: [

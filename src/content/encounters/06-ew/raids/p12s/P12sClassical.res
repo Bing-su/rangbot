@@ -198,7 +198,7 @@ let rules = [
   bindCombatant({
     id: "classical-board",
     eventKind: AddedCombatant,
-    match: {npcBaseId: Many(["16183", "16184", "16185"])},
+    match: {npcBaseId: Many(conceptColors->Map.keys->Array.fromIterator)},
     condition: inClassical,
     updateState: rememberBoard,
   }),

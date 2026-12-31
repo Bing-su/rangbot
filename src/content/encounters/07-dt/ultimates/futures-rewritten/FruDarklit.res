@@ -284,7 +284,7 @@ let rules = [
     condition: darklitActive,
     delayMs: Fixed(500.0),
     task: {cancelOn: endOracleMechanic},
-    response: spread(~options={durationMs: 2000.0}, ()),
+    response: spread(~options={severity: Alert, durationMs: 2000.0}, ()),
   }),
   bindAbility({
     id: "darklit-hallowed-wings",

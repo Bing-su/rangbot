@@ -13,7 +13,7 @@ let kiwakinLeadHook_postRun = (context: context): decision<state> => {
       )
   {alerts: [alert]}
 }
-let woodGolemInterrupt_condition = ({world}: context) => world.player.hasCapability("silence")
+let woodGolemInterrupt_condition = ({world}: context) => world.player.canInterrupt
 let woodGolemInterrupt_postRun = ({event}: context): decision<state> => {
   alerts: [
     authoredAlert(
@@ -31,7 +31,7 @@ let woodGolemTornado_postRun = (context: context): decision<state> => {
       )
   {alerts: [alert]}
 }
-let tornadoBind_condition = ({world}: context) => world.player.hasCapability("cleanse")
+let tornadoBind_condition = ({world}: context) => world.player.canCleanse
 let tornadoBind_postRun = ({event}: context): decision<state> => {
   alerts: [
     authoredAlert(

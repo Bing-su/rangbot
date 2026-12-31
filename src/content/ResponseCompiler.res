@@ -17,7 +17,7 @@ type responseShape = {evaluate: schema<callback>}
 type selectionFields = {alerts: bool, diagnostic: bool}
 type completionFields = {alerts: bool}
 
-type compile = binding => hooks
+type compile = (binding, RuleTask.decisionAlert => unit) => hooks
 
 @module("zod") @scope("z")
 external callable: unit => schema<callback> = "function"
@@ -47,9 +47,30 @@ let completionSchema = completion(decisionSchema, {alerts: true})
 external combine: (dict<unit>, RuleTask.decision, selection, selection) => RuleTask.decision =
   "assign"
 
+external native: unknown => Responses.response<RuleTask.event> = "%identity"
+external observations: RuleTask.postRunContext => Responses.context<RuleTask.event> = "%identity"
+external selected: Responses.output => unknown = "%identity"
+
+let deliver = response => context => selected(Responses.evaluate(response, observations(context)))
+
+let compileSelection = (input, validateMessage) =>
+  switch input {
+  | Some(value)
+    if native(value) == Silent || safeParse(callableSchema, value).data->Option.isSome =>
+    deliver(native(value))
+  | Some(value) =>
+    switch safeParse(SessionCodecs.decisionAlert, value).data {
+    | Some(alert) =>
+      validateMessage(alert)
+      deliver(Message(alert))
+    | None => parse(responseSchema, input).evaluate
+    }
+  | None => parse(responseSchema, input).evaluate
+  }
+
 // Both callbacks must finish with a valid decision before any response output can be emitted.
-let compileResponse: compile = binding => {
-  let response = responseSchema->parse(binding.response)
+let compileResponse: compile = (binding, validateMessage) => {
+  let evaluate = compileSelection(binding.response, validateMessage)
   if (
     binding.alert->Option.isSome ||
     binding.resolve->Option.isSome ||
@@ -60,7 +81,7 @@ let compileResponse: compile = binding => {
   let complete = binding.postRun->Option.map(input => callback->parse(Some(input)))
   {
     postRun: context => {
-      switch safeParse(selectionSchema, response.evaluate(context)).data {
+      switch safeParse(selectionSchema, evaluate(context)).data {
       | None => rejected(Null.null)
       | Some(selection) =>
         let completed = complete->Option.flatMap(callback => callback(context)->optional)

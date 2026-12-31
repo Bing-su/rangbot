@@ -20,7 +20,7 @@ type state = {
   meltdownSpread: bool,
   bonds: bonds,
 }
-type player = {matches: string => bool, isRole: string => bool}
+type player = {matches: string => bool, ...ActorView.roles}
 type world = {...Evidence.world, player: player}
 type event = {
   abilityId: string,
@@ -35,14 +35,7 @@ type event = {
 type context = {state: state, event: event, world: world}
 
 let boss = "Pandæmonium"
-let spreadEffect = "DDE"
-let partnersEffect = "DDF"
-let stackEffect = "E70"
-let effectMoves = Map.fromArray([
-  (spreadEffect, Spread),
-  (partnersEffect, Partners),
-  (stackEffect, RoleStack),
-])
+let effectMoves = matchEffects([("DDE", Spread), ("DDF", Partners), ("E70", RoleStack)])
 let hitMoves = matchAbility([("82A2", Spread), ("82A3", Partners), ("87AE", RoleStack)])
 let leadTimes = [13000.0, 5000.0, 7000.0, 9000.0]
 
@@ -90,20 +83,21 @@ let collectStackTarget = (targets: array<stackTarget>, event: event, world: worl
 
 // Status rows can arrive in either order. The first receipt for each move
 // owns its deadline, even when several players receive the same effect.
-let observeMove = (bonds: bonds, event: event, world) =>
-  if event.effectId == spreadEffect {
+let observeMove = (bonds: bonds, event: event, world) => {
+  let move = effectMoves.require(event.effectId)
+  if move == Spread {
     if bonds.spreadDurationMs == Null.null {
       {...bonds, spreadDurationMs: Null.make(event.durationMs)}
     } else {
       bonds
     }
   } else {
-    let move = event.effectId == partnersEffect ? Partners : RoleStack
     let targets =
       move == RoleStack ? collectStackTarget(bonds.targets, event, world) : bonds.targets
     let grouping = bonds.grouping->Null.toOption->Option.getOr({move, durationMs: event.durationMs})
     {...bonds, grouping: Null.make(grouping), targets}
   }
+}
 
 let plannedOrder = (bonds: bonds): option<order> =>
   switch (bonds.spreadDurationMs->Null.toOption, bonds.grouping->Null.toOption) {
@@ -145,7 +139,7 @@ let warnFirst = ({state, event}: context): decision<state> => {
   let bonds = state.bonds
   switch plannedOrder(bonds) {
   | None if !bonds.resolved => {diagnostic: InsufficientEvidence}
-  | Some(order) if effectMoves->Map.get(event.effectId) == Some(order.first) =>
+  | Some(order) if effectMoves.get(event.effectId) == Some(order.first) =>
     let values = stackNames(bonds.targets)
     let key = combination(order)
     let key = needsNames(order) && values->Option.isNone ? key ++ "Generic" : key
@@ -185,14 +179,14 @@ let rules = [
   bindEffect({
     id: "bonds-plan",
     eventKind: GainsEffect,
-    match: {effectId: Many([spreadEffect, partnersEffect, stackEffect])},
+    match: {effectId: Many(effectMoves.keys)},
     condition: activeRound,
     postRun: planBonds,
   }),
   bindEffect({
     id: "bonds-first",
     eventKind: GainsEffect,
-    match: {effectId: Many([spreadEffect, partnersEffect, stackEffect])},
+    match: {effectId: Many(effectMoves.keys)},
     condition: activeRound,
     delayMs: Computed(firstDelay),
     task: {key: effectKey, policy: KeepPending, cancelOn: {triggerId: One("bonds-start")}},

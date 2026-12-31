@@ -12,19 +12,19 @@ type output = {
   retract?: array<string>,
 }
 type decision<'local> = {...output, localState?: 'local}
-type admission<'local, 'context, 'match> = {
+type admission<'local, 'context, 'match, 'kind> = {
   match: 'match,
   task?: pendingTask<'context>,
   condition?: 'context => bool,
   preRun?: 'context => 'local,
-  delayMs?: interval<'context>,
+  delayMs?: delay<'context, 'kind>,
   suppressMs?: float,
 }
-type rule<'local, 'event, 'match> = {
-  ...admission<'local, context<'local, 'event>, 'match>,
+type rule<'local, 'event, 'match, 'kind, 'warning> = {
+  ...admission<'local, context<'local, 'event>, 'match, 'kind>,
   @as("policyId") id?: string,
   alert?: authoredAlert,
-  response?: warningOutput,
+  response?: 'warning,
   collect?: context<'local, 'event> => 'local,
   postRun?: context<'local, 'event> => decision<'local>,
 }
@@ -38,7 +38,7 @@ type delivery<'local, 'state, 'event, 'snapshot> = {
 }
 type sharedDecision<'local, 'state> = {...EncounterDefinition.decision<'state>, localState?: 'local}
 type sharedRule<'local, 'state, 'event, 'match, 'snapshot> = {
-  ...admission<'local, sharedContext<'local, 'state, 'event>, 'match>,
+  ...admission<'local, sharedContext<'local, 'state, 'event>, 'match, unknown>,
   updateState?: sharedContext<'local, 'state, 'event> => 'state,
   capture?: sharedContext<'local, 'state, 'event> => 'snapshot,
   guard?: delivery<'local, 'state, 'event, 'snapshot> => bool,
@@ -51,7 +51,8 @@ type handler<'local> = (unit => 'local) => (string, binding)
 
 // Every handler can be the first event of a pull, including after a reset.
 @val @scope("Object")
-external attach: (factory<'local>, rule<'local, 'event, 'match>) => binding = "assign"
+external attach: (factory<'local>, rule<'local, 'event, 'match, 'kind, 'warning>) => binding =
+  "assign"
 
 @val @scope("Object")
 external attachShared: (
@@ -59,23 +60,34 @@ external attachShared: (
   sharedRule<'local, 'state, 'event, 'match, 'snapshot>,
 ) => binding = "assign"
 
-let handler = (kind, rule: rule<'local, _, _>): handler<'local> =>
+let handler = (kind, rule: rule<'local, _, _, _, _>): handler<'local> =>
   initial => (kind, attach({initialLocalState: initial}, rule))
 let shared = (kind, rule: sharedRule<'local, _, _, _, _>): handler<'local> =>
   initial => (kind, attachShared({initialLocalState: initial}, rule))
 
-let cast = (rule: rule<_, _, castMatch>) => handler("StartsUsing", rule)
-let hit = (rule: rule<_, _, castMatch>) => handler("ActionEffect", rule)
-let castExtra = (rule: rule<_, _, castExtraMatch>) => handler("StartsUsingExtra", rule)
-let hitExtra = (rule: rule<_, _, castExtraMatch>) => handler("AbilityExtra", rule)
-let system = (rule: rule<_, _, systemMatch>) => handler("SystemLogMessage", rule)
-let tether = (rule: rule<_, _, tetherMatch>) => handler("Tether", rule)
-let marker = (rule: rule<_, _, markerMatch>) => handler("headMarker", rule)
-let gain = (rule: rule<_, _, effectMatch>) => handler("GainsEffect", rule)
-let loss = (rule: rule<_, _, effectMatch>) => handler("LosesEffect", rule)
-let countedGain = (rule: rule<_, _, countedEffectMatch>) => handler("GainsEffect", rule)
-let executionSources = (rule: rule<_, _, abilitySourceMatch>) => handler("ActionExecution", rule)
-let execution = (rule: rule<_, _, executionMatch>) => handler("ActionExecution", rule)
+let cast = (rule: rule<_, _, castMatch, abilityEvent, castWarning>) => handler("StartsUsing", rule)
+let hit = (rule: rule<_, _, castMatch, abilityEvent, selectable<hitInput>>) =>
+  handler("ActionEffect", rule)
+let castExtra = (rule: rule<_, _, castExtraMatch, castExtraEvent, warningOutput>) =>
+  handler("StartsUsingExtra", rule)
+let hitExtra = (rule: rule<_, _, castExtraMatch, unknown, warningOutput>) =>
+  handler("AbilityExtra", rule)
+let system = (rule: rule<_, _, systemMatch, systemEvent, warningOutput>) =>
+  handler("SystemLogMessage", rule)
+let tether = (rule: rule<_, _, tetherMatch, tetherEvent, selectable<tetherInput>>) =>
+  handler("Tether", rule)
+let marker = (rule: rule<_, _, markerMatch, markerEvent, markerWarning>) =>
+  handler("headMarker", rule)
+let gain = (rule: rule<_, _, effectMatch, effectEvent, selectable<gainInput>>) =>
+  handler("GainsEffect", rule)
+let loss = (rule: rule<_, _, effectMatch, effectEvent, selectable<effectInput>>) =>
+  handler("LosesEffect", rule)
+let countedGain = (rule: rule<_, _, countedEffectMatch, effectEvent, selectable<gainInput>>) =>
+  handler("GainsEffect", rule)
+let executionSources = (rule: rule<_, _, abilitySourceMatch, executionEvent, executionWarning>) =>
+  handler("ActionExecution", rule)
+let execution = (rule: rule<_, _, executionMatch, executionEvent, executionWarning>) =>
+  handler("ActionExecution", rule)
 
 let resetOnExecution = match => initial => execution({match, collect: _ => initial()})(initial)
 

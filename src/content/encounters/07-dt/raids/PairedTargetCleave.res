@@ -10,8 +10,7 @@ let resolve = ({localState, event, world}: Mechanic.context<pair, targetEvent>):
   switch localState.firstTarget->Null.toOption {
   | None => {localState: {firstTarget: Null.make(event.targetId)}}
   | Some(firstTarget) =>
-    let targeted =
-      world.player.matches(Some(firstTarget)) || world.player.matches(Some(event.targetId))
+    let targeted = world.player.matches(firstTarget) || world.player.matches(event.targetId)
     let message = targeted ? "global.tankCleaveOnYou" : "global.avoidTankCleave"
     {localState: empty(), alerts: [authoredAlert(message, ~options=info)]}
   }

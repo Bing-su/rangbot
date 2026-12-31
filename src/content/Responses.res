@@ -6,7 +6,19 @@ type source = {source: string}
 type origin = {source: string, sourceId: string}
 type context<'event> = {event: 'event, world: world}
 type output = {alerts?: array<Alert.alert>}
-type response<'event> = {evaluate: context<'event> => output}
+type shared
+@unboxed
+type rec warning<'event, 'actors> =
+  | Message(Alert.alert)
+  | Choose(context<'event> => warning<'event, 'actors>)
+  | Silent
+type response<'event> = warning<'event, shared>
+let rec evaluate = (response: warning<'event, 'actors>, context: context<'event>): output =>
+  switch response {
+  | Message(alert) => {alerts: [alert]}
+  | Choose(select) => evaluate(select(context), context)
+  | Silent => {}
+  }
 type relation = | @as("self") Self | @as("other") Other | @as("unknown") Unknown
 type classification = {relation: relation, name: option<string>}
 type classifier = context<target> => classification
@@ -48,11 +60,12 @@ type library = {
   breakLineOfSight: unit => response<source>,
 }
 
-let single = (alert: Alert.alert): output => {alerts: [alert]}
 let plain = key => Alert.build(key, None)
-let static = (key, severity, options) => {
-  evaluate: _ => single(Alert.buildWith(key, {severity: severity}, options)),
-}
+// Even a constant shared response can carry an owned ID or an absolute expiry.
+// Keep it on the decision path, where those fields are valid.
+let constant = (key, severity, options) => Choose(
+  _ => Message(Alert.buildWith(key, {severity: severity}, options)),
+)
 let tankMessages = {
   generic: "global.tankBuster",
   self: "global.tankBusterOnYou",
@@ -64,10 +77,10 @@ let stackMessages = {
   other: "global.stackOnPlayer",
 }
 
-let isYou: selfCheck = ({event, world}) => world.player.matches(Some(event.targetId))
+let isYou: selfCheck = ({event, world}) => world.player.matches(event.targetId)
 
 let targetRelation = (world: world, targetId) =>
-  if world.player.matches(Some(targetId)) {
+  if world.player.matches(targetId) {
     Self
   } else if Option.isNone(world.player.id) || Option.isNone(world.actor(Some(targetId)).id) {
     Unknown
@@ -78,7 +91,7 @@ let targetRelation = (world: world, targetId) =>
 let classifyTarget: classifier = context => {
   let {event, world} = context
   let name =
-    event.target == "" || world.actor(event.sourceId).matches(Some(event.targetId))
+    event.target == "" || world.actor(event.sourceId).matches(event.targetId)
       ? None
       : Some(event.target)
   let relation = targetRelation(world, event.targetId)
@@ -89,11 +102,7 @@ let targeted = (kind, player: ActorView.t, target, options) => {
   let messages = kind == Stack ? stackMessages : tankMessages
   switch target {
   | {name: None} =>
-    let role = player.role(None)
-    let severity =
-      kind == Stack || role == Some("tank") || role == Some("healer")
-        ? RuleTask.Alert
-        : RuleTask.Info
+    let severity = kind == Stack || player.isSupport ? RuleTask.Alert : RuleTask.Info
     Alert.buildWith(messages.generic, {severity: severity}, options)
   | {relation: Self} => Alert.build(messages.self, options)
   | {name: Some(name)} =>
@@ -102,32 +111,28 @@ let targeted = (kind, player: ActorView.t, target, options) => {
     Alert.buildWith(messages.other, {severity, values: Alert.values("player", name)}, options)
   }
 }
-let targetedResponse = (kind, options): response<target> => {
-  evaluate: context =>
-    single(targeted(kind, context.world.player, classifyTarget(context), options)),
-}
+let targetedResponse = (kind, options): response<target> => Choose(
+  context => Message(targeted(kind, context.world.player, classifyTarget(context), options)),
+)
 
 let tankBusterSwap = options => {
   let swapWithoutTarget =
     options->Option.flatMap(options => options.swapWithoutTarget)->Option.getOr(false)
-  {
-    evaluate: context => {
+  Choose(
+    context => {
       let {event, world} = context
       let target = classifyTarget(context)
       let otherRecipient =
-        target.relation == Other && !world.actor(event.sourceId).matches(Some(event.targetId))
-      if (
-        world.player.isRole("tank", None) &&
-        (otherRecipient || (swapWithoutTarget && target.relation != Self))
-      ) {
-        single(Alert.build("global.tankSwap", Some({severity: RuleTask.Alarm})))
+        target.relation == Other && !world.actor(event.sourceId).matches(event.targetId)
+      if world.player.isTank && (otherRecipient || (swapWithoutTarget && target.relation != Self)) {
+        Message(Alert.build("global.tankSwap", Some({severity: RuleTask.Alarm})))
       } else if !swapWithoutTarget && Option.isNone(world.actor(Some(event.targetId)).id) {
-        single(plain(tankMessages.generic))
+        Message(plain(tankMessages.generic))
       } else {
-        single(targeted(TankBuster, world.player, target, Some({severity: RuleTask.Alert})))
+        Message(targeted(TankBuster, world.player, target, Some({severity: RuleTask.Alert})))
       }
     },
-  }
+  )
 }
 
 let sharedBuster = (context: context<target>, options) => {
@@ -150,34 +155,31 @@ let sharedBuster = (context: context<target>, options) => {
     }
   }
 }
-let sharedTankBuster = options => {
-  evaluate: context => single(sharedBuster(context, options)),
-}
+let sharedTankBuster = options => Choose(context => Message(sharedBuster(context, options)))
 
-let awayFrom = fallback => {
-  evaluate: context => {
+let awayFrom = fallback => Choose(
+  context => {
     let target = classifyTarget(context)
     switch target {
-    | {relation: Self} => single(plain("global.awayFromGroup"))
+    | {relation: Self} => Message(plain("global.awayFromGroup"))
     | {relation: Other, name: Some(name)} =>
-      single(Alert.named("global.awayFromPlayer", "player", name))
-    | _ => single(fallback)
+      Message(Alert.named("global.awayFromPlayer", "player", name))
+    | _ => Message(fallback)
     }
   },
-}
+)
 
-let tankOrBlueMage = (player: ActorView.t) =>
-  player.isRole("tank", None) || player.isJob("BLU", None)
+let tankOrBlueMage = (player: ActorView.t) => player.isTank || player.isJob("BLU", None)
 
 let untargetedTankCleave = player => tankOrBlueMage(player) ? "tankCleave" : "avoidTankCleave"
-let tankCleave = options => {
-  evaluate: ({event, world}: context<targetId>) => {
-    let key = world.player.matches(Some(event.targetId))
+let tankCleave = options => Choose(
+  ({event, world}: context<targetId>) => {
+    let key = world.player.matches(event.targetId)
       ? "global.tankCleaveOnYou"
       : "global." ++ untargetedTankCleave(world.player)
-    single(Alert.buildWith(key, {severity: RuleTask.Info}, options))
+    Message(Alert.buildWith(key, {severity: RuleTask.Info}, options))
   },
-}
+)
 
 @val @scope("Object") external withResolver: (Alert.alert, resolver) => cueAlert = "assign"
 let tankCleaveCue: cleaveCue = () => {
@@ -189,28 +191,27 @@ let tankCleaveCue: cleaveCue = () => {
   withResolver(Alert.build(messageKey, Some({severity: RuleTask.Info})), {resolve: resolve})
 }
 
-let controlResponse = mode => {
-  evaluate: ({event, world}: context<source>) =>
-    if mode != Stun && world.player.hasCapability("silence", None) {
-      single(Alert.named("global.interruptTarget", "target", event.source))
-    } else if mode != Interrupt && world.player.hasCapability("stun", None) {
-      single(Alert.named("global.stunTarget", "target", event.source))
+let controlResponse = mode => Choose(
+  ({event, world}: context<source>) =>
+    if mode != Stun && world.player.canInterrupt {
+      Message(Alert.named("global.interruptTarget", "target", event.source))
+    } else if mode != Interrupt && world.player.canStun {
+      Message(Alert.named("global.stunTarget", "target", event.source))
     } else {
-      {}
+      Silent
     },
-}
+)
 
-let interruptOrOut = () => {
-  evaluate: ({event, world}: context<source>) =>
-    single(
-      world.player.hasCapability("silence", None)
-        ? Alert.named("global.interruptOrOut", "target", event.source)
-        : plain("global.getOut"),
-    ),
-}
+let interruptOrOut = () => Choose(
+  ({event, world}: context<source>) => Message(
+    world.player.canInterrupt
+      ? Alert.named("global.interruptOrOut", "target", event.source)
+      : plain("global.getOut"),
+  ),
+)
 
-let knockbackOn = () => {
-  evaluate: context => {
+let knockbackOn = () => Choose(
+  context => {
     let alert = if isYou(context) {
       Alert.build("global.knockbackOnYou", Some({severity: RuleTask.Info}))
     } else if context.event.target == "" {
@@ -224,33 +225,33 @@ let knockbackOn = () => {
         }),
       )
     }
-    single(alert)
+    Message(alert)
   },
-}
-let lookAwayFromSource = () => {
-  evaluate: ({event, world}: context<origin>) =>
-    world.player.matches(Some(event.sourceId))
-      ? {}
-      : single(Alert.named("global.lookAwayFrom", "target", event.source)),
-}
+)
+let lookAwayFromSource = () => Choose(
+  ({event, world}: context<origin>) =>
+    world.player.matches(event.sourceId)
+      ? Silent
+      : Message(Alert.named("global.lookAwayFrom", "target", event.source)),
+)
 let lineOfSightAlert = source => Alert.named("global.breakLineOfSight", "target", source)
-let breakLineOfSight = () => {
-  evaluate: ({event}: context<source>) => single(lineOfSightAlert(event.source)),
-}
+let breakLineOfSight = () => Choose(
+  ({event}: context<source>) => Message(lineOfSightAlert(event.source)),
+)
 
 let responses: library = {
-  aoe: options => static("global.aoe", RuleTask.Info, options),
-  bigAoe: options => static("global.bigAoe", RuleTask.Info, options),
-  spread: options => static("global.spread", RuleTask.Info, options),
-  moveAway: options => static("global.moveAway", RuleTask.Info, options),
-  goLeft: options => static("global.goLeft", RuleTask.Alert, options),
-  goRight: options => static("global.goRight", RuleTask.Alert, options),
-  getBehind: options => static("global.getBehind", RuleTask.Alert, options),
-  stopEverything: options => static("global.stopEverything", RuleTask.Alarm, options),
-  stopMoving: options => static("global.stopMoving", RuleTask.Alarm, options),
-  knockback: options => static("global.knockback", RuleTask.Alert, options),
-  leftThenRight: options => static("global.leftThenRight", RuleTask.Alert, options),
-  rightThenLeft: options => static("global.rightThenLeft", RuleTask.Alert, options),
+  aoe: options => constant("global.aoe", RuleTask.Info, options),
+  bigAoe: options => constant("global.bigAoe", RuleTask.Info, options),
+  spread: options => constant("global.spread", RuleTask.Info, options),
+  moveAway: options => constant("global.moveAway", RuleTask.Info, options),
+  goLeft: options => constant("global.goLeft", RuleTask.Alert, options),
+  goRight: options => constant("global.goRight", RuleTask.Alert, options),
+  getBehind: options => constant("global.getBehind", RuleTask.Alert, options),
+  stopEverything: options => constant("global.stopEverything", RuleTask.Alarm, options),
+  stopMoving: options => constant("global.stopMoving", RuleTask.Alarm, options),
+  knockback: options => constant("global.knockback", RuleTask.Alert, options),
+  leftThenRight: options => constant("global.leftThenRight", RuleTask.Alert, options),
+  rightThenLeft: options => constant("global.rightThenLeft", RuleTask.Alert, options),
   stack: options => targetedResponse(Stack, options),
   awayFrom,
   tankBuster: options => targetedResponse(TankBuster, options),

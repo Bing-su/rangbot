@@ -25,7 +25,7 @@ type state = {
 type context = {state: state}
 type cast = {abilityId: string, heading?: CompassGeometry.logCoordinate}
 type castContext = {state: state, event: cast}
-type player = {matches: string => bool, role: unit => option<string>, isRole: string => bool}
+type player = {matches: string => bool, role: unit => option<string>, ...ActorView.roles}
 type actor = {role: unit => option<string>}
 type world = {player: player, actor: option<string> => actor}
 type marker = {targetId: string, markerId: string}

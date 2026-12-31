@@ -1,0 +1,2067 @@
+file,line,family,expression,question,detail
+00-misc/summerford-test/SummerfordEncounter.res,54,local,world.player.job,job,None
+00-misc/summerford-test/SummerfordEncounter.res,169,local,world.player.job,job,None
+00-misc/summerford-test/SummerfordEncounter.res,171,local,world.player.hasCapability,hasCapability,"""silence"", None"
+00-misc/summerford-test/SummerfordEncounter.res,221,world,world.primaryPlayer,primaryPlayer,
+06-ew/alliance/aglaia/AglaiaEncounter.res,65,event,event.target,target,
+06-ew/alliance/aglaia/AglaiaEncounter.res,67,event,event.target,target,
+06-ew/alliance/aglaia/AglaiaEncounter.res,115,event,event.target,target,
+06-ew/alliance/aglaia/AglaiaEncounter.res,173,helper,isTarget,isTarget,
+06-ew/alliance/aglaia/AglaiaEncounter.res,212,helper,isTarget,isTarget,
+06-ew/alliance/aglaia/AglaiaEncounter.res,227,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneEncounter.res,35,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneEncounter.res,57,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneEncounter.res,76,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneEncounter.res,113,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneEncounter.res,123,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneFrostAndMarch.res,146,helper,isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneFrostAndMarch.res,159,event,event.target,target,
+06-ew/alliance/euphrosyne/EuphrosyneFrostAndMarch.res,161,event,event.target,target,
+06-ew/alliance/euphrosyne/EuphrosyneNymeia.res,127,helper,EffectReminder.isTarget,isTarget,
+06-ew/alliance/euphrosyne/EuphrosyneNymeia.res,141,local,world.player.matches,source,Some(event.sourceId)
+06-ew/alliance/euphrosyne/EuphrosyneNymeia.res,141,event,event.sourceId,sourceId,
+06-ew/alliance/euphrosyne/EuphrosyneNymeia.res,157,actor,world.actor,source,reference
+06-ew/alliance/euphrosyne/EuphrosyneNymeia.res,157,event,event.sourceId,sourceId,
+06-ew/alliance/euphrosyne/EuphrosyneState.res,48,event,event.targetId,targetId,
+06-ew/alliance/euphrosyne/EuphrosyneState.res,48,helper,EncounterDefinition.isTarget,isTarget,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,67,event,event.targetId,targetId,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,67,event,event.targetId,targetId,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,75,local,world.player.matches,other ID,Some(id)
+06-ew/alliance/thaleia/ThaleiaEncounter.res,77,local,world.player,view,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,134,helper,isTarget,isTarget,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,168,helper,isTarget,isTarget,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,190,local,world.player.matches,target,Some(event.targetId)
+06-ew/alliance/thaleia/ThaleiaEncounter.res,190,event,event.targetId,targetId,
+06-ew/alliance/thaleia/ThaleiaEncounter.res,192,event,event.target,target,
+06-ew/deepdungeons/OrthosFloor.res,21,world,world.statusEffect,statusEffect,
+06-ew/deepdungeons/OrthosFloor.res,31,event,event.target,target,
+06-ew/deepdungeons/eureka-orthos-01-10/Orthos0110Encounter.res,16,helper,isTarget,isTarget,
+06-ew/deepdungeons/eureka-orthos-21-30/Orthos2130Encounter.res,32,helper,isTarget,isTarget,
+06-ew/deepdungeons/eureka-orthos-31-40/Orthos3140Encounter.res,57,helper,isTarget,isTarget,
+06-ew/deepdungeons/eureka-orthos-41-50/Orthos4150Encounter.res,9,helper,isTarget,isTarget,
+06-ew/deepdungeons/eureka-orthos-51-60/Orthos5160Encounter.res,91,event,event.sourceId,sourceId,
+06-ew/deepdungeons/eureka-orthos-51-60/Orthos5160Encounter.res,106,actor,world.actor,other ID,matches
+06-ew/deepdungeons/eureka-orthos-51-60/Orthos5160Encounter.res,106,event,event.sourceId,sourceId,
+06-ew/deepdungeons/eureka-orthos-51-60/Orthos5160Encounter.res,130,helper,isTarget,isTarget,
+06-ew/deepdungeons/eureka-orthos-61-70/Orthos6170Encounter.res,37,helper,isTarget,isTarget,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,20,local,world.player.matches,target,Some(event.targetId)
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,20,event,event.targetId,targetId,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,21,local,world.player.matches,target,Some(event.targetId)
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,21,event,event.targetId,targetId,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,33,world,world.statusEffect,statusEffect,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,65,actor,world.actor,target,view
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,65,event,event.targetId,targetId,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,80,actor,world.actor,source,view
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,80,event,event.sourceId,sourceId,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,100,local,world.player.hasCapability,hasCapability,"""stun"", None"
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,105,event,event.source,source,
+06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,109,event,event.source,source,
+06-ew/deepdungeons/eureka-orthos-81-90/Orthos8190Encounter.res,68,actor,world.actor,target,id
+06-ew/deepdungeons/eureka-orthos-81-90/Orthos8190Encounter.res,68,event,event.targetId,targetId,
+06-ew/deepdungeons/eureka-orthos-81-90/Orthos8190Encounter.res,157,actor,world.actor,source,id
+06-ew/deepdungeons/eureka-orthos-81-90/Orthos8190Encounter.res,157,event,event.sourceId,sourceId,
+06-ew/deepdungeons/eureka-orthos-91-100/Orthos91100Encounter.res,8,local,world.player.matches,target,Some(event.targetId)
+06-ew/deepdungeons/eureka-orthos-91-100/Orthos91100Encounter.res,8,event,event.targetId,targetId,
+06-ew/dungeons/aloalo-island/AloaloVariantEncounter.res,91,helper,isTarget,isTarget,
+06-ew/dungeons/aloalo-island/AloaloVariantLala.res,32,event,event.targetId,targetId,
+06-ew/dungeons/aloalo-island/AloaloVariantLala.res,32,helper,isTarget,isTarget,
+06-ew/dungeons/aloalo-island/AloaloVariantLala.res,75,event,event.targetId,targetId,
+06-ew/dungeons/aloalo-island/AloaloVariantLala.res,75,helper,isTarget,isTarget,
+06-ew/dungeons/alzadaals-legacy/AlzadaalsLegacyEncounter.res,127,event,event.targetId,targetId,
+06-ew/dungeons/alzadaals-legacy/AlzadaalsLegacyEncounter.res,127,helper,isTarget,isTarget,
+06-ew/dungeons/alzadaals-legacy/AlzadaalsLegacyEncounter.res,136,helper,isTarget,isTarget,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionEvidence.res,10,event,event.targetId,targetId,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionEvidence.res,13,event,event.targetId,targetId,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionEvidence.res,13,event,event.target,target,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionEvidence.res,19,actor,world.actor,other ID,view
+06-ew/dungeons/another-aloalo-island/AloaloCriterionEvidence.res,30,actor,world.actor,other ID,role
+06-ew/dungeons/another-aloalo-island/AloaloCriterionEvidence.res,36,actor,world.actor,other ID,role
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,42,local,world.player.isRole,isRole,"""dps"""
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,58,local,world.player.matches,other ID,effect.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,64,local,world.player.matches,other ID,other.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,136,event,event.id,id,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,138,event,event.id,id,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,230,event,event.targetId,targetId,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionKetuduke.res,230,event,event.target,target,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,28,local,world.player.matches,other ID,player.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,64,local,world.player.matches,other ID,status.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,85,local,world.player.matches,other ID,status.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,174,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,217,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,224,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionLala.res,231,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,18,local,world.player.matches,other ID,member.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,21,local,world.player.matches,other ID,member.id
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,66,event,event.targetId,targetId,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,66,event,event.target,target,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,84,event,event.targetId,targetId,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,84,event,event.target,target,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,134,event,event.targetId,targetId,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,134,event,event.target,target,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionStatice.res,190,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,8,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,12,helper,Input.targetName,targetName,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,16,local,world.player.hasCapability,hasCapability,"""silence"""
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,21,event,event.source,source,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,26,helper,Input.isYou,isYou,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,30,helper,Input.targetName,targetName,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,34,local,world.player.hasCapability,hasCapability,"""cleanse"""
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,39,helper,Input.targetName,targetName,
+06-ew/dungeons/another-aloalo-island/AloaloCriterionTrash.res,60,helper,Input.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,37,local,world.player.matches,other ID,effect.targetId
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,107,local,world.player.matches,other ID,effect.targetId
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,119,local,world.player.matches,other ID,effect.targetId
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,205,helper,Fight.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,207,local,world.player.isRole,isRole,"""tank"""
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,208,helper,Input.targetName,targetName,
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,337,helper,Fight.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonGorai.res,360,helper,Fight.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonOrdinary.res,123,helper,RokkonState.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,26,local,world.player.matches,other ID,tether.targetId
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,147,event,event.sourceId,sourceId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,148,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,149,event,event.target,target,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,161,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,183,local,world.player.matches,other ID,tether.targetId
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,210,actor,world.actor,target,reference
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,210,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,259,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,274,event,event.sourceId,sourceId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,277,event,event.sourceId,sourceId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,281,event,event.sourceId,sourceId,
+06-ew/dungeons/another-mount-rokkon/RokkonShadow.res,327,helper,Fight.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,16,helper,Fight.isYou,isYou,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,18,helper,Input.targetName,targetName,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,51,event,event.id,id,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,52,event,event.id,id,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,165,actor,world.actor,source,reference
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,165,event,event.sourceId,sourceId,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,218,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,222,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,222,event,event.target,target,
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,227,local,world.player.matches,other ID,ghost.id
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,231,local,world.player.matches,other ID,ghost.id
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,236,local,world.player.matches,other ID,member.id
+06-ew/dungeons/another-mount-rokkon/RokkonShishio.res,237,actor,world.actor,other ID,matches
+06-ew/dungeons/another-mount-rokkon/RokkonStacks.res,7,event,event.target,target,
+06-ew/dungeons/another-mount-rokkon/RokkonStacks.res,8,event,event.targetId,targetId,
+06-ew/dungeons/another-mount-rokkon/RokkonStacks.res,26,actor,world.actor,other ID,view
+06-ew/dungeons/another-mount-rokkon/RokkonState.res,112,local,world.player.matches,target,event.targetId
+06-ew/dungeons/another-mount-rokkon/RokkonState.res,112,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnCriterion.res,8,local,world.player.isRole,isRole,"""healer"""
+06-ew/dungeons/another-sildihn-subterrane/SildihnCriterion.res,8,local,world.player.isJob,isJob,"""BLU"""
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,129,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,131,helper,Input.targetName,targetName,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,135,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,135,helper,Input.targetName,targetName,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,142,local,world.player.id,id,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,162,local,world.player.matches,other ID,echo.id
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,210,event,event.sourceId,sourceId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,214,event,event.sourceId,sourceId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,252,event,event.target,target,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,257,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,263,local,world.player.id,id,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,285,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,287,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,326,helper,EffectReminder.personal,personal,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,346,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnGladiator.res,368,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,113,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,118,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,188,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,205,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,269,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,276,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,283,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnShadowcaster.res,290,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,35,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,40,actor,world.actor,target,reference
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,40,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,44,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,70,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,79,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,141,local,world.player.matches,target,event.targetId
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,141,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,143,helper,Input.targetName,targetName,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,177,local,world.player.matches,target,event.targetId
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,177,event,event.targetId,targetId,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,183,local,world.player.isRole,isRole,"""tank"""
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,183,local,world.player.isRole,isRole,"""healer"""
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,189,helper,Input.targetName,targetName,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,216,helper,Input.isYou,isYou,
+06-ew/dungeons/another-sildihn-subterrane/SildihnSilkie.res,224,event,event.sourceId,sourceId,
+06-ew/dungeons/lapis-manalis/LapisManalisEncounter.res,51,helper,isTarget,isTarget,
+06-ew/dungeons/lapis-manalis/LapisManalisEncounter.res,91,helper,EffectReminder.personal,personal,
+06-ew/dungeons/mount-rokkon/RokkonVariantEncounter.res,112,local,world.player.matches,source,event.sourceId
+06-ew/dungeons/mount-rokkon/RokkonVariantEncounter.res,112,event,event.sourceId,sourceId,
+06-ew/dungeons/mount-rokkon/RokkonVariantEncounter.res,128,helper,isTarget,isTarget,
+06-ew/dungeons/mount-rokkon/RokkonVariantShishio.res,26,actor,world.actor,source,reference
+06-ew/dungeons/mount-rokkon/RokkonVariantShishio.res,26,event,event.sourceId,sourceId,
+06-ew/dungeons/mount-rokkon/RokkonVariantYozakura.res,115,helper,isTarget,isTarget,
+06-ew/dungeons/smileton/SmiletonEncounter.res,99,event,event.targetId,targetId,
+06-ew/dungeons/smileton/SmiletonEncounter.res,99,helper,isTarget,isTarget,
+06-ew/dungeons/smileton/SmiletonEncounter.res,116,event,event.targetId,targetId,
+06-ew/dungeons/smileton/SmiletonEncounter.res,116,helper,isTarget,isTarget,
+06-ew/dungeons/smileton/SmiletonEncounter.res,157,helper,isTarget,isTarget,
+06-ew/dungeons/the-aetherfont/AetherfontEncounter.res,35,helper,isTarget,isTarget,
+06-ew/dungeons/the-dead-ends/DeadEndsEncounter.res,32,helper,classifyTarget,classifyTarget,
+06-ew/dungeons/the-dead-ends/DeadEndsEncounter.res,70,helper,isTarget,isTarget,
+06-ew/dungeons/the-dead-ends/DeadEndsEncounter.res,77,helper,isTarget,isTarget,
+06-ew/dungeons/the-dead-ends/DeadEndsEncounter.res,93,helper,isTarget,isTarget,
+06-ew/dungeons/the-dead-ends/DeadEndsEncounter.res,140,helper,isTarget,isTarget,
+06-ew/dungeons/the-fell-court-of-troia/TheFellCourtOfTroiaEncounter.res,23,helper,isTarget,isTarget,
+06-ew/dungeons/the-fell-court-of-troia/TheFellCourtOfTroiaEncounter.res,40,helper,isTarget,isTarget,
+06-ew/dungeons/the-fell-court-of-troia/TheFellCourtOfTroiaEncounter.res,48,helper,isTarget,isTarget,
+06-ew/dungeons/the-fell-court-of-troia/TheFellCourtOfTroiaEncounter.res,58,helper,isTarget,isTarget,
+06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,48,event,event.sourceId,sourceId,
+06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,51,event,event.sourceId,sourceId,
+06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,63,event,event.id,id,
+06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,115,helper,isTarget,isTarget,
+06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,151,helper,isTarget,isTarget,
+06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,158,helper,isTarget,isTarget,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,42,helper,classifyTarget,classifyTarget,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,53,actor,world.actor,other ID,matches
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,61,event,event.targetId,targetId,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,66,event,event.id,id,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,77,helper,isTarget,isTarget,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,95,helper,isTarget,isTarget,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,102,helper,isTarget,isTarget,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,110,event,event.targetId,targetId,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,110,helper,isTarget,isTarget,
+06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,126,event,event.sourceId,sourceId,
+06-ew/dungeons/the-tower-of-babil/TowerOfBabilEncounter.res,60,event,event.targetId,targetId,
+06-ew/dungeons/the-tower-of-babil/TowerOfBabilEncounter.res,60,helper,isTarget,isTarget,
+06-ew/dungeons/the-tower-of-babil/TowerOfBabilEncounter.res,111,helper,isTarget,isTarget,
+06-ew/dungeons/the-tower-of-babil/TowerOfBabilEncounter.res,118,helper,isTarget,isTarget,
+06-ew/dungeons/vanaspati/VanaspatiEncounter.res,19,helper,isTarget,isTarget,
+06-ew/dungeons/vanaspati/VanaspatiEncounter.res,34,helper,isTarget,isTarget,
+06-ew/hunts/HuntMarkerTarget.res,4,world,world.combatState,combatState,
+06-ew/hunts/HuntMarkerTarget.res,10,actor,world.actor,source,matches
+06-ew/hunts/HuntMarkerTarget.res,10,event,event.sourceId,sourceId,
+06-ew/hunts/HuntMarkerTarget.res,10,event,event.targetId,targetId,
+06-ew/hunts/HuntMarkerTarget.res,13,event,event.targetId,targetId,
+06-ew/hunts/HuntMarkerTarget.res,13,helper,Responses.targetRelation,targetRelation,
+06-ew/hunts/ObservedCombat.res,11,world,world.combatState,combatState,
+06-ew/hunts/chi/ChiEncounter.res,49,world,world.combatState,combatState,
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,18,local,world.player.matches,target,Some(event.targetId)
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,18,event,event.targetId,targetId,
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,21,helper,isYou,isYou,
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,23,local,world.player.isRole,isRole,"""healer"", None"
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,27,actor,world.actor,target,view
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,27,event,event.targetId,targetId,
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,28,world,world.partyRoster,partyRoster,
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,29,world,world.partyMembership,partyMembership,
+06-ew/hunts/daivadipa/DaivadipaEncounter.res,52,helper,isEffectTarget,isEffectTarget,
+06-ew/hunts/ruminator/RuminatorEncounter.res,50,world,world.combatState,combatState,
+06-ew/hunts/sphatika/SphatikaEncounter.res,36,world,world.combatState,combatState,
+06-ew/hunts/sphatika/SphatikaEncounter.res,118,event,event.sourceId,sourceId,
+06-ew/hunts/yilan/YilanEncounter.res,12,helper,EffectReminder.personal,personal,
+06-ew/hunts/yilan/YilanEncounter.res,18,helper,EffectReminder.personal,personal,
+06-ew/hunts/yilan/YilanEncounter.res,28,helper,isEffectTarget,isEffectTarget,
+06-ew/hunts/yilan/YilanEncounter.res,34,helper,isEffectTarget,isEffectTarget,
+06-ew/maps/the-excitatron-6000/ExcitatronEncounter.res,66,event,event.name,name,
+06-ew/maps/the-excitatron-6000/ExcitatronEncounter.res,92,event,event.targetId,targetId,
+06-ew/maps/the-excitatron-6000/ExcitatronEncounter.res,92,helper,isTarget,isTarget,
+06-ew/maps/the-excitatron-6000/ExcitatronEncounter.res,128,helper,isTarget,isTarget,
+06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,32,helper,isTarget,isTarget,
+06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,47,event,event.name,name,
+06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,80,helper,isTarget,isTarget,
+06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,105,helper,isTarget,isTarget,
+06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,117,helper,isTarget,isTarget,
+06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,125,helper,isTarget,isTarget,
+06-ew/raids/ErichthoniosEffects.res,9,helper,isEffectTarget,isEffectTarget,
+06-ew/raids/p10n/P10nEncounter.res,39,helper,isTarget,isTarget,
+06-ew/raids/p10s/P10sBonds.res,81,actor,world.actor,target,id
+06-ew/raids/p10s/P10sBonds.res,81,event,event.targetId,targetId,
+06-ew/raids/p10s/P10sBonds.res,83,event,event.target,target,
+06-ew/raids/p10s/P10sBonds.res,86,event,event.target,target,
+06-ew/raids/p10s/P10sEncounter.res,30,local,world.player.matches,target,event.targetId
+06-ew/raids/p10s/P10sEncounter.res,30,event,event.targetId,targetId,
+06-ew/raids/p10s/P10sEncounter.res,31,local,world.player.matches,target,event.targetId
+06-ew/raids/p10s/P10sEncounter.res,31,event,event.targetId,targetId,
+06-ew/raids/p10s/P10sEncounter.res,34,local,world.player.isRole,isRole,"""tank"""
+06-ew/raids/p10s/P10sEncounter.res,43,actor,world.actor,source,reference
+06-ew/raids/p10s/P10sEncounter.res,43,event,event.sourceId,sourceId,
+06-ew/raids/p11n/P11nEncounter.res,27,event,event.targetId,targetId,
+06-ew/raids/p11n/P11nEncounter.res,27,helper,isTarget,isTarget,
+06-ew/raids/p11n/P11nEncounter.res,46,event,event.targetId,targetId,
+06-ew/raids/p11n/P11nEncounter.res,46,helper,isTarget,isTarget,
+06-ew/raids/p11n/P11nEncounter.res,51,event,event.target,target,
+06-ew/raids/p11n/P11nEncounter.res,65,event,event.target,target,
+06-ew/raids/p11n/P11nEncounter.res,71,helper,isTarget,isTarget,
+06-ew/raids/p11s/P11sEncounter.res,19,local,world.player.matches,target,event.targetId
+06-ew/raids/p11s/P11sEncounter.res,19,event,event.targetId,targetId,
+06-ew/raids/p11s/P11sEncounter.res,25,helper,isYou,isYou,
+06-ew/raids/p11s/P11sEncounter.res,27,local,world.player.isRole,isRole,"""tank"""
+06-ew/raids/p11s/P11sEncounter.res,37,helper,isYou,isYou,
+06-ew/raids/p11s/P11sEncounter.res,45,local,world.player.matches,other ID,first.targetId
+06-ew/raids/p11s/P11sEncounter.res,56,actor,world.actor,other ID,matches
+06-ew/raids/p11s/P11sEncounter.res,56,event,event.sourceId,sourceId,
+06-ew/raids/p11s/P11sEncounter.res,58,local,world.player.matches,other ID,tether.targetId
+06-ew/raids/p11s/P11sEncounter.res,105,actor,world.actor,source,id
+06-ew/raids/p11s/P11sEncounter.res,105,actor,world.actor,target,id
+06-ew/raids/p11s/P11sEncounter.res,105,event,event.sourceId,sourceId,
+06-ew/raids/p11s/P11sEncounter.res,105,event,event.targetId,targetId,
+06-ew/raids/p11s/P11sEncounter.res,110,event,event.target,target,
+06-ew/raids/p11s/P11sEncounter.res,145,actor,world.actor,target,id
+06-ew/raids/p11s/P11sEncounter.res,145,event,event.targetId,targetId,
+06-ew/raids/p12n/P12nEncounter.res,30,world,world.combatStart,combatStart,
+06-ew/raids/p12n/P12nEncounter.res,41,world,world.combatStart,combatStart,
+06-ew/raids/p12n/P12nEncounter.res,136,helper,isTarget,isTarget,
+06-ew/raids/p12s/P12sCaloric.res,13,actor,world.actor,target,id
+06-ew/raids/p12s/P12sCaloric.res,13,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sCaloric.res,16,event,event.target,target,
+06-ew/raids/p12s/P12sCaloric.res,24,local,world.player.matches,other ID,Some(firstId)
+06-ew/raids/p12s/P12sCaloric.res,24,local,world.player.matches,other ID,Some(secondId)
+06-ew/raids/p12s/P12sCaloric.res,25,local,world.player.matches,other ID,Some(firstId)
+06-ew/raids/p12s/P12sCaloric.res,38,actor,world.actor,target,id
+06-ew/raids/p12s/P12sCaloric.res,38,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sCaloric.res,43,event,event.target,target,
+06-ew/raids/p12s/P12sCaloric.res,44,local,world.player.matches,other ID,Some(id)
+06-ew/raids/p12s/P12sCaloric.res,53,local,world.player.id,id,
+06-ew/raids/p12s/P12sCaloric.res,94,local,world.player.id,id,
+06-ew/raids/p12s/P12sCaloric.res,105,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sCaloric.res,109,event,event.target,target,
+06-ew/raids/p12s/P12sCaloric.res,120,actor,world.actor,target,id
+06-ew/raids/p12s/P12sCaloric.res,120,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sCaloric.res,124,local,world.player.matches,other ID,Some(carrier)
+06-ew/raids/p12s/P12sCaloric.res,125,local,world.player.matches,other ID,old
+06-ew/raids/p12s/P12sClassical.res,27,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sClassical.res,167,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sClassical.res,169,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sCommon.res,27,actor,world.actor,source,reference
+06-ew/raids/p12s/P12sCommon.res,27,event,event.sourceId,sourceId,
+06-ew/raids/p12s/P12sCommon.res,148,local,world.player.isRole,isRole,"""tank"""
+06-ew/raids/p12s/P12sEngravement.res,94,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p12s/P12sEngravement.res,94,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sEngravement.res,98,actor,world.actor,other ID,reference
+06-ew/raids/p12s/P12sEngravement.res,121,local,world.player.isRole,isRole,"""dps"""
+06-ew/raids/p12s/P12sEngravement.res,156,actor,world.actor,source,id
+06-ew/raids/p12s/P12sEngravement.res,156,event,event.sourceId,sourceId,
+06-ew/raids/p12s/P12sEngravement.res,159,event,event.id,id,
+06-ew/raids/p12s/P12sEngravement.res,166,actor,world.actor,target,id
+06-ew/raids/p12s/P12sEngravement.res,166,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sEngravement.res,169,event,event.target,target,
+06-ew/raids/p12s/P12sEngravement.res,175,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sEngravement.res,184,local,world.player.id,id,
+06-ew/raids/p12s/P12sEngravement.res,185,local,world.player.id,id,
+06-ew/raids/p12s/P12sEngravement.res,202,helper,EffectReminder.isTarget,isTarget,
+06-ew/raids/p12s/P12sEngravement.res,216,local,world.player.matches,other ID,Some(id)
+06-ew/raids/p12s/P12sEngravement.res,254,local,world.player.id,id,
+06-ew/raids/p12s/P12sEngravement.res,276,local,world.player.id,id,
+06-ew/raids/p12s/P12sEngravement.res,276,local,world.player.id,id,
+06-ew/raids/p12s/P12sGaiaochos.res,72,actor,world.actor,source,id
+06-ew/raids/p12s/P12sGaiaochos.res,72,event,event.sourceId,sourceId,
+06-ew/raids/p12s/P12sGaiaochos.res,87,local,world.player.matches,source,Some(event.sourceId)
+06-ew/raids/p12s/P12sGaiaochos.res,87,event,event.sourceId,sourceId,
+06-ew/raids/p12s/P12sGaiaochos.res,88,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p12s/P12sGaiaochos.res,88,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sGaiaochos.res,91,event,event.target,target,
+06-ew/raids/p12s/P12sGaiaochos.res,91,event,event.source,source,
+06-ew/raids/p12s/P12sGaiaochos.res,120,actor,world.actor,target,id
+06-ew/raids/p12s/P12sGaiaochos.res,120,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sGaiaochos.res,129,local,world.player.matches,other ID,Some(id)
+06-ew/raids/p12s/P12sPalladion.res,89,actor,world.actor,event id,id
+06-ew/raids/p12s/P12sPalladion.res,89,event,event.id,id,
+06-ew/raids/p12s/P12sPalladion.res,109,actor,world.actor,event id,id
+06-ew/raids/p12s/P12sPalladion.res,109,event,event.id,id,
+06-ew/raids/p12s/P12sPalladion.res,136,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sPangenesis.res,15,helper,Fight.personal,personal,
+06-ew/raids/p12s/P12sPangenesis.res,85,actor,world.actor,target,id
+06-ew/raids/p12s/P12sPangenesis.res,85,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sPangenesis.res,91,event,event.target,target,
+06-ew/raids/p12s/P12sPangenesis.res,99,local,world.player.id,id,
+06-ew/raids/p12s/P12sPangenesis.res,122,local,world.player.id,id,
+06-ew/raids/p12s/P12sPangenesis.res,137,local,world.player.id,id,
+06-ew/raids/p12s/P12sState.res,203,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p12s/P12sState.res,203,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sSuperchain.res,195,actor,world.actor,event id,id
+06-ew/raids/p12s/P12sSuperchain.res,195,event,event.id,id,
+06-ew/raids/p12s/P12sSuperchain.res,264,actor,world.actor,source,id
+06-ew/raids/p12s/P12sSuperchain.res,264,event,event.sourceId,sourceId,
+06-ew/raids/p12s/P12sSuperchain.res,275,actor,world.actor,other ID,reference
+06-ew/raids/p12s/P12sTankCleaves.res,12,actor,world.actor,target,id
+06-ew/raids/p12s/P12sTankCleaves.res,12,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sTankCleaves.res,13,local,world.player,view,
+06-ew/raids/p12s/P12sTankCleaves.res,54,local,world.player,view,
+06-ew/raids/p12s/P12sTankCleaves.res,54,local,world.player.matches,other ID,Some(glaukopis.id)
+06-ew/raids/p12s/P12sTankCleaves.res,65,actor,world.actor,target,id
+06-ew/raids/p12s/P12sTankCleaves.res,65,event,event.targetId,targetId,
+06-ew/raids/p12s/P12sTankCleaves.res,70,local,world.player,view,
+06-ew/raids/p1n/P1nEncounter.res,13,helper,isTarget,isTarget,
+06-ew/raids/p1s/P1sEncounter.res,22,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p1s/P1sEncounter.res,22,event,event.targetId,targetId,
+06-ew/raids/p1s/P1sEncounter.res,26,local,world.player.matches,other ID,Some(close.id)
+06-ew/raids/p1s/P1sEncounter.res,28,local,world.player.matches,other ID,Some(far.id)
+06-ew/raids/p1s/P1sEncounter.res,44,event,event.targetId,targetId,
+06-ew/raids/p1s/P1sEncounter.res,45,event,event.target,target,
+06-ew/raids/p1s/P1sEncounter.res,49,local,world.player.matches,other ID,Some(recipient.id)
+06-ew/raids/p1s/P1sEncounter.res,73,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p1s/P1sEncounter.res,73,event,event.targetId,targetId,
+06-ew/raids/p1s/P1sEncounter.res,75,event,event.target,target,
+06-ew/raids/p2n/P2nEncounter.res,63,helper,isTarget,isTarget,
+06-ew/raids/p2n/P2nEncounter.res,80,helper,isTarget,isTarget,
+06-ew/raids/p2n/P2nEncounter.res,102,event,event.target,target,
+06-ew/raids/p2s/P2sEncounter.res,25,local,world.player.matches,other ID,Some(mark.targetId)
+06-ew/raids/p2s/P2sEncounter.res,56,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p2s/P2sEncounter.res,56,event,event.targetId,targetId,
+06-ew/raids/p2s/P2sEncounter.res,64,actor,world.actor,other ID,matches
+06-ew/raids/p2s/P2sEncounter.res,64,event,event.targetId,targetId,
+06-ew/raids/p2s/P2sEncounter.res,69,event,event.targetId,targetId,
+06-ew/raids/p2s/P2sEncounter.res,69,event,event.target,target,
+06-ew/raids/p2s/P2sEncounter.res,89,local,world.player.matches,target,Some(event.targetId)
+06-ew/raids/p2s/P2sEncounter.res,89,event,event.targetId,targetId,
+06-ew/raids/p2s/P2sEncounter.res,106,local,world.player.isRole,isRole,"""tank"", None"
+06-ew/raids/p2s/P2sEncounter.res,158,helper,EffectReminder.isTarget,isTarget,
+06-ew/raids/p2s/P2sEncounter.res,168,helper,isTarget,isTarget,
+06-ew/raids/p2s/P2sEncounter.res,174,helper,isEffectTarget,isEffectTarget,
+06-ew/raids/p2s/P2sEncounter.res,183,helper,isTarget,isTarget,
+06-ew/raids/p3n/P3nEncounter.res,85,helper,isTarget,isTarget,
+06-ew/raids/p3n/P3nEncounter.res,116,helper,isTarget,isTarget,
+06-ew/raids/p3s/P3sEncounter.res,82,local,world.player.matches,target,event.targetId
+06-ew/raids/p3s/P3sEncounter.res,82,event,event.targetId,targetId,
+06-ew/raids/p3s/P3sEncounter.res,91,actor,world.actor,event id,id
+06-ew/raids/p3s/P3sEncounter.res,91,event,event.id,id,
+06-ew/raids/p3s/P3sEncounter.res,111,actor,world.actor,source,id
+06-ew/raids/p3s/P3sEncounter.res,111,event,event.sourceId,sourceId,
+06-ew/raids/p3s/P3sEncounter.res,112,actor,world.actor,target,id
+06-ew/raids/p3s/P3sEncounter.res,112,event,event.targetId,targetId,
+06-ew/raids/p3s/P3sEncounter.res,122,local,world.player.matches,target,event.targetId
+06-ew/raids/p3s/P3sEncounter.res,122,event,event.targetId,targetId,
+06-ew/raids/p3s/P3sEncounter.res,125,actor,world.actor,source,id
+06-ew/raids/p3s/P3sEncounter.res,125,event,event.sourceId,sourceId,
+06-ew/raids/p3s/P3sEncounter.res,140,event,event.source,source,
+06-ew/raids/p4s/P4sActs.res,35,actor,world.actor,source,id
+06-ew/raids/p4s/P4sActs.res,35,event,event.sourceId,sourceId,
+06-ew/raids/p4s/P4sActs.res,77,local,world.player.matches,target,event.targetId
+06-ew/raids/p4s/P4sActs.res,77,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sActs.res,79,actor,world.actor,target,id
+06-ew/raids/p4s/P4sActs.res,79,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sActs.res,80,actor,world.actor,source,reference
+06-ew/raids/p4s/P4sActs.res,80,event,event.sourceId,sourceId,
+06-ew/raids/p4s/P4sActs.res,119,actor,world.actor,other ID,generation
+06-ew/raids/p4s/P4sActs.res,142,actor,world.actor,event id,id
+06-ew/raids/p4s/P4sActs.res,142,event,event.id,id,
+06-ew/raids/p4s/P4sActs.res,152,actor,world.actor,target,id
+06-ew/raids/p4s/P4sActs.res,152,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sActs.res,172,local,world.player.isRole,isRole,"""tank"""
+06-ew/raids/p4s/P4sActs.res,183,local,world.player.matches,source,event.sourceId
+06-ew/raids/p4s/P4sActs.res,183,local,world.player.matches,target,event.targetId
+06-ew/raids/p4s/P4sActs.res,183,event,event.sourceId,sourceId,
+06-ew/raids/p4s/P4sActs.res,183,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sActs.res,187,actor,world.actor,source,id
+06-ew/raids/p4s/P4sActs.res,187,event,event.sourceId,sourceId,
+06-ew/raids/p4s/P4sActs.res,188,actor,world.actor,target,id
+06-ew/raids/p4s/P4sActs.res,188,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sActs.res,193,local,world.player.matches,source,event.sourceId
+06-ew/raids/p4s/P4sActs.res,193,event,event.sourceId,sourceId,
+06-ew/raids/p4s/P4sActs.res,193,event,event.target,target,
+06-ew/raids/p4s/P4sActs.res,193,event,event.source,source,
+06-ew/raids/p4s/P4sActs.res,216,local,world.player.matches,target,event.targetId
+06-ew/raids/p4s/P4sActs.res,216,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sPinax.res,90,local,world.player.matches,target,event.targetId
+06-ew/raids/p4s/P4sPinax.res,90,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sPinax.res,91,local,world.player.role,role,
+06-ew/raids/p4s/P4sPinax.res,92,actor,world.actor,target,role
+06-ew/raids/p4s/P4sPinax.res,92,event,event.targetId,targetId,
+06-ew/raids/p4s/P4sPinax.res,117,local,world.player.role,role,
+06-ew/raids/p4s/P4sPinax.res,142,local,world.player.role,role,
+06-ew/raids/p4s/P4sState.res,87,local,world.player.matches,target,event.targetId
+06-ew/raids/p4s/P4sState.res,87,event,event.targetId,targetId,
+06-ew/raids/p5n/P5nEncounter.res,146,helper,isTarget,isTarget,
+06-ew/raids/p5s/P5sEncounter.res,15,event,event.targetId,targetId,
+06-ew/raids/p5s/P5sEncounter.res,15,event,event.target,target,
+06-ew/raids/p5s/P5sEncounter.res,17,event,event.sourceId,sourceId,
+06-ew/raids/p5s/P5sEncounter.res,17,event,event.source,source,
+06-ew/raids/p5s/P5sEncounter.res,20,local,world.player.matches,other ID,"target->Option.mapOr("""", victim => victim.id)"
+06-ew/raids/p5s/P5sEncounter.res,26,local,world.player.isRole,isRole,"""tank"""
+06-ew/raids/p5s/P5sEncounter.res,36,local,world.player.isRole,isRole,"""tank"""
+06-ew/raids/p5s/P5sTopaz.res,68,actor,world.actor,source,reference
+06-ew/raids/p5s/P5sTopaz.res,68,event,event.sourceId,sourceId,
+06-ew/raids/p6n/P6nEncounter.res,23,helper,isEffectTarget,isEffectTarget,
+06-ew/raids/p6n/P6nEncounter.res,29,helper,EffectReminder.personal,personal,
+06-ew/raids/p6n/P6nEncounter.res,44,helper,isTarget,isTarget,
+06-ew/raids/p6s/P6sEncounter.res,29,local,world.player.matches,target,event.targetId
+06-ew/raids/p6s/P6sEncounter.res,29,event,event.targetId,targetId,
+06-ew/raids/p6s/P6sEncounter.res,45,local,world.player.matches,target,event.targetId
+06-ew/raids/p6s/P6sEncounter.res,45,event,event.targetId,targetId,
+06-ew/raids/p6s/P6sEncounter.res,298,helper,EffectReminder.isTarget,isTarget,
+06-ew/raids/p6s/P6sTiles.res,153,event,event.sourceId,sourceId,
+06-ew/raids/p6s/P6sTiles.res,153,event,event.targetId,targetId,
+06-ew/raids/p6s/P6sTiles.res,154,actor,world.actor,other ID,reference
+06-ew/raids/p7n/P7nEncounter.res,20,helper,isTarget,isTarget,
+06-ew/raids/p7s/P7sEncounter.res,30,local,world.player.matches,target,event.targetId
+06-ew/raids/p7s/P7sEncounter.res,30,event,event.targetId,targetId,
+06-ew/raids/p7s/P7sFruit.res,98,actor,world.actor,other ID,matchesReference
+06-ew/raids/p7s/P7sFruit.res,115,actor,world.actor,event id,reference
+06-ew/raids/p7s/P7sFruit.res,115,event,event.id,id,
+06-ew/raids/p7s/P7sFruit.res,186,local,world.player.matches,target,event.targetId
+06-ew/raids/p7s/P7sFruit.res,186,event,event.targetId,targetId,
+06-ew/raids/p7s/P7sFruit.res,196,actor,world.actor,target,id
+06-ew/raids/p7s/P7sFruit.res,196,event,event.targetId,targetId,
+06-ew/raids/p7s/P7sFruit.res,210,event,event.id,id,
+06-ew/raids/p7s/P7sFruit.res,219,local,world.player.id,id,
+06-ew/raids/p7s/P7sFruit.res,242,local,world.player.id,id,
+06-ew/raids/p8n/P8nEncounter.res,33,actor,world.actor,other ID,matchesReference
+06-ew/raids/p8n/P8nEncounter.res,36,actor,world.actor,event id,reference
+06-ew/raids/p8n/P8nEncounter.res,36,event,event.id,id,
+06-ew/raids/p8n/P8nEncounter.res,48,actor,world.actor,source,reference
+06-ew/raids/p8n/P8nEncounter.res,48,event,event.sourceId,sourceId,
+06-ew/raids/p8n/P8nEncounter.res,112,actor,world.actor,other ID,matchesReference
+06-ew/raids/p8n/P8nEncounter.res,201,helper,isTarget,isTarget,
+06-ew/raids/p8s/P8sAlignment.res,8,helper,Fight.personal,personal,
+06-ew/raids/p8s/P8sAlignment.res,41,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sAlignment.res,43,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sAlignment.res,44,event,event.target,target,
+06-ew/raids/p8s/P8sAlignment.res,48,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sAlignment.res,51,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sAlignment.res,51,event,event.target,target,
+06-ew/raids/p8s/P8sAlignment.res,72,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sConcepts.res,114,local,world.player.id,id,
+06-ew/raids/p8s/P8sConcepts.res,117,local,world.player.id,id,
+06-ew/raids/p8s/P8sConcepts.res,135,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sConcepts.res,135,event,event.target,target,
+06-ew/raids/p8s/P8sConcepts.res,137,event,event.target,target,
+06-ew/raids/p8s/P8sConcepts.res,143,event,event.target,target,
+06-ew/raids/p8s/P8sConcepts.res,146,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sDoor.res,8,helper,Fight.personal,personal,
+06-ew/raids/p8s/P8sDoor.res,94,local,world.player.id,id,
+06-ew/raids/p8s/P8sDoor.res,104,local,world.player.id,id,
+06-ew/raids/p8s/P8sFinal.res,9,helper,Fight.personal,personal,
+06-ew/raids/p8s/P8sFinal.res,16,local,world.player.matches,other ID,target.id
+06-ew/raids/p8s/P8sFinal.res,25,local,world.player.matches,other ID,member.id
+06-ew/raids/p8s/P8sFinal.res,38,local,world.player.role,role,
+06-ew/raids/p8s/P8sFinal.res,42,actor,world.actor,other ID,role
+06-ew/raids/p8s/P8sFinal.res,102,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sFinal.res,104,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sFinal.res,104,event,event.target,target,
+06-ew/raids/p8s/P8sFinal.res,110,local,world.player.matches,other ID,target.id
+06-ew/raids/p8s/P8sLocations.res,149,actor,world.actor,source,reference
+06-ew/raids/p8s/P8sLocations.res,149,event,event.sourceId,sourceId,
+06-ew/raids/p8s/P8sSnakes.res,56,local,world.player.id,id,
+06-ew/raids/p8s/P8sSnakes.res,66,local,world.player.matches,other ID,id
+06-ew/raids/p8s/P8sSnakes.res,96,local,world.player.matches,other ID,id
+06-ew/raids/p8s/P8sSnakes.res,136,event,event.id,id,
+06-ew/raids/p8s/P8sSnakes.res,141,event,event.id,id,
+06-ew/raids/p8s/P8sSnakes.res,158,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sSnakes.res,158,event,event.target,target,
+06-ew/raids/p8s/P8sSnakes.res,160,event,event.targetId,targetId,
+06-ew/raids/p8s/P8sState.res,81,local,world.player.matches,target,event.targetId
+06-ew/raids/p8s/P8sState.res,81,event,event.targetId,targetId,
+06-ew/raids/p9n/P9nEncounter.res,12,event,event.targetId,targetId,
+06-ew/raids/p9n/P9nEncounter.res,17,event,event.target,target,
+06-ew/raids/p9n/P9nEncounter.res,33,helper,isTarget,isTarget,
+06-ew/raids/p9n/P9nEncounter.res,38,helper,isTarget,isTarget,
+06-ew/raids/p9s/P9sEncounter.res,63,local,world.player,view,
+06-ew/raids/p9s/P9sLimitCut.res,112,actor,world.actor,event id,id
+06-ew/raids/p9s/P9sLimitCut.res,112,event,event.id,id,
+06-ew/raids/p9s/P9sLimitCut.res,129,actor,world.actor,target,id
+06-ew/raids/p9s/P9sLimitCut.res,129,event,event.targetId,targetId,
+06-ew/raids/p9s/P9sLimitCut.res,139,local,world.player.matches,other ID,id
+06-ew/raids/p9s/P9sLimitCut.res,205,local,world.player.matches,target,event.targetId
+06-ew/raids/p9s/P9sLimitCut.res,205,event,event.targetId,targetId,
+06-ew/trials/ZeromusSableThread.res,33,event,event.target,target,
+06-ew/trials/asura/AsuraEncounter.res,73,actor,world.actor,target,reference
+06-ew/trials/asura/AsuraEncounter.res,73,event,event.targetId,targetId,
+06-ew/trials/asura/AsuraEncounter.res,153,actor,world.actor,source,reference
+06-ew/trials/asura/AsuraEncounter.res,153,event,event.sourceId,sourceId,
+06-ew/trials/asura/AsuraEncounter.res,197,actor,world.actor,event id,matchesReference
+06-ew/trials/asura/AsuraEncounter.res,197,event,event.id,id,
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,82,event,event.targetId,targetId,
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,82,helper,isTarget,isTarget,
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,105,local,world.player.matches,target,Some(event.targetId)
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,105,event,event.targetId,targetId,
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,221,local,world.player.matches,source,event.sourceId
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,221,event,event.sourceId,sourceId,
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,275,event,event.targetId,targetId,
+06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,275,helper,isTarget,isTarget,
+06-ew/trials/barbariccia/BarbaricciaEncounter.res,53,helper,isTarget,isTarget,
+06-ew/trials/barbariccia/BarbaricciaEncounter.res,58,helper,isTarget,isTarget,
+06-ew/trials/barbariccia/BarbaricciaEncounter.res,60,helper,isTarget,isTarget,
+06-ew/trials/barbariccia/BarbaricciaEncounter.res,72,event,event.targetId,targetId,
+06-ew/trials/barbariccia/BarbaricciaEncounter.res,72,helper,isTarget,isTarget,
+06-ew/trials/endsinger-ex/EndsingerExtremeEncounter.res,24,event,event.targetId,targetId,
+06-ew/trials/endsinger-ex/EndsingerExtremeEncounter.res,24,helper,isTarget,isTarget,
+06-ew/trials/endsinger-ex/EndsingerExtremeEncounter.res,37,event,event.targetId,targetId,
+06-ew/trials/endsinger-ex/EndsingerExtremeEncounter.res,37,helper,isTarget,isTarget,
+06-ew/trials/endsinger-ex/EndsingerExtremeEncounter.res,73,helper,isTarget,isTarget,
+06-ew/trials/endsinger-ex/EndsingerExtremeHeads.res,79,actor,world.actor,other ID,reference
+06-ew/trials/endsinger-ex/EndsingerExtremeHeads.res,166,actor,world.actor,target,id
+06-ew/trials/endsinger-ex/EndsingerExtremeHeads.res,166,event,event.targetId,targetId,
+06-ew/trials/endsinger-ex/EndsingerExtremeHeads.res,261,event,event.targetId,targetId,
+06-ew/trials/endsinger-ex/EndsingerExtremeHeads.res,271,event,event.sourceId,sourceId,
+06-ew/trials/endsinger-ex/EndsingerExtremeHeads.res,289,event,event.sourceId,sourceId,
+06-ew/trials/endsinger-ex/EndsingerExtremeStars.res,93,actor,world.actor,target,id
+06-ew/trials/endsinger-ex/EndsingerExtremeStars.res,93,event,event.targetId,targetId,
+06-ew/trials/endsinger-ex/EndsingerExtremeStars.res,101,actor,world.actor,other ID,reference
+06-ew/trials/endsinger/EndsingerEncounter.res,68,actor,world.actor,other ID,reference
+06-ew/trials/endsinger/EndsingerEncounter.res,77,event,event.sourceId,sourceId,
+06-ew/trials/endsinger/EndsingerEncounter.res,96,event,event.targetId,targetId,
+06-ew/trials/endsinger/EndsingerEncounter.res,103,actor,world.actor,other ID,matchesReference
+06-ew/trials/endsinger/EndsingerEncounter.res,126,event,event.id,id,
+06-ew/trials/endsinger/EndsingerEncounter.res,205,helper,isTarget,isTarget,
+06-ew/trials/endsinger/EndsingerEncounter.res,211,local,world.player.isRole,isRole,"""tank"""
+06-ew/trials/endsinger/EndsingerEncounter.res,211,local,world.player.isJob,isJob,"""BLU"""
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,35,actor,world.actor,target,id
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,35,event,event.targetId,targetId,
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,39,local,world.player.matches,other ID,Some(id)
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,48,local,world.player.matches,other ID,Some(id)
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,67,local,world.player.matches,target,Some(event.targetId)
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,67,local,world.player,view,
+06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,67,event,event.targetId,targetId,
+06-ew/trials/golbez-ex/GolbezExtremeGale.res,124,actor,world.actor,source,id
+06-ew/trials/golbez-ex/GolbezExtremeGale.res,124,event,event.sourceId,sourceId,
+06-ew/trials/golbez/GolbezEncounter.res,95,event,event.target,target,
+06-ew/trials/hydaelyn-ex/HydaelynExtremeEncounter.res,101,local,world.player.isRole,isRole,"""tank"""
+06-ew/trials/hydaelyn-ex/HydaelynExtremeEncounter.res,110,local,world.player.matches,target,event.targetId
+06-ew/trials/hydaelyn-ex/HydaelynExtremeEncounter.res,110,local,world.player.isRole,isRole,"""tank"""
+06-ew/trials/hydaelyn-ex/HydaelynExtremeEncounter.res,110,event,event.targetId,targetId,
+06-ew/trials/hydaelyn-ex/HydaelynExtremeEncounter.res,223,helper,isTarget,isTarget,
+06-ew/trials/hydaelyn/HydaelynEncounter.res,108,helper,isTarget,isTarget,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,49,actor,world.actor,target,id
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,49,event,event.targetId,targetId,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,52,local,world.player.matches,other ID,id
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,53,local,world.player.role,role,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,53,actor,world.actor,other ID,role
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,63,event,event.target,target,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,110,local,world.player.matches,target,event.targetId
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,110,event,event.targetId,targetId,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,150,helper,isTarget,isTarget,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,164,helper,isTarget,isTarget,
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,221,local,world.player.isRole,isRole,"""healer"""
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,241,local,world.player.matches,target,event.targetId
+06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,241,event,event.targetId,targetId,
+06-ew/trials/rubicante-ex/RubicanteExtremeOrdeal.res,84,actor,world.actor,target,id
+06-ew/trials/rubicante-ex/RubicanteExtremeOrdeal.res,84,event,event.targetId,targetId,
+06-ew/trials/rubicante-ex/RubicanteExtremeOrdeal.res,106,actor,world.actor,other ID,reference
+06-ew/trials/rubicante/RubicanteEncounter.res,120,helper,isTarget,isTarget,
+06-ew/trials/rubicante/RubicanteEncounter.res,137,helper,isTarget,isTarget,
+06-ew/trials/rubicante/RubicanteEncounter.res,150,local,world.player.isRole,isRole,"""healer"""
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,30,world,world.currentPlayerEffect,currentPlayerEffect,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,33,local,world.player.id,id,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,34,local,world.player.matches,other ID,Some(tank)
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,53,actor,world.actor,source,matches
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,53,event,event.sourceId,sourceId,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,53,event,event.targetId,targetId,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,54,actor,world.actor,target,view
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,54,event,event.targetId,targetId,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,67,local,world.player.role,role,None
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,81,local,world.player.matches,other ID,Some(targetId)
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,191,actor,world.actor,target,id
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,191,event,event.targetId,targetId,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,208,event,event.targetId,targetId,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,239,event,event.targetId,targetId,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,280,local,world.player.id,id,
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,280,actor,world.actor,target,id
+06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,280,event,event.targetId,targetId,
+06-ew/trials/sophia-un/SophiaUnrealClones.res,67,actor,world.actor,event id,id
+06-ew/trials/sophia-un/SophiaUnrealClones.res,67,event,event.id,id,
+06-ew/trials/sophia-un/SophiaUnrealClones.res,94,actor,world.actor,event id,id
+06-ew/trials/sophia-un/SophiaUnrealClones.res,94,event,event.id,id,
+06-ew/trials/sophia-un/SophiaUnrealClones.res,101,actor,world.actor,other ID,generation
+06-ew/trials/sophia-un/SophiaUnrealClones.res,107,actor,world.actor,source,id
+06-ew/trials/sophia-un/SophiaUnrealClones.res,107,event,event.sourceId,sourceId,
+06-ew/trials/sophia-un/SophiaUnrealEncounter.res,10,helper,classifyTarget,classifyTarget,
+06-ew/trials/sophia-un/SophiaUnrealQuasar.res,125,event,event.sourceId,sourceId,
+06-ew/trials/sophia-un/SophiaUnrealQuasar.res,133,actor,world.actor,source,id
+06-ew/trials/sophia-un/SophiaUnrealQuasar.res,133,event,event.sourceId,sourceId,
+06-ew/trials/sophia-un/SophiaUnrealQuasar.res,206,actor,world.actor,source,id
+06-ew/trials/sophia-un/SophiaUnrealQuasar.res,206,event,event.sourceId,sourceId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,82,actor,world.actor,target,id
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,82,event,event.targetId,targetId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,83,event,event.target,target,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,84,event,event.target,target,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,85,actor,world.actor,source,view
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,85,event,event.sourceId,sourceId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,97,local,world.player.matches,predicate,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,99,local,world.player.matches,target,event.targetId
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,99,event,event.targetId,targetId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,104,event,event.target,target,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,173,actor,world.actor,target,id
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,173,event,event.targetId,targetId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,177,helper,isTarget,isTarget,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,186,local,world.player.matches,source,event.sourceId
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,186,event,event.sourceId,sourceId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,187,event,event.target,target,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,188,local,world.player.matches,target,event.targetId
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,188,event,event.targetId,targetId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,189,event,event.source,source,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,225,event,event.source,source,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,246,actor,world.actor,target,id
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,246,event,event.targetId,targetId,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,253,event,event.target,target,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,293,helper,isTarget,isTarget,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,309,helper,isTarget,isTarget,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,312,helper,isTarget,isTarget,
+06-ew/trials/thordan-un/ThordanUnrealEncounter.res,313,helper,isTarget,isTarget,
+06-ew/trials/ultima-un/UltimaUnrealEncounter.res,37,local,world.player.isRole,isRole,"""tank"""
+06-ew/trials/ultima-un/UltimaUnrealEncounter.res,47,event,event.targetId,targetId,
+06-ew/trials/ultima-un/UltimaUnrealEncounter.res,47,helper,Responses.targetRelation,targetRelation,
+06-ew/trials/zeromus-ex/ZeromusExtremeBlasts.res,85,actor,world.actor,source,reference
+06-ew/trials/zeromus-ex/ZeromusExtremeBlasts.res,85,event,event.sourceId,sourceId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,26,local,world.player.matches,target,Some(event.targetId)
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,26,event,event.targetId,targetId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,28,event,event.target,target,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,29,event,event.target,target,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,38,actor,world.actor,target,id
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,38,event,event.targetId,targetId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,41,local,world.player.matches,other ID,id
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,50,local,world.player.matches,predicate,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,51,local,world.player.matches,other ID,target.id
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,71,actor,world.actor,target,id
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,71,event,event.targetId,targetId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,74,local,world.player.matches,other ID,id
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,85,local,world.player.matches,predicate,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,139,local,world.player.matches,predicate,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,173,helper,EffectReminder.personal,personal,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,189,actor,world.actor,target,id
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,189,event,event.targetId,targetId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,191,event,event.target,target,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,209,helper,EffectReminder.personal,personal,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,221,local,world.player.matches,source,event.sourceId
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,221,local,world.player.matches,target,event.targetId
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,221,event,event.sourceId,sourceId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,221,event,event.targetId,targetId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,224,local,world.player.matches,source,event.sourceId
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,224,event,event.sourceId,sourceId,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,224,event,event.target,target,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,224,event,event.source,source,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,232,helper,isTarget,isTarget,
+06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,310,helper,isTarget,isTarget,
+06-ew/trials/zeromus/ZeromusEncounter.res,23,event,event.target,target,
+06-ew/trials/zeromus/ZeromusEncounter.res,36,helper,isTarget,isTarget,
+06-ew/trials/zeromus/ZeromusEncounter.res,47,helper,EffectReminder.personal,personal,
+06-ew/trials/zeromus/ZeromusEncounter.res,55,helper,isTarget,isTarget,
+06-ew/trials/zodiark-ex/ZodiarkSigils.res,61,event,event.id,id,
+06-ew/trials/zodiark-ex/ZodiarkSigils.res,85,actor,world.actor,target,reference
+06-ew/trials/zodiark-ex/ZodiarkSigils.res,85,event,event.targetId,targetId,
+06-ew/trials/zodiark-ex/ZodiarkSigils.res,128,actor,world.actor,source,id
+06-ew/trials/zodiark-ex/ZodiarkSigils.res,128,event,event.sourceId,sourceId,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,86,helper,classifyTarget,classifyTarget,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,96,actor,world.actor,target,id
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,96,event,event.targetId,targetId,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,98,helper,classifyTarget,classifyTarget,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,102,helper,Responses.isYou,isYou,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,109,local,world.player.matches,other ID,Some(target.id)
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,172,helper,isTarget,isTarget,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,187,helper,isTarget,isTarget,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,231,local,world.player.matches,source,Some(event.sourceId)
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,231,event,event.sourceId,sourceId,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,232,local,world.player.matches,target,Some(event.targetId)
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,232,event,event.targetId,targetId,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,234,local,world.player.matches,source,Some(event.sourceId)
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,234,event,event.sourceId,sourceId,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,234,event,event.target,target,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,234,event,event.source,source,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,249,event,event.targetId,targetId,
+06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,249,helper,isTarget,isTarget,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,21,local,world.player.id,id,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,23,local,world.player.id,id,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,107,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,109,local,world.player.matches,target,event.targetId
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,109,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,117,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,119,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,125,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,173,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,256,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrDive.res,300,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrDragonKing.res,43,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/dragonsongs-reprise/DsrDragonKing.res,43,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,8,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,26,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,42,actor,world.actor,event id,reference
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,42,event,event.id,id,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,60,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,90,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,91,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,100,local,world.player.matches,predicate,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,102,local,world.player.matches,predicate,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,170,helper,EffectReminder.isTarget,isTarget,
+06-ew/ultimates/dragonsongs-reprise/DsrDragons.res,180,helper,EffectReminder.isTarget,isTarget,
+06-ew/ultimates/dragonsongs-reprise/DsrEncounter.res,12,local,world.player.matches,other ID,holder.id
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,11,local,world.player.matches,source,event.sourceId
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,11,event,event.sourceId,sourceId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,27,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,38,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,58,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,61,local,world.player.matches,target,event.targetId
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,61,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,63,local,world.player.matches,predicate,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,75,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,76,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,76,event,event.target,target,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,77,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,80,local,world.player.matches,target,event.targetId
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,80,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,88,local,world.player.id,id,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,97,local,world.player.matches,predicate,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,103,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,110,local,world.player.matches,other ID,target.id
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,112,local,world.player.matches,other ID,id
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,170,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,174,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrInterludes.res,188,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,13,actor,world.actor,event id,matchesReference
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,13,event,event.id,id,
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,37,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,49,actor,world.actor,source,reference
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,49,event,event.sourceId,sourceId,
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,101,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrOpening.res,108,helper,isYou,isYou,
+06-ew/ultimates/dragonsongs-reprise/DsrState.res,124,local,world.player.matches,target,event.targetId
+06-ew/ultimates/dragonsongs-reprise/DsrState.res,124,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrState.res,125,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrState.res,125,event,event.target,target,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,17,actor,world.actor,other ID,matchesReference
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,119,actor,world.actor,event id,reference
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,119,event,event.id,id,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,137,local,world.player.matches,target,event.targetId
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,137,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,142,event,event.target,target,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,142,event,event.target,target,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,152,event,event.target,target,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,159,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,163,local,world.player.matches,target,event.targetId
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,163,event,event.targetId,targetId,
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,168,actor,world.actor,other ID,role
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,169,actor,world.actor,other ID,role
+06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,186,helper,isYou,isYou,
+06-ew/ultimates/the-omega-protocol/TopAlphaOmega.res,20,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/the-omega-protocol/TopAlphaOmega.res,32,event,event.sourceId,sourceId,
+06-ew/ultimates/the-omega-protocol/TopAlphaOmega.res,71,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/the-omega-protocol/TopAlphaOmega.res,79,event,event.sourceId,sourceId,
+06-ew/ultimates/the-omega-protocol/TopAlphaOmega.res,152,event,event.sourceId,sourceId,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,29,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,29,event,event.target,target,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,30,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,39,local,world.player,view,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,45,local,world.player.matches,other ID,target.id
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,56,local,world.player,view,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,65,local,world.player,view,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,69,local,world.player,view,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,75,local,world.player,view,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,79,local,world.player.isRole,isRole,"""tank"""
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,80,helper,isYou,isYou,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,82,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,85,local,world.player.matches,target,event.targetId
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,85,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopBeetle.res,87,local,world.player.matches,predicate,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,77,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,78,local,world.player.matches,target,event.targetId
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,78,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,89,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,94,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,105,event,event.sourceId,sourceId,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,109,event,event.sourceId,sourceId,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,122,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,134,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,135,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,140,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,143,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,156,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,162,event,event.sourceId,sourceId,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,167,helper,isYou,isYou,
+06-ew/ultimates/the-omega-protocol/TopDynamis.res,176,helper,isYou,isYou,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,12,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,18,local,world.player.matches,other ID,member.id
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,30,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,32,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,70,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,73,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,89,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,100,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,106,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,107,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,158,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,163,local,world.player.matches,other ID,target.id
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,171,local,world.player.matches,other ID,target.id
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,193,local,world.player.matches,other ID,first.id
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,193,local,world.player.matches,other ID,second.id
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,194,local,world.player.matches,other ID,first.id
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,217,helper,isYou,isYou,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,273,helper,EffectReminder.isTarget,isTarget,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,283,helper,EffectReminder.isTarget,isTarget,
+06-ew/ultimates/the-omega-protocol/TopHelloWorld.res,303,helper,EffectReminder.isTarget,isTarget,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,39,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,39,event,event.target,target,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,46,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,51,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,53,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,65,event,event.id,id,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,94,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,101,local,world.player.matches,other ID,other.id
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,129,local,world.player.matches,other ID,target.id
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,143,helper,isYou,isYou,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,145,local,world.player.matches,target,event.targetId
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,145,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopPartySynergy.res,148,local,world.player.id,id,
+06-ew/ultimates/the-omega-protocol/TopState.res,157,local,world.player.matches,target,event.targetId
+06-ew/ultimates/the-omega-protocol/TopState.res,157,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopState.res,158,event,event.targetId,targetId,
+06-ew/ultimates/the-omega-protocol/TopState.res,158,event,event.target,target,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,23,local,world.player.matches,target,event.targetId
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,23,event,event.targetId,targetId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,26,actor,world.actor,target,view
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,26,event,event.targetId,targetId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,49,helper,isEffectTarget,isEffectTarget,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,73,local,world.player.hasCapability,hasCapability,"""cleanse"""
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,81,local,world.player.isRole,isRole,"""tank"""
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,106,helper,isTarget,isTarget,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,68,local,world.player.matchesReference,matchesReference,Null.make(location.player)
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,89,event,event.targetId,targetId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,93,event,event.targetId,targetId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,107,local,world.player.reference,reference,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,108,local,world.player.matchesReference,matchesReference,capture.player
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,118,helper,isTarget,isTarget,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,131,local,world.player.reference,reference,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,166,local,world.player.hasCapability,hasCapability,"""silence"""
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,184,helper,EffectReminder.personal,personal,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,192,local,world.player.matches,other ID,context.event.targetId
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,192,event,event.targetId,targetId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,207,helper,isTarget,isTarget,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,213,helper,isTarget,isTarget,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,222,event,event.sourceId,sourceId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,236,event,event.sourceId,sourceId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,258,event,event.sourceId,sourceId,
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,277,local,world.player.isRole,isRole,"""tank"""
+07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessTiles.res,281,helper,isTarget,isTarget,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,8,local,world.player.matches,source,event.sourceId
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,8,local,world.player.matches,target,event.targetId
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,8,event,event.sourceId,sourceId,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,8,event,event.targetId,targetId,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,12,event,event.sourceId,sourceId,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,13,event,event.source,source,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,14,event,event.targetId,targetId,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,15,event,event.target,target,
+07-dt/alliance/jeuno-first-walk/JeunoAngels.res,59,event,event.source,source,
+07-dt/alliance/jeuno-first-walk/JeunoCleave.res,25,event,event.targetId,targetId,
+07-dt/alliance/jeuno-first-walk/JeunoCleave.res,41,local,world.player.matches,predicate,
+07-dt/alliance/jeuno-first-walk/JeunoFafnir.res,93,helper,isTarget,isTarget,
+07-dt/alliance/jeuno-first-walk/JeunoPrishe.res,38,helper,isTarget,isTarget,
+07-dt/alliance/jeuno-first-walk/JeunoShadowLord.res,125,helper,isTarget,isTarget,
+07-dt/alliance/jeuno-first-walk/JeunoState.res,39,event,event.source,source,
+07-dt/alliance/jeuno-first-walk/JeunoState.res,40,local,world.player.matches,source,event.sourceId
+07-dt/alliance/jeuno-first-walk/JeunoState.res,40,event,event.sourceId,sourceId,
+07-dt/alliance/jeuno-first-walk/JeunoState.res,41,local,world.player.hasCapability,hasCapability,"""silence"""
+07-dt/alliance/windurst-third-walk/WindurstAlexanderPromathia.res,103,event,event.sourceId,sourceId,
+07-dt/alliance/windurst-third-walk/WindurstAlexanderPromathia.res,107,event,event.sourceId,sourceId,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,22,event,event.targetId,targetId,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,22,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,91,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,127,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,146,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,152,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,165,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,176,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,179,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,202,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,208,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,214,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstEncounter.res,220,helper,isTarget,isTarget,
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,25,local,world.player.matches,target,Some(event.targetId)
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,25,event,event.targetId,targetId,
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,46,local,world.player.id,id,
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,60,local,world.player.matches,other ID,Some(sample.actorId)
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,83,world,world.actorPosition,actorPosition,
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,83,event,event.sourceId,sourceId,
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,84,world,world.actorPosition,actorPosition,
+07-dt/alliance/windurst-third-walk/WindurstFirePlatforms.res,84,event,event.targetId,targetId,
+07-dt/deepdungeons/FinalVerseMechanics.res,22,event,event.target,target,
+07-dt/deepdungeons/FinalVerseMechanics.res,30,helper,isEffectTarget,isEffectTarget,
+07-dt/deepdungeons/TraverseFloor.res,19,event,event.targetId,targetId,
+07-dt/deepdungeons/TraverseFloor.res,19,helper,isTarget,isTarget,
+07-dt/deepdungeons/TraverseFloor.res,21,event,event.target,target,
+07-dt/deepdungeons/TraverseFloor.res,24,event,event.target,target,
+07-dt/deepdungeons/pilgrims-traverse-11-20/Traverse1120Encounter.res,43,helper,isTarget,isTarget,
+07-dt/deepdungeons/pilgrims-traverse-21-30/Traverse2130Encounter.res,76,helper,isTarget,isTarget,
+07-dt/deepdungeons/pilgrims-traverse-41-50/Traverse4150Encounter.res,41,helper,isTarget,isTarget,
+07-dt/deepdungeons/pilgrims-traverse-51-60/Traverse5160Encounter.res,36,event,event.target,target,
+07-dt/deepdungeons/pilgrims-traverse-51-60/Traverse5160Encounter.res,36,event,event.source,source,
+07-dt/deepdungeons/pilgrims-traverse-51-60/Traverse5160Encounter.res,36,event,event.target,target,
+07-dt/deepdungeons/pilgrims-traverse-81-90/Traverse8190Encounter.res,7,local,world.player.matches,target,Some(event.targetId)
+07-dt/deepdungeons/pilgrims-traverse-81-90/Traverse8190Encounter.res,7,event,event.targetId,targetId,
+07-dt/deepdungeons/pilgrims-traverse-91-100/Traverse91100Encounter.res,41,helper,isTarget,isTarget,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,75,local,world.player.matches,target,event.targetId
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,75,event,event.targetId,targetId,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,76,local,world.player.matches,target,event.targetId
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,76,event,event.targetId,targetId,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,79,local,world.player.matches,target,event.targetId
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,79,event,event.targetId,targetId,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,81,event,event.target,target,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,86,local,world.player.matches,target,event.targetId
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,86,event,event.targetId,targetId,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,88,event,event.target,target,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,91,event,event.target,target,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,99,local,world.player.matches,target,Some(event.targetId)
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,99,event,event.targetId,targetId,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,129,helper,isTarget,isTarget,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,246,local,world.player.hasCapability,hasCapability,"""cleanse"""
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,248,event,event.target,target,
+07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,275,event,event.target,target,
+07-dt/deepdungeons/the-final-verse/FinalVerseEncounter.res,198,helper,isTarget,isTarget,
+07-dt/dungeons/alexandria/AlexandriaEncounter.res,54,event,event.id,id,
+07-dt/dungeons/alexandria/AlexandriaEncounter.res,83,helper,isTarget,isTarget,
+07-dt/dungeons/alexandria/AlexandriaEncounter.res,99,event,event.id,id,
+07-dt/dungeons/alexandria/AlexandriaEncounter.res,148,helper,isTarget,isTarget,
+07-dt/dungeons/alexandria/AlexandriaEncounter.res,173,helper,isTarget,isTarget,
+07-dt/dungeons/ihuykatumu/IhuykatumuEncounter.res,58,helper,isTarget,isTarget,
+07-dt/dungeons/ihuykatumu/IhuykatumuEncounter.res,70,helper,isTarget,isTarget,
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,21,actor,world.actor,other ID,matches
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,23,event,event.sourceId,sourceId,
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,50,local,world.player.hasCapability,hasCapability,"""cleanse"""
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,51,event,event.target,target,
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,107,local,world.player.matches,target,event.targetId
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,107,event,event.targetId,targetId,
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,110,event,event.sourceId,sourceId,
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,130,event,event.sourceId,sourceId,
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,138,local,world.player.isRole,isRole,"""dps"""
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,147,local,world.player.hasCapability,hasCapability,"""silence"""
+07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,149,event,event.source,source,
+07-dt/dungeons/mistwake/MistwakeEncounter.res,18,helper,isTarget,isTarget,
+07-dt/dungeons/mistwake/MistwakeEncounter.res,19,helper,isTarget,isTarget,
+07-dt/dungeons/origenics/OrigenicsHerpekaris.res,51,helper,isTarget,isTarget,
+07-dt/dungeons/skydeep-cenote/SkydeepCenoteEncounter.res,105,event,event.id,id,
+07-dt/dungeons/skydeep-cenote/SkydeepCenoteEncounter.res,125,helper,isTarget,isTarget,
+07-dt/dungeons/strayborough-deadwalk/StrayboroughEncounter.res,25,helper,isTarget,isTarget,
+07-dt/dungeons/strayborough-deadwalk/StrayboroughEncounter.res,43,helper,isTarget,isTarget,
+07-dt/dungeons/strayborough-deadwalk/StrayboroughEncounter.res,54,helper,isTarget,isTarget,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,105,event,event.sourceId,sourceId,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,189,helper,isTarget,isTarget,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,218,actor,world.actor,target,reference
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,218,event,event.sourceId,sourceId,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,218,event,event.targetId,targetId,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,244,event,event.target,target,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,244,event,event.targetId,targetId,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,244,helper,isTarget,isTarget,
+07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,246,event,event.target,target,
+07-dt/dungeons/vanguard/VanguardEncounter.res,51,helper,EffectReminder.personal,personal,
+07-dt/dungeons/vanguard/VanguardEncounter.res,66,helper,isTarget,isTarget,
+07-dt/dungeons/worqor-zormor/ColdFeat.res,149,event,event.sourceId,sourceId,
+07-dt/dungeons/worqor-zormor/ColdFeat.res,161,event,event.sourceId,sourceId,
+07-dt/dungeons/worqor-zormor/ColdFeat.res,169,event,event.sourceId,sourceId,
+07-dt/dungeons/worqor-zormor/ColdFeat.res,174,event,event.sourceId,sourceId,
+07-dt/dungeons/yuweyawata/YuweyawataEncounter.res,11,helper,isTarget,isTarget,
+07-dt/eureka/PhantomJob.res,37,local,world.player.id,id,
+07-dt/eureka/PhantomJob.res,37,world,world.latestStatusApplication,latestStatusApplication,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,11,world,world.actorPosition,actorPosition,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,16,actor,world.actor,other ID,view
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,32,actor,world.actor,other ID,id
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,37,local,world.player.isRole,isRole,"""tank"""
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,43,local,world.player.hasCapability,hasCapability,"""silence"""
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,45,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,45,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,47,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,50,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,57,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,57,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,60,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,60,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,66,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,68,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,81,actor,world.actor,source,id
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,81,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,82,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,100,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,104,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,123,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,123,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,126,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,127,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthBridge.res,135,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthDeadStars.res,33,local,world.player.matches,source,event.sourceId
+07-dt/eureka/occult-crescent-south-horn/SouthDeadStars.res,33,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthDeadStars.res,36,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthDeadStars.res,58,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthDeadStars.res,61,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthFieldMechanics.res,15,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthHornState.res,176,local,world.player.matches,target,event.targetId
+07-dt/eureka/occult-crescent-south-horn/SouthHornState.res,176,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthMagitaur.res,53,local,world.player.role,role,
+07-dt/eureka/occult-crescent-south-horn/SouthMarble.res,76,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthMarble.res,153,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthMarble.res,159,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarble.res,161,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthMarble.res,164,local,world.player.isRole,isRole,"""tank"""
+07-dt/eureka/occult-crescent-south-horn/SouthMarble.res,164,local,world.player.isRole,isRole,"""healer"""
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,68,world,world.actorPosition,actorPosition,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,68,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,89,actor,world.actor,event id,reference
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,89,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,94,actor,world.actor,event id,matchesReference
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,94,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,101,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,188,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,193,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthMarbleRain.res,194,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,113,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,113,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,124,local,world.player.matches,other ID,target.id
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,135,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,144,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,159,local,world.player.matches,target,event.targetId
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,159,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,169,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthRuneAxe.res,190,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsOoze.res,134,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsOoze.res,202,local,world.player.matches,target,event.targetId
+07-dt/eureka/occult-crescent-south-horn/SouthStarsOoze.res,202,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,12,actor,world.actor,source,matches
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,12,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,17,world,world.actorPosition,actorPosition,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,18,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,26,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,30,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,30,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,37,local,world.player.matches,target,event.targetId
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,37,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,45,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsSnowball.res,72,local,world.player.matches,other ID,target
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,7,local,world.player.matches,other ID,id
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,28,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,32,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,32,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,52,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,55,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,55,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,55,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthStarsTargets.res,79,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthTablet.res,18,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthTablet.res,20,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthTablet.res,20,event,event.target,target,
+07-dt/eureka/occult-crescent-south-horn/SouthTablet.res,25,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletCometeor.res,24,local,world.player.matches,target,event.targetId
+07-dt/eureka/occult-crescent-south-horn/SouthTabletCometeor.res,24,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletCometeor.res,49,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletCometeor.res,58,event,event.targetId,targetId,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletCometeor.res,67,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletCometeor.res,111,local,world.player.matches,predicate,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletPositions.res,139,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletPositions.res,144,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletPositions.res,145,event,event.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,12,local,world.player.id,id,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,15,world,world.actorPosition,actorPosition,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,21,world,world.actorPosition,actorPosition,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,22,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,76,event,event.sourceId,sourceId,
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,98,local,world.player.matches,other ID,sample.actorId
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,101,actor,world.actor,source,view
+07-dt/eureka/occult-crescent-south-horn/SouthTabletRotation.res,101,event,event.sourceId,sourceId,
+07-dt/hunts/heshuala/HeshualaEncounter.res,16,event,event.sourceId,sourceId,
+07-dt/hunts/heshuala/HeshualaEncounter.res,17,event,event.targetId,targetId,
+07-dt/hunts/ihnuxokiy/IhnuxokiyEncounter.res,63,local,world.player.matches,target,Some(event.targetId)
+07-dt/hunts/ihnuxokiy/IhnuxokiyEncounter.res,63,event,event.targetId,targetId,
+07-dt/hunts/keheniheyamewi/KeheniheyamewiEncounter.res,27,helper,EffectReminder.isTarget,isTarget,
+07-dt/hunts/mica/MicaEncounter.res,69,event,event.id,id,
+07-dt/hunts/mica/MicaEncounter.res,80,event,event.id,id,
+07-dt/hunts/queen-hawk/QueenHawkEncounter.res,18,helper,isEffectTarget,isEffectTarget,
+07-dt/hunts/sansheya/SansheyaEncounter.res,20,helper,EffectReminder.personal,personal,
+07-dt/hunts/ss-rank/ArchAethereaterEncounter.res,10,world,world.statusEffect,statusEffect,
+07-dt/hunts/ss-rank/ArchAethereaterEncounter.res,21,helper,EffectReminder.isTarget,isTarget,
+07-dt/hunts/ttokrrone/TtokrroneEncounter.res,68,event,event.sourceId,sourceId,
+07-dt/hunts/ttokrrone/TtokrroneEncounter.res,111,actor,world.actor,source,view
+07-dt/hunts/ttokrrone/TtokrroneEncounter.res,111,event,event.sourceId,sourceId,
+07-dt/hunts/ttokrrone/TtokrroneEncounter.res,112,actor,world.actor,target,id
+07-dt/hunts/ttokrrone/TtokrroneEncounter.res,112,event,event.targetId,targetId,
+07-dt/hunts/ttokrrone/TtokrroneEncounter.res,112,event,event.targetId,targetId,
+07-dt/hunts/yehehetoauapyo/YehehetoauapyoEncounter.res,29,event,event.targetId,targetId,
+07-dt/maps/cenote-ja-ja-gural/CenoteJajaGuralEncounter.res,21,event,event.name,name,
+07-dt/maps/cenote-ja-ja-gural/CenoteJajaGuralEncounter.res,44,local,world.player.matches,target,event.targetId
+07-dt/maps/cenote-ja-ja-gural/CenoteJajaGuralEncounter.res,44,event,event.targetId,targetId,
+07-dt/raids/BlastBeat.res,43,actor,world.actor,event id,id
+07-dt/raids/BlastBeat.res,43,event,event.id,id,
+07-dt/raids/BlastBeat.res,46,event,event.id,id,
+07-dt/raids/BlastBeat.res,76,event,event.id,id,
+07-dt/raids/MoonlightWolves.res,15,world,world.actorPosition,actorPosition,
+07-dt/raids/MoonlightWolves.res,27,world,world.actorPosition,actorPosition,
+07-dt/raids/MoonlightWolves.res,32,actor,world.actor,other ID,matches
+07-dt/raids/PairedTargetCleave.res,11,event,event.targetId,targetId,
+07-dt/raids/PairedTargetCleave.res,14,local,world.player.matches,other ID,Some(firstTarget)
+07-dt/raids/PairedTargetCleave.res,14,local,world.player.matches,target,Some(event.targetId)
+07-dt/raids/PairedTargetCleave.res,14,event,event.targetId,targetId,
+07-dt/raids/r10n/R10nEncounter.res,47,local,world.player.matches,target,event.targetId
+07-dt/raids/r10n/R10nEncounter.res,47,event,event.targetId,targetId,
+07-dt/raids/r10n/R10nEncounter.res,50,world,world.actorPosition,actorPosition,
+07-dt/raids/r10n/R10nEncounter.res,50,event,event.targetId,targetId,
+07-dt/raids/r10n/R10nEncounter.res,83,world,world.combatStart,combatStart,
+07-dt/raids/r10n/R10nEncounter.res,100,helper,isTarget,isTarget,
+07-dt/raids/r10n/R10nEncounter.res,106,local,world.player.id,id,
+07-dt/raids/r10n/R10nEncounter.res,151,event,event.id,id,
+07-dt/raids/r10n/R10nEncounter.res,163,local,world.player.matches,source,event.sourceId
+07-dt/raids/r10n/R10nEncounter.res,163,event,event.sourceId,sourceId,
+07-dt/raids/r10n/R10nEncounter.res,166,local,world.player.matches,source,event.sourceId
+07-dt/raids/r10n/R10nEncounter.res,166,event,event.sourceId,sourceId,
+07-dt/raids/r10s/R10sEncounter.res,66,local,world.player.matches,target,event.targetId
+07-dt/raids/r10s/R10sEncounter.res,66,event,event.targetId,targetId,
+07-dt/raids/r10s/R10sEncounter.res,71,local,world.player,view,
+07-dt/raids/r10s/R10sEncounter.res,74,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r10s/R10sEncounter.res,89,local,world.player,view,
+07-dt/raids/r10s/R10sEncounter.res,91,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r10s/R10sEncounter.res,94,local,world.player.matches,target,event.targetId
+07-dt/raids/r10s/R10sEncounter.res,94,event,event.targetId,targetId,
+07-dt/raids/r10s/R10sEncounter.res,96,event,event.target,target,
+07-dt/raids/r10s/R10sEncounter.res,102,event,event.target,target,
+07-dt/raids/r10s/R10sEncounter.res,146,local,world.player,view,
+07-dt/raids/r10s/R10sEncounter.res,149,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r10s/R10sSnaking.res,18,world,world.combatStart,combatStart,
+07-dt/raids/r10s/R10sSnaking.res,85,local,world.player.matches,target,event.targetId
+07-dt/raids/r10s/R10sSnaking.res,85,event,event.targetId,targetId,
+07-dt/raids/r10s/R10sWaves.res,11,world,world.actorPosition,actorPosition,
+07-dt/raids/r10s/R10sWaves.res,12,event,event.targetId,targetId,
+07-dt/raids/r11n/R11nEncounter.res,38,event,event.id,id,
+07-dt/raids/r11n/R11nEncounter.res,44,event,event.sourceId,sourceId,
+07-dt/raids/r11n/R11nEncounter.res,44,event,event.targetId,targetId,
+07-dt/raids/r11n/R11nEncounter.res,69,event,event.sourceId,sourceId,
+07-dt/raids/r11n/R11nEncounter.res,116,event,event.sourceId,sourceId,
+07-dt/raids/r11n/R11nEncounter.res,117,event,event.targetId,targetId,
+07-dt/raids/r11n/R11nEncounter.res,184,helper,isTarget,isTarget,
+07-dt/raids/r11n/R11nEncounter.res,202,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r11n/R11nEncounter.res,202,local,world.player.matches,target,event.targetId
+07-dt/raids/r11n/R11nEncounter.res,202,event,event.targetId,targetId,
+07-dt/raids/r11n/R11nEncounter.res,203,helper,isTarget,isTarget,
+07-dt/raids/r11n/R11nEncounter.res,223,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r11n/R11nEncounter.res,233,local,world.player.matches,target,Some(event.targetId)
+07-dt/raids/r11n/R11nEncounter.res,233,local,world.player.isRole,isRole,"""tank"", None"
+07-dt/raids/r11n/R11nEncounter.res,233,event,event.targetId,targetId,
+07-dt/raids/r11s/R11sArena.res,15,local,world.player.id,id,
+07-dt/raids/r11s/R11sArena.res,23,local,world.player.matches,other ID,sample.actorId
+07-dt/raids/r11s/R11sArena.res,39,local,world.player.matches,target,event.targetId
+07-dt/raids/r11s/R11sArena.res,39,event,event.targetId,targetId,
+07-dt/raids/r11s/R11sArena.res,49,actor,world.actor,target,id
+07-dt/raids/r11s/R11sArena.res,49,event,event.targetId,targetId,
+07-dt/raids/r11s/R11sArena.res,69,event,event.sourceId,sourceId,
+07-dt/raids/r11s/R11sArena.res,89,local,world.player.id,id,
+07-dt/raids/r11s/R11sArena.res,90,local,world.player,view,
+07-dt/raids/r11s/R11sArena.res,121,local,world.player,view,
+07-dt/raids/r11s/R11sArena.res,125,local,world.player,view,
+07-dt/raids/r11s/R11sArena.res,127,local,world.player.id,id,
+07-dt/raids/r11s/R11sArena.res,181,local,world.player.matches,target,event.targetId
+07-dt/raids/r11s/R11sArena.res,181,event,event.targetId,targetId,
+07-dt/raids/r11s/R11sArena.res,203,local,world.player,view,
+07-dt/raids/r11s/R11sArena.res,239,event,event.sourceId,sourceId,
+07-dt/raids/r11s/R11sEncounter.res,40,local,world.player.matches,target,event.targetId
+07-dt/raids/r11s/R11sEncounter.res,40,event,event.targetId,targetId,
+07-dt/raids/r11s/R11sEncounter.res,126,local,world.player.job,job,
+07-dt/raids/r11s/R11sEncounter.res,130,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r11s/R11sEncounter.res,158,local,world.player.id,id,
+07-dt/raids/r11s/R11sEncounter.res,160,local,world.player,view,
+07-dt/raids/r11s/R11sEncounter.res,191,world,world.combatStart,combatStart,
+07-dt/raids/r11s/R11sState.res,102,world,world.actorPosition,actorPosition,
+07-dt/raids/r11s/R11sWeapons.res,38,event,event.id,id,
+07-dt/raids/r11s/R11sWeapons.res,43,event,event.id,id,
+07-dt/raids/r11s/R11sWeapons.res,61,event,event.id,id,
+07-dt/raids/r11s/R11sWeapons.res,74,event,event.id,id,
+07-dt/raids/r11s/R11sWeapons.res,82,actor,world.actor,event id,reference
+07-dt/raids/r11s/R11sWeapons.res,82,event,event.id,id,
+07-dt/raids/r11s/R11sWeapons.res,85,actor,world.actor,event id,matchesReference
+07-dt/raids/r11s/R11sWeapons.res,85,event,event.id,id,
+07-dt/raids/r12n/R12nEncounter.res,55,event,event.id,id,
+07-dt/raids/r12n/R12nEncounter.res,61,world,world.actorPosition,actorPosition,
+07-dt/raids/r12n/R12nEncounter.res,62,world,world.actorPosition,actorPosition,
+07-dt/raids/r12n/R12nEncounter.res,72,event,event.targetId,targetId,
+07-dt/raids/r12n/R12nEncounter.res,72,helper,isTarget,isTarget,
+07-dt/raids/r12n/R12nEncounter.res,76,event,event.id,id,
+07-dt/raids/r12n/R12nEncounter.res,95,helper,isTarget,isTarget,
+07-dt/raids/r12n/R12nEncounter.res,101,helper,isTarget,isTarget,
+07-dt/raids/r12n/R12nEncounter.res,104,helper,isTarget,isTarget,
+07-dt/raids/r12s/R12sDoorboss.res,34,local,world.player.matches,target,event.targetId
+07-dt/raids/r12s/R12sDoorboss.res,34,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sDoorboss.res,37,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sDoorboss.res,53,event,event.target,target,
+07-dt/raids/r12s/R12sDoorboss.res,64,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sDoorboss.res,94,event,event.id,id,
+07-dt/raids/r12s/R12sDoorboss.res,94,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sDoorboss.res,107,local,world.player.role,role,
+07-dt/raids/r12s/R12sDoorboss.res,157,local,world.player.role,role,
+07-dt/raids/r12s/R12sDoorboss.res,166,local,world.player.matches,target,event.targetId
+07-dt/raids/r12s/R12sDoorboss.res,166,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sDoorboss.res,167,local,world.player.role,role,
+07-dt/raids/r12s/R12sDoorboss.res,177,event,event.target,target,
+07-dt/raids/r12s/R12sDoorboss.res,188,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sDoorboss.res,196,local,world.player.matches,target,event.targetId
+07-dt/raids/r12s/R12sDoorboss.res,196,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sDoorboss.res,229,local,world.player.id,id,
+07-dt/raids/r12s/R12sDoorboss.res,234,local,world.player.matches,other ID,sample.actorId
+07-dt/raids/r12s/R12sEncounter.res,52,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sEncounter.res,89,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sEncounter.res,145,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sEncounter.res,176,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sEncounter.res,190,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sFirstReplication.res,8,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sFirstReplication.res,16,local,world.player.id,id,
+07-dt/raids/r12s/R12sFirstReplication.res,17,world,world.partyRoster,partyRoster,
+07-dt/raids/r12s/R12sFirstReplication.res,17,world,world.partyMembership,partyMembership,
+07-dt/raids/r12s/R12sFirstReplication.res,17,actor,world.actor,other ID,id
+07-dt/raids/r12s/R12sFirstReplication.res,41,actor,world.actor,other ID,matchesReference
+07-dt/raids/r12s/R12sFirstReplication.res,43,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sFirstReplication.res,77,actor,world.actor,other ID,id
+07-dt/raids/r12s/R12sFirstReplication.res,81,local,world.player.matches,other ID,Some(target)
+07-dt/raids/r12s/R12sFirstReplication.res,111,actor,world.actor,other ID,reference
+07-dt/raids/r12s/R12sFirstReplication.res,130,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sFirstReplication.res,149,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sFlesh.res,17,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sFlesh.res,24,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sFlesh.res,57,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sFlesh.res,57,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sFlesh.res,67,local,world.player.id,id,
+07-dt/raids/r12s/R12sFlesh.res,84,local,world.player.id,id,
+07-dt/raids/r12s/R12sFlesh.res,120,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sFlesh.res,120,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sFlesh.res,120,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sFlesh.res,120,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sFlesh.res,132,local,world.player.id,id,
+07-dt/raids/r12s/R12sFlesh.res,141,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sFlesh.res,143,local,world.player.id,id,
+07-dt/raids/r12s/R12sFlesh.res,173,local,world.player.id,id,
+07-dt/raids/r12s/R12sFlesh.res,177,local,world.player.matches,target,event.targetId
+07-dt/raids/r12s/R12sFlesh.res,177,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sFlesh.res,182,local,world.player.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,39,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sIdyllic.res,39,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,40,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,40,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sIdyllic.res,40,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sIdyllic.res,40,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sIdyllic.res,48,event,event.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,132,local,world.player.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,159,actor,world.actor,event id,view
+07-dt/raids/r12s/R12sIdyllic.res,159,event,event.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,160,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sIdyllic.res,160,event,event.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,181,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sIdyllic.res,191,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sIdyllic.res,192,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sIdyllic.res,192,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,208,event,event.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,208,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sIdyllic.res,213,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sIdyllic.res,215,local,world.player.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,232,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sIdyllic.res,235,local,world.player.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,238,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sIdyllic.res,238,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,256,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,290,local,world.player.id,id,
+07-dt/raids/r12s/R12sIdyllic.res,293,actor,world.actor,other ID,matches
+07-dt/raids/r12s/R12sIdyllic.res,300,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,301,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,303,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,305,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,319,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,321,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sIdyllic.res,326,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sMana.res,18,event,event.id,id,
+07-dt/raids/r12s/R12sMana.res,18,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sMana.res,28,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sMana.res,28,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sMana.res,45,event,event.id,id,
+07-dt/raids/r12s/R12sMana.res,45,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sMana.res,48,event,event.id,id,
+07-dt/raids/r12s/R12sMana.res,48,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sMeteorRules.res,38,world,world.partyRoster,partyRoster,
+07-dt/raids/r12s/R12sMeteorRules.res,38,world,world.partyMembership,partyMembership,
+07-dt/raids/r12s/R12sMeteorRules.res,38,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sMeteorRules.res,39,local,world.player.matches,predicate,
+07-dt/raids/r12s/R12sMeteorRules.res,43,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sMeteorRules.res,68,local,world.player.id,id,
+07-dt/raids/r12s/R12sMeteorRules.res,72,local,world.player.matches,other ID,point.actorId
+07-dt/raids/r12s/R12sMeteorRules.res,106,local,world.player.hasCapability,hasCapability,"""cleanse"""
+07-dt/raids/r12s/R12sMeteorRules.res,146,helper,isEffectTarget,isEffectTarget,
+07-dt/raids/r12s/R12sReplication.res,109,world,world.combatStart,combatStart,
+07-dt/raids/r12s/R12sReplication.res,110,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sReplication.res,164,event,event.id,id,
+07-dt/raids/r12s/R12sReplication.res,168,actor,world.actor,source,view
+07-dt/raids/r12s/R12sReplication.res,168,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sReplication.res,177,event,event.id,id,
+07-dt/raids/r12s/R12sReplication.res,188,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sReplication.res,188,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sReplication.res,189,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sReplication.res,189,helper,Fight.actorId,actorId,
+07-dt/raids/r12s/R12sReplication.res,190,event,event.id,id,
+07-dt/raids/r12s/R12sReplication.res,195,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sReplication.res,195,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sReplication.res,204,local,world.player.id,id,
+07-dt/raids/r12s/R12sReplication.res,208,event,event.id,id,
+07-dt/raids/r12s/R12sReplication.res,209,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sReplication.res,216,event,event.id,id,
+07-dt/raids/r12s/R12sReplication.res,241,event,event.id,id,
+07-dt/raids/r12s/R12sReplication.res,249,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sReplication.res,251,local,world.player.id,id,
+07-dt/raids/r12s/R12sReplication.res,258,local,world.player.id,id,
+07-dt/raids/r12s/R12sReplication.res,273,local,world.player.id,id,
+07-dt/raids/r12s/R12sReplication.res,277,local,world.player.id,id,
+07-dt/raids/r12s/R12sReplication.res,301,local,world.player.id,id,
+07-dt/raids/r12s/R12sSlaughtershed.res,99,local,world.player.matches,target,event.targetId
+07-dt/raids/r12s/R12sSlaughtershed.res,99,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sSlaughtershed.res,100,event,event.targetId,targetId,
+07-dt/raids/r12s/R12sSlaughtershed.res,115,event,event.target,target,
+07-dt/raids/r12s/R12sSlaughtershed.res,127,helper,Fight.isYou,isYou,
+07-dt/raids/r12s/R12sSlaughtershed.res,169,local,world.player.role,role,
+07-dt/raids/r12s/R12sSlaughtershed.res,186,local,world.player.role,role,
+07-dt/raids/r12s/R12sSobat.res,10,event,event.sourceId,sourceId,
+07-dt/raids/r12s/R12sSobatRules.res,17,world,world.actorPosition,actorPosition,
+07-dt/raids/r12s/R12sSobatRules.res,56,local,world.player.role,role,
+07-dt/raids/r12s/R12sState.res,119,actor,world.actor,other ID,id
+07-dt/raids/r12s/R12sState.res,121,local,world.player.role,role,
+07-dt/raids/r12s/R12sState.res,121,actor,world.actor,other ID,role
+07-dt/raids/r12s/R12sState.res,183,local,world.player.matches,target,event.targetId
+07-dt/raids/r12s/R12sState.res,183,event,event.targetId,targetId,
+07-dt/raids/r1n/R1nEncounter.res,35,helper,isTarget,isTarget,
+07-dt/raids/r1n/R1nMouser.res,62,event,event.id,id,
+07-dt/raids/r1n/R1nMouser.res,67,event,event.id,id,
+07-dt/raids/r1n/R1nMouser.res,68,event,event.id,id,
+07-dt/raids/r1n/R1nMouser.res,73,event,event.sourceId,sourceId,
+07-dt/raids/r1n/R1nMouser.res,81,event,event.id,id,
+07-dt/raids/r1s/R1sEncounter.res,30,actor,world.actor,source,reference
+07-dt/raids/r1s/R1sEncounter.res,30,event,event.sourceId,sourceId,
+07-dt/raids/r1s/R1sEncounter.res,33,actor,world.actor,source,matchesReference
+07-dt/raids/r1s/R1sEncounter.res,33,event,event.sourceId,sourceId,
+07-dt/raids/r1s/R1sEncounter.res,35,event,event.sourceId,sourceId,
+07-dt/raids/r1s/R1sEncounter.res,50,event,event.targetId,targetId,
+07-dt/raids/r1s/R1sEncounter.res,50,event,event.target,target,
+07-dt/raids/r1s/R1sEncounter.res,59,local,world.player.matches,other ID,target.id
+07-dt/raids/r1s/R1sEncounter.res,102,helper,isTarget,isTarget,
+07-dt/raids/r1s/R1sLeaps.res,60,event,event.sourceId,sourceId,
+07-dt/raids/r1s/R1sPlacements.res,6,event,event.id,id,
+07-dt/raids/r1s/R1sPlacements.res,10,event,event.id,id,
+07-dt/raids/r1s/R1sPlacements.res,14,event,event.id,id,
+07-dt/raids/r1s/R1sPlacements.res,15,event,event.id,id,
+07-dt/raids/r2s/R2sHearts.res,18,helper,Fight.personal,personal,
+07-dt/raids/r2s/R2sHearts.res,90,helper,Fight.personal,personal,
+07-dt/raids/r2s/R2sState.res,22,local,world.player.matches,target,Some(event.targetId)
+07-dt/raids/r2s/R2sState.res,22,event,event.targetId,targetId,
+07-dt/raids/r2s/R2sVenom.res,43,local,world.player.matches,target,Some(event.targetId)
+07-dt/raids/r2s/R2sVenom.res,43,event,event.targetId,targetId,
+07-dt/raids/r2s/R2sVenom.res,57,event,event.targetId,targetId,
+07-dt/raids/r2s/R2sVenom.res,83,event,event.targetId,targetId,
+07-dt/raids/r2s/R2sVenom.res,84,event,event.sourceId,sourceId,
+07-dt/raids/r2s/R2sVenom.res,107,local,world.player.matches,other ID,betaPlayerId
+07-dt/raids/r2s/R2sVenom.res,135,helper,EffectReminder.isTarget,isTarget,
+07-dt/raids/r2s/R2sVenom.res,145,helper,EffectReminder.isTarget,isTarget,
+07-dt/raids/r3s/R3sEncounter.res,149,helper,Fight.personal,personal,
+07-dt/raids/r3s/R3sEncounter.res,156,helper,Fight.personal,personal,
+07-dt/raids/r3s/R3sTagTeam.res,29,local,world.player.matches,target,event.targetId
+07-dt/raids/r3s/R3sTagTeam.res,29,event,event.targetId,targetId,
+07-dt/raids/r3s/R3sTagTeam.res,30,local,world.player.matches,target,event.targetId
+07-dt/raids/r3s/R3sTagTeam.res,30,event,event.targetId,targetId,
+07-dt/raids/r3s/R3sTagTeam.res,34,actor,world.actor,source,generation
+07-dt/raids/r3s/R3sTagTeam.res,34,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,42,actor,world.actor,source,id
+07-dt/raids/r3s/R3sTagTeam.res,42,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,45,actor,world.actor,source,generation
+07-dt/raids/r3s/R3sTagTeam.res,45,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,48,world,world.actorPosition,actorPosition,
+07-dt/raids/r3s/R3sTagTeam.res,48,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,51,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,59,world,world.actorPosition,actorPosition,
+07-dt/raids/r3s/R3sTagTeam.res,59,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,63,actor,world.actor,source,view
+07-dt/raids/r3s/R3sTagTeam.res,63,event,event.sourceId,sourceId,
+07-dt/raids/r3s/R3sTagTeam.res,125,actor,world.actor,source,id
+07-dt/raids/r3s/R3sTagTeam.res,125,event,event.sourceId,sourceId,
+07-dt/raids/r4n/R4nCleaves.res,38,world,world.combatStart,combatStart,
+07-dt/raids/r4n/R4nCleaves.res,63,event,event.sourceId,sourceId,
+07-dt/raids/r4n/R4nCleaves.res,65,actor,world.actor,source,generation
+07-dt/raids/r4n/R4nCleaves.res,65,event,event.sourceId,sourceId,
+07-dt/raids/r4n/R4nCleaves.res,72,actor,world.actor,event id,id
+07-dt/raids/r4n/R4nCleaves.res,72,event,event.id,id,
+07-dt/raids/r4n/R4nCleaves.res,78,actor,world.actor,other ID,generation
+07-dt/raids/r4n/R4nCleaves.res,110,actor,world.actor,source,generation
+07-dt/raids/r4n/R4nCleaves.res,110,event,event.sourceId,sourceId,
+07-dt/raids/r4n/R4nCleaves.res,187,actor,world.actor,event id,matches
+07-dt/raids/r4n/R4nCleaves.res,187,event,event.id,id,
+07-dt/raids/r4n/R4nCleaves.res,219,actor,world.actor,source,generation
+07-dt/raids/r4n/R4nCleaves.res,219,event,event.sourceId,sourceId,
+07-dt/raids/r4s/R4sElectronStream.res,9,helper,Fight.personal,personal,
+07-dt/raids/r4s/R4sElectronStream.res,21,local,world.player.role,role,
+07-dt/raids/r4s/R4sElectronStream.res,46,local,world.player.role,role,
+07-dt/raids/r4s/R4sElectronStream.res,66,helper,Fight.personal,personal,
+07-dt/raids/r4s/R4sElectronStream.res,69,local,world.player.role,role,
+07-dt/raids/r4s/R4sElectronStream.res,73,actor,world.actor,source,matches
+07-dt/raids/r4s/R4sElectronStream.res,73,event,event.target,target,
+07-dt/raids/r4s/R4sElectronStream.res,73,event,event.sourceId,sourceId,
+07-dt/raids/r4s/R4sElectronStream.res,73,event,event.targetId,targetId,
+07-dt/raids/r4s/R4sElectronStream.res,80,event,event.target,target,
+07-dt/raids/r4s/R4sElectronStream.res,112,helper,Fight.personal,personal,
+07-dt/raids/r4s/R4sElectrope.res,41,world,world.combatStart,combatStart,
+07-dt/raids/r4s/R4sElectrope.res,52,actor,world.actor,event id,id
+07-dt/raids/r4s/R4sElectrope.res,52,event,event.id,id,
+07-dt/raids/r4s/R4sElectrope.res,67,actor,world.actor,target,id
+07-dt/raids/r4s/R4sElectrope.res,67,event,event.targetId,targetId,
+07-dt/raids/r4s/R4sElectrope.res,94,local,world.player.id,id,
+07-dt/raids/r4s/R4sElectrope.res,124,actor,world.actor,target,id
+07-dt/raids/r4s/R4sElectrope.res,124,event,event.targetId,targetId,
+07-dt/raids/r4s/R4sElectrope.res,139,local,world.player.matches,other ID,Some(id)
+07-dt/raids/r4s/R4sElectrope.res,161,local,world.player.id,id,
+07-dt/raids/r4s/R4sElectrope.res,228,helper,Fight.personal,personal,
+07-dt/raids/r4s/R4sFulminousField.res,20,actor,world.actor,source,id
+07-dt/raids/r4s/R4sFulminousField.res,20,event,event.sourceId,sourceId,
+07-dt/raids/r4s/R4sFulminousField.res,46,local,world.player.id,id,
+07-dt/raids/r4s/R4sFulminousField.res,54,local,world.player.id,id,
+07-dt/raids/r4s/R4sRainingSwords.res,126,actor,world.actor,source,id
+07-dt/raids/r4s/R4sRainingSwords.res,126,event,event.sourceId,sourceId,
+07-dt/raids/r4s/R4sRainingSwords.res,152,helper,Fight.personal,personal,
+07-dt/raids/r4s/R4sRainingSwords.res,163,actor,world.actor,source,id
+07-dt/raids/r4s/R4sRainingSwords.res,163,actor,world.actor,target,id
+07-dt/raids/r4s/R4sRainingSwords.res,163,event,event.sourceId,sourceId,
+07-dt/raids/r4s/R4sRainingSwords.res,163,event,event.targetId,targetId,
+07-dt/raids/r4s/R4sRainingSwords.res,171,event,event.id,id,
+07-dt/raids/r4s/R4sRainingSwords.res,177,event,event.id,id,
+07-dt/raids/r4s/R4sSabbaths.res,42,actor,world.actor,event id,view
+07-dt/raids/r4s/R4sSabbaths.res,42,event,event.id,id,
+07-dt/raids/r4s/R4sSabbaths.res,119,actor,world.actor,event id,generation
+07-dt/raids/r4s/R4sSabbaths.res,119,event,event.id,id,
+07-dt/raids/r4s/R4sSabbaths.res,129,event,event.id,id,
+07-dt/raids/r4s/R4sState.res,144,local,world.player.matches,target,Some(event.targetId)
+07-dt/raids/r4s/R4sState.res,144,event,event.targetId,targetId,
+07-dt/raids/r4s/R4sSunrise.res,92,local,world.player.role,role,
+07-dt/raids/r4s/R4sSunrise.res,127,helper,Fight.personal,personal,
+07-dt/raids/r4s/R4sSunrise.res,144,actor,world.actor,event id,view
+07-dt/raids/r4s/R4sSunrise.res,144,event,event.id,id,
+07-dt/raids/r4s/R4sSunrise.res,158,actor,world.actor,other ID,matches
+07-dt/raids/r4s/R4sSunrise.res,158,event,event.id,id,
+07-dt/raids/r4s/R4sSunrise.res,159,actor,world.actor,event id,generation
+07-dt/raids/r4s/R4sSunrise.res,159,event,event.id,id,
+07-dt/raids/r4s/R4sSunrise.res,179,actor,world.actor,target,view
+07-dt/raids/r4s/R4sSunrise.res,179,event,event.targetId,targetId,
+07-dt/raids/r4s/R4sWallBoss.res,41,local,world.player.role,role,
+07-dt/raids/r4s/R4sWallBoss.res,91,local,world.player.id,id,
+07-dt/raids/r4s/R4sWallBoss.res,94,world,world.partyRoster,partyRoster,
+07-dt/raids/r4s/R4sWallBoss.res,160,local,world.player.isRole,isRole,"""tank"""
+07-dt/raids/r4s/R4sWallBoss.res,162,local,world.player.job,job,
+07-dt/raids/r4s/R4sWitchHunt.res,138,helper,Fight.personal,personal,
+07-dt/raids/r5s/R5sDances.res,94,world,world.combatStart,combatStart,
+07-dt/raids/r5s/R5sDances.res,97,world,world.combatStart,combatStart,
+07-dt/raids/r5s/R5sDebuffs.res,83,local,world.player.matches,target,Some(event.targetId)
+07-dt/raids/r5s/R5sDebuffs.res,83,event,event.targetId,targetId,
+07-dt/raids/r5s/R5sDebuffs.res,100,helper,EffectReminder.isTarget,isTarget,
+07-dt/raids/r5s/R5sDebuffs.res,107,helper,EffectReminder.isTarget,isTarget,
+07-dt/raids/r5s/R5sDebuffs.res,121,helper,isEffectTarget,isEffectTarget,
+07-dt/raids/r5s/R5sDebuffs.res,124,helper,EffectReminder.personal,personal,
+07-dt/raids/r6s/R6sCanvas.res,62,event,event.id,id,
+07-dt/raids/r6s/R6sCanvas.res,78,event,event.id,id,
+07-dt/raids/r6s/R6sCanvas.res,85,event,event.id,id,
+07-dt/raids/r6s/R6sCanvas.res,94,event,event.sourceId,sourceId,
+07-dt/raids/r6s/R6sCanvas.res,123,event,event.sourceId,sourceId,
+07-dt/raids/r6s/R6sCanvas.res,123,event,event.id,id,
+07-dt/raids/r6s/R6sEncounter.res,14,local,world.player.role,role,
+07-dt/raids/r6s/R6sEncounter.res,43,local,world.player.job,job,
+07-dt/raids/r6s/R6sEncounter.res,45,helper,Fight.personal,personal,
+07-dt/raids/r6s/R6sEncounter.res,47,local,world.player.matches,source,event.sourceId
+07-dt/raids/r6s/R6sEncounter.res,47,event,event.sourceId,sourceId,
+07-dt/raids/r6s/R6sEncounter.res,49,event,event.id,id,
+07-dt/raids/r6s/R6sEncounter.res,57,helper,Fight.personal,personal,
+07-dt/raids/r6s/R6sEncounter.res,59,event,event.target,target,
+07-dt/raids/r6s/R6sEncounter.res,83,helper,Fight.personal,personal,
+07-dt/raids/r6s/R6sEncounter.res,101,helper,EffectReminder.personal,personal,
+07-dt/raids/r6s/R6sEncounter.res,114,helper,Fight.personal,personal,
+07-dt/raids/r6s/R6sEncounter.res,126,helper,Fight.personal,personal,
+07-dt/raids/r6s/R6sRiver.res,37,event,event.id,id,
+07-dt/raids/r6s/R6sRiver.res,51,event,event.id,id,
+07-dt/raids/r6s/R6sRiver.res,87,event,event.id,id,
+07-dt/raids/r6s/R6sState.res,40,local,world.player.matches,target,event.targetId
+07-dt/raids/r6s/R6sState.res,40,event,event.targetId,targetId,
+07-dt/raids/r7s/R7sEncounter.res,71,world,world.combatStart,combatStart,
+07-dt/raids/r7s/R7sEncounter.res,102,local,world.player.role,role,
+07-dt/raids/r7s/R7sEncounter.res,124,local,world.player.matches,target,event.targetId
+07-dt/raids/r7s/R7sEncounter.res,124,event,event.targetId,targetId,
+07-dt/raids/r7s/R7sEncounter.res,127,event,event.targetId,targetId,
+07-dt/raids/r7s/R7sEncounter.res,134,local,world.player.id,id,
+07-dt/raids/r7s/R7sEncounter.res,136,local,world.player.matches,other ID,id
+07-dt/raids/r7s/R7sEncounter.res,151,event,event.target,target,
+07-dt/raids/r7s/R7sEncounter.res,193,local,world.player.job,job,
+07-dt/raids/r8n/R8nEncounter.res,36,actor,world.actor,other ID,matchesReference
+07-dt/raids/r8n/R8nEncounter.res,44,actor,world.actor,source,reference
+07-dt/raids/r8n/R8nEncounter.res,44,event,event.sourceId,sourceId,
+07-dt/raids/r8n/R8nEncounter.res,48,event,event.sourceId,sourceId,
+07-dt/raids/r8n/R8nEncounter.res,81,event,event.sourceId,sourceId,
+07-dt/raids/r8n/R8nEncounter.res,134,world,world.combatStart,combatStart,
+07-dt/raids/r8n/R8nEncounter.res,144,actor,world.actor,source,reference
+07-dt/raids/r8n/R8nEncounter.res,144,event,event.sourceId,sourceId,
+07-dt/raids/r8n/R8nEncounter.res,147,event,event.sourceId,sourceId,
+07-dt/raids/r8n/R8nEncounter.res,149,event,event.sourceId,sourceId,
+07-dt/raids/r8n/R8nEncounter.res,187,helper,isTarget,isTarget,
+07-dt/raids/r8s/R8sEncounter.res,49,event,event.target,target,
+07-dt/raids/r8s/R8sEncounter.res,55,event,event.target,target,
+07-dt/raids/r8s/R8sEncounter.res,62,local,world.player.matches,target,event.targetId
+07-dt/raids/r8s/R8sEncounter.res,62,local,world.player.matches,source,event.sourceId
+07-dt/raids/r8s/R8sEncounter.res,62,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sEncounter.res,62,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sEncounter.res,64,event,event.id,id,
+07-dt/raids/r8s/R8sEncounter.res,83,world,world.combatStart,combatStart,
+07-dt/raids/r8s/R8sOpening.res,53,actor,world.actor,source,reference
+07-dt/raids/r8s/R8sOpening.res,53,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,58,actor,world.actor,source,matchesReference
+07-dt/raids/r8s/R8sOpening.res,58,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,71,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,114,helper,Fight.personal,personal,
+07-dt/raids/r8s/R8sOpening.res,117,local,world.player.matches,target,event.targetId
+07-dt/raids/r8s/R8sOpening.res,117,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sOpening.res,119,world,world.actorPosition,actorPosition,
+07-dt/raids/r8s/R8sOpening.res,119,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,124,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,133,world,world.actorPosition,actorPosition,
+07-dt/raids/r8s/R8sOpening.res,133,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,136,actor,world.actor,source,matches
+07-dt/raids/r8s/R8sOpening.res,136,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sOpening.res,185,event,event.id,id,
+07-dt/raids/r8s/R8sOpening.res,188,event,event.id,id,
+07-dt/raids/r8s/R8sOpening.res,193,event,event.id,id,
+07-dt/raids/r8s/R8sOpening.res,195,actor,world.actor,other ID,reference
+07-dt/raids/r8s/R8sOpening.res,202,actor,world.actor,other ID,matchesReference
+07-dt/raids/r8s/R8sPlatforms.res,80,local,world.player.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,127,event,event.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,130,event,event.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,134,event,event.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,137,local,world.player.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,158,world,world.actorPosition,actorPosition,
+07-dt/raids/r8s/R8sPlatforms.res,165,actor,world.actor,source,reference
+07-dt/raids/r8s/R8sPlatforms.res,165,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,166,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,172,actor,world.actor,source,matchesReference
+07-dt/raids/r8s/R8sPlatforms.res,172,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,176,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,182,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,193,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,196,actor,world.actor,source,matches
+07-dt/raids/r8s/R8sPlatforms.res,196,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,224,helper,Fight.personal,personal,
+07-dt/raids/r8s/R8sPlatforms.res,227,local,world.player.matches,target,event.targetId
+07-dt/raids/r8s/R8sPlatforms.res,227,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sPlatforms.res,236,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sPlatforms.res,237,local,world.player.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,241,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sPlatforms.res,277,local,world.player.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,305,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,308,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,314,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sPlatforms.res,316,local,world.player.id,id,
+07-dt/raids/r8s/R8sPlatforms.res,359,helper,Fight.personal,personal,
+07-dt/raids/r8s/R8sState.res,96,local,world.player.matches,target,event.targetId
+07-dt/raids/r8s/R8sState.res,96,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sWolves.res,31,local,world.player.matches,source,event.sourceId
+07-dt/raids/r8s/R8sWolves.res,31,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sWolves.res,33,event,event.id,id,
+07-dt/raids/r8s/R8sWolves.res,37,helper,Fight.personal,personal,
+07-dt/raids/r8s/R8sWolves.res,55,event,event.target,target,
+07-dt/raids/r8s/R8sWolves.res,61,event,event.target,target,
+07-dt/raids/r8s/R8sWolves.res,83,event,event.targetId,targetId,
+07-dt/raids/r8s/R8sWolves.res,83,event,event.target,target,
+07-dt/raids/r8s/R8sWolves.res,84,helper,Fight.personal,personal,
+07-dt/raids/r8s/R8sWolves.res,101,local,world.player.matches,other ID,target.id
+07-dt/raids/r8s/R8sWolves.res,119,world,world.combatStart,combatStart,
+07-dt/raids/r8s/R8sWolves.res,127,actor,world.actor,source,reference
+07-dt/raids/r8s/R8sWolves.res,127,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sWolves.res,130,actor,world.actor,source,matchesReference
+07-dt/raids/r8s/R8sWolves.res,130,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sWolves.res,132,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sWolves.res,138,event,event.sourceId,sourceId,
+07-dt/raids/r8s/R8sWolves.res,174,world,world.combatStart,combatStart,
+07-dt/raids/r8s/R8sWolves.res,206,helper,Fight.personal,personal,
+07-dt/raids/r9n/R9nEncounter.res,78,helper,isTarget,isTarget,
+07-dt/raids/r9n/R9nEncounter.res,79,helper,isTarget,isTarget,
+07-dt/raids/r9n/R9nEncounter.res,84,helper,isTarget,isTarget,
+07-dt/raids/r9s/R9sCoffins.res,74,event,event.id,id,
+07-dt/raids/r9s/R9sEncounter.res,11,local,world.player.matches,target,event.targetId
+07-dt/raids/r9s/R9sEncounter.res,11,event,event.targetId,targetId,
+07-dt/raids/r9s/R9sEncounter.res,51,local,world.player.id,id,
+07-dt/raids/r9s/R9sEncounter.res,51,world,world.combatStart,combatStart,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,46,actor,world.actor,source,matches
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,46,event,event.sourceId,sourceId,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,46,event,event.targetId,targetId,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,53,local,world.player.isRole,isRole,"""tank"", None"
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,56,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,56,event,event.targetId,targetId,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,66,local,world.player,view,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,69,helper,isTarget,isTarget,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,74,helper,isTarget,isTarget,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,80,helper,isTarget,isTarget,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,86,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,86,event,event.targetId,targetId,
+07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,100,local,world.player,view,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeAdds.res,21,world,world.actorPosition,actorPosition,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeAdds.res,62,actor,world.actor,other ID,matches
+07-dt/trials/doomtrain-ex/DoomtrainExtremeAdds.res,62,event,event.id,id,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeAdds.res,65,event,event.id,id,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeAdds.res,79,helper,isTarget,isTarget,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeEncounter.res,79,helper,isTarget,isTarget,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeHail.res,66,event,event.id,id,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeHail.res,71,event,event.id,id,
+07-dt/trials/doomtrain-ex/DoomtrainExtremeHail.res,85,actor,world.actor,other ID,matches
+07-dt/trials/doomtrain-ex/DoomtrainExtremeHail.res,85,event,event.id,id,
+07-dt/trials/doomtrain/DoomtrainEncounter.res,21,world,world.actorPosition,actorPosition,
+07-dt/trials/doomtrain/DoomtrainEncounter.res,50,helper,isTarget,isTarget,
+07-dt/trials/doomtrain/DoomtrainEncounter.res,69,event,event.id,id,
+07-dt/trials/doomtrain/DoomtrainEncounter.res,75,local,world.player.matches,data0,event.data0
+07-dt/trials/doomtrain/DoomtrainHail.res,90,event,event.id,id,
+07-dt/trials/doomtrain/DoomtrainHail.res,94,actor,world.actor,event id,id
+07-dt/trials/doomtrain/DoomtrainHail.res,94,event,event.id,id,
+07-dt/trials/doomtrain/DoomtrainHail.res,110,actor,world.actor,other ID,matches
+07-dt/trials/doomtrain/DoomtrainHail.res,110,event,event.id,id,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,17,local,world.player.matches,predicate,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,18,local,world.player.id,id,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,65,event,event.targetId,targetId,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,67,event,event.targetId,targetId,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,69,local,world.player.isRole,isRole,"""tank"""
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,71,event,event.source,source,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,99,helper,isTarget,isTarget,
+07-dt/trials/enuo-ex/EnuoExtremeAdds.res,113,helper,isTarget,isTarget,
+07-dt/trials/enuo-ex/EnuoExtremeEncounter.res,41,helper,isTarget,isTarget,
+07-dt/trials/enuo-ex/EnuoExtremeGaze.res,77,world,world.actorPosition,actorPosition,
+07-dt/trials/enuo-ex/EnuoExtremeGaze.res,77,event,event.sourceId,sourceId,
+07-dt/trials/enuo-ex/EnuoExtremePositions.res,90,event,event.sourceId,sourceId,
+07-dt/trials/enuo-ex/EnuoExtremePositions.res,91,event,event.id,id,
+07-dt/trials/enuo-ex/EnuoExtremePositions.res,124,event,event.sourceId,sourceId,
+07-dt/trials/enuo-ex/EnuoExtremePositions.res,126,event,event.id,id,
+07-dt/trials/enuo-ex/EnuoExtremePositions.res,126,event,event.id,id,
+07-dt/trials/enuo/EnuoEncounter.res,18,actor,world.actor,data0,view
+07-dt/trials/enuo/EnuoEncounter.res,19,world,world.partyRoster,partyRoster,
+07-dt/trials/enuo/EnuoEncounter.res,29,local,world.player.matches,data0,event.data0
+07-dt/trials/enuo/EnuoEncounter.res,58,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/enuo/EnuoEncounter.res,58,event,event.targetId,targetId,
+07-dt/trials/enuo/EnuoEncounter.res,60,event,event.id,id,
+07-dt/trials/enuo/EnuoPositions.res,64,event,event.sourceId,sourceId,
+07-dt/trials/enuo/EnuoPositions.res,69,event,event.sourceId,sourceId,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,12,local,world.player.matches,data0,event.data0
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,12,local,world.player.isRole,isRole,"""tank"", None"
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,31,event,event.targetId,targetId,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,36,local,world.player.id,id,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,52,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,52,event,event.targetId,targetId,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,62,local,world.player,view,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,62,helper,ActorView.isKnownNonTank,isKnownNonTank,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,95,helper,isTarget,isTarget,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,127,helper,isTarget,isTarget,
+07-dt/trials/necron-ex/NecronExtremeEncounter.res,133,helper,isTarget,isTarget,
+07-dt/trials/necron-ex/NecronExtremeReaping.res,54,actor,world.actor,other ID,matchesReference
+07-dt/trials/necron-ex/NecronExtremeReaping.res,105,actor,world.actor,target,reference
+07-dt/trials/necron-ex/NecronExtremeReaping.res,105,event,event.targetId,targetId,
+07-dt/trials/necron-ex/NecronExtremeSpecters.res,82,event,event.sourceId,sourceId,
+07-dt/trials/necron-ex/NecronExtremeSpecters.res,105,event,event.sourceId,sourceId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,67,event,event.targetId,targetId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,67,helper,isTarget,isTarget,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,90,helper,isTarget,isTarget,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,92,local,world.player.matches,source,event.sourceId
+07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,92,event,event.sourceId,sourceId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,36,actor,world.actor,other ID,view
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,68,local,world.player.matches,other ID,assignment.sourceId
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,110,actor,world.actor,other ID,reference
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,121,actor,world.actor,source,id
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,121,event,event.sourceId,sourceId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,122,actor,world.actor,target,reference
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,122,event,event.targetId,targetId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,129,event,event.source,source,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,130,event,event.id,id,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,140,local,world.player.matches,target,event.targetId
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,140,event,event.targetId,targetId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,142,actor,world.actor,source,reference
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,142,event,event.sourceId,sourceId,
+07-dt/trials/queen-eternal-ex/QueenEternalExtremePositions.res,146,actor,world.actor,other ID,matchesReference
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,53,event,event.targetId,targetId,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,62,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,62,event,event.targetId,targetId,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,70,local,world.player.matches,other ID,Some(effect.targetId)
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,108,helper,isTarget,isTarget,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,115,helper,isTarget,isTarget,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,136,local,world.player.matches,data0,event.data0
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,157,helper,isTarget,isTarget,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,159,helper,EffectReminder.personal,personal,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,165,helper,isTarget,isTarget,
+07-dt/trials/queen-eternal/QueenEternalEncounter.res,170,helper,isTarget,isTarget,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,39,event,event.targetId,targetId,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,43,local,world.player,view,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,44,event,event.targetId,targetId,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,132,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,132,event,event.targetId,targetId,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,135,local,world.player.isRole,isRole,"""tank"", None"
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,146,local,world.player,view,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,146,helper,ActorView.isKnownNonTank,isKnownNonTank,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,173,local,world.player.hasCapability,hasCapability,"""silence"", None"
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,174,event,event.source,source,
+07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,182,local,world.player,view,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,32,local,world.player.matches,target,event.targetId
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,32,event,event.targetId,targetId,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,37,local,world.player.isRole,isRole,"""tank"""
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,38,event,event.target,target,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,60,event,event.targetId,targetId,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,61,event,event.targetId,targetId,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,63,local,world.player.matches,other ID,first
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,63,local,world.player.matches,target,event.targetId
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,63,event,event.targetId,targetId,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,145,local,world.player.isRole,isRole,"""healer"""
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,169,local,world.player.isRole,isRole,"""healer"""
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,172,event,event.target,target,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,187,local,world.player.matches,target,event.targetId
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,187,event,event.targetId,targetId,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,198,helper,isTarget,isTarget,
+07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,206,helper,isTarget,isTarget,
+07-dt/trials/suzaku-un/SuzakuUnEncounter.res,10,helper,isTarget,isTarget,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,21,local,world.player.matches,target,Some(event.targetId)
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,21,event,event.targetId,targetId,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,24,local,world.player.isRole,isRole,"""tank"", None"
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,26,local,world.player.isRole,isRole,"""healer"", None"
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,26,event,event.target,target,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,27,event,event.target,target,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,97,helper,isTarget,isTarget,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,100,helper,isTarget,isTarget,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,119,event,event.targetId,targetId,
+07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,119,helper,isTarget,isTarget,
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,124,event,event.id,id,
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,125,event,event.id,id,
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,134,local,world.player.isRole,isRole,"""tank"""
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,195,helper,EffectReminder.personal,personal,
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,201,helper,EffectReminder.personal,personal,
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,242,event,event.targetId,targetId,
+07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,242,helper,isTarget,isTarget,
+07-dt/trials/valigarmanda/ValigarmandaEncounter.res,65,helper,isTarget,isTarget,
+07-dt/trials/valigarmanda/ValigarmandaEncounter.res,92,local,world.player.isRole,isRole,"""tank"""
+07-dt/trials/valigarmanda/ValigarmandaEncounter.res,140,helper,isTarget,isTarget,
+07-dt/trials/zelenia-ex/ZeleniaExtremeBlooms.res,54,local,world.player.matches,target,event.targetId
+07-dt/trials/zelenia-ex/ZeleniaExtremeBlooms.res,54,event,event.targetId,targetId,
+07-dt/trials/zelenia-ex/ZeleniaExtremeBlooms.res,57,local,world.player.role,role,
+07-dt/trials/zelenia-ex/ZeleniaExtremeBlooms.res,57,actor,world.actor,target,role
+07-dt/trials/zelenia-ex/ZeleniaExtremeBlooms.res,57,event,event.targetId,targetId,
+07-dt/trials/zelenia-ex/ZeleniaExtremeBlooms.res,163,event,event.id,id,
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,70,local,world.player.role,role,
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,83,local,world.player.matches,target,event.targetId
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,83,event,event.targetId,targetId,
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,96,local,world.player.isRole,isRole,"""tank"""
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,118,helper,isTarget,isTarget,
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,123,helper,isTarget,isTarget,
+07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,153,helper,isTarget,isTarget,
+07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,70,local,world.player.isRole,isRole,"""tank"""
+07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,150,helper,isTarget,isTarget,
+07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,219,helper,isEffectTarget,isEffectTarget,
+07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,222,helper,isTarget,isTarget,
+07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,224,helper,isTarget,isTarget,
+07-dt/trials/zoraal-ja/ZoraalJaEncounter.res,27,event,event.targetId,targetId,
+07-dt/trials/zoraal-ja/ZoraalJaEncounter.res,29,event,event.target,target,
+07-dt/trials/zoraal-ja/ZoraalJaEncounter.res,35,local,world.player.matches,other ID,Some(target.id)
+07-dt/ultimates/dancing-mad/MadAccretion.res,14,actor,world.actor,other ID,view
+07-dt/ultimates/dancing-mad/MadAccretion.res,36,local,world.player.isRole,isRole,"""healer"""
+07-dt/ultimates/dancing-mad/MadAccretion.res,41,local,world.player.matches,other ID,first.id
+07-dt/ultimates/dancing-mad/MadAccretion.res,43,local,world.player.matches,other ID,second.id
+07-dt/ultimates/dancing-mad/MadAccretion.res,62,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadAccretion.res,80,local,world.player.isRole,isRole,"""healer"""
+07-dt/ultimates/dancing-mad/MadAccretion.res,82,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadAccretion.res,87,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadAccretion.res,96,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadAccretion.res,96,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadAccretion.res,98,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadAccretion.res,103,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadAccretion.res,103,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadAccretion.res,106,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadAccretion.res,115,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadAccretion.res,115,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadBlackHoleAssignments.res,107,local,world.player.id,id,
+07-dt/ultimates/dancing-mad/MadBlackHoleAssignments.res,107,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,18,actor,world.actor,other ID,reference
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,32,actor,world.actor,other ID,id
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,49,actor,world.actor,other ID,matchesReference
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,102,actor,world.actor,source,reference
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,102,event,event.sourceId,sourceId,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,111,actor,world.actor,source,reference
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,111,event,event.sourceId,sourceId,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,131,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,137,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,150,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,156,event,event.sourceId,sourceId,
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,199,actor,world.actor,event id,matchesReference
+07-dt/ultimates/dancing-mad/MadBlackHoles.res,199,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,7,helper,isYou,isYou,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,25,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,25,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,31,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,125,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,133,local,world.player.isRole,isRole,"""tank"""
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,133,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,133,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,135,helper,isYou,isYou,
+07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,164,local,world.player.isRole,isRole,"""tank"""
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,16,local,world.player,view,
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,16,local,world.player,view,
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,23,local,world.player.id,id,
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,31,actor,world.actor,other ID,isRole
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,51,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,105,local,world.player.isRole,isRole,"""tank"""
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,118,local,world.player.isRole,isRole,"""dps"""
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,164,local,world.player,view,
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,199,local,world.player.isRole,isRole,"""dps"""
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,214,local,world.player.isRole,isRole,"""healer"""
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,216,local,world.player.isRole,isRole,"""tank"""
+07-dt/ultimates/dancing-mad/MadCrystalPlan.res,216,local,world.player,view,
+07-dt/ultimates/dancing-mad/MadForsakenStrategy.res,20,local,world.player.matches,predicate,
+07-dt/ultimates/dancing-mad/MadForsakenStrategy.res,22,local,world.player.matches,predicate,
+07-dt/ultimates/dancing-mad/MadForsakenStrategy.res,33,local,world.player,view,
+07-dt/ultimates/dancing-mad/MadForsakenStrategy.res,41,actor,world.actor,other ID,view
+07-dt/ultimates/dancing-mad/MadForsakenStrategy.res,100,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadForsakenStrategy.res,130,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadGrandCross.res,67,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadGrandCross.res,67,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadGrandCross.res,72,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadGrandCross.res,77,local,world.player.matches,other ID,target
+07-dt/ultimates/dancing-mad/MadGrandCross.res,188,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadGrandCross.res,191,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadGrandCross.res,206,helper,isYou,isYou,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,29,actor,world.actor,other ID,view
+07-dt/ultimates/dancing-mad/MadGravenImage.res,51,actor,world.actor,source,reference
+07-dt/ultimates/dancing-mad/MadGravenImage.res,51,event,event.sourceId,sourceId,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,55,local,world.player.matches,target,event.targetId
+07-dt/ultimates/dancing-mad/MadGravenImage.res,55,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,82,local,world.player.matches,target,event.targetId
+07-dt/ultimates/dancing-mad/MadGravenImage.res,82,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,85,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,86,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,87,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,102,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,104,actor,world.actor,event id,reference
+07-dt/ultimates/dancing-mad/MadGravenImage.res,104,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,119,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadGravenImage.res,119,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,128,local,world.player.matches,predicate,
+07-dt/ultimates/dancing-mad/MadGravenImage.res,134,local,world.player.id,id,
+07-dt/ultimates/dancing-mad/MadKefkaWings.res,55,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadKefkaWings.res,56,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadKefkaWings.res,71,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadKnockDown.res,10,local,world.player.matches,other ID,target
+07-dt/ultimates/dancing-mad/MadKnockDown.res,12,actor,world.actor,other ID,role
+07-dt/ultimates/dancing-mad/MadKnockDown.res,12,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadKnockDown.res,18,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadKnockDown.res,18,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,21,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,41,local,world.player.role,role,
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,57,actor,world.actor,other ID,role
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,150,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,150,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,153,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,157,actor,world.actor,target,id
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,157,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,165,helper,isYou,isYou,
+07-dt/ultimates/dancing-mad/MadPathOfLight.res,195,local,world.player.isRole,isRole,"""tank"""
+07-dt/ultimates/dancing-mad/MadPortents.res,53,helper,isYou,isYou,
+07-dt/ultimates/dancing-mad/MadState.res,222,local,world.player.matches,target,event.targetId
+07-dt/ultimates/dancing-mad/MadState.res,222,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadState.res,224,local,world.player.id,id,
+07-dt/ultimates/dancing-mad/MadTowers.res,30,actor,world.actor,event id,id
+07-dt/ultimates/dancing-mad/MadTowers.res,30,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadTowers.res,49,actor,world.actor,event id,id
+07-dt/ultimates/dancing-mad/MadTowers.res,49,event,event.id,id,
+07-dt/ultimates/dancing-mad/MadTraps.res,25,local,world.player.matches,other ID,id
+07-dt/ultimates/dancing-mad/MadTraps.res,53,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadTraps.res,54,event,event.target,target,
+07-dt/ultimates/dancing-mad/MadTraps.res,59,event,event.targetId,targetId,
+07-dt/ultimates/dancing-mad/MadUltimaBlaster.res,49,helper,isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,16,world,world.actorPosition,actorPosition,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,34,local,world.player.id,id,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,43,local,world.player.matches,other ID,actorId
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,60,local,world.player.matches,other ID,member.id
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,106,local,world.player.reference,reference,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,109,local,world.player.matchesReference,matchesReference,capture.player
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,130,local,world.player.matches,other ID,position.actorId
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,146,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,152,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,152,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,175,helper,isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,211,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruApocalypse.res,237,local,world.player.isRole,isRole,"""tank"""
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,41,local,world.player.id,id,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,48,local,world.player.matches,other ID,id
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,60,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,60,actor,world.actor,other ID,role
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,131,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,136,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,137,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,159,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,165,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,167,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruCrystallize.res,201,helper,isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,13,actor,world.actor,source,id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,13,actor,world.actor,target,id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,13,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,13,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,19,event,event.source,source,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,20,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,54,local,world.player.matches,other ID,id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,54,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,54,actor,world.actor,other ID,role
+07-dt/ultimates/futures-rewritten/FruDarklit.res,90,local,world.player.matches,other ID,tank.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,92,local,world.player.matches,other ID,damage.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,108,local,world.player.matches,other ID,player.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,115,local,world.player.matches,other ID,first.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,115,local,world.player.matches,other ID,second.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,120,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,129,local,world.player.matches,other ID,player.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,146,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,153,local,world.player.matches,other ID,id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,180,local,world.player.matches,other ID,baitStack.id
+07-dt/ultimates/futures-rewritten/FruDarklit.res,203,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruDarklit.res,206,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,11,local,world.player.isRole,isRole,"""tank"", None"
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,11,helper,Responses.isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,22,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,26,actor,world.actor,event id,reference
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,26,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,31,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,42,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,45,actor,world.actor,event id,matchesReference
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,45,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,69,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,69,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,69,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,73,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,86,local,world.player.matches,target,event.targetId
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,86,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFatebreaker.res,90,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruFrost.res,33,local,world.player.id,id,
+07-dt/ultimates/futures-rewritten/FruFrost.res,34,world,world.latestStatusApplication,latestStatusApplication,
+07-dt/ultimates/futures-rewritten/FruFrost.res,36,world,world.statusEffect,statusEffect,
+07-dt/ultimates/futures-rewritten/FruFrost.res,99,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,101,helper,isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruFrost.res,102,local,world.player.isRole,isRole,"""healer"""
+07-dt/ultimates/futures-rewritten/FruFrost.res,106,world,world.statusEffect,statusEffect,
+07-dt/ultimates/futures-rewritten/FruFrost.res,108,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,109,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,112,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,114,local,world.player.hasCapability,hasCapability,"""cleanse"""
+07-dt/ultimates/futures-rewritten/FruFrost.res,116,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruFrost.res,138,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,141,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,146,local,world.player.matches,predicate,
+07-dt/ultimates/futures-rewritten/FruFrost.res,203,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruFrost.res,211,local,world.player.matches,other ID,first.id
+07-dt/ultimates/futures-rewritten/FruFrost.res,211,local,world.player.matches,other ID,target.id
+07-dt/ultimates/futures-rewritten/FruFrost.res,212,local,world.player.matches,other ID,first.id
+07-dt/ultimates/futures-rewritten/FruFrost.res,321,helper,isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruOracle.res,6,local,world.player.matches,target,event.targetId
+07-dt/ultimates/futures-rewritten/FruOracle.res,6,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruOracle.res,9,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruOracle.res,10,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruOracle.res,11,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruOraclePhase.res,27,helper,EffectReminder.isTarget,isTarget,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,21,local,world.player.matches,other ID,id
+07-dt/ultimates/futures-rewritten/FruRelativity.res,21,local,world.player.role,role,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,21,actor,world.actor,other ID,role
+07-dt/ultimates/futures-rewritten/FruRelativity.res,99,helper,isYou,isYou,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,111,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,112,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,132,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,136,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,139,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,142,local,world.player.id,id,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,155,local,world.player.matches,other ID,id
+07-dt/ultimates/futures-rewritten/FruRelativity.res,180,event,event.id,id,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,186,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruRelativity.res,191,event,event.sourceId,sourceId,
+07-dt/ultimates/futures-rewritten/FruState.res,150,local,world.player.matches,target,event.targetId
+07-dt/ultimates/futures-rewritten/FruState.res,150,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruState.res,151,event,event.targetId,targetId,
+07-dt/ultimates/futures-rewritten/FruState.res,151,event,event.target,target,
+07-dt/ultimates/futures-rewritten/FruState.res,162,world,world.partyMembership,partyMembership,
+07-dt/ultimates/futures-rewritten/FruState.res,163,local,world.player.matches,predicate,
+07-dt/ultimates/futures-rewritten/FruState.res,167,actor,world.actor,other ID,view
+DeepDungeonRules.res,18,local,world.player.hasCapability,hasCapability,"""silence"""
+DeepDungeonRules.res,34,event,event.id,id,
+HuntCasts.res,10,event,event.sourceId,sourceId,
+HuntCasts.res,20,event,event.sourceId,sourceId,
+HuntCasts.res,26,event,event.sourceId,sourceId,
+PersonalTargetWindow.res,22,helper,isTarget,isTarget,

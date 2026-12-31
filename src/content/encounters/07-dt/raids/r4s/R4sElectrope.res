@@ -136,7 +136,7 @@ let warnInitial = ({state, event, world}: condenserContext): decision<state> => 
     ->Dict.toArray
     ->Array.filterMap(((id, member)) =>
       if (
-        !world.player.matches(Some(id)) &&
+        !world.player.matches(id) &&
         isLong(member.durationMs) == long &&
         EffectReminder.hasActiveEffect(world, member.effect)
       ) {

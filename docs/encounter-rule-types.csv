@@ -1,0 +1,71 @@
+module,line_39ec69ed,type,comparison,reason
+SummerfordEncounter,13,logMatch,contract,GameLog filters on code and text mode. The counter returns a numeric record from resolve.
+SummerfordEncounter,14,trainingLog,reuse,Use positionRule directly in the log external. No fields were added by the wrapper.
+SummerfordEncounter,19,countedLog,contract,GameLog filters on code and text mode. The counter returns a numeric record from resolve.
+AloaloCriterionKetuduke,55,outcome,value,Bubbles and Hydro return the Ketuduke substate with alerts. A trigger decision would couple these helpers to the entire fight.
+AloaloCriterionReload,13,outcome,value,loadedBullet returns only Statice and alerts. The caller merges the update into fight state.
+SildihnShadowcaster,99,brandMatch,contract,Brand gains and losses need target and count together. countedEffectMatch lacks target.
+StigmaDreamscapeEncounter,14,defeatedMatch,group,Both exit paths reset the fight and cancel a pending cast through stigma-exit. Separate IDs require changing cancellation too.
+StigmaDreamscapeEncounter,15,removedMatch,group,Both exit paths reset the fight and cancel a pending cast through stigma-exit. Separate IDs require changing cancellation too.
+StigmaDreamscapeEncounter,16,exitHandler,group,Both exit paths reset the fight and cancel a pending cast through stigma-exit. Separate IDs require changing cancellation too.
+StigmaDreamscapeEncounter,21,exitEvents,group,Both exit paths reset the fight and cancel a pending cast through stigma-exit. Separate IDs require changing cancellation too.
+ExcitatronEncounter,12,frostResolution,group,A gain can cancel a pending cast warning. Both handlers use frostInstance and share warnedUntilMs. Keep the common source and task key.
+ExcitatronEncounter,17,frostCastMatch,reuse,Use castMatch and effectMatch within the same frost group. Both allow extra filters.
+ExcitatronEncounter,18,frostGainMatch,reuse,Use castMatch and effectMatch within the same frost group. Both allow extra filters.
+ExcitatronEncounter,19,frostTask,group,A gain can cancel a pending cast warning. Both handlers use frostInstance and share warnedUntilMs. Keep the common source and task key.
+ExcitatronEncounter,20,frostCast,group,A gain can cancel a pending cast warning. Both handlers use frostInstance and share warnedUntilMs. Keep the common source and task key.
+ExcitatronEncounter,29,frostGain,group,A gain can cancel a pending cast warning. Both handlers use frostInstance and share warnedUntilMs. Keep the common source and task key.
+ExcitatronEncounter,36,frostEvents,group,A gain can cancel a pending cast warning. Both handlers use frostInstance and share warnedUntilMs. Keep the common source and task key.
+ExcitatronEncounter,37,frostMatch,group,A gain can cancel a pending cast warning. Both handlers use frostInstance and share warnedUntilMs. Keep the common source and task key.
+P7sFruit,204,tetherDecision,reuse,"Mechanic.decision<dict<float>> carries the same local collection, alerts and diagnostic. It also allows retraction."
+P7sFruit,248,tetherTask,group,Harvest opens on either start trigger. Collect before the personal and untethered deadlines. Preserve oncePerRound keys.
+P7sFruit,249,tetherMember,group,Harvest opens on either start trigger. Collect before the personal and untethered deadlines. Preserve oncePerRound keys.
+P7sFruit,257,harvestEvents,group,Harvest opens on either start trigger. Collect before the personal and untethered deadlines. Preserve oncePerRound keys.
+P7sFruit,259,harvestGroup,group,Harvest opens on either start trigger. Collect before the personal and untethered deadlines. Preserve oncePerRound keys.
+SophiaUnrealClones,15,removalMatch,contract,RemovedCombatant needs a name filter. observeActor has no match field.
+DsrEncounter,6,vowResolver,contract,Mortal Vow resolves with world and optional fight state. Responses.resolver receives only world.
+DsrRules,2,decision,value,Specializes the common decision to DsrState.state for phase helpers.
+DsrRules,7,toggleMatch,contract,Adelphel jump requests a position on toggle alone. The shared toggleMatch also requires name.
+TopAlphaOmega,85,flareMember,group,Wave Cannon reads earlier caster observations inside the round and requests positions at the delayed step.
+TopAlphaOmega,92,flareEvents,group,Wave Cannon reads earlier caster observations inside the round and requests positions at the delayed step.
+TopRules,3,decision,value,Keeps TOP state inferred in alerts and diagnostic helpers.
+SouthHornRules,4,result,value,Optional decisions are shared by position and extra-event bindings.
+SouthHornRules,20,abilityExtraMatch,contract,Vengeful landings require dataFlag 1 as well as id. castExtraMatch has no flag.
+ReplicaPosition,4,request,reuse,Infer the signature from the PositionEvidence call and compile downstream consumers.
+ReplicaPosition,18,point,reuse,Infer the signature from the PositionEvidence call and compile downstream consumers.
+R12sDoorboss,75,orbsMatch,contract,Orb spawn needs name plus npcBaseId and a local notification timestamp. The hit clears fight state only. The two handlers need no shared timestamp.
+R12sDoorboss,77,orbs,contract,Orb spawn needs name plus npcBaseId and a local notification timestamp. The hit clears fight state only. The two handlers need no shared timestamp.
+R12sDoorboss,84,action,contract,Orb spawn needs name plus npcBaseId and a local notification timestamp. The hit clears fight state only. The two handlers need no shared timestamp.
+R12sDoorboss,85,slayerEvents,contract,Orb spawn needs name plus npcBaseId and a local notification timestamp. The hit clears fight state only. The two handlers need no shared timestamp.
+R12sEncounter,28,entranceEffect,direct,Instanced.effect then Instanced.ability. Tower assignment belongs to fight state. Preserve the pattern suppression key.
+R12sEncounter,34,entranceCast,direct,Instanced.effect then Instanced.ability. Tower assignment belongs to fight state. Preserve the pattern suppression key.
+R12sMana,8,add,direct,bindCombatantName then bindCastExtra then observeActor. All three use state.mana.spheres.
+R12sMana,9,extra,direct,bindCombatantName then bindCastExtra then observeActor. All three use state.mana.spheres.
+R12sMana,10,removal,direct,bindCombatantName then bindCastExtra then observeActor. All three use state.mana.spheres.
+R12sMana,11,sphereEvents,direct,bindCombatantName then bindCastExtra then observeActor. All three use state.mana.spheres.
+R12sReplication,113,castProgress,direct,Instanced.ability then bindAbility then bindCombatantName. Share lifecycleMatch and keep abilityInstance on casts.
+R12sReplication,119,effectProgress,direct,Instanced.ability then bindAbility then bindCombatantName. Share lifecycleMatch and keep abilityInstance on casts.
+R12sReplication,120,understudy,direct,Instanced.ability then bindAbility then bindCombatantName. Share lifecycleMatch and keep abilityInstance on casts.
+R12sReplication,125,lifecycleEvents,direct,Instanced.ability then bindAbility then bindCombatantName. Share lifecycleMatch and keep abilityInstance on casts.
+R12sRules,4,result,value,The optional decision is consumed across R12S phase files.
+R12sRules,6,localDecision,reuse,Alias Mechanic.sharedDecision with R12S state. Retain the phase-facing name.
+R12sRules,7,localRule,contract,The local binding initializes typed memory. The timer binding returns typed messages tied to the original log event.
+R12sRules,52,timer,contract,The local binding initializes typed memory. The timer binding returns typed messages tied to the original log event.
+R12sSlaughtershed,149,signal,direct,bindActorControl then bindAbility. Separate IDs replace the heads and venom instance constants. Both suppression windows remain independent.
+R12sSlaughtershed,155,splitEvents,direct,bindActorControl then bindAbility. Separate IDs replace the heads and venom instance constants. Both suppression windows remain independent.
+R1nMouser,11,clear,group,"Movement records a tile by actor. The delayed cast reads it. Spawn, despawn and memory changes clear it and cancel work."
+R1nMouser,13,movementRule,group,"Movement records a tile by actor. The delayed cast reads it. Spawn, despawn and memory changes clear it and cancel work."
+R1nMouser,18,castRule,group,"Movement records a tile by actor. The delayed cast reads it. Spawn, despawn and memory changes clear it and cancel work."
+R1nMouser,24,clearRule,group,"Movement records a tile by actor. The delayed cast reads it. Spawn, despawn and memory changes clear it and cancel work."
+R1nMouser,25,resetRule,group,"Movement records a tile by actor. The delayed cast reads it. Spawn, despawn and memory changes clear it and cancel work."
+ByakkoUnrealEncounter,11,countedCast,contract,Highest Stakes resolves an integer count. The ordinary binding expects a string dictionary.
+SeiryuUnrealEncounter,17,cueResolve,reuse,Use resolvedCue with Responses.withResolver and Callouts.build to retain speech defaults.
+MadBlackHoles,141,spawnMatch,contract,SpawnNpcExtra filters on tetherId before the delayed preview. A network tether has a different event and matcher.
+MadRules,2,decision,value,Specializes decision to MadState.state for shared alert helpers.
+MadRules,10,effectObserver,contract,Portents and memory observations rely on conditions without a match and allow a caller-specific result.
+MadRules,17,memoryResult,contract,Portents and memory observations rely on conditions without a match and allow a caller-specific result.
+FruDarklit,211,chainRule,contract,One tether callback resumes CheckStacks after two seconds. bindTetherDecision cannot return the typed timer plan.
+FruRules,4,decision,value,Specializes decision to FruState.state across phases.
+FruRules,7,defeatMatch,contract,Ice Veil uses WasDefeated with a target filter and a delayed response.
+PersonalTargetWindow,9,result,group,Collection and release share assignment memory. FirstRow and PreviousCall differ while delivery is suppressed.
+PersonalTargetWindow,10,handler,group,Collection and release share assignment memory. FirstRow and PreviousCall differ while delivery is suppressed.

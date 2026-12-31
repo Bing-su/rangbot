@@ -240,7 +240,10 @@ check(
       }),
     )->ignore
     partial(run.tick(6200.0).alerts, [{"messageKey": "apocStackThenSpread", "durationMs": 3500.0}])
-    partial(run.tick(10000.0).alerts, [{"messageKey": "global.spread", "durationMs": 2000.0}])
+    partial(
+      run.tick(10000.0).alerts,
+      [{"messageKey": "global.spread", "durationMs": 2000.0, "severity": "alert"}],
+    )
     run.log(10200.0, targetedAction("9D4F", 90.0))->ignore
     run.log(15000.0, targetedAction("9D4F", 110.0))->ignore
     run.log(16000.0, Input.action("9D52", oracle, None))->ignore

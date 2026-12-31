@@ -5,7 +5,14 @@ type result = option<decision<state>>
 
 type localDecision<'local> = {...decision<state>, localState?: 'local}
 type localRule<'kind, 'match, 'local> = {
-  ...logRule<'kind, 'match, R12sState.local<'local>, state, option<localDecision<'local>>>,
+  ...binding<
+    'kind,
+    'match,
+    R12sState.local<'local>,
+    state,
+    option<localDecision<'local>>,
+    warningOutput,
+  >,
   initialLocalState: unit => 'local,
 }
 
@@ -18,6 +25,7 @@ type durationOverride = {durationMs: option<float>}
 external withDuration: (dict<unit>, authoredAlert, durationOverride) => authoredAlert = "assign"
 let withoutDuration = alert => withDuration(Dict.make(), alert, {durationMs: None})
 
+let reachHitSide = matchAbility([("B49A", #East), ("B49B", #West)])
 let alphaChainId = "1291"
 let insufficient: decision<state> = {diagnostic: InsufficientEvidence}
 

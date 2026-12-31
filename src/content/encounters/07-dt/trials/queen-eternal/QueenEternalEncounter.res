@@ -3,7 +3,7 @@ open EncounterDefinition
 type gazeTarget = EffectReminder.recipient
 type state = {gazeTargets: array<gazeTarget>, seenFirstCastellation: bool, floating: bool}
 type stateContext = {state: state}
-type player = {matches: option<string> => bool}
+type player = {matches: string => bool, matchesOptional: option<string> => bool}
 type world = {player: player}
 type gazeContext = EffectReminder.context<state>
 type mark = {data0?: string}
@@ -59,7 +59,7 @@ let collectGaze = ({state, event, world}: gazeContext): decision<state> => {
     let next = {...state, gazeTargets: state.gazeTargets->Array.concat([target])}
     {
       state: next,
-      alerts: world.player.matches(Some(event.targetId))
+      alerts: world.player.matches(event.targetId)
         ? [authoredAlert("gazeLater", ~options=info)]
         : [],
     }
@@ -67,7 +67,7 @@ let collectGaze = ({state, event, world}: gazeContext): decision<state> => {
 }
 
 let gazeAlert = (targets: array<gazeTarget>, world: targetWorld) => {
-  let isLocal = ({effect}: gazeTarget) => world.player.matches(Some(effect.targetId))
+  let isLocal = ({effect}: gazeTarget) => world.player.matches(effect.targetId)
   let personal = targets->Array.some(isLocal)
   let others =
     targets
@@ -133,7 +133,7 @@ let encounter = define({
       eventKind: HeadMarker,
       match: {markerId: One("0209")},
       // This marker is aimed at the boss; its data word carries the player's ID.
-      condition: ({world, event}: markContext) => world.player.matches(event.data0),
+      condition: ({world, event}: markContext) => world.player.matchesOptional(event.data0),
       response: spread(),
     }),
     bindEffect({

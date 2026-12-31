@@ -34,13 +34,13 @@ let requestPositions = (world: Input.world, ids) => {
     ? Some(Query.actors({actorIds, maxAgeMs: ageMs, timeoutMs: ageMs}))
     : None
 }
-let tank = (world: Input.world) => world.player.isRole("tank")
+let tank = (world: Input.world) => world.player.isTank
 
 let prongedPassageSeal_updateState = ({state}: context) => {
   ...state,
   bridgeIdols: Fight.emptyIdols(),
 }
-let prongedBhootInterrupt_condition = ({world}: context) => world.player.hasCapability("silence")
+let prongedBhootInterrupt_condition = ({world}: context) => world.player.canInterrupt
 let prongedBhootInterrupt_request = ({event, world}: context) =>
   requestPositions(world, [Some(event.sourceId), tank(world) ? world.player.id : None])
 let prongedBhootInterrupt_postRun = ({event, world, query}: context): Rules.result =>

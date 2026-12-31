@@ -18,7 +18,7 @@ let enenra = "Enenra"
 let enenraCast = castFrom(enenra)
 let singleKasumi = ["8587", "8588", "8589", "858A"]
 let doubleKasumi = ["858B", "858C", "858D", "858E"]
-let kasumiDirections = Map.fromArray([
+let kasumiDirections = matchCounts([
   ("248", "back"),
   ("249", "left"),
   ("24A", "front"),
@@ -33,7 +33,7 @@ let summons = gorai.casts([
 let followups = gorai.casts([("84D8", #Expanding), ("84D9", #Melody)])
 
 let guideKasumi = ({state, event}: kasumiContext): decision<state> =>
-  switch (kasumiDirections->Map.get(event.count), state.kasumi->Null.toOption) {
+  switch (kasumiDirections.get(event.count), state.kasumi->Null.toOption) {
   | (None, _) => {}
   | (Some(direction), None) => {
       alerts: [authoredAlert("kasumiDirection", ~options={values: dict{"direction": direction}})],
@@ -78,7 +78,7 @@ let mokoAndGorai = [
   bindCountedEffect({
     id: "kasumi-giri",
     eventKind: GainsEffect,
-    match: {effectId: One("B9A"), count: Many(["248", "249", "24A", "24B"])},
+    match: {effectId: One("B9A"), count: Many(kasumiDirections.keys)},
     postRun: guideKasumi,
   }),
   gorai.cast("unenlightenment", ["8500"], aoe()),

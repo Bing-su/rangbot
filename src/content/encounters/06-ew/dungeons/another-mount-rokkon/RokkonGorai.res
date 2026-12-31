@@ -204,7 +204,7 @@ let flintlock_delayMs = ({event}: context) => event.castTimeMs
 let flintlock_postRun = (context: context): decision<state> => {
   let alert = if Fight.isYou(context) {
     authoredAlert("stayBehindTank")
-  } else if context.world.player.isRole("tank") {
+  } else if context.world.player.isTank {
     authoredAlert("blockLaser", ~options={values: dict{"player": Input.targetName(context.event)}})
   } else {
     authoredAlert("avoidLaser")

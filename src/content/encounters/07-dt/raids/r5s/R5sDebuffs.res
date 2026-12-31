@@ -80,7 +80,7 @@ let warnAlpha = (
   {localState, event, world}: Mechanic.context<alphaProgress, Fight.event>,
 ): Mechanic.decision<alphaProgress> => {
   let merge = alphaMerge(event.durationMs, localState.next)
-  let alerts = world.player.matches(Some(event.targetId))
+  let alerts = world.player.matches(event.targetId)
     ? [mergeAlert(merge.order, event.durationMs)]
     : []
   {localState: {next: merge.next}, alerts}

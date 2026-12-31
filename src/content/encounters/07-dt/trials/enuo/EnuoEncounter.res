@@ -1,6 +1,6 @@
 open EncounterDefinition
 type state = EnuoPositions.state
-type player = {matches: option<string> => bool}
+type player = {matches: string => bool, matchesOptional: option<string> => bool}
 type actor = {matches: string => bool}
 type partyMember = {id: string, name: Null.t<string>}
 type rosterEvent = {party: array<partyMember>}
@@ -26,7 +26,7 @@ let dimensionZero = ({world, event}: markerContext): decision<state> => {
   | Some(name) if name != "" =>
     authoredAlert("global.stackOnPlayer", ~options={...options, values: dict{"player": name}})
   | _ =>
-    let key = world.player.matches(event.data0) ? "global.stackOnYou" : "global.stackMarker"
+    let key = world.player.matchesOptional(event.data0) ? "global.stackOnYou" : "global.stackMarker"
     authoredAlert(key, ~options)
   }
   {alerts: [alert]}
@@ -55,7 +55,7 @@ let encounter = define({
       id: "endless-chase",
       eventKind: Tether,
       match: {id: Many(chaseDurations.keys)},
-      condition: ({event, world}: tetherContext) => world.player.matches(Some(event.targetId)),
+      condition: ({event, world}: tetherContext) => world.player.matches(event.targetId),
       postRun: ({event}: tetherContext) => {
         let durationMs = chaseDurations.require(event.id)
         {

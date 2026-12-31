@@ -14,7 +14,7 @@ type state = {
   dike: Null.t<dike>,
 }
 type actor = {id: option<string>, matches: string => bool, role: unit => option<string>}
-type player = {id: option<string>, matches: string => bool, isRole: string => bool}
+type player = {id: option<string>, matches: string => bool, ...ActorView.roles}
 type world = {actor: string => actor, player: player}
 type event = {
   abilityId: string,

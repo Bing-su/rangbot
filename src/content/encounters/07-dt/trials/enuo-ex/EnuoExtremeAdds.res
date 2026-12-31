@@ -66,7 +66,7 @@ let recordCone = ({state, event}: Data.markerContext) =>
     ? state
     : {...state, cones: state.cones->Array.concat([event.targetId])}
 
-let isTank = ({world}: sourceContext) => world.player.isRole("tank")
+let isTank = ({world}: sourceContext) => world.player.isTank
 let interruptShadow = ({event}: sourceContext): decision<Data.state> => {
   alerts: [authoredAlert("interruptShadow", ~options={values: dict{"name": event.source}})],
 }

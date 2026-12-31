@@ -181,9 +181,10 @@ type event = {
   targetSnapshot: snapshot,
 }
 type player = {
-  matches: option<string> => bool,
+  matches: string => bool,
+  matchesOptional: option<string> => bool,
   id: option<string>,
-  isRole: string => bool,
+  ...ActorView.roles,
   isJob: string => bool,
 }
 
@@ -200,5 +201,5 @@ type options = {
 type configuration = {options: options}
 type context = {state: state, event: event, world: world, context: configuration, nowMs: float}
 type captured<'capture> = {...context, capture: 'capture, query?: PositionQueryFields.outcome}
-let personal = ({world, event}: context) => world.player.matches(Some(event.targetId))
+let personal = ({world, event}: context) => world.player.matches(event.targetId)
 let inPhase = (state: state, phase) => state.phase->Null.toOption == Some(phase)

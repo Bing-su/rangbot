@@ -89,7 +89,10 @@ check(
     partial(run.tick(4900.0).alerts, [{"messageKey": "moveAway", "dueMs": 4900.0}])
     run.log(10000.0, Input.cast("9D60", oracle, None, None))->ignore
     run.log(10100.0, Input.cast("9D24", frost, None, None))->ignore
-    partial(run.tick(10500.0).alerts, [{"messageKey": "global.spread", "durationMs": 2000.0}])
+    partial(
+      run.tick(10500.0).alerts,
+      [{"messageKey": "global.spread", "durationMs": 2000.0, "severity": "alert"}],
+    )
     partial(
       run.tick(11100.0).alerts,
       [{"messageKey": "darklitWingStacks", "values": {"dir": "W"}, "dueMs": 11100.0}],

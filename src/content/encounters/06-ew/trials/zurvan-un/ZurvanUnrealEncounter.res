@@ -106,7 +106,7 @@ let demonClaw = ({event, state, world}: waveContext): decision<state> => {
 let guideCannon = ({state, world}: waveContext): decision<state> => {
   let next = {...state, waveTarget: Null.null}
   switch state.waveTarget->Null.toOption {
-  | Some(target) if world.player.matches(Some(target.id)) => {state: next}
+  | Some(target) if world.player.matches(target.id) => {state: next}
   | Some(target) if target.name != "" => {
       state: next,
       alerts: [
@@ -122,7 +122,7 @@ let guideDive = ({localState, world, event}: diveContext): Mechanic.decision<div
   if localState.coolFlameOnYou {
     {localState: clearFlame()}
   } else {
-    let {?alerts} = diveStack.evaluate({world, event})->responseDecision
+    let {?alerts} = Responses.evaluate(diveStack, {world, event})->responseDecision
     {alerts: ?alerts}
   }
 
@@ -228,10 +228,9 @@ let encounter = define({
       match: {id: Many(["0005", "0008"])},
       condition: ({event, state, world, nowMs}: tetherContext) =>
         currentSeal(state, nowMs).buddy == Null.null &&
-          (world.player.matches(Some(event.sourceId)) ||
-          world.player.matches(Some(event.targetId))),
+          (world.player.matches(event.sourceId) || world.player.matches(event.targetId)),
       postRun: ({event, state, world, nowMs}: tetherContext) => {
-        let name = world.player.matches(Some(event.sourceId)) ? event.target : event.source
+        let name = world.player.matches(event.sourceId) ? event.target : event.source
         let buddy = name == "" ? Null.null : Null.make(name)
         let alert =
           name == ""

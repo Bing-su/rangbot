@@ -192,7 +192,7 @@ let pathEndingBait_postRun = ({state, world, event, context}: context) =>
   ])
 let pathBowtieTankLimitBreak_condition = ({state, world, context} as input: context) =>
   inP2(input) &&
-  world.player.isRole("tank") &&
+  world.player.isTank &&
   state.path.nextRound->Null.toOption == Some(8) &&
   context.options.forsaken == "bowtie"
 let pathEndingFollowup_postRun = ({event, state, world, context}: context) =>

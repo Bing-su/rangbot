@@ -1,0 +1,1013 @@
+encounter,rule,response,match_ids,sampled_levels,upstream_under_data,line,upstream_trigger,source_levels,screen
+dt-alliance-cloud-of-darkness-chaotic,aero-iv,knockback,9E4C,alert,07-dt/alliance/cloud_of_darkness_chaotic.ts,339,Cloud Chaotic Aero IV,alert,same set
+dt-alliance-cloud-of-darkness-chaotic,curse-of-darkness,aoe,9E33,info,07-dt/alliance/cloud_of_darkness_chaotic.ts,507,Cloud Chaotic Curse Of Darkness AoE,info,same set
+dt-alliance-cloud-of-darkness-chaotic,diffusive-force-particle-beam,spread,9E10,info,07-dt/alliance/cloud_of_darkness_chaotic.ts,478,Cloud Chaotic Diffusive-force Particle Beam,info,same set
+dt-alliance-cloud-of-darkness-chaotic,excruciate,tankCleave,9E36,info,07-dt/alliance/cloud_of_darkness_chaotic.ts,538,Cloud Chaotic Excruciate,info,same set
+dt-alliance-cloud-of-darkness-chaotic,raidwides,aoe,9E3E 9E07 9E08,info,,,,,unmatched
+dt-alliance-jeuno-first-walk,angels-arrogance-incarnate,stack,0131,alert,07-dt/alliance/jeuno-first-walk.ts,559,Jeuno First Walk Angels Arrogance Incarnate,alert,same set
+dt-alliance-jeuno-first-walk,angels-dominion-slash,aoe,A085,info,07-dt/alliance/jeuno-first-walk.ts,572,Jeuno First Walk Angels Dominion Slash,info,same set
+dt-alliance-jeuno-first-walk,angels-guillotine,getBehind,A067,alert,07-dt/alliance/jeuno-first-walk.ts,566,Jeuno First Walk Angels Guillotine,alert,same set
+dt-alliance-jeuno-first-walk,angels-holy,aoe,A089,info,07-dt/alliance/jeuno-first-walk.ts,578,Jeuno First Walk Angels Holy,info,same set
+dt-alliance-jeuno-first-walk,fafnir-dark-matter-blast,aoe,9F96,info,07-dt/alliance/jeuno-first-walk.ts,252,Jeuno First Walk Fafnir Dark Matter Blast,info,same set
+dt-alliance-jeuno-first-walk,fafnir-horrid-roar-spread,spread,01F3,info,07-dt/alliance/jeuno-first-walk.ts,356,Jeuno First Walk Fafnir Horrid Roar Spread,info,same set
+dt-alliance-jeuno-first-walk,prishe-banishga,aoe,9FE7,info,07-dt/alliance/jeuno-first-walk.ts,47,Jeuno First Walk Prishe Banishga,info,same set
+dt-alliance-jeuno-first-walk,prishe-banishga-iv,aoe,9FFA,info,07-dt/alliance/jeuno-first-walk.ts,213,Jeuno First Walk Prishe Banishga IV,info,same set
+dt-alliance-jeuno-first-walk,prishe-holy,spread,00D7,info,07-dt/alliance/jeuno-first-walk.ts,142,Jeuno First Walk Prishe Holy,info,same set
+dt-alliance-jeuno-first-walk,prishe-nullifying-dropkick,sharedTankBuster,023A,alert info,07-dt/alliance/jeuno-first-walk.ts,118,Jeuno First Walk Prishe Nullifying Dropkick,alert info,same set
+dt-alliance-jeuno-first-walk,shadow-lord-cthonic-fury,aoe,9F4A 9F4B,info,07-dt/alliance/jeuno-first-walk.ts,721,Jeuno First Walk Shadow Lord Cthonic Fury,info,same set
+dt-alliance-jeuno-first-walk,shadow-lord-dark-nova,spread,0137,info,07-dt/alliance/jeuno-first-walk.ts,964,Jeuno First Walk Shadow Lord Dark Nova,info,same set
+dt-alliance-jeuno-first-walk,shadow-lord-echoes-of-agony,stack,0221,alert,07-dt/alliance/jeuno-first-walk.ts,925,Jeuno First Walk Shadow Lord Echoes Of Agony,alert,same set
+dt-alliance-jeuno-first-walk,shadow-lord-flames-of-hatred,aoe,9F69,info,07-dt/alliance/jeuno-first-walk.ts,714,Jeuno First Walk Shadow Lord Flames Of Hatred,info,same set
+dt-alliance-jeuno-first-walk,shadow-lord-tera-slash,bigAoe,None,alarm,,,,,unmatched
+dt-alliance-jeuno-first-walk,spiral-finish,knockback,A06C,alert,07-dt/alliance/jeuno-first-walk.ts,524,Jeuno First Walk Spiral Finish,alert,same set
+dt-alliance-windurst-third-walk,alexander-banishga-raidwide,aoe,C427,info,07-dt/alliance/windurst-third-walk.ts,662,Windurst Third Walk Alexander Banishga Raidwide,info,same set
+dt-alliance-windurst-third-walk,alexander-banishga-spread,spread,00D7,info,07-dt/alliance/jeuno-first-walk.ts,142,Jeuno First Walk Prishe Holy,info,same set
+dt-alliance-windurst-third-walk,alexander-divine-bolt,tankCleave,01D7,info,,,,,unmatched
+dt-alliance-windurst-third-walk,alexander-divine-judgment,aoe,C3E9,info,07-dt/alliance/windurst-third-walk.ts,863,Windurst Third Walk Alexander Divine Judgment,info,same set
+dt-alliance-windurst-third-walk,alexander-impartial-ruling-left,rightThenLeft,C3E0,alert,07-dt/alliance/windurst-third-walk.ts,836,Windurst Third Walk Alexander Impartial Ruling Left,alert,same set
+dt-alliance-windurst-third-walk,alexander-impartial-ruling-right,leftThenRight,C3E1,alert,07-dt/alliance/windurst-third-walk.ts,842,Windurst Third Walk Alexander Impartial Ruling Right,alert,same set
+dt-alliance-windurst-third-walk,aw-aern-auroral-wind,spread,008B,info,,,,,unmatched
+dt-alliance-windurst-third-walk,aw-aern-impact-stream,aoe,C535,info,07-dt/alliance/windurst-third-walk.ts,887,Windurst Third Walk Aw'aern Impact Stream,info,same set
+dt-alliance-windurst-third-walk,hollow-king-empty-proclamation,aoe,C01B,info,07-dt/alliance/windurst-third-walk.ts,1499,Windurst Third Walk Hollow King Empty Proclamation,info,same set
+dt-alliance-windurst-third-walk,lamia-no-2-pinning-shot,tankCleave,01F2,info,,,,,unmatched
+dt-alliance-windurst-third-walk,medusa-swarmsinger-bellowing-grunt,aoe,C3B7,info,07-dt/alliance/windurst-third-walk.ts,639,Windurst Third Walk Medusa Swarmsinger Bellowing Grunt,info,same set
+dt-alliance-windurst-third-walk,medusa-swarmsinger-disregard,aoe,C3B4,info,07-dt/alliance/windurst-third-walk.ts,645,Windurst Third Walk Medusa Swarmsinger Disregard,info,same set
+dt-alliance-windurst-third-walk,medusa-swarmsinger-left-shadow-slash,goRight,C3B3,alert,07-dt/alliance/windurst-third-walk.ts,627,Windurst Third Walk Medusa Swarmsinger Left Shadow Slash,alert,same set
+dt-alliance-windurst-third-walk,medusa-swarmsinger-right-shadow-slash,goLeft,C3B2,alert,07-dt/alliance/windurst-third-walk.ts,633,Windurst Third Walk Medusa Swarmsinger Right Shadow Slash,alert,same set
+dt-alliance-windurst-third-walk,nemean-lion-fulmination-khalkeos,aoe,C3AC,info,07-dt/alliance/windurst-third-walk.ts,621,Windurst Third Walk Nemean Lion Fulmination Khalkeos,info,same set
+dt-alliance-windurst-third-walk,promathia-empty-salvation,aoe,C48D,info,07-dt/alliance/windurst-third-walk.ts,898,Windurst Third Walk Promathia Empty Salvation,info,same set
+dt-alliance-windurst-third-walk,promathia-meteor,spread,01D2,info,,,,,unmatched
+dt-alliance-windurst-third-walk,shantotto-flare-play,aoe,C427,info,,,,,unmatched
+dt-alliance-windurst-third-walk,shantotto-hollow-king-final-exam-super-nova,stack,0131,alert,07-dt/alliance/jeuno-first-walk.ts,559,Jeuno First Walk Angels Arrogance Incarnate,alert,same set
+dt-alliance-windurst-third-walk,shantotto-shockwave,aoe,C40B,info,,,,,unmatched
+dt-alliance-windurst-third-walk,shantotto-stardust-specimen,stack,013E,alert,,,,,unmatched
+dt-alliance-windurst-third-walk,shantotto-superior-stone-aoe,aoe,C411,info,,,,,unmatched
+dt-alliance-windurst-third-walk,shantotto-thunder-and-error,spread,022E,info,,,,,unmatched
+dt-alliance-windurst-third-walk,shantotto-vidohunir,tankCleave,023A,info,,,,,unmatched
+dt-deep-dungeon-pilgrims-traverse-31-40,gallop,knockbackOn,AE9E,info,07-dt/deepdungeon/pilgrims_traverse_stones_31-40.ts,22,PT 31-40 Traverse Pegasus Gallop,info,same set
+dt-deep-dungeon-pilgrims-traverse-31-40,left-tentacle,goRight,AE92,alert,07-dt/deepdungeon/pilgrims_traverse_stones_31-40.ts,40,PT 31-40 Forgiven Petulance Left Tentacle,alert,same set
+dt-deep-dungeon-pilgrims-traverse-31-40,petrifying-light,lookAwayFromSource,AE8F,alert,07-dt/deepdungeon/pilgrims_traverse_stones_31-40.ts,88,PT 31-40 Forgiven Prejudice Petrifying Light,alert,same set
+dt-deep-dungeon-pilgrims-traverse-31-40,right-tentacle,goLeft,AE93,alert,07-dt/deepdungeon/pilgrims_traverse_stones_31-40.ts,46,PT 31-40 Forgiven Petulance Right Tentacle,alert,same set
+dt-deep-dungeon-pilgrims-traverse-41-50,dripping-fang,stunOrInterrupt,A37A,alert,07-dt/deepdungeon/pilgrims_traverse_stones_41-50.ts,59,PT 41-50 Traverse Anaconda Dripping Fang,alert,same set
+dt-deep-dungeon-pilgrims-traverse-51-60,bafflement-bulb,stunOrInterrupt,A4A0,alert,07-dt/deepdungeon/pilgrims_traverse_stones_51-60.ts,74,PT 51-60 Traverse Saichania Bafflement Bulb,alert,same set
+dt-deep-dungeon-pilgrims-traverse-51-60,earthen-auger,getBehind,A46B,alert,07-dt/deepdungeon/pilgrims_traverse_stones_51-60.ts,62,PT 51-60 Traverse Sand Serpent Earthen Auger,alert,same set
+dt-deep-dungeon-pilgrims-traverse-51-60,pain-storm,getBehind,AEB8,alert,07-dt/deepdungeon/pilgrims_traverse_stones_51-60.ts,29,PT 51-60 Traverse Phorusrhacos Pain Storm,alert,same set
+dt-deep-dungeon-pilgrims-traverse-51-60,trounce,getBehind,A4A3,alert,07-dt/deepdungeon/pilgrims_traverse_stones_51-60.ts,80,PT 51-60 Traverse Saichania Trounce,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,crystalline-stingers,stun,A610,alert,,,,,unmatched
+dt-deep-dungeon-pilgrims-traverse-61-70,disorienting-groan,knockback,A9A7,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,274,PT 61-70 Forgiven Zeal Disorienting Groan,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,hailfire,getBehind,A613,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,79,PT 61-70 Forgiven Grudge Hailfire,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,landslip,getBehind,AED3,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,172,PT 61-70 Traverse Ngozi Landslip,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,left-sided-shockwave,rightThenLeft,A4E8,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,61,PT 61-70 Forgiven Riot Left-sided Shockwave,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,right-sided-shockwave,leftThenRight,A4E6,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,55,PT 61-70 Forgiven Riot Right-sided Shockwave,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,several-thousand-needles,getBehind,A4EC,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,114,PT 61-70 Forgiven Contention Several Thousand Needles,alert,same set
+dt-deep-dungeon-pilgrims-traverse-61-70,sewer-water-front,getBehind,AECE,alert,07-dt/deepdungeon/pilgrims_traverse_stones_61-70.ts,102,PT 61-70 Forgiven Attachment Sewer Water Front,alert,same set
+dt-deep-dungeon-pilgrims-traverse-71-80,metamorphic-blast,getBehind,AED9,alert,07-dt/deepdungeon/pilgrims_traverse_stones_71-80.ts,126,PT 71-80 Forgiven Slander Metamorphic Blast,alert,same set
+dt-deep-dungeon-pilgrims-traverse-71-80,prowling-death,aoe,A9D3,info,07-dt/deepdungeon/pilgrims_traverse_stones_71-80.ts,250,PT 71-80 Forgiven Profanity Prowling Death,info,same set
+dt-deep-dungeon-pilgrims-traverse-71-80,rolling-barrage,breakLineOfSight,A61B,alert,,,,,unmatched
+dt-deep-dungeon-pilgrims-traverse-71-80,trounce,getBehind,A61A,alert,07-dt/deepdungeon/pilgrims_traverse_stones_71-80.ts,90,PT 71-80 Forgiven Dissention Trounce,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,abyssal-ray,getBehind,A87E,alert,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,245,PT 81-90 Invoked Baal Abyssal Ray,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,bellows,getBehind,AD05,alert,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,214,PT 81-90 Invoked Humbaba Bellows,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,cubus-dark-ii,getBehind,AEE7,alert,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,22,PT 81-90 Traverse Cubus Dark II,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,double-hex-eye,lookAwayFromSource,AEEE,alert,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,220,PT 81-90 Invoked Caym Double Hex Eye,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,incinerating-lahar,breakLineOfSight,A87D,alert,,,,,unmatched
+dt-deep-dungeon-pilgrims-traverse-81-90,skinflayer,knockback,ACEA,alert,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,302,PT 81-90 Malacoda Skinflayer,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,troubadour-dark-ii,getBehind,AEF3,alert,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,154,PT 81-90 Invoked Troubadour Dark II,alert,same set
+dt-deep-dungeon-pilgrims-traverse-81-90,valfodr,knockbackOn,A937,info,07-dt/deepdungeon/pilgrims_traverse_stones_81-90.ts,80,PT 81-90 Traverse Rider Valfodr,info,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,arachne-web,breakLineOfSight,AD41,alert,,,,,unmatched
+dt-deep-dungeon-pilgrims-traverse-91-100,authoritys-edge-left,goRight,ADDE,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,194,PT 91-100 Invoked Acheron Authority's Edge Left,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,authoritys-edge-right,goLeft,ADDD,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,188,PT 91-100 Invoked Acheron Authority's Edge Right,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,dark-vision,getBehind,AD3D,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,22,PT 91-100 Invoked Dreamer Dark Vision,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,heavy-smash,getBehind,AD36,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,128,PT 91-100 Traverse Warg Heavy Smash,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,honeyed-front,getBehind,AD44,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,53,PT 91-100 Invoked Sawtooth Honeyed Front,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,karma,getBehind,ADE3,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,164,PT 91-100 Invoked Archaeodemon Karma,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,left-smite,rightThenLeft,AD3B,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,182,PT 91-100 Invoked Gusion Left Smite,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,mortal-gaze,lookAwayFromSource,AD43,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,207,PT 91-100 Invoked Destrudo Mortal Gaze,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,right-smite,leftThenRight,AD39,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,176,PT 91-100 Invoked Gusion Right Smite,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,rotten-stench,getBehind,ADD4,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,35,PT 91-100 Traverse Ya-te-veo Rotten Stench,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,smashing-blow,getBehind,ADE1,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,170,PT 91-100 Traverse Malevolence Smashing Blow,alert,same set
+dt-deep-dungeon-pilgrims-traverse-91-100,stare,getBehind,AD42,alert,07-dt/deepdungeon/pilgrims_traverse_stones_91-100.ts,201,PT 91-100 Invoked Destrudo Stare,alert,same set
+dt-dungeon-alexandria,amalgam-raidwide,aoe,8DF1 8DE3,info,,,,,unmatched
+dt-dungeon-alexandria,amalgamight,tankBuster,00DA,alert info,,,,,unmatched
+dt-dungeon-alexandria,cytolysis,aoe,8E23,info,07-dt/dungeon/alexandria.ts,134,Alexandria AntivirusX Cytolysis,info,same set
+dt-dungeon-alexandria,disruption,aoe,8F9D,info,07-dt/dungeon/alexandria.ts,224,Alexandria Eliminator Disruption,info,same set
+dt-dungeon-alexandria,electray,spread,00DA,info,07-dt/dungeon/alexandria.ts,281,Alexandria Eliminator Electray,info,same set
+dt-dungeon-alexandria,eliminator-stack,stack,8FAA 8FB2,alert,,,,,unmatched
+dt-dungeon-alexandria,holo-ark,aoe,8FB5,info,07-dt/dungeon/alexandria.ts,296,Alexandria Eliminator Holo Ark,info,same set
+dt-dungeon-alexandria,impact,knockback,8FBA,alert,07-dt/dungeon/alexandria.ts,302,Alexandria Eliminator Impact,alert,same set
+dt-dungeon-alexandria,light-of-salvation,spread,0216,info,07-dt/dungeon/alexandria.ts,309,Alexandria Eliminator Light Of Salvation,info,same set
+dt-dungeon-alexandria,partition-left,goRight,9951,alert,07-dt/dungeon/alexandria.ts,230,Alexandria Eliminator Partition Left,alert,same set
+dt-dungeon-alexandria,partition-right,goLeft,985F 9946,alert,07-dt/dungeon/alexandria.ts,239,Alexandria Eliminator Partition Right,alert,same set
+dt-dungeon-alexandria,quarantine,stack,003E,alert,07-dt/dungeon/alexandria.ts,127,Alexandria AntivirusX Quarantine,alert,same set
+dt-dungeon-alexandria,static-spark,spread,008B,info,,,,,unmatched
+dt-dungeon-alexandria,superbolt,stack,00A1,alert,,,,,unmatched
+dt-dungeon-ihuykatumu,blade,tankBuster,8DFB 8E04,alert info,07-dt/dungeon/ihuykatumu.ts,130,Ihuykatumu Apollyon Blade,alert info,same set
+dt-dungeon-ihuykatumu,high-wind,aoe,8DF5,info,07-dt/dungeon/ihuykatumu.ts,136,Ihuykatumu Apollyon High Wind,info,same set
+dt-dungeon-ihuykatumu,punutiy-press,aoe,8E8C,info,07-dt/dungeon/ihuykatumu.ts,21,Ihuykatumu Prime Punutiy Punutiy Press,info,same set
+dt-dungeon-ihuykatumu,thunder-iii,spread,006C,info,07-dt/dungeon/ihuykatumu.ts,178,Ihuykatumu Apollyon Thunder III,info,same set
+dt-dungeon-ihuykatumu,uppercut,tankBuster,98DC,alert info,07-dt/dungeon/ihuykatumu.ts,71,Ihuykatumu Drowsie Uppercut,alert info,same set
+dt-dungeon-meso-terminal,biochemical-front,getBehind,AB1A,alert,07-dt/dungeon/meso-terminal.ts,77,Meso Terminal Chirurgeon Biochemical Front,alert,same set
+dt-dungeon-meso-terminal,concentrated-dose,tankBuster,AB17,alert info,07-dt/dungeon/meso-terminal.ts,165,Meso Terminal Chirurgeon Concentrated Dose,alert info,same set
+dt-dungeon-meso-terminal,head-splitting-roar,aoe,AA3B,info,07-dt/dungeon/meso-terminal.ts,195,Meso Terminal Executioners Head-Splitting Roar,info,same set
+dt-dungeon-meso-terminal,medicine-field,aoe,AB16,info,07-dt/dungeon/meso-terminal.ts,71,Meso Terminal Chirurgeon Medicine Field,info,same set
+dt-dungeon-meso-terminal,memory-of-the-pyre,tankBuster,AB30,alert info,07-dt/dungeon/meso-terminal.ts,288,Meso Terminal Immortal Remains Memory Of The Pyre,alert info,same set
+dt-dungeon-meso-terminal,recollection,aoe,AB31,info,07-dt/dungeon/meso-terminal.ts,275,Meso Terminal Immortal Remains Recollection,info,same set
+dt-dungeon-meso-terminal,relentless-torment,tankBuster,AA45,alert info,07-dt/dungeon/meso-terminal.ts,249,Meso Terminal Executioners Relentless Torment,alert info,same set
+dt-dungeon-mistwake,amdusias-raidwide,aoe,B126 B120,info,,,,,unmatched
+dt-dungeon-mistwake,amdusias-thunder-iii,stack,B129,alert,07-dt/dungeon/mistwake.ts,128,Mistwake Treno Amdusias Thunder III,alert,same set
+dt-dungeon-mistwake,catoblepas-buster,tankBuster,A941,alert info,07-dt/dungeon/mistwake.ts,59,Mistwake Treno Catoblepas Thunder III,alert info,same set
+dt-dungeon-mistwake,concerto-behind,getBehind,B118,alert,07-dt/dungeon/mistwake.ts,95,Mistwake Treno Amdusias Thunderclap Concerto Behind,alert,same set
+dt-dungeon-mistwake,earthquake,aoe,A93F,info,07-dt/dungeon/mistwake.ts,23,Mistwake Treno Catoblepas Earthquake,info,same set
+dt-dungeon-mistwake,golden-talons,tankBuster,B0F9,alert info,07-dt/dungeon/mistwake.ts,147,Mistwake Thundergust Griffin Golden Talons,alert info,same set
+dt-dungeon-mistwake,high-volts,spread,B0EC,info,07-dt/dungeon/mistwake.ts,141,Mistwake Thundergust Griffin High Volts,info,same set
+dt-dungeon-mistwake,ray-stack,stack,AF19,alert,07-dt/dungeon/mistwake.ts,82,Mistwake Treno Catoblepas Ray of Lightning,alert,same set
+dt-dungeon-mistwake,shockbolt,tankBuster,B12C,alert info,07-dt/dungeon/mistwake.ts,121,Mistwake Treno Amdusias Shockbolt,alert info,same set
+dt-dungeon-mistwake,thunderspark,aoe,B0EB,info,07-dt/dungeon/mistwake.ts,135,Mistwake Thundergust Griffin Thunderspark,info,same set
+dt-dungeon-origenics,collective-agony,stack,8E79,alert,07-dt/dungeon/origenics.ts,68,Origenics Herpekaris Collective Agony,alert,same set
+dt-dungeon-origenics,convulsive-crush,tankBuster,8EA6,alert info,07-dt/dungeon/origenics.ts,74,Origenics Herpekaris Convulsive Crush,alert info,same set
+dt-dungeon-origenics,electrowave,aoe,8E13,info,07-dt/dungeon/origenics.ts,223,Origenics Deceiver Electrowave,info,same set
+dt-dungeon-origenics,overwhelming-charge,getBehind,9941,alert,,,,,unmatched
+dt-dungeon-origenics,poison-heart,spread,9421,info,07-dt/dungeon/origenics.ts,82,Origenics Herpekaris Poison Heart Spread,info,same set
+dt-dungeon-origenics,psychic-wave,aoe,8E54,info,,,,,unmatched
+dt-dungeon-origenics,venomspill-left,goRight,8E64 8E65,alert,07-dt/dungeon/origenics.ts,98,Origenics Herpekaris Venomspill Left,alert,same set
+dt-dungeon-origenics,venomspill-right,goLeft,924B 8E66,alert,07-dt/dungeon/origenics.ts,90,Origenics Herpekaris Venomspill Right,alert,same set
+dt-dungeon-origenics,voltaic-slash,tankBuster,8E55,alert info,,,,,unmatched
+dt-dungeon-skydeep-cenote,ashlayer,aoe,8F67,info,07-dt/dungeon/skydeep-cenote.ts,251,SkydeepCenote Maulskull Ashlayer,info,same set
+dt-dungeon-skydeep-cenote,dynamic-dominance,aoe,8E60,info,07-dt/dungeon/skydeep-cenote.ts,190,SkydeepCenote Firearms Dynamic Dominance,info,same set
+dt-dungeon-skydeep-cenote,immersion,aoe,8F83,info,07-dt/dungeon/skydeep-cenote.ts,45,SkydeepCenote Feather Ray Immersion,info,same set
+dt-dungeon-skydeep-cenote,pummel,tankBuster,8E5F,alert info,07-dt/dungeon/skydeep-cenote.ts,196,SkydeepCenote Firearms Pummel,alert info,same set
+dt-dungeon-strayborough-deadwalk,ghostcrusher,stack,9118,alert,07-dt/dungeon/strayborough-deadwalk.ts,319,Strayborough Deadwalk Ghostcrusher,alert,same set
+dt-dungeon-strayborough-deadwalk,last-drop,tankBuster,00DA,alert info,,,,,unmatched
+dt-dungeon-strayborough-deadwalk,leonogg-malicious-mist,aoe,8EB1,info,07-dt/dungeon/strayborough-deadwalk.ts,33,Strayborough Deadwalk Leonogg Malicious Mist,info,same set
+dt-dungeon-strayborough-deadwalk,sordid-steam,aoe,8F75,info,07-dt/dungeon/strayborough-deadwalk.ts,114,Strayborough Deadwalk Sordid Steam,info,same set
+dt-dungeon-the-underkeep,almighty-racket,getBehind,A632,alert,07-dt/dungeon/the_underkeep.ts,90,Underkeep Gargant Almighty Racket,alert,same set
+dt-dungeon-the-underkeep,chilling-chirp,aoe,A633,info,07-dt/dungeon/the_underkeep.ts,84,Underkeep Gargant Chilling Chirp,info,same set
+dt-dungeon-the-underkeep,entropic-sphere,aoe,A61D,info,07-dt/dungeon/the_underkeep.ts,246,Underkeep Valia Pira Entropic Sphere,info,same set
+dt-dungeon-the-underkeep,field-of-scorn,aoe,A653,info,07-dt/dungeon/the_underkeep.ts,127,Underkeep Soldier S0 Field of Scorn,info,same set
+dt-dungeon-the-underkeep,sedimentary-debris,spread,A898,info,07-dt/dungeon/the_underkeep.ts,114,Underkeep Gargant Sedimentary Debris,info,same set
+dt-dungeon-the-underkeep,thunderous-slash,tankBuster,A880,alert info,07-dt/dungeon/the_underkeep.ts,133,Underkeep Soldier S0 Thunderous Slash,alert info,same set
+dt-dungeon-the-underkeep,trap-jaws,tankBuster,A634,alert info,07-dt/dungeon/the_underkeep.ts,120,Underkeep Gargant Trap Jaws,alert info,same set
+dt-dungeon-vanguard,acceleration-bomb,stopMoving,EDA,alarm,07-dt/dungeon/vanguard.ts,119,Vanguard Protector Acceleration Bomb,alarm,same set
+dt-dungeon-vanguard,commander-electrowave,aoe,8EDB,info,07-dt/dungeon/vanguard.ts,29,Vanguard VC-R8 Electrowave,info,same set
+dt-dungeon-vanguard,foreguard,getBehind,8EED,alert,07-dt/dungeon/vanguard.ts,170,Vanguard Zander Slitherbane Foreguard,alert,same set
+dt-dungeon-vanguard,heavy-blast-cannon,stack,91E1,alert,07-dt/dungeon/vanguard.ts,131,Vanguard Protector Heavy Blast Cannon,alert,same set
+dt-dungeon-vanguard,protector-electrowave,aoe,9129,info,07-dt/dungeon/vanguard.ts,103,Vanguard Protector Electrowave,info,same set
+dt-dungeon-vanguard,rapid-thunder,tankBuster,912A,alert info,07-dt/dungeon/vanguard.ts,109,Vanguard Protector Rapid Thunder,alert info,same set
+dt-dungeon-vanguard,soulbane-shock,spread,9422,info,07-dt/dungeon/vanguard.ts,152,Vanguard Zander Soulbane Shock,info,same set
+dt-dungeon-vanguard,tracking-bolt,spread,91E4,info,07-dt/dungeon/vanguard.ts,125,Vanguard Protector Tracking Bolt,info,same set
+dt-dungeon-vanguard,zander-buster,tankBuster,8EF3 8EF5,alert info,,,,,unmatched
+dt-dungeon-vanguard,zander-raidwide,aoe,8EF2 8EF4,info,,,,,unmatched
+dt-dungeon-worqor-zormor,enduring-glory,bigAoe,8DE0,info,07-dt/dungeon/worqor-zormor.ts,386,WorqorZormor Gurfurlur Enduring Glory,info,same set
+dt-dungeon-worqor-zormor,frosting-fracas,aoe,8DB8,info,07-dt/dungeon/worqor-zormor.ts,99,WorqorZormor Ryoqor Frosting Fracas,info,same set
+dt-dungeon-worqor-zormor,heaving-haymaker,aoe,8DAD,info,07-dt/dungeon/worqor-zormor.ts,380,WorqorZormor Gurfurlur Heaving Haymaker,info,same set
+dt-dungeon-worqor-zormor,wind-unbound,aoe,8DBA,info,07-dt/dungeon/worqor-zormor.ts,269,WorqorZormor Kahderyor Wind Unbound,info,same set
+dt-dungeon-yuweyawata,dark-souls,tankBuster,9ED2,alert info,07-dt/dungeon/yuweyawata.ts,76,Yuweyawata Overseer Kanilokka Dark Souls,alert info,same set
+dt-dungeon-yuweyawata,jagged-edge,spread,9EA7,info,07-dt/dungeon/yuweyawata.ts,143,Yuweyawata Lunipyati Jagged Edge,info,same set
+dt-dungeon-yuweyawata,kanilokka-raidwide,aoe,9EC0 9EC7,info,,,,,unmatched
+dt-dungeon-yuweyawata,lightning-storm,spread,9EBD,info,07-dt/dungeon/yuweyawata.ts,46,Yuweyawata Lindblum Zaghnal Lightning Storm,info,same set
+dt-dungeon-yuweyawata,lunipyati-raidwide,aoe,9E9B 9EAA,info,,,,,unmatched
+dt-dungeon-yuweyawata,necrohazard,bigAoe,9EC6,info,07-dt/dungeon/yuweyawata.ts,110,Yuweyawata Overseer Kanilokka Necrohazard,info,same set
+dt-dungeon-yuweyawata,raging-claw,getBehind,9EA4,alert,07-dt/dungeon/yuweyawata.ts,130,Yuweyawata Lunipyati Raging Claw,alert,same set
+dt-dungeon-yuweyawata,slabber,tankBuster,9EAB,alert info,07-dt/dungeon/yuweyawata.ts,186,Yuweyawata Lunipyati Slabber,alert info,same set
+dt-dungeon-yuweyawata,soul-douse,stack,9ECB,alert,07-dt/dungeon/yuweyawata.ts,122,Yuweyawata Overseer Kanilokka Soul Douse,alert,same set
+dt-dungeon-yuweyawata,sparking-fissure-big,bigAoe,A12A,alert,07-dt/dungeon/yuweyawata.ts,68,Yuweyawata Lindblum Zaghnal Sparking Fissure (big),alert,same set
+dt-dungeon-yuweyawata,telltale-tears,spread,9EC9,info,07-dt/dungeon/yuweyawata.ts,95,Yuweyawata Overseer Kanilokka Telltale Tears,info,same set
+dt-dungeon-yuweyawata,turali-stone-iv,stack,9EA8,alert,07-dt/dungeon/yuweyawata.ts,174,Yuweyawata Lunipyati Turali Stone IV,alert,same set
+dt-dungeon-yuweyawata,zaghnal-raidwide,aoe,9EBB 9EB7 A133,info,,,,,unmatched
+dt-eureka-occult-crescent-south-horn,advanced-aevis-zombie-breath,getBehind,A414,alert,07-dt/eureka/occult_crescent_south_horn.ts,1215,Occult Crescent Advanced Aevis Zombie Breath,alert,same set
+dt-eureka-occult-crescent-south-horn,berserker-scathing-sweep,getBehind,A6C3,alert,07-dt/eureka/occult_crescent_south_horn.ts,915,Occult Crescent Berserker Scathing Sweep,alert,same set
+dt-eureka-occult-crescent-south-horn,cloister-demon-tidal-breath,getBehind,A190,alert,07-dt/eureka/occult_crescent_south_horn.ts,909,Occult Crescent Cloister Demon Tidal Breath,alert,same set
+dt-eureka-occult-crescent-south-horn,dead-stars-decisive-battle-and-aoes,aoe,A5FC A5D9 A5E5,info,,,,,unmatched
+dt-eureka-occult-crescent-south-horn,dead-stars-delta-attack,bigAoe,A5FD,info,07-dt/eureka/occult_crescent_south_horn.ts,3169,Occult Crescent Dead Stars Delta Attack,info,same set
+dt-eureka-occult-crescent-south-horn,dead-stars-fistfight-aoe,bigAoe,A5E9,info,07-dt/eureka/occult_crescent_south_horn.ts,3406,Occult Crescent Dead Stars Six-handed Fistfight AoE,info,same set
+dt-eureka-occult-crescent-south-horn,dead-stars-snowball-flight-knockback,knockback,A5CE,alert,07-dt/eureka/occult_crescent_south_horn.ts,3241,Occult Crescent Dead Stars Snowball Flight Knockback,alert,same set
+dt-eureka-occult-crescent-south-horn,death-claw-dirty-nails,tankBuster,A174,alert info,07-dt/eureka/occult_crescent_south_horn.ts,1023,Occult Crescent Death Claw Dirty Nails,alert info,same set
+dt-eureka-occult-crescent-south-horn,gilded-headstone-flaring-epigraph,aoe,A350,info,07-dt/eureka/occult_crescent_south_horn.ts,1327,Occult Crescent Gilded Headstone Flaring Epigraph,info,same set
+dt-eureka-occult-crescent-south-horn,hinkypunk-dread-dive,tankBuster,A1A4,alert info,07-dt/eureka/occult_crescent_south_horn.ts,945,Occult Crescent Hinkypunk Dread Dive,alert info,same set
+dt-eureka-occult-crescent-south-horn,hinkypunk-lamplight,aoe,A1A5 A310,info,07-dt/eureka/occult_crescent_south_horn.ts,970,Occult Crescent Hinkypunk Lamplight,info,same set
+dt-eureka-occult-crescent-south-horn,lifereaper-dismal-roar,aoe,A4C9,info,07-dt/eureka/occult_crescent_south_horn.ts,1287,Occult Crescent Lifereaper Dismal Roar,info,same set
+dt-eureka-occult-crescent-south-horn,lifereaper-soul-sweep,getBehind,A4C1 A4C5,alert,07-dt/eureka/occult_crescent_south_horn.ts,1274,Occult Crescent Lifereaper Soul Sweep,alert,same set
+dt-eureka-occult-crescent-south-horn,magitaur-canister-raidwide,aoe,A25A A25B,info,07-dt/eureka/occult_crescent_south_horn.ts,5609,Occult Crescent Magitaur Aura Burst / Holy,info,same set
+dt-eureka-occult-crescent-south-horn,magitaur-unsealed-aura,aoe,A264,info,07-dt/eureka/occult_crescent_south_horn.ts,5370,Occult Crescent Magitaur Unsealed Aura,info,same set
+dt-eureka-occult-crescent-south-horn,marble-lifeless-legacy,bigAoe,7798,info,07-dt/eureka/occult_crescent_south_horn.ts,4757,Occult Crescent Marble Dragon Lifeless Legacy,info,same set
+dt-eureka-occult-crescent-south-horn,nammu-left-twin-tentacle,rightThenLeft,A333,alert,07-dt/eureka/occult_crescent_south_horn.ts,1391,Occult Nammu Left Twin Tentacle,alert,same set
+dt-eureka-occult-crescent-south-horn,nammu-right-twin-tentacle,leftThenRight,A335,alert,07-dt/eureka/occult_crescent_south_horn.ts,1397,Occult Nammu Right Twin Tentacle,alert,same set
+dt-eureka-occult-crescent-south-horn,nammu-void-water-iv,aoe,A339 A33A,info,,,,,unmatched
+dt-eureka-occult-crescent-south-horn,neo-garula-squash,tankBuster,A0E5,alert info,07-dt/eureka/occult_crescent_south_horn.ts,988,Occult Crescent Neo Garula Squash,alert info,same set
+dt-eureka-occult-crescent-south-horn,repaired-lion-scratch,tankBuster,A155,alert info,07-dt/eureka/occult_crescent_south_horn.ts,1053,Occult Crescent Repaired Lion Scratch,alert info,same set
+dt-eureka-occult-crescent-south-horn,ropross-aero-iv,aoe,A1AF,info,07-dt/eureka/occult_crescent_south_horn.ts,1268,Occult Crescent Ropross Aero IV,info,same set
+dt-eureka-occult-crescent-south-horn,sisyphus-thunder-iv,aoe,A407,info,07-dt/eureka/occult_crescent_south_horn.ts,1079,Occult Crescent Sisyphus Thunder IV,info,same set
+dt-eureka-occult-crescent-south-horn,tablet-demonic-dark,bigAoe,A306,info,07-dt/eureka/occult_crescent_south_horn.ts,1411,Occult Crescent Demon Tablet Demonic Dark II,info,same set
+dt-eureka-occult-crescent-south-horn,tablet-knockback-reminder,knockback,A2F4 A2F7 A2E5 AA01,alert,,,,,unmatched
+dt-fate-mica,shimmerstorm-cleave,tankCleave,9731,info,07-dt/hunts/living_memory.ts,369,Hunt Mica the Magical Mu Shimmerstorm Tankbuster,info,same set
+dt-fate-mica,spark-of-imagination,aoe,9732,info,07-dt/hunts/living_memory.ts,361,Hunt Mica the Magical Mu Spark of Imagination,info,same set
+dt-hunt-arch-aethereater,heat,stopMoving,102D,alarm,07-dt/hunts/ss_rank.ts,73,Hunt Arch Aethereater Heatstroke,alarm,same set
+dt-hunt-arch-aethereater,obliterate,stack,9A5B,alert,07-dt/hunts/ss_rank.ts,55,Hunt Arch Aethereater Obliterate,alert,same set
+dt-hunt-arch-aethereater,raidwide,aoe,9A57 9A58 9B9F 9BA0,info,07-dt/hunts/ss_rank.ts,49,Hunt Arch Aethereater Aetherodynamics,info,same set
+dt-hunt-atticus,intimidation,aoe,9866,info,07-dt/hunts/heritage_found.ts,256,Hunt Atticus Intimidation,info,same set
+dt-hunt-atticus,pyric-blast,stack,9865,alert,07-dt/hunts/heritage_found.ts,262,Hunt Atticus Pyric Blast,alert,same set
+dt-hunt-heshuala,electrical-overload,aoe,98C1,info,07-dt/hunts/heritage_found.ts,71,Hunt Heshuala Electrical Overload,info,same set
+dt-hunt-keheniheyamewi,malignant-mucus,interrupt,96FD,alert,07-dt/hunts/shaaloani.ts,358,Hunt Keheni Malignant Mucus,alert,same set
+dt-hunt-kirlirger,behind,getBehind,9A2A 9A31 9A72,alert,,,,,unmatched
+dt-hunt-kirlirger,enervating-gloom,stack,9A38,info,07-dt/hunts/urqopacha.ts,271,Hunt Kirlirger Enervating Gloom,info,same set
+dt-hunt-kirlirger,odious-uproar,aoe,9A39,info,07-dt/hunts/urqopacha.ts,283,Hunt Kirlirger Odious Uproar,info,same set
+dt-hunt-nechuciho,level-five-death,interrupt,9A44,alert,07-dt/hunts/urqopacha.ts,133,Hunt Nechuciho Level 5 Death Sentence,alert,same set
+dt-hunt-nechuciho,sentinel-roar,aoe,9A43,info,07-dt/hunts/urqopacha.ts,139,Hunt Nechuciho Sentinel Roar,info,same set
+dt-hunt-nechuciho,word-of-the-wood,getBehind,9BC0,alert,07-dt/hunts/urqopacha.ts,37,Hunt Nechuciho Word of the Wood Single,alert,same set
+dt-hunt-pkuucha,march-followup,getBehind,9B75,alert,07-dt/hunts/kozamauka.ts,111,Hunt Pkuucha Marching Samba Followup,alert,same set
+dt-hunt-pkuucha,pecking-flurry,aoe,9B50,info,07-dt/hunts/kozamauka.ts,118,Hunt Pkuucha Pecking Flurry,info,same set
+dt-hunt-pkuucha,stirring-samba,getBehind,9BB8,alert,07-dt/hunts/kozamauka.ts,71,Hunt Pkuucha Stirring Samba,alert,same set
+dt-hunt-queen-hawk,frenzied-sting,tankBuster,9A41,alert info,07-dt/hunts/urqopacha.ts,239,Hunt Queen Hawk Frenzied Sting,alert info,same set
+dt-hunt-queen-hawk,resonant-buzz,aoe,9A3E,info,07-dt/hunts/urqopacha.ts,181,Hunt Queen Hawk Resonant Buzz,info,same set
+dt-hunt-raintriller,drop-of-venom,stack,9B4A,alert,07-dt/hunts/kozamauka.ts,126,Hunt Raintriller Drop of Venom,alert,same set
+dt-hunt-sansheya,captive-bolt,stack,9980,alert,07-dt/hunts/shaaloani.ts,551,Hunt Sansheya Captive Bolt,alert,same set
+dt-hunt-sansheya,culling-blade,aoe,997F,info,07-dt/hunts/shaaloani.ts,557,Hunt Sansheya Culling Blade,info,same set
+dt-hunt-sansheya,pyre-of-rebirth,stopMoving,102C,alarm,07-dt/hunts/shaaloani.ts,567,Hunt Sansheya Pyre of Rebirth,alarm,same set
+dt-hunt-sansheya,twinscorch-left,rightThenLeft,9AB1,alert,07-dt/hunts/shaaloani.ts,538,Hunt Sansheya Twinscorch Left,alert,same set
+dt-hunt-sansheya,twinscorch-right,leftThenRight,9AB2,alert,07-dt/hunts/shaaloani.ts,545,Hunt Sansheya Twinscorch Right,alert,same set
+dt-hunt-ttokrrone,touchdown,aoe,91DB,info,07-dt/hunts/shaaloani.ts,783,Hunt Ttokrrone Touchdown,info,same set
+dt-hunt-urna-variabilis,raidwide,aoe,98C4 98CC,info,,,,,unmatched
+dt-hunt-urna-variabilis,thunderous-shower,stack,98CB,alert,07-dt/hunts/heritage_found.ts,143,Hunt Urna Thunderous Shower,alert,same set
+dt-hunt-yehehetoauapyo,whirling-omen,aoe,9BC6,info,07-dt/hunts/shaaloani.ts,370,Hunt Yehehe Whirling Omen,info,same set
+dt-map-cenote-ja-ja-gural,blade,tankBuster,9575,alert info,07-dt/map/cenote_ja_ja_gural.ts,81,Cenote Ja Ja Blade,alert info,same set
+dt-map-cenote-ja-ja-gural,blinding-light,spread,96B4,info,07-dt/map/cenote_ja_ja_gural.ts,95,Cenote Ja Ja Blinding Light,info,same set
+dt-map-cenote-ja-ja-gural,golden-gall,getBehind,957B,alert,07-dt/map/cenote_ja_ja_gural.ts,88,Cenote Ja Ja Golden Gall,alert,same set
+dt-map-cenote-ja-ja-gural,lap,tankBuster,9582,alert info,07-dt/map/cenote_ja_ja_gural.ts,108,Cenote Ja Ja Lap,alert info,same set
+dt-map-cenote-ja-ja-gural,lightburst,aoe,9583,info,07-dt/map/cenote_ja_ja_gural.ts,102,Cenote Ja Ja Lightburst,info,same set
+dt-map-cenote-ja-ja-gural,pyreburst,aoe,9576,info,07-dt/map/cenote_ja_ja_gural.ts,75,Cenote Ja Ja Pyreburst,info,same set
+dt-raid-r10n,deep-impact,tankBuster,0158,alert info,,,,,unmatched
+dt-raid-r10n,hot-impact,sharedTankBuster,0103,alert info,,,,,unmatched
+dt-raid-r10n,inferno,spread,0294,info,,,,,unmatched
+dt-raid-r10n,pyrotation,stack,0293,alert,,,,,unmatched
+dt-raid-r10n,raidwide,aoe,B582 B57E,info,,,,,unmatched
+dt-raid-r10s,firesnaking,bigAoe,B381 B5AE,info,,,,,unmatched
+dt-raid-r10s,hot-impact,sharedTankBuster,0103,alert info,,,,,unmatched
+dt-raid-r11n,great-wall-of-fire,sharedTankBuster,0256,alert info,,,,,unmatched
+dt-raid-r11n,one-and-only,aoe,B3DC,info,07-dt/raid/r11n.ts,312,R11N One And Only,info,same set
+dt-raid-r11n,raidwide,aoe,B3B6 B3D1,info,,,,,unmatched
+dt-raid-r11n,raw-steel-buster,sharedTankBuster,0258,alert info,,,,,unmatched
+dt-raid-r11n,raw-steel-spread,spread,0137,info,07-dt/alliance/jeuno-first-walk.ts,964,Jeuno First Walk Shadow Lord Dark Nova,info,same set
+dt-raid-r11s,comet-spread,spread,008B,info,,,,,unmatched
+dt-raid-r11s,crown-of-arcadia,bigAoe,B406,info,07-dt/raid/r11s.ts,245,R11S Crown of Arcadia,info,same set
+dt-raid-r11s,crushing-comet,stack,B415,alert,07-dt/raid/r11s.ts,549,R11S Crushing Comet,alert,same set
+dt-raid-r11s,one-and-only,bigAoe,B429,info,07-dt/raid/r11s.ts,711,R11S One and Only,info,same set
+dt-raid-r12n,buster,tankBuster,0158,alert info,,,,,unmatched
+dt-raid-r12n,feral-spread,spread,0178,info,,,,,unmatched
+dt-raid-r12n,feral-stack,stack,005D,alert,,,,,unmatched
+dt-raid-r12n,fixer,aoe,B494,info,07-dt/raid/r12n.ts,224,R12N The Fixer,info,same set
+dt-raid-r12n,lysis-spread,spread,008B,info,,,,,unmatched
+dt-raid-r12n,splattershed,aoe,B9BD B9C0 BBE0,info,07-dt/raid/r12n.ts,405,R12N Splattershed,info,same set
+dt-raid-r12s,arcadia-aflame,bigAoe,B528,alert,07-dt/raid/r12s.ts,2914,R12S Arcadia Aflame,alert,same set
+dt-raid-r12s,arcadian-arcanum,spread,B529,info,07-dt/raid/r12s.ts,6841,R12S Arcadian Arcanum,info,same set
+dt-raid-r12s,arcadian-hell-1,aoe,B533,info,07-dt/raid/r12s.ts,8086,R12S Arcadian Hell 1,info,same set
+dt-raid-r12s,arcadian-hell-2,bigAoe,B535,info,07-dt/raid/r12s.ts,8095,R12S Arcadian Hell 2,info,same set
+dt-raid-r12s,double-sobat-shared,sharedTankBuster,0256,alert info,,,,,unmatched
+dt-raid-r12s,idyllic-dream,bigAoe,B509,alert,07-dt/raid/r12s.ts,5639,R12S Idyllic Dream,alert,same set
+dt-raid-r12s,refreshing-overkill,bigAoe,B539,alert,07-dt/raid/r12s.ts,2907,R12S Refreshing Overkill,alert,same set
+dt-raid-r12s,slaughtershed,bigAoe,B4C6 B4C3,alert,07-dt/raid/r12s.ts,2535,R12S Slaughtershed,alert,same set
+dt-raid-r12s,splattershed,aoe,B9C3 B9C4,info,07-dt/raid/r12s.ts,2148,R12S Splattershed,info,same set
+dt-raid-r12s,the-fixer,bigAoe,B4D7,alert,07-dt/raid/r12s.ts,623,R12S The Fixer,alert,same set
+dt-raid-r1n,biscuit-maker,tankBuster,934A,alert info,07-dt/raid/r1n.ts,245,R1N Biscuit Maker,alert info,same set
+dt-raid-r1n,bloody-scratch,aoe,9340,info,07-dt/raid/r1n.ts,239,R1N Bloody Scratch,info,same set
+dt-raid-r1n,paw-left-right,leftThenRight,9309,alert,07-dt/raid/r1n.ts,174,R1N One-two Paw Right Left,alert,same set
+dt-raid-r1n,paw-right-left,rightThenLeft,930C,alert,07-dt/raid/r1n.ts,181,R1N One-two Paw Left Right,alert,same set
+dt-raid-r1n,shockwave,knockback,931D,alert,07-dt/raid/r1n.ts,335,R1N Shockwave 931D,alert,same set
+dt-raid-r1n,stack,stack,933C 9319,alert,,,,,unmatched
+dt-raid-r1s,biscuit-maker,tankBuster,9495,alert info,07-dt/raid/r1s.ts,145,R1S Biscuit Maker,alert info,same set
+dt-raid-r1s,bloody-scratch,bigAoe,9494,info,07-dt/raid/r1s.ts,151,R1S Bloody Scratch,info,same set
+dt-raid-r1s,grimalkin-gale,spread,0178,info,,,,,unmatched
+dt-raid-r1s,one-two-paw-left-right,leftThenRight,9436,alert,07-dt/raid/r1s.ts,132,R1S One-two Paw Right Left,alert,same set
+dt-raid-r1s,one-two-paw-right-left,rightThenLeft,9439,alert,07-dt/raid/r1s.ts,139,R1S One-two Paw Left Right,alert,same set
+dt-raid-r1s,overshadow,stack,9497,alert,07-dt/raid/r1s.ts,403,R1S Overshadow,alert,same set
+dt-raid-r2n,call-me-honey,aoe,9164,info,07-dt/raid/r2n.ts,35,R2N Call Me Honey,info,same set
+dt-raid-r2n,drop-of-venom,stack,9170,alert,07-dt/raid/r2n.ts,59,R2N Drop of Venom,alert,same set
+dt-raid-r2n,heartsore,spread,917A,info,07-dt/raid/r2n.ts,72,R2N Heartsore,info,same set
+dt-raid-r2n,honey-b-finale,aoe,917B,info,07-dt/raid/r2n.ts,84,R2N Honey B. Finale,info,same set
+dt-raid-r2n,honeyed-breeze,tankBuster,9167,alert info,07-dt/raid/r2n.ts,53,R2N Honeyed Breeze,alert info,same set
+dt-raid-r2s,raidwide,aoe,9183 9C24 9C25 9C26 918F,info,,,,,unmatched
+dt-raid-r2s,rotten-heart,bigAoe,91AA,info,07-dt/raid/r2s.ts,624,R2S Rotten Heart,info,same set
+dt-raid-r2s,shared-buster,sharedTankBuster,0103,alert info,,,,,unmatched
+dt-raid-r3n,brutal-burn,stack,9429,alert,07-dt/raid/r3n.ts,34,R3N Brutal Burn,alert,same set
+dt-raid-r3n,brutal-impact,aoe,93D6,info,07-dt/raid/r3n.ts,40,R3N Brutal Impact,info,same set
+dt-raid-r3n,knuckle-sandwich,tankBuster,93D5,alert info,07-dt/raid/r3n.ts,46,R3N Knuckle Sandwich,alert info,same set
+dt-raid-r3n,murderous-mist,getBehind,93B5,alert,07-dt/raid/r3n.ts,64,R3N Murderous Mist,alert,same set
+dt-raid-r3s,brutal-impact,aoe,9425,info,07-dt/raid/r3s.ts,183,R3S Brutal Impact,info,same set
+dt-raid-r3s,knuckle-sandwich,sharedTankBuster,9423,alert info,07-dt/raid/r3s.ts,177,R3S Knuckle Sandwich,alert info,same set
+dt-raid-r4n,spread,spread,0159,info,,,,,unmatched
+dt-raid-r4n,stack,stack,00A1 013C,alert,,,,,unmatched
+dt-raid-r4n,tankbuster,tankBuster,01D7,alert info,,,,,unmatched
+dt-raid-r4n,wrath-of-zeus,aoe,92C7,info,07-dt/raid/r4n.ts,293,R4N Wrath of Zeus,info,same set
+dt-raid-r4s,azure-thunder,aoe,962F,info,07-dt/raid/r4s.ts,1759,R4S Azure Thunder,info,same set
+dt-raid-r4s,cross-tail-party,bigAoe,95F2,info,,,,,unmatched
+dt-raid-r4s,sword-quiver-raidwide,bigAoe,95F9 95FA 95FB,info,,,,,unmatched
+dt-raid-r4s,wicked-bolt,stack,013C,alert,07-dt/raid/r4s.ts,760,R4S Wicked Bolt,alert,same set
+dt-raid-r4s,wicked-thunder,bigAoe,949B,info,07-dt/raid/r4s.ts,1765,R4S Wicked Thunder,info,same set
+dt-raid-r4s,wrath-of-zeus,bigAoe,95EF,info,07-dt/raid/r4s.ts,753,R4S Wrath of Zeus,info,same set
+dt-raid-r5n,eighth-beats,spread,A702 A703,info,07-dt/raid/r5n.ts,398,R5N Eighth Beats,info,same set
+dt-raid-r5n,full-beat,stack,A6FF,alert,07-dt/raid/r5n.ts,379,R5N Full Beat,alert,same set
+dt-raid-r5n,raidwide,aoe,A6F9 A6C8,info,,,,,unmatched
+dt-raid-r5s,disco,bigAoe,A756,info,07-dt/raid/r5s.ts,213,R5S Disco Inferno,info,same set
+dt-raid-r5s,eighth-beats,spread,A75D,info,,,,,unmatched
+dt-raid-r5s,raidwide,bigAoe,A723 A770,info,,,,,unmatched
+dt-raid-r6n,mousse-mural,aoe,A66F,info,07-dt/raid/r6n.ts,303,R6N Mousse Mural,info,same set
+dt-raid-r6n,mousse-touch-up,spread,A675,info,07-dt/raid/r6n.ts,340,R6N Mousse Touch-up,info,same set
+dt-raid-r6n,pudding-party,stack,0131,alert,07-dt/alliance/jeuno-first-walk.ts,559,Jeuno First Walk Angels Arrogance Incarnate,alert,same set
+dt-raid-r6s,lightning-storm,spread,025A,alert,,,,,unmatched
+dt-raid-r6s,mousse-mural,aoe,A6BC,info,07-dt/raid/r6s.ts,162,R6S Mousse Mural,info,same set
+dt-raid-r6s,ready-ore-not,bigAoe,A6AA,info,07-dt/raid/r6s.ts,456,R6S Ready Ore Not,info,same set
+dt-raid-r7s,revenge-of-the-vines,bigAoe,A587,info,07-dt/raid/r7s.ts,532,R7S Revenge of the Vines,info,same set
+dt-raid-r8n,great-divide,sharedTankBuster,0256,alert info,,,,,unmatched
+dt-raid-r8n,gust,spread,0178,info,,,,,unmatched
+dt-raid-r8n,heavensearth,stack,003E 005D,alert,,,,,unmatched
+dt-raid-r8n,pursuit,aoe,A38E,info,07-dt/raid/r8n.ts,68,R8N Extraplanar Pursuit,info,same set
+dt-raid-r8n,ravenous-saber,bigAoe,A743,info,07-dt/raid/r8n.ts,311,R8N Ravenous Saber,info,same set
+dt-raid-r8s,aero,knockback,A3B7,alert,07-dt/raid/r8s.ts,724,R8S Aero III,alert,same set
+dt-raid-r8s,great-divide,sharedTankBuster,0256,alert info,,,,,unmatched
+dt-raid-r8s,heavy-raidwide,bigAoe,A3DA A3B2,info,,,,,unmatched
+dt-raid-r8s,howling-havoc,aoe,A3DD,info,,,,,unmatched
+dt-raid-r8s,ravenous-saber,bigAoe,A749,info,07-dt/raid/r8s.ts,1157,R8S Ravenous Saber,info,same set
+dt-raid-r8s,titanic-pursuit,aoe,A3C7,info,07-dt/raid/r8s.ts,854,R8S Titanic Pursuit,info,same set
+dt-raid-r8s,twinbite,tankBuster,A4CD,alert info,07-dt/raid/r8s.ts,1607,R8S Twinbite,alert info,same set
+dt-raid-r9n,flaying-fry,spread,B362 B363,info,07-dt/raid/r9n.ts,435,R9N Flaying Fry,info,same set
+dt-raid-r9n,huge-buster,tankBuster,0289,alert info,,,,,unmatched
+dt-raid-r9n,party-stack,stack,0131,alert,07-dt/alliance/jeuno-first-walk.ts,559,Jeuno First Walk Angels Arrogance Incarnate,alert,same set
+dt-raid-r9n,personal-spread,spread,B348,info,07-dt/raid/r9n.ts,260,R9N Finale Fatale Aetherletting Spread,info,same set
+dt-raid-r9n,raidwide,aoe,B361 B33E B340 B341 B344 B333,info,,,,,unmatched
+dt-raid-r9s,headmarker-party-multi-stack,stack,0131,alert,07-dt/alliance/jeuno-first-walk.ts,559,Jeuno First Walk Angels Arrogance Incarnate,alert,same set
+dt-raid-r9s,heavy-raidwide,bigAoe,B333 B33E B344 B341,info,,,,,unmatched
+dt-raid-r9s,raidwide,aoe,B384 B340,info,,,,,unmatched
+dt-trial-byakko-un,heavenly-strike,tankCleave,9BFB,alert,07-dt/trial/byakko-un.ts,36,ByakkoUn Heavenly Strike,alert,same set
+dt-trial-byakko-un,storm-pulse,aoe,9BFD,info,07-dt/trial/byakko-un.ts,54,ByakkoUn Storm Pulse,info,same set
+dt-trial-byakko-un,sweep-standard,getBehind,9BFC,alert,07-dt/trial/byakko-un.ts,48,ByakkoUn Sweep The Leg Standard,alert,same set
+dt-trial-doomtrain,shockwave,aoe,B24E,info,07-dt/trial/doomtrain.ts,442,Doomtrain Shockwave,info,same set
+dt-trial-doomtrain,tank-cleave,tankCleave,0157,info,07-dt/trial/doomtrain.ts,191,Doomtrain Tankbuster,info,same set
+dt-trial-doomtrain,unlimited-express,aoe,B237,info,07-dt/trial/doomtrain.ts,449,Doomtrain Unlimited Express,info,same set
+dt-trial-doomtrain-ex,later-tankbusters,tankBuster,0157,alert info,,,,,unmatched
+dt-trial-enuo,almagest,aoe,C308,info,07-dt/trial/enuo.ts,42,Enuo Almagest,info,same set
+dt-trial-enuo,lightless-world,bigAoe,C327,info,07-dt/trial/enuo.ts,49,Enuo Lightless World,info,same set
+dt-trial-enuo,meteorain,aoe,C333,info,07-dt/trial/enuo.ts,35,Enuo Meteorain,info,same set
+dt-trial-enuo,shrouded-holy,stack,C32F,alert,07-dt/trial/enuo.ts,233,Enuo Shrouded Holy,alert,same set
+dt-trial-enuo-ex,lightless-world,bigAoe,C36D,info,07-dt/trial/enuo-ex.ts,255,EnuoEx Lightless World,info,same set
+dt-trial-enuo-ex,looming-emptiness,knockback,C33E,alert,07-dt/trial/enuo-ex.ts,630,EnuoEx Looming Emptiness,alert,same set
+dt-trial-enuo-ex,raidwide,aoe,C381 C334,info,,,,,unmatched
+dt-trial-enuo-ex,weight-of-nothing,tankCleave,C365,info,07-dt/trial/enuo-ex.ts,808,EnuoEx Weight of Nothing,info,same set
+dt-trial-necron-ex,large-raidwide,bigAoe,AE18 AE24,info,,,,,unmatched
+dt-trial-necron-ex,raidwide,aoe,AE06 AE1F,info,,,,,unmatched
+dt-trial-queen-eternal,divide-and-conquer,spread,0209,info,07-dt/trial/queen-eternal.ts,292,Queen Eternal Divide And Conquer,info,same set
+dt-trial-queen-eternal,knockback,knockback,8F01 8F03,alert,,,,,unmatched
+dt-trial-queen-eternal,prosecution-of-war,tankBuster,00DA,alert info,,,,,unmatched
+dt-trial-queen-eternal,raidwide,aoe,8EFE 8EFF 8F00 9A6B,info,,,,,unmatched
+dt-trial-queen-eternal-ex,divide-and-conquer,spread,A017,info,07-dt/trial/queen-eternal-ex.ts,276,QueenEternal Ex Divide and Conquer,info,same set
+dt-trial-queen-eternal-ex,earth-boulder,spread,022F,info,07-dt/trial/queen-eternal-ex.ts,369,QueenEternal Ex Earth Phase Boulder,info,same set
+dt-trial-queen-eternal-ex,earth-pillar,spread,A02C,info,07-dt/trial/queen-eternal-ex.ts,319,QueenEternal Ex Earth Phase Gravitational Empire Pillar Collector,info,same set
+dt-trial-queen-eternal-ex,prosecution-of-war,tankBusterSwap,A00A,alarm alert,07-dt/trial/queen-eternal-ex.ts,112,QueenEternal Ex Prosecution of War,alarm alert,same set
+dt-trial-queen-eternal-ex,raidwide,aoe,7692 A01C A04E A059 A05A,info,,,,,unmatched
+dt-trial-queen-eternal-ex,shift-raidwide,bigAoe,A019 A01A A01B A04F,info,,,,,unmatched
+dt-trial-seiryu-un,fifth-element,aoe,ABBA,info,07-dt/trial/seiryu-un.ts,73,SeiryuUn Fifth Element,info,same set
+dt-trial-shinryu-un,cocoon-marker,spread,0039,info,07-dt/trial/shinryu-un.ts,552,ShinryuUn Cocoon Marker,info,same set
+dt-trial-shinryu-un,tera-slash,tankBusterSwap,C478,alarm alert,07-dt/trial/shinryu-un.ts,413,ShinryuUn Tera Slash,alarm alert,same set
+dt-trial-shinryu-un,tidal-wave,knockback,C436,alert,07-dt/trial/shinryu-un.ts,296,ShinryuUn Tidal Wave,alert,same set
+dt-trial-suzaku-un,cremate,tankBuster,A7FB,alert info,07-dt/trial/suzaku-un.ts,43,SuzakuUn Cremate,alert info,same set
+dt-trial-suzaku-un,phantom-flurry-behind,getBehind,A804,alert,07-dt/trial/suzaku-un.ts,64,SuzakuUn Phantom Flurry Behind,alert,same set
+dt-trial-suzaku-un,raidwide,aoe,A7FC A807,info,,,,,unmatched
+dt-trial-suzaku-un,rekindle,spread,008B,info,,,,,unmatched
+dt-trial-suzaku-un,scathing-net,stack,00A1,alert,,,,,unmatched
+dt-trial-tsukuyomi-un,dance-of-the-dead,aoe,None,info,,,,,unmatched
+dt-trial-tsukuyomi-un,hagetsu-spread,spread,0017,info,07-dt/trial/tsukuyomi-un.ts,171,TsukuyomiUn Hagetsu,info,same set
+dt-trial-tsukuyomi-un,reprimand,aoe,B12E,info,07-dt/trial/tsukuyomi-un.ts,29,TsukuyomiUn Reprimand,info,same set
+dt-trial-valigarmanda,calamitous-cry-stack,stack,87A2 6854,info,07-dt/trial/valigarmanda.ts,395,Valigarmanda Calamitous Cry,info,same set
+dt-trial-valigarmanda,disaster-zone,aoe,8D44 8D46,info,07-dt/trial/valigarmanda.ts,139,Valigarmanda Disaster Zone,info,same set
+dt-trial-valigarmanda,ruin-foretold,aoe,9691,info,07-dt/trial/valigarmanda.ts,388,Valigarmanda Ruin Foretold,info,same set
+dt-trial-valigarmanda,ruinfall-knockback,knockback,8D5D,alert,07-dt/trial/valigarmanda.ts,177,Valigarmanda Ruinfall Knockback,alert,same set
+dt-trial-valigarmanda,skyruin-warning,aoe,8D41 95C2,info,07-dt/trial/valigarmanda.ts,133,Valigarmanda Skyruin,info,same set
+dt-trial-valigarmanda,tulidisaster-1,bigAoe,8D65,info,,,,,unmatched
+dt-trial-valigarmanda,tulidisaster-2,bigAoe,8D65,info,,,,,unmatched
+dt-trial-valigarmanda,tulidisaster-3,bigAoe,8D65,info,,,,,unmatched
+dt-trial-valigarmanda-ex,calamitys-bolt,spread,EEF,info,07-dt/trial/valigarmanda-ex.ts,213,Valigarmanda Ex Calamity's Bolt,info,same set
+dt-trial-valigarmanda-ex,disaster-zone,bigAoe,8FD5 8FD7 8FD9,info,07-dt/trial/valigarmanda-ex.ts,273,Valigarmanda Ex Disaster Zone,info,same set
+dt-trial-valigarmanda-ex,ruin-foretold,aoe,9692,info,07-dt/trial/valigarmanda-ex.ts,279,Valigarmanda Ex Ruin Foretold,info,same set
+dt-trial-valigarmanda-ex,ruinfall-knockback,knockback,8FFF,alert,07-dt/trial/valigarmanda-ex.ts,674,Valigarmanda Ex Ruinfall Knockback,alert,same set
+dt-trial-valigarmanda-ex,triscourge,aoe,8FE7,info,07-dt/trial/valigarmanda-ex.ts,151,Valigarmanda Ex Triscourge,info,same set
+dt-trial-valigarmanda-ex,tulidisaster-1,aoe,9008,info,,,,,unmatched
+dt-trial-valigarmanda-ex,tulidisaster-2,aoe,9008,info,,,,,unmatched
+dt-trial-valigarmanda-ex,tulidisaster-3,aoe,9008,info,,,,,unmatched
+dt-trial-valigarmanda-ex,wrath-unfurled,aoe,9945,info,07-dt/trial/valigarmanda-ex.ts,968,Valigarmanda Ex Wrath Unfurled,info,same set
+dt-trial-zelenia-ex,perfumed-quietus,bigAoe,A8CD,info,07-dt/trial/zelenia-ex.ts,637,ZeleniaEx Perfumed Quietus,info,same set
+dt-trial-zelenia-ex,shock-spread,spread,0245,info,,,,,unmatched
+dt-trial-zelenia-ex,thorned-catharsis,aoe,A89E,info,07-dt/trial/zelenia-ex.ts,489,ZeleniaEx Thorned Catharsis,info,same set
+dt-trial-zoraal-ja,dutys-edge,stack,8AEF,alert,07-dt/trial/zoraal-ja.ts,487,ZoraalJa Duty's Edge,alert,same set
+dt-trial-zoraal-ja,intermission-raidwide,bigAoe,9370,alert,07-dt/trial/zoraal-ja.ts,284,ZoraalJa Soul Overflow Phase Transition,alert,same set
+dt-trial-zoraal-ja,patricidal-pique,tankBuster,9353,alert info,07-dt/trial/zoraal-ja.ts,203,ZoraalJa Patricidal Pique,alert info,same set
+dt-trial-zoraal-ja,raidwide,aoe,934B 934C 9354 9356,info,,,,,unmatched
+dt-trial-zoraal-ja-ex,actualize,aoe,9398,info,07-dt/trial/zoraal-ja-ex.ts,318,Zoraal Ja Ex Actualize,info,same set
+dt-trial-zoraal-ja-ex,bitter-whirlwind,tankBusterSwap,993E,alarm alert,07-dt/trial/zoraal-ja-ex.ts,976,Zoraal Ja Ex Bitter Whirlwind,alarm alert,same set
+dt-trial-zoraal-ja-ex,dawn-of-an-age,aoe,9397,info,07-dt/trial/zoraal-ja-ex.ts,476,Zoraal Ja Ex Dawn Of An Age,info,same set
+dt-trial-zoraal-ja-ex,swords-spread,spread,00B9,alert,,,,,unmatched
+dt-ultimate-dancing-mad,bowels-of-agony,aoe,BAF2,info,07-dt/ultimate/dancing_mad.ts,4659,DMU P3 Bowels of Agony,info,same set
+dt-ultimate-dancing-mad,final-ultima-upsurge,bigAoe,C24A,info,07-dt/ultimate/dancing_mad.ts,8920,DMU P5 Ultima Upsurge,info,same set
+dt-ultimate-dancing-mad,forsaken-raidwide,bigAoe,BABC,info,07-dt/ultimate/dancing_mad.ts,2599,DMU P2 Forsaken,alert,review
+dt-ultimate-dancing-mad,grand-cross-raidwide,aoe,BB14,info,07-dt/ultimate/dancing_mad.ts,7513,DMU P4 Grand Cross,info,same set
+dt-ultimate-dancing-mad,hyperdrive-tankbuster,tankBuster,C622,alert info,07-dt/ultimate/dancing_mad.ts,1741,DMU P1 Hyperdrive,alert info,same set
+dt-ultimate-dancing-mad,light-of-judgment,bigAoe,C622,info,07-dt/ultimate/dancing_mad.ts,1732,DMU P1 Light of Judgment,info,same set
+dt-ultimate-dancing-mad,p2-light-of-judgment,bigAoe,BABD,info,07-dt/ultimate/dancing_mad.ts,4401,DMU P2 Light of Judgment,alert,review
+dt-ultimate-dancing-mad,ultimate-embrace,sharedTankBuster,C24C,alert info,07-dt/ultimate/dancing_mad.ts,2591,DMU P2 Ultimate Embrace,alert info,same set
+dt-ultimate-futures-rewritten,absolute-zero,bigAoe,9D20,info,07-dt/ultimate/futures_rewritten.ts,1370,FRU P2 Absolute Zero,info,same set
+dt-ultimate-futures-rewritten,apocalypse-spirit-taker,spread,99D,info,07-dt/ultimate/futures_rewritten.ts,2167,FRU P3 Apoc Spirit Taker,alert,review
+dt-ultimate-futures-rewritten,crystallize-time,bigAoe,9D6A,info,07-dt/ultimate/futures_rewritten.ts,2718,FRU P4 Crystallize Time,info,same set
+dt-ultimate-futures-rewritten,darklit-dragonsong,bigAoe,9D6D,info,07-dt/ultimate/futures_rewritten.ts,2306,FRU P4 Darklit Dragonsong,info,same set
+dt-ultimate-futures-rewritten,darklit-spirit-taker,spread,9D60,info,07-dt/ultimate/futures_rewritten.ts,2685,FRU P4 Darklit Spirit Taker,alert,review
+dt-ultimate-futures-rewritten,diamond-dust,bigAoe,9D05,info,07-dt/ultimate/futures_rewritten.ts,940,FRU P2 Diamond Dust,info,same set
+dt-ultimate-futures-rewritten,junction-raidwide,bigAoe,None,info,,,,,unmatched
+dt-ultimate-futures-rewritten,memorys-end,bigAoe,9D6C,info,07-dt/ultimate/futures_rewritten.ts,2266,FRU P3 Memory's End,info,same set
+dt-ultimate-futures-rewritten,quadruple-slap-first,tankBuster,9CFF,alert info,07-dt/ultimate/futures_rewritten.ts,879,FRU P2 Quadruple Slap First,alert info,same set
+dt-ultimate-futures-rewritten,shockwave-pulsar,bigAoe,9D5A,info,07-dt/ultimate/futures_rewritten.ts,1844,FRU P3 Shockwave Pulsar,info,same set
+dt-ultimate-futures-rewritten,ultimate-relativity-raidwide,bigAoe,9D4A,info,07-dt/ultimate/futures_rewritten.ts,1408,FRU P3 Ultimate Relativity AoE,info,same set
+ew-alliance-aglaia,bolts-from-blue,aoe,70E3,info,06-ew/alliance/aglaia.ts,104,Aglaia Rhalgr's Emissary Bolts from the Blue,info,same set
+ew-alliance-aglaia,byregots-strike,knockback,725A,info,06-ew/alliance/aglaia.ts,52,Aglaia Byregot Byregot's Strike,info,same set
+ew-alliance-aglaia,byregots-ward,tankCleave,7175,info,06-ew/alliance/aglaia.ts,75,Aglaia Byregot Byregot's Ward,info,same set
+ew-alliance-aglaia,destructive-static,getBehind,70E0,alert,06-ew/alliance/aglaia.ts,98,Aglaia Rhalgr's Emissary Destructive Static,alert,same set
+ew-alliance-aglaia,destructive-strike,tankCleave,70D9,info,06-ew/alliance/aglaia.ts,110,Aglaia Rhalgr's Emissary Destructive Strike,info,same set
+ew-alliance-aglaia,double-immolation,aoe,71D7,info,06-ew/alliance/aglaia.ts,255,Aglaia Lions Double Immolation,info,same set
+ew-alliance-aglaia,fleeting-spark,getBehind,709C,alert,06-ew/alliance/aglaia.ts,332,Aglaia Azeyma Fleeting Spark,alert,same set
+ew-alliance-aglaia,golden-tenet,sharedTankBuster,711B,alert info,06-ew/alliance/aglaia.ts,412,Aglaia Nald'thal Golden Tenet,alert info,same set
+ew-alliance-aglaia,hell-of-fire-front,getBehind,72B7,alert,06-ew/alliance/aglaia.ts,558,Aglaia Nald'thal Hell of Fire Front,alert,same set
+ew-alliance-aglaia,lightning-reign,aoe,70A5,info,06-ew/alliance/aglaia.ts,116,Aglaia Rhalgr Lightning Reign,info,same set
+ew-alliance-aglaia,lightning-storm,spread,70BA,info,06-ew/alliance/aglaia.ts,171,Aglaia Rhalgr Lightning Storm,info,same set
+ew-alliance-aglaia,naldthal-raidwide,aoe,70E8 70E9 7121,info,,,,,unmatched
+ew-alliance-aglaia,ordeal-of-thunder,aoe,7176,info,06-ew/alliance/aglaia.ts,46,Aglaia Byregot Ordeal of Thunder,info,same set
+ew-alliance-aglaia,wardens-prominence,aoe,70A0,info,06-ew/alliance/aglaia.ts,295,Aglaia Azeyma Warden's Prominence,info,same set
+ew-alliance-euphrosyne,axioma,aoe,7A47,info,06-ew/alliance/euphrosyne.ts,419,Euphrosyne Althyk Axioma,info,same set
+ew-alliance-euphrosyne,blue-moon,aoe,7BFA 7BFB,info,06-ew/alliance/euphrosyne.ts,777,Euphrosyne Menphina Blue Moon,info,same set
+ew-alliance-euphrosyne,furrow,stack,7C16,alert,06-ew/alliance/euphrosyne.ts,235,Euphrosyne Nophica Furrow,alert,same set
+ew-alliance-euphrosyne,keen-moonbeam,spread,7BF4,info,06-ew/alliance/euphrosyne.ts,980,Euphrosyne Menphina Keen Moonbeam,info,same set
+ew-alliance-euphrosyne,localized-maelstrom,sharedTankBuster,7D37,alert info,06-ew/alliance/euphrosyne.ts,285,Euphrosyne Behemoth Localized Maelstrom,alert info,same set
+ew-alliance-euphrosyne,midnight-frost-back,getBehind,7BCB 7BCF,alert,06-ew/alliance/euphrosyne.ts,827,Euphrosyne Menphina Midnight Frost Front No Claw,alert,same set
+ew-alliance-euphrosyne,moonset-rays,stack,80FA,alert,06-ew/alliance/euphrosyne.ts,986,Euphrosyne Menphina Moonset Rays,alert,same set
+ew-alliance-euphrosyne,nophica-raidwide,aoe,7C24 7C1D 7C1E 7C19,info,,,,,unmatched
+ew-alliance-euphrosyne,petrai,sharedTankBuster,7A48,alert info,06-ew/alliance/euphrosyne.ts,461,Euphrosyne Althyk Petrai,alert info,same set
+ew-alliance-euphrosyne,rain-of-spears,aoe,7D79,info,06-ew/alliance/euphrosyne.ts,570,Euphrosyne Halone Rain of Spears,info,same set
+ew-alliance-euphrosyne,rapid-sever,tankBuster,7D3C,alert info,06-ew/alliance/euphrosyne.ts,564,Euphrosyne Colossus Rapid Sever,alert info,same set
+ew-alliance-euphrosyne,roaring-rumble,aoe,7D3B,info,06-ew/alliance/euphrosyne.ts,271,Euphrosyne Ktenos Roaring Rumble,info,same set
+ew-alliance-euphrosyne,sweeping-gouge,tankBuster,7D39,alert info,06-ew/alliance/euphrosyne.ts,279,Euphrosyne Ktenos Sweeping Gouge,alert info,same set
+ew-alliance-thaleia,dawn-of-time,aoe,8A03,info,06-ew/alliance/thaleia.ts,564,Thaleia Eulogia Dawn of Time,info,same set
+ew-alliance-thaleia,deep-dive,stack,8819 8834,alert,06-ew/alliance/thaleia.ts,255,Thaleia Llymlaen Deep Dive,alert,same set
+ew-alliance-thaleia,destructive-bolt,stack,8CFD,alert,06-ew/alliance/thaleia.ts,713,Thaleia Eulogia Destructive Bolt,alert,same set
+ew-alliance-thaleia,eudaimon-eorzea,aoe,8A2C,info,06-ew/alliance/thaleia.ts,798,Thaleia Eulogia Eudaimon Eorzea,info,same set
+ew-alliance-thaleia,eulogia-climbing-shot,knockback,8D0B,alert,06-ew/alliance/thaleia.ts,785,Thaleia Eulogia Climbing Shot,alert,same set
+ew-alliance-thaleia,eulogia-soaring-minuet,getBehind,8A69,alert,06-ew/alliance/thaleia.ts,791,Thaleia Eulogia Soaring Minuet,alert,same set
+ew-alliance-thaleia,hydroptosis,spread,88D5,info,06-ew/alliance/thaleia.ts,109,Thaleia Thaliak Hydroptosis,info,same set
+ew-alliance-thaleia,left-strait,goRight,8851,alert,06-ew/alliance/thaleia.ts,243,Thaleia Llymlaen Left Strait,alert,same set
+ew-alliance-thaleia,oschon-soaring-minuet,getBehind,8D0E 8994,alert,06-ew/alliance/thaleia.ts,373,Thaleia Oschon Soaring Minuet,alert,same set
+ew-alliance-thaleia,right-strait,goLeft,8852,alert,06-ew/alliance/thaleia.ts,249,Thaleia Llymlaen Right Strait,alert,same set
+ew-alliance-thaleia,stormwinds,spread,881F,info,06-ew/alliance/thaleia.ts,262,Thaleia Llymlaen Stormwinds,info,same set
+ew-alliance-thaleia,sudden-downpour,aoe,8999 899A,info,06-ew/alliance/thaleia.ts,292,Thaleia Oschon Sudden Downpour,info,same set
+ew-alliance-thaleia,tempest,aoe,880B,info,06-ew/alliance/thaleia.ts,191,Thaleia Llymlaen Tempest,info,same set
+ew-alliance-thaleia,the-whorl,bigAoe,8A2F,info,06-ew/alliance/thaleia.ts,601,Thaleia Eulogia the Whorl,info,same set
+ew-alliance-thaleia,thlipsis,stack,88D8,alert,06-ew/alliance/thaleia.ts,76,Thaleia Thaliak Thlipsis,alert,same set
+ew-deep-dungeon-eureka-orthos-01-10,mandrastorm,aoe,7AF7,info,06-ew/deepdungeon/eureka_orthos_floors_01-10.ts,41,EO 01-10 Gancanagh Mandrastorm,info,same set
+ew-deep-dungeon-eureka-orthos-01-10,wild-horn,knockback,7E7C,alert,06-ew/deepdungeon/eureka_orthos_floors_01-10.ts,28,EO 01-10 Orthos Behemoth Wild Horn,alert,same set
+ew-deep-dungeon-eureka-orthos-21-30,diamondback,interrupt,7EAF,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-31-40,forearming,getBehind,8193,alert,06-ew/deepdungeon/eureka_orthos_floors_31-40.ts,51,EO 31-40 Phantom Orthoray Forearming,alert,same set
+ew-deep-dungeon-eureka-orthos-31-40,kneeling-snath,knockback,7EC1,alert,06-ew/deepdungeon/eureka_orthos_floors_31-40.ts,76,EO 31-40 Orthoempuse Kneeling Snath,alert,same set
+ew-deep-dungeon-eureka-orthos-31-40,turbine,knockback,7AEB,alert,06-ew/deepdungeon/eureka_orthos_floors_31-40.ts,135,EO 31-40 Twintania Clone Turbine,alert,same set
+ew-deep-dungeon-eureka-orthos-41-50,abyssal-cry,breakLineOfSight,7ED3,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-41-50,leftbreathed-thunder,goRight,7C75,alert,06-ew/deepdungeon/eureka_orthos_floors_41-50.ts,88,EO 41-50 Servomechanical Chimera 14X Leftbreathed Thunder,alert,same set
+ew-deep-dungeon-eureka-orthos-41-50,quake,interruptOrOut,7ED6,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-41-50,rightbreathed-cold,goLeft,7C77,alert,06-ew/deepdungeon/eureka_orthos_floors_41-50.ts,94,EO 41-50 Servomechanical Chimera 14X Rightbreathed Cold,alert,same set
+ew-deep-dungeon-eureka-orthos-41-50,sickly-sneeze,getBehind,7ED9,alert,06-ew/deepdungeon/eureka_orthos_floors_41-50.ts,57,EO 41-50 Orthos Goobbue Sickly Sneeze,alert,same set
+ew-deep-dungeon-eureka-orthos-51-60,aqua-spear,breakLineOfSight,7EF4,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-51-60,gelid-charge,stun,819C,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-51-60,thundercall,aoe,7C81,info,06-ew/deepdungeon/eureka_orthos_floors_51-60.ts,195,EO 51-60 Servomechanical Minotaur 16 Thundercall,info,same set
+ew-deep-dungeon-eureka-orthos-61-70,ripper-claw,getBehind,80D7,alert,06-ew/deepdungeon/eureka_orthos_floors_61-70.ts,33,EO 61-70 Orthos Gowrow Ripper Claw,alert,same set
+ew-deep-dungeon-eureka-orthos-61-70,roar,aoe,7ACB,info,06-ew/deepdungeon/eureka_orthos_floors_61-70.ts,119,EO 61-70 Aeturna Roar,info,same set
+ew-deep-dungeon-eureka-orthos-61-70,smoldering-scales,stun,80B8,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-61-70,steel-claw,tankBuster,7AD5,alert info,06-ew/deepdungeon/eureka_orthos_floors_61-70.ts,83,EO 61-70 Aeturna Steel Claw,alert info,same set
+ew-deep-dungeon-eureka-orthos-71-80,blistering-roar,getBehind,81AF,alert,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,88,EO 71-80 Orthos Flamebeast Blistering Roar,alert,same set
+ew-deep-dungeon-eureka-orthos-71-80,centralized-nerve-gas,getBehind,7ABF,alert,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,165,EO 71-80 Proto-Kaliya Centralized Nerve Gas,alert,same set
+ew-deep-dungeon-eureka-orthos-71-80,leftward-nerve-gas,goRight,7AC0,alert,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,172,EO 71-80 Proto-Kaliya Leftward Nerve Gas,alert,same set
+ew-deep-dungeon-eureka-orthos-71-80,resonance,tankCleave,7ABE,info,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,159,EO 71-80 Proto-Kaliya Resonance,info,same set
+ew-deep-dungeon-eureka-orthos-71-80,revelation,awayFrom,7F9A,alert,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,102,EO 71-80 Bird of Orthos Revelation,alert,same set
+ew-deep-dungeon-eureka-orthos-71-80,rightward-nerve-gas,goLeft,7AC1,alert,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,179,EO 71-80 Proto-Kaliya Rightward Nerve Gas,alert,same set
+ew-deep-dungeon-eureka-orthos-71-80,ripe-banana,breakLineOfSight,81AB,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-71-80,wide-blaster,getBehind,81A6,alert,06-ew/deepdungeon/eureka_orthos_floors_71-80.ts,37,EO 71-80 Orthos Coeurl Wide Blaster,alert,same set
+ew-deep-dungeon-eureka-orthos-71-80,winds-of-winter,other,81AA,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-81-90,laserstream,bigAoe,7AE0,info,06-ew/deepdungeon/eureka_orthos_floors_81-90.ts,172,EO 81-90 Administrator Laserstream,info,same set
+ew-deep-dungeon-eureka-orthos-81-90,left-sweep,goRight,8008,alert,06-ew/deepdungeon/eureka_orthos_floors_81-90.ts,104,EO 81-90 Orthos Specter Left Sweep,alert,same set
+ew-deep-dungeon-eureka-orthos-81-90,moldy-sneeze,getBehind,7FED,alert,06-ew/deepdungeon/eureka_orthos_floors_81-90.ts,72,EO 81-90 Orthos Gourmand Moldy Sneeze,alert,same set
+ew-deep-dungeon-eureka-orthos-81-90,right-sweep,goLeft,8009,alert,06-ew/deepdungeon/eureka_orthos_floors_81-90.ts,110,EO 81-90 Orthos Specter Right Sweep,alert,same set
+ew-deep-dungeon-eureka-orthos-81-90,triple-trial,getBehind,7FE4,alert,06-ew/deepdungeon/eureka_orthos_floors_81-90.ts,98,EO 81-90 Orthos Spartoi Triple Trial,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,aetherochemical-cannon,getBehind,81B0,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,25,EO 91-100 Orthos Mining Drone Aetherochemical Cannon,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,aetherochemical-laser,getBehind,8074,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,65,EO 91-100 Orthosystem α Aetherochemical Laser α,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,caliburni,getBehind,7A65,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,180,EO 91-100 Excalibur Caliburni,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,dragon-breath,goRight,808B,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,104,EO 91-100 Servomechanical Orthochimera The Dragon's Breath,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,engulfing-ice,goLeft,808A,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,97,EO 91-100 Servomechanical Orthochimera Engulfing Ice,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,high-voltage,interruptOrOut,806E,alert,,,,,unmatched
+ew-deep-dungeon-eureka-orthos-91-100,laserblade,getBehind,8070,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,130,EO 91-100 Orthos Mithridates Laserblade,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,paradoxum,aoe,7A79,info,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,189,EO 91-100 Excalibur Paradoxum,info,same set
+ew-deep-dungeon-eureka-orthos-91-100,pounce-errant,awayFrom,8078,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,155,EO 91-100 Orthos Zaghnal Pounce Errant,alert,same set
+ew-deep-dungeon-eureka-orthos-91-100,swinge,getBehind,8091,alert,06-ew/deepdungeon/eureka_orthos_floors_91-100.ts,142,EO 91-100 Orthos Sphinx Swinge,alert,same set
+ew-dungeon-aloalo-island,aero-four,aoe,8929,info,06-ew/dungeon/aloalo_island.ts,631,Aloalo Statice Aero IV,info,same set
+ew-dungeon-aloalo-island,beguiling-glitter,knockback,892F,alert,06-ew/dungeon/aloalo_island.ts,582,Aloalo Statice Pop,alert,same set
+ew-dungeon-aloalo-island,hydroblast,tankBuster,8AA3,alert info,06-ew/dungeon/aloalo_island.ts,301,Aloalo Ketuduke Hydroblast,alert info,same set
+ew-dungeon-aloalo-island,inferno-theorem,aoe,887F,info,06-ew/dungeon/aloalo_island.ts,321,Aloalo Lala Inferno Theorem,info,same set
+ew-dungeon-aloalo-island,land-wave,getBehind,87BD,alert,06-ew/dungeon/aloalo_island.ts,708,Aloalo Loquloqui Land Wave,alert,same set
+ew-dungeon-aloalo-island,long-lost-light,aoe,87BC,info,06-ew/dungeon/aloalo_island.ts,660,Aloalo Loquloqui Long-lost Light,info,same set
+ew-dungeon-aloalo-island,made-magic,aoe,8B94,info,06-ew/dungeon/aloalo_island.ts,50,Aloalo Quaqua Made Magic,info,same set
+ew-dungeon-aloalo-island,protective-will,tankBuster,87BE,alert info,06-ew/dungeon/aloalo_island.ts,684,Aloalo Loquloqui Protective Will,alert info,same set
+ew-dungeon-aloalo-island,soundwave,aoe,8869,info,06-ew/dungeon/aloalo_island.ts,43,Aloalo Ahool Soundwave,info,same set
+ew-dungeon-aloalo-island,strategic-strike,tankBuster,887E,alert info,06-ew/dungeon/aloalo_island.ts,502,Aloalo Lala Strategic Strike,alert info,same set
+ew-dungeon-aloalo-island,tidal-roar,aoe,8AA5,info,06-ew/dungeon/aloalo_island.ts,190,Aloalo Ketuduke Tidal Roar,info,same set
+ew-dungeon-aloalo-island,trickshot,tankBuster,8928,alert info,06-ew/dungeon/aloalo_island.ts,637,Aloalo Statice Shocking Abandon,alert info,same set
+ew-dungeon-aloalo-island,violet-storm,getBehind,8B95,alert,06-ew/dungeon/aloalo_island.ts,165,Aloalo Quaqua Violet Storm,alert,same set
+ew-dungeon-alzadaals-legacy,billowing-bolts,aoe,6F70,info,06-ew/dungeon/alzadaals_legacy.ts,251,Alzadaal Billowing Bolts,info,same set
+ew-dungeon-alzadaals-legacy,crewel-slice,tankBuster,6F72,alert info,06-ew/dungeon/alzadaals_legacy.ts,304,Alzadaal Crewel Slice,alert info,same set
+ew-dungeon-alzadaals-legacy,diffusion-ray,aoe,6F1E,info,06-ew/dungeon/alzadaals_legacy.ts,213,Alzadaal Diffusion Ray,info,same set
+ew-dungeon-alzadaals-legacy,graviton-cannon,spread,7373,info,06-ew/dungeon/alzadaals_legacy.ts,245,Alzadaal Graviton Cannon,info,same set
+ew-dungeon-alzadaals-legacy,magnitude-opus,stack,00A1,alert,,,,,unmatched
+ew-dungeon-alzadaals-legacy,rail-cannon,tankBuster,6F1F,alert info,06-ew/dungeon/alzadaals_legacy.ts,219,Alzadaal Rail Cannon,alert info,same set
+ew-dungeon-alzadaals-legacy,rotary-gale,spread,0060,info,06-ew/dungeon/alzadaals_legacy.ts,298,Alzadaal Rotary Gale,info,same set
+ew-dungeon-another-aloalo-island,islekeeper-gravity-force,stack,8BC5,alert,06-ew/dungeon/another_aloalo_island.ts,967,AAI Islekeeper Gravity Force,alert,same set
+ew-dungeon-another-aloalo-island,ketuduke-bubble-net,aoe,8AC5 8AAD,info,,,,,unmatched
+ew-dungeon-another-aloalo-island,kiwakin-sharp-strike,tankBuster,8C63,alert info,06-ew/dungeon/another_aloalo_island.ts,191,AAI Kiwakin Sharp Strike,alert info,same set
+ew-dungeon-another-aloalo-island,kiwakin-tail-screw,moveAway,8BB8,info,06-ew/dungeon/another_aloalo_island.ts,198,AAI Kiwakin Tail Screw,info,same set
+ew-dungeon-another-aloalo-island,lala-inferno-theorem,aoe,88AE,info,06-ew/dungeon/another_aloalo_island.ts,1012,AAI Lala Inferno Theorem,info,same set
+ew-dungeon-another-aloalo-island,lala-strategic-strike,tankBuster,88AD,alert info,06-ew/dungeon/another_aloalo_island.ts,1185,AAI Lala Strategic Strike,alert info,same set
+ew-dungeon-another-aloalo-island,monk-cross-attack,tankBuster,8BBB,alert info,06-ew/dungeon/another_aloalo_island.ts,249,AAI Monk Cross Attack,alert info,same set
+ew-dungeon-another-aloalo-island,ray-hydrocannon,getBehind,8BBD,alert,06-ew/dungeon/another_aloalo_island.ts,224,AAI Ray Hydrocannon,alert,same set
+ew-dungeon-another-aloalo-island,snipper-water-iii,stack,8C64,alert,06-ew/dungeon/another_aloalo_island.ts,204,AAI Snipper Water III,alert,same set
+ew-dungeon-another-aloalo-island,statice-aero-iv,aoe,8949,info,06-ew/dungeon/another_aloalo_island.ts,1427,AAI Statice Aero IV,info,same set
+ew-dungeon-another-aloalo-island,statice-shocking-abandon,tankBuster,8948,alert info,06-ew/dungeon/another_aloalo_island.ts,1798,AAI Statice Shocking Abandon,alert info,same set
+ew-dungeon-another-aloalo-island,wood-golem-ovation,getBehind,8BC1,info,06-ew/dungeon/another_aloalo_island.ts,961,AAI Wood Golem Ovation,info,same set
+ew-dungeon-another-aloalo-island-savage,islekeeper-gravity-force,stack,8C3A,alert,06-ew/dungeon/another_aloalo_island-savage.ts,972,AAIS Islekeeper Gravity Force,alert,same set
+ew-dungeon-another-aloalo-island-savage,ketuduke-bubble-net,aoe,8AC5 8AAD,info,,,,,unmatched
+ew-dungeon-another-aloalo-island-savage,kiwakin-sharp-strike,tankBuster,8BC8,alert info,06-ew/dungeon/another_aloalo_island-savage.ts,196,AAIS Kiwakin Sharp Strike,alert info,same set
+ew-dungeon-another-aloalo-island-savage,kiwakin-tail-screw,moveAway,8BC9,info,06-ew/dungeon/another_aloalo_island-savage.ts,203,AAIS Kiwakin Tail Screw,info,same set
+ew-dungeon-another-aloalo-island-savage,lala-inferno-theorem,aoe,8C05,info,06-ew/dungeon/another_aloalo_island-savage.ts,1017,AAIS Lala Inferno Theorem,info,same set
+ew-dungeon-another-aloalo-island-savage,lala-strategic-strike,tankBuster,8C04,alert info,06-ew/dungeon/another_aloalo_island-savage.ts,1190,AAIS Lala Strategic Strike,alert info,same set
+ew-dungeon-another-aloalo-island-savage,monk-cross-attack,tankBuster,8C4F,alert info,06-ew/dungeon/another_aloalo_island-savage.ts,254,AAIS Monk Cross Attack,alert info,same set
+ew-dungeon-another-aloalo-island-savage,ray-hydrocannon,getBehind,8C4B,alert,06-ew/dungeon/another_aloalo_island-savage.ts,229,AAIS Ray Hydrocannon,alert,same set
+ew-dungeon-another-aloalo-island-savage,snipper-water-iii,stack,8BCC,alert,06-ew/dungeon/another_aloalo_island-savage.ts,209,AAIS Snipper Water III,alert,same set
+ew-dungeon-another-aloalo-island-savage,statice-aero-iv,aoe,8966,info,06-ew/dungeon/another_aloalo_island-savage.ts,1432,AAIS Statice Aero IV,info,same set
+ew-dungeon-another-aloalo-island-savage,statice-shocking-abandon,tankBuster,8965,alert info,06-ew/dungeon/another_aloalo_island-savage.ts,1803,AAIS Statice Shocking Abandon,alert info,same set
+ew-dungeon-another-aloalo-island-savage,wood-golem-ovation,getBehind,8BD4,info,06-ew/dungeon/another_aloalo_island-savage.ts,966,AAIS Wood Golem Ovation,info,same set
+ew-dungeon-another-mount-rokkon,gorai-fighting-spirits,knockback,852B,info,,,,,unmatched
+ew-dungeon-another-mount-rokkon,gorai-fire-spread,moveAway,8511,info,06-ew/dungeon/another_mount_rokkon.ts,2030,AMR Gorai Fire Spread,info,same set
+ew-dungeon-another-mount-rokkon,gorai-impure-purgation-second-hit,moveAway,8531,info,06-ew/dungeon/another_mount_rokkon.ts,1603,AMR Gorai Impure Purgation Second Hit,info,same set
+ew-dungeon-another-mount-rokkon,gorai-torching-torment,tankBuster,8532,alert info,,,,,unmatched
+ew-dungeon-another-mount-rokkon,moko-kenki-release,aoe,85E0,info,06-ew/dungeon/another_mount_rokkon.ts,2037,AMR Moko Kenki Release,info,same set
+ew-dungeon-another-mount-rokkon,moko-lateral-slice,tankBuster,85E3,alert info,06-ew/dungeon/another_mount_rokkon.ts,2139,AMR Moko Lateral Slice,alert info,same set
+ew-dungeon-another-mount-rokkon,shishio-enkyo,aoe,841A,info,06-ew/dungeon/another_mount_rokkon.ts,822,AMR Shishio Enkyo,info,same set
+ew-dungeon-another-mount-rokkon,shishio-splitting-cry,tankBuster,841B,alert info,06-ew/dungeon/another_mount_rokkon.ts,850,AMR Shishio Splitting Cry,alert info,same set
+ew-dungeon-another-mount-rokkon,shishu-fuko-crosswind,knockback,8659,alert,06-ew/dungeon/another_mount_rokkon.ts,781,AMR Shishu Fuko Crosswind,alert,same set
+ew-dungeon-another-mount-rokkon,shishu-fuko-twister,stack,8658,alert,06-ew/dungeon/another_mount_rokkon.ts,775,AMR Shishu Fuko Twister,alert,same set
+ew-dungeon-another-mount-rokkon,shishu-onmitsugashira-issen,tankBuster,8662,alert info,06-ew/dungeon/another_mount_rokkon.ts,1423,AMR Shishu Onmitsugashira Issen,alert info,same set
+ew-dungeon-another-mount-rokkon,shishu-onmitsugashira-juji-shuriken,getBehind,8664,alert,06-ew/dungeon/another_mount_rokkon.ts,1417,AMR Shishu Onmitsugashira Juji Shuriken,alert,same set
+ew-dungeon-another-mount-rokkon,shishu-raiko-howl,aoe,8654,info,06-ew/dungeon/another_mount_rokkon.ts,757,AMR Shishu Raiko Howl,info,same set
+ew-dungeon-another-mount-rokkon-savage,gorai-fighting-spirits,knockback,852B,info,,,,,unmatched
+ew-dungeon-another-mount-rokkon-savage,gorai-fire-spread,moveAway,8541,info,06-ew/dungeon/another_mount_rokkon-savage.ts,2035,AMRS Gorai Fire Spread,info,same set
+ew-dungeon-another-mount-rokkon-savage,gorai-impure-purgation-second-hit,moveAway,8553,info,06-ew/dungeon/another_mount_rokkon-savage.ts,1608,AMRS Gorai Impure Purgation Second Hit,info,same set
+ew-dungeon-another-mount-rokkon-savage,gorai-torching-torment,tankBuster,8532,alert info,,,,,unmatched
+ew-dungeon-another-mount-rokkon-savage,moko-kenki-release,aoe,860C,info,06-ew/dungeon/another_mount_rokkon-savage.ts,2042,AMRS Moko Kenki Release,info,same set
+ew-dungeon-another-mount-rokkon-savage,moko-lateral-slice,tankBuster,860D,alert info,06-ew/dungeon/another_mount_rokkon-savage.ts,2144,AMRS Moko Lateral Slice,alert info,same set
+ew-dungeon-another-mount-rokkon-savage,shishio-enkyo,aoe,8441,info,06-ew/dungeon/another_mount_rokkon-savage.ts,827,AMRS Shishio Enkyo,info,same set
+ew-dungeon-another-mount-rokkon-savage,shishio-splitting-cry,tankBuster,8442,alert info,06-ew/dungeon/another_mount_rokkon-savage.ts,855,AMRS Shishio Splitting Cry,alert info,same set
+ew-dungeon-another-mount-rokkon-savage,shishu-fuko-crosswind,knockback,866B,alert,06-ew/dungeon/another_mount_rokkon-savage.ts,786,AMRS Shishu Fuko Crosswind,alert,same set
+ew-dungeon-another-mount-rokkon-savage,shishu-fuko-twister,stack,866A,alert,06-ew/dungeon/another_mount_rokkon-savage.ts,780,AMRS Shishu Fuko Twister,alert,same set
+ew-dungeon-another-mount-rokkon-savage,shishu-onmitsugashira-issen,tankBuster,8674,alert info,06-ew/dungeon/another_mount_rokkon-savage.ts,1428,AMRS Shishu Onmitsugashira Issen,alert info,same set
+ew-dungeon-another-mount-rokkon-savage,shishu-onmitsugashira-juji-shuriken,getBehind,8676,alert,06-ew/dungeon/another_mount_rokkon-savage.ts,1422,AMRS Shishu Onmitsugashira Juji Shuriken,alert,same set
+ew-dungeon-another-mount-rokkon-savage,shishu-raiko-howl,aoe,8666,info,06-ew/dungeon/another_mount_rokkon-savage.ts,762,AMRS Shishu Raiko Howl,info,same set
+ew-dungeon-another-sildihn-subterrane,creeping-ivy,getBehind,7965,alert,06-ew/dungeon/another_sildihn_subterrane.ts,127,ASS Creeping Ivy,alert,same set
+ew-dungeon-another-sildihn-subterrane,deracinator,tankBuster,7962,alert info,06-ew/dungeon/another_sildihn_subterrane.ts,109,ASS Deracinator,alert info,same set
+ew-dungeon-another-sildihn-subterrane,dominion-slash,getBehind,796A,alert,06-ew/dungeon/another_sildihn_subterrane.ts,948,ASS Dominion Slash,alert,same set
+ew-dungeon-another-sildihn-subterrane,dust-bluster,knockback,776C,alert,06-ew/dungeon/another_sildihn_subterrane.ts,175,ASS Dust Bluster,alert,same set
+ew-dungeon-another-sildihn-subterrane,firesteel-fracture,tankCleave,74AD,info,06-ew/dungeon/another_sildihn_subterrane.ts,1753,ASS Firesteel Fracture,info,same set
+ew-dungeon-another-sildihn-subterrane,flash-of-steel,aoe,7671,info,06-ew/dungeon/another_sildihn_subterrane.ts,955,ASS Flash of Steel,info,same set
+ew-dungeon-another-sildihn-subterrane,honeyed-front,getBehind,795D,alert,06-ew/dungeon/another_sildihn_subterrane.ts,145,ASS Honeyed Front,alert,same set
+ew-dungeon-another-sildihn-subterrane,honeyed-left,goRight,795B,alert,06-ew/dungeon/another_sildihn_subterrane.ts,133,ASS Honeyed Left,alert,same set
+ew-dungeon-another-sildihn-subterrane,honeyed-right,goLeft,795C,alert,06-ew/dungeon/another_sildihn_subterrane.ts,139,ASS Honeyed Right,alert,same set
+ew-dungeon-another-sildihn-subterrane,left-sweep,goRight,7964,alert,06-ew/dungeon/another_sildihn_subterrane.ts,115,ASS Left Sweep,alert,same set
+ew-dungeon-another-sildihn-subterrane,mighty-smite,tankBuster,7672,alert info,06-ew/dungeon/another_sildihn_subterrane.ts,1112,ASS Mighty Smite,alert info,same set
+ew-dungeon-another-sildihn-subterrane,nothing-beside-remains,spread,768C,info,06-ew/dungeon/another_sildihn_subterrane.ts,1307,ASS Nothing beside Remains,info,same set
+ew-dungeon-another-sildihn-subterrane,right-sweep,goLeft,7963,alert,06-ew/dungeon/another_sildihn_subterrane.ts,121,ASS Right Sweep,alert,same set
+ew-dungeon-another-sildihn-subterrane,scream-spread-second,spread,766A,info,06-ew/dungeon/another_sildihn_subterrane.ts,1740,ASS Scream of the Fallen Spread Second,info,same set
+ew-dungeon-another-sildihn-subterrane,show-of-strength,aoe,74AF,info,06-ew/dungeon/another_sildihn_subterrane.ts,1747,ASS Show of Strength,info,same set
+ew-dungeon-another-sildihn-subterrane,squeaky-clean-left,goRight,7752,alert,06-ew/dungeon/another_sildihn_subterrane.ts,245,ASS Squeaky Clean Left,alert,same set
+ew-dungeon-another-sildihn-subterrane,squeaky-clean-right,goLeft,7751,alert,06-ew/dungeon/another_sildihn_subterrane.ts,239,ASS Squeaky Clean Right,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,creeping-ivy,getBehind,797D,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,132,ASSS Creeping Ivy,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,deracinator,tankBuster,797A,alert info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,114,ASSS Deracinator,alert info,same set
+ew-dungeon-another-sildihn-subterrane-savage,dominion-slash,getBehind,7982,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,953,ASSS Dominion Slash,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,dust-bluster,knockback,778F,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,180,ASSS Dust Bluster,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,firesteel-fracture,tankCleave,76C4,info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,1758,ASSS Firesteel Fracture,info,same set
+ew-dungeon-another-sildihn-subterrane-savage,flash-of-steel,aoe,77B3,info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,960,ASSS Flash of Steel,info,same set
+ew-dungeon-another-sildihn-subterrane-savage,honeyed-front,getBehind,7975,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,150,ASSS Honeyed Front,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,honeyed-left,goRight,7973,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,138,ASSS Honeyed Left,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,honeyed-right,goLeft,7974,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,144,ASSS Honeyed Right,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,left-sweep,goRight,797C,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,120,ASSS Left Sweep,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,mighty-smite,tankBuster,77B4,alert info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,1117,ASSS Mighty Smite,alert info,same set
+ew-dungeon-another-sildihn-subterrane-savage,nothing-beside-remains,spread,77BC,info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,1312,ASSS Nothing beside Remains,info,same set
+ew-dungeon-another-sildihn-subterrane-savage,right-sweep,goLeft,797B,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,126,ASSS Right Sweep,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,scream-spread-second,spread,77AC,info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,1745,ASSS Scream of the Fallen Spread Second,info,same set
+ew-dungeon-another-sildihn-subterrane-savage,show-of-strength,aoe,76C5,info,06-ew/dungeon/another_sildihn_subterrane-savage.ts,1752,ASSS Show of Strength,info,same set
+ew-dungeon-another-sildihn-subterrane-savage,squeaky-clean-left,goRight,7775,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,250,ASSS Squeaky Clean Left,alert,same set
+ew-dungeon-another-sildihn-subterrane-savage,squeaky-clean-right,goLeft,7774,alert,06-ew/dungeon/another_sildihn_subterrane-savage.ts,244,ASSS Squeaky Clean Right,alert,same set
+ew-dungeon-ktisis-hyperboreia,frigid-stomp,aoe,625D,info,06-ew/dungeon/ktisis_hyperboreia.ts,36,Ktisis Lyssa Frigid Stomp,info,same set
+ew-dungeon-ktisis-hyperboreia,heavy-smash,stack,625C,alert,06-ew/dungeon/ktisis_hyperboreia.ts,42,Ktisis Lyssa Heavy Smash,alert,same set
+ew-dungeon-ktisis-hyperboreia,intimidation,aoe,648D,info,06-ew/dungeon/ktisis_hyperboreia.ts,54,Ktisis Ladon Lord Intimidation,info,same set
+ew-dungeon-ktisis-hyperboreia,pyric-blast,stack,648E,alert,06-ew/dungeon/ktisis_hyperboreia.ts,60,Ktisis Ladon Lord Pyric Blast,alert,same set
+ew-dungeon-ktisis-hyperboreia,scratch,tankBuster,648F,alert info,06-ew/dungeon/ktisis_hyperboreia.ts,48,Ktisis Ladon Lord Scratch,alert info,same set
+ew-dungeon-ktisis-hyperboreia,skull-dasher,tankBuster,625E,alert info,06-ew/dungeon/ktisis_hyperboreia.ts,30,Ktisis Lyssa Skull Dasher,alert info,same set
+ew-dungeon-ktisis-hyperboreia,trismegistos,aoe,651E,info,06-ew/dungeon/ktisis_hyperboreia.ts,120,Ktisis Hermes Trimegistos,info,same set
+ew-dungeon-ktisis-hyperboreia,true-aero,spread,652B,info,06-ew/dungeon/ktisis_hyperboreia.ts,136,Ktisis Hermes True Aero,info,same set
+ew-dungeon-ktisis-hyperboreia,true-bravery,interrupt,6533,alert,06-ew/dungeon/ktisis_hyperboreia.ts,143,Ktisis Hermes True Bravery,alert,same set
+ew-dungeon-ktisis-hyperboreia,true-tornado,tankCleave,00DA,alert,06-ew/dungeon/ktisis_hyperboreia.ts,130,Ktisis Hermes True Tornado,alert,same set
+ew-dungeon-lapis-manalis,albions-embrace,tankBuster,7A85,alert info,06-ew/dungeon/lapis_manalis.ts,99,Lapis Manalis Albion Albion's Embrace,alert info,same set
+ew-dungeon-lapis-manalis,body-slam-knockback,knockback,7992,alert,06-ew/dungeon/lapis_manalis.ts,245,Lapis Manalis Cagnazzo Body Slam,alert,same set
+ew-dungeon-lapis-manalis,dark-harvest,tankBuster,7A9F,alert info,06-ew/dungeon/lapis_manalis.ts,230,Lapis Manalis Galatea Magna Dark Harvest,alert info,same set
+ew-dungeon-lapis-manalis,hydrofall,stack,7A90,alert,06-ew/dungeon/lapis_manalis.ts,251,Lapis Manalis Cagnazzo Hydrofall,alert,same set
+ew-dungeon-lapis-manalis,icy-throes,spread,7A83,info,06-ew/dungeon/lapis_manalis.ts,135,Lapis Manalis Albion Icy Throes,info,same set
+ew-dungeon-lapis-manalis,left-slam,goRight,802E,alert,06-ew/dungeon/lapis_manalis.ts,111,Lapis Manalis Albion Left Slam,alert,same set
+ew-dungeon-lapis-manalis,neap-tide,spread,D01,info,06-ew/dungeon/lapis_manalis.ts,260,Lapis Manalis Cagnazzo Neap Tide,info,same set
+ew-dungeon-lapis-manalis,right-slam,goLeft,802D,alert,06-ew/dungeon/lapis_manalis.ts,105,Lapis Manalis Albion Right Slam,alert,same set
+ew-dungeon-lapis-manalis,soul-nebula,aoe,7A9E,info,06-ew/dungeon/lapis_manalis.ts,171,Lapis Manalis Galatea Magna Soul Nebula,info,same set
+ew-dungeon-lapis-manalis,soul-scythe,getBehind,7A9A,alert,06-ew/dungeon/lapis_manalis.ts,177,Lapis Manalis Galatea Soul Scythe,alert,same set
+ew-dungeon-lapis-manalis,spring-tide,stack,D00,alert,06-ew/dungeon/lapis_manalis.ts,268,Lapis Manalis Cagnazzo Spring Tide,alert,same set
+ew-dungeon-lapis-manalis,stygian-deluge,aoe,79A3,info,06-ew/dungeon/lapis_manalis.ts,237,Lapis Manalis Cagnazzo Stygian Deluge,info,same set
+ew-dungeon-lapis-manalis,void-torrent,tankCleave,798E,info,06-ew/dungeon/lapis_manalis.ts,280,Lapis Manalis Cagnazzo Void Torrent,info,same set
+ew-dungeon-lapis-manalis,voidcleaver,aoe,7986,info,06-ew/dungeon/lapis_manalis.ts,274,Lapis Manalis Cagnazzo Voidcleaver,info,same set
+ew-dungeon-lapis-manalis,winds-of-winter,aoe,8011,info,06-ew/dungeon/lapis_manalis.ts,40,Lapis Manalis Albus Griffin Winds of Winter,info,same set
+ew-dungeon-mount-rokkon,biwa-breaker,aoe,84FD,info,06-ew/dungeon/mount_rokkon.ts,498,Rokkon Gorai Biwa Breaker,info,same set
+ew-dungeon-mount-rokkon,clearing-smoke,knockback,8052,alert,06-ew/dungeon/mount_rokkon.ts,736,Rokkon Enenra Clearing Smoke,alert,same set
+ew-dungeon-mount-rokkon,enkyo,aoe,83F5,info,06-ew/dungeon/mount_rokkon.ts,611,Rokkon Shishio Enkyo,info,same set
+ew-dungeon-mount-rokkon,fighting-spirits,aoe,84F8,info,06-ew/dungeon/mount_rokkon.ts,492,Rokkon Gorai Fighting Spirits,info,same set
+ew-dungeon-mount-rokkon,flagrant-combustion,aoe,8042,info,06-ew/dungeon/mount_rokkon.ts,724,Rokkon Enenra Flagrant Combustion,info,same set
+ew-dungeon-mount-rokkon,glory-neverlasting,tankBuster,83A9,alert info,06-ew/dungeon/mount_rokkon.ts,80,Rokkon Yozakura Glory Neverlasting,alert info,same set
+ew-dungeon-mount-rokkon,kenki-release,aoe,85AD,info,06-ew/dungeon/mount_rokkon.ts,327,Rokkon Moko Kenki Release,info,same set
+ew-dungeon-mount-rokkon,kuge-rantsui,aoe,83AA,info,06-ew/dungeon/mount_rokkon.ts,104,Rokkon Yozakura Kuge Rantsui,info,same set
+ew-dungeon-mount-rokkon,shadowflight,moveAway,8380,info,06-ew/dungeon/mount_rokkon.ts,98,Rokkon Yozakura Shadowflight,info,same set
+ew-dungeon-mount-rokkon,snuff,tankCleave,8056,info,06-ew/dungeon/mount_rokkon.ts,759,Rokkon Enenra Snuff,info,same set
+ew-dungeon-mount-rokkon,splitting-cry,tankBuster,83F6,alert info,06-ew/dungeon/mount_rokkon.ts,617,Rokkon Shishio Splitting Cry,alert info,same set
+ew-dungeon-mount-rokkon,torching-torment,tankBuster,84FE,alert info,06-ew/dungeon/mount_rokkon.ts,504,Rokkon Gorai Torching Torment,alert info,same set
+ew-dungeon-mount-rokkon,unenlightenment,aoe,8500,info,06-ew/dungeon/mount_rokkon.ts,486,Rokkon Gorai Unenlightemnment,info,same set
+ew-dungeon-mount-rokkon,uplift,moveAway,8056,info,06-ew/dungeon/mount_rokkon.ts,767,Rokkon Enenra Uplift,info,same set
+ew-dungeon-smileton,circular-saw,aoe,6745,info,06-ew/dungeon/smileton.ts,129,Smileton Frameworker Circular Saw,info,same set
+ew-dungeon-smileton,disassembler-left,goLeft,6750,alert,06-ew/dungeon/smileton.ts,153,Smileton The Big Cheese Left Disassembler,alert,same set
+ew-dungeon-smileton,disassembler-right,goRight,674F,alert,06-ew/dungeon/smileton.ts,147,Smileton The Big Cheese Right Disassembler,alert,same set
+ew-dungeon-smileton,electric-arc,stack,6753,alert,06-ew/dungeon/smileton.ts,172,Smileton The Big Cheese Electric Arc,alert,same set
+ew-dungeon-smileton,heart-on-fire,tankBuster,6742,alert info,06-ew/dungeon/smileton.ts,53,Smileton Face Heart on Fire IV,alert info,same set
+ew-dungeon-smileton,leveling-missile,spread,6755,info,06-ew/dungeon/smileton.ts,166,Smileton The Big Cheese Leveling Missile,info,same set
+ew-dungeon-smileton,piercing-missile,tankBuster,6751,alert info,06-ew/dungeon/smileton.ts,159,Smileton The Big Cheese Piercing Missile,alert info,same set
+ew-dungeon-smileton,steel-beam,tankBuster,6744,alert info,06-ew/dungeon/smileton.ts,135,Smileton Frameworker Steel Beam,alert info,same set
+ew-dungeon-smileton,tempers-flare,aoe,6743,info,06-ew/dungeon/smileton.ts,47,Smileton Face Temper's Flare,info,same set
+ew-dungeon-smileton,violent-discharge,aoe,6752,info,06-ew/dungeon/smileton.ts,141,Smileton The Big Cheese Violent Discharge,info,same set
+ew-dungeon-the-aetherfont,floodstide,spread,823D,info,06-ew/dungeon/aetherfont.ts,43,Aetherfont Lyngbakr Floodstide,info,same set
+ew-dungeon-the-aetherfont,initial-battle-cry,aoe,872D,info,06-ew/dungeon/aetherfont.ts,62,Aetherfont Arkas Battle Cry Initial,info,same set
+ew-dungeon-the-aetherfont,lightning-claw,stack,8798,alert,06-ew/dungeon/aetherfont.ts,92,Aetherfont Arkas Lightning Claw,alert,same set
+ew-dungeon-the-aetherfont,lyngbakr-raidwide,aoe,823A 8237,info,,,,,unmatched
+ew-dungeon-the-aetherfont,lyngbakr-tidal-breath,getBehind,8240,alert,06-ew/dungeon/aetherfont.ts,35,Aetherfont Lyngbakr Tidal Breath,alert,same set
+ew-dungeon-the-aetherfont,octomammoth-tidal-breath,getBehind,824A,alert,06-ew/dungeon/aetherfont.ts,137,Aetherfont Octomammoth Tidal Breath,alert,same set
+ew-dungeon-the-aetherfont,ripper-claw,tankBuster,8258,alert info,06-ew/dungeon/aetherfont.ts,86,Aetherfont Arkas Ripper Claw,alert info,same set
+ew-dungeon-the-aetherfont,sonic-bloop,tankBuster,8241,alert info,06-ew/dungeon/aetherfont.ts,55,Aetherfont Lyngbakr Sonic Bloop,alert info,same set
+ew-dungeon-the-aetherfont,tidal-roar,aoe,824C,info,06-ew/dungeon/aetherfont.ts,106,Aetherfont Octomammoth Tidal Roar,info,same set
+ew-dungeon-the-aetherfont,tidalspout,stack,823F,alert,06-ew/dungeon/aetherfont.ts,49,Aetherfont Lyngbakr Tidalspout,alert,same set
+ew-dungeon-the-aetherfont,water-drop,spread,8684,info,06-ew/dungeon/aetherfont.ts,131,Aetherfont Octomamoth Water Drop,info,same set
+ew-dungeon-the-aitiascope,aglaea-bite,tankCleave,6449,alert,06-ew/dungeon/the_aitiascope.ts,57,Aitiascope Livia Aglaea Bite,alert,same set
+ew-dungeon-the-aitiascope,anvil-of-tartarus,tankBuster,6456,alert info,06-ew/dungeon/the_aitiascope.ts,109,Aitiascope Rhitahtyn Anvil of Tartarus,alert info,same set
+ew-dungeon-the-aitiascope,dark-forte,tankBuster,6464,alert info,06-ew/dungeon/the_aitiascope.ts,122,Aitiascope Amon Dark Forte,alert info,same set
+ew-dungeon-the-aitiascope,entracte,aoe,6465,info,06-ew/dungeon/the_aitiascope.ts,145,Aitiascope Amon Entr'acte,info,same set
+ew-dungeon-the-aitiascope,frustration,aoe,6448,info,06-ew/dungeon/the_aitiascope.ts,17,Aitiascope Livia Frustration,info,same set
+ew-dungeon-the-aitiascope,ignis-odi,stack,644D,alert,06-ew/dungeon/the_aitiascope.ts,63,Aitiascope Livia Ignis Odi,alert,same set
+ew-dungeon-the-aitiascope,left-firaga-forte,goLeft,6461,alert,06-ew/dungeon/the_aitiascope.ts,157,Aitiascope Amon Left Firaga Forte,alert,same set
+ew-dungeon-the-aitiascope,lost-opportunity,stun,6B1F,alert,06-ew/dungeon/the_aitiascope.ts,116,Aitiascope Sinking Regret Lost Opportunity,alert,same set
+ew-dungeon-the-aitiascope,right-firaga-forte,goRight,6460,alert,06-ew/dungeon/the_aitiascope.ts,151,Aitiascope Amon Right Firaga Forte,alert,same set
+ew-dungeon-the-aitiascope,tartarean-impact,aoe,6455,info,06-ew/dungeon/the_aitiascope.ts,69,Aitiascope Rhitahtyn Tartarean Impact,info,same set
+ew-dungeon-the-dead-ends,befoulment,spread,6544,info,06-ew/dungeon/the_dead_ends.ts,42,DeadEnds Grebuloff Befoulment,info,same set
+ew-dungeon-the-dead-ends,benevolence,stack,655A,alert,06-ew/dungeon/the_dead_ends.ts,174,DeadEnds Ra-la Benevolence,alert,same set
+ew-dungeon-the-dead-ends,blighted-water,stack,6542,alert,06-ew/dungeon/the_dead_ends.ts,35,DeadEnds Grebuloff Blighted Water,alert,same set
+ew-dungeon-the-dead-ends,decimation,aoe,6550,info,06-ew/dungeon/the_dead_ends.ts,73,DeadEnds Peacekeeper Decimation,info,same set
+ew-dungeon-the-dead-ends,eclipsing-exhaust,knockback,654B,alert,06-ew/dungeon/the_dead_ends.ts,110,DeadEnds Peacekeeper Eclipsing Exhaust,alert,same set
+ew-dungeon-the-dead-ends,miasmata,aoe,653C,info,06-ew/dungeon/the_dead_ends.ts,21,DeadEnds Grebuloff Miasmata,info,same set
+ew-dungeon-the-dead-ends,peacekeeper-spread,spread,6EC7 6548,info,,,,,unmatched
+ew-dungeon-the-dead-ends,pity,tankBuster,655D,alert info,06-ew/dungeon/the_dead_ends.ts,168,DeadEnds Ra-La Pity,alert info,same set
+ew-dungeon-the-dead-ends,pox-flail,tankBuster,6540,alert info,06-ew/dungeon/the_dead_ends.ts,67,DeadEnds Pox Flail,alert info,same set
+ew-dungeon-the-dead-ends,still-embrace,spread,655C,info,06-ew/dungeon/the_dead_ends.ts,209,DeadEnds Ra-la Still Embrace,info,same set
+ew-dungeon-the-dead-ends,warm-glow,aoe,655E,info,06-ew/dungeon/the_dead_ends.ts,162,DeadEnds Ra-La Warm Glow,info,same set
+ew-dungeon-the-fell-court-of-troia,antipressure,stack,79E8,alert,06-ew/dungeon/the_fell_court_of_troia.ts,123,Troia Beatrice Antipressure,alert,same set
+ew-dungeon-the-fell-court-of-troia,blighted-sweep,getBehind,7635,alert,06-ew/dungeon/the_fell_court_of_troia.ts,176,Troia Scarmiglione Blighted Sweep,alert,same set
+ew-dungeon-the-fell-court-of-troia,death-foreseen,lookAwayFromSource,747D,alert,06-ew/dungeon/the_fell_court_of_troia.ts,61,Troia Beatrice Death Forseen Self,alert,same set
+ew-dungeon-the-fell-court-of-troia,dreamer-void-gravity,spread,73BA,info,06-ew/dungeon/the_fell_court_of_troia.ts,37,Troia Beatrice Void Gravity,info,same set
+ew-dungeon-the-fell-court-of-troia,eye-of-troia,aoe,747A,info,06-ew/dungeon/the_fell_court_of_troia.ts,117,Troia Beatrice Eye of Troia,info,same set
+ew-dungeon-the-fell-court-of-troia,firedamp,tankCleave,7637,info,06-ew/dungeon/the_fell_court_of_troia.ts,196,Troia Scarmiglione Firedamp,info,same set
+ew-dungeon-the-fell-court-of-troia,hush,tankBuster,7480,alert info,06-ew/dungeon/the_fell_court_of_troia.ts,104,Troia Beatrice Hush,alert info,same set
+ew-dungeon-the-fell-court-of-troia,rotten-rampage,spread,7619,info,06-ew/dungeon/the_fell_court_of_troia.ts,136,Troia Scarmiglione Rotten Rampage,info,same set
+ew-dungeon-the-fell-court-of-troia,scarmiglione-void-gravity,spread,7622,info,06-ew/dungeon/the_fell_court_of_troia.ts,190,Troia Scarmiglione Void Gravity,info,same set
+ew-dungeon-the-fell-court-of-troia,void-nail,spread,747F,info,06-ew/dungeon/the_fell_court_of_troia.ts,111,Troia Beatrice Void Nail,info,same set
+ew-dungeon-the-fell-court-of-troia,void-vortex,stack,7623 762E,alert,06-ew/dungeon/the_fell_court_of_troia.ts,183,Troia Scarmiglione Void Vortex,alert,same set
+ew-dungeon-the-lunar-subterrane,abyssal-outburst,aoe,87DE,info,06-ew/dungeon/the_lunar_subterrane.ts,47,Lunar Subterrane Dark Elf Abyssal Outburst,info,same set
+ew-dungeon-the-lunar-subterrane,antipodal-assault,stack,38FC,alert,06-ew/dungeon/the_lunar_subterrane.ts,268,Lunar Subterrane Durante Antipodal Assault,alert,same set
+ew-dungeon-the-lunar-subterrane,arcane-edge,tankBuster,88C2,alert info,06-ew/dungeon/the_lunar_subterrane.ts,315,Lunar Subterrane Durante Arcane Edge,alert info,same set
+ew-dungeon-the-lunar-subterrane,earthen-geyser,stack,8806,alert,06-ew/dungeon/the_lunar_subterrane.ts,241,Lunar Subterrane Antlion Earthen Geyser,alert,same set
+ew-dungeon-the-lunar-subterrane,fallen-grace,spread,8C2A,info,06-ew/dungeon/the_lunar_subterrane.ts,262,Lunar Subterrane Durante Fallen Grace,info,same set
+ew-dungeon-the-lunar-subterrane,old-magic,aoe,88C3,info,06-ew/dungeon/the_lunar_subterrane.ts,255,Lunar Subterrane Durante Old Magic,info,same set
+ew-dungeon-the-lunar-subterrane,sandblast,aoe,87FD,info,06-ew/dungeon/the_lunar_subterrane.ts,235,Lunar Subterrane Antlion Sandblast,info,same set
+ew-dungeon-the-lunar-subterrane,staff-smite,tankBuster,8984,alert info,06-ew/dungeon/the_lunar_subterrane.ts,60,Lunar Subterrane Dark Elf Staff Smite,alert info,same set
+ew-dungeon-the-lunar-subterrane,void-dark-spread,spread,87E4,info,06-ew/dungeon/the_lunar_subterrane.ts,54,Lunar Subterrane Dark Elf Void Dark II,info,same set
+ew-dungeon-the-sildihn-subterrane,blistering-blow,tankBuster,70EA,alert info,06-ew/dungeon/the_sildihn_subterrane.ts,694,Sildihn Thorne Blistering Blow,alert info,same set
+ew-dungeon-the-sildihn-subterrane,carpet-buster,tankBuster,772B,alert info,06-ew/dungeon/the_sildihn_subterrane.ts,400,Sildihn Silkie Carpet Buster,alert info,same set
+ew-dungeon-the-sildihn-subterrane,cogwheel,aoe,70EB,info,06-ew/dungeon/the_sildihn_subterrane.ts,688,Sildihn Thorne Cogwheel,info,same set
+ew-dungeon-the-sildihn-subterrane,colossal-strike,tankBuster,74CF,alert info,06-ew/dungeon/the_sildihn_subterrane.ts,171,Sildihn Geryon Colossal Strike,alert info,same set
+ew-dungeon-the-sildihn-subterrane,dust-bluster,knockback,7744,alert,06-ew/dungeon/the_sildihn_subterrane.ts,406,Sildihn Silkie Dust Bluster,alert,same set
+ew-dungeon-the-sildihn-subterrane,exploding-catapult,aoe,74C7,info,06-ew/dungeon/the_sildihn_subterrane.ts,183,Sildihn Geryon Exploding Catapult,info,same set
+ew-dungeon-the-sildihn-subterrane,firesteel-fracture,tankBuster,74AC,alert info,06-ew/dungeon/the_sildihn_subterrane.ts,666,Sildihn Shadowcaster Firesteel Fracture,alert info,same set
+ew-dungeon-the-sildihn-subterrane,flash-of-steel,aoe,7656,info,06-ew/dungeon/the_sildihn_subterrane.ts,496,Sildihn Gladiator Flash of Steel,info,same set
+ew-dungeon-the-sildihn-subterrane,fore-honor,getBehind,70EC,alert,06-ew/dungeon/the_sildihn_subterrane.ts,700,Sildihn Fore Honor,alert,same set
+ew-dungeon-the-sildihn-subterrane,gigantomill-left,goLeft,74CA,info,06-ew/dungeon/the_sildihn_subterrane.ts,348,Sildihn Geryon Gigantomill Left,info,same set
+ew-dungeon-the-sildihn-subterrane,gigantomill-right,goRight,74C9,info,06-ew/dungeon/the_sildihn_subterrane.ts,354,Sildihn Geryon Gigantomill Right,info,same set
+ew-dungeon-the-sildihn-subterrane,infern-gale,knockback,74A2,alert,06-ew/dungeon/the_sildihn_subterrane.ts,674,Sildihn Shadowcaster Infern Gale,alert,same set
+ew-dungeon-the-sildihn-subterrane,mighty-smite,tankBuster,7657,alert info,06-ew/dungeon/the_sildihn_subterrane.ts,508,Sildihn Gladiator Mighty Smite,alert info,same set
+ew-dungeon-the-sildihn-subterrane,sculptors-passion,getBehind,764A,alert,06-ew/dungeon/the_sildihn_subterrane.ts,502,Sildihn Gladiator Sculptor's Passion,alert,same set
+ew-dungeon-the-sildihn-subterrane,shockwave,knockback,74CE,alert,06-ew/dungeon/the_sildihn_subterrane.ts,253,Sildihn Geryon Shockwave,alert,same set
+ew-dungeon-the-sildihn-subterrane,show-of-strength,aoe,74AE,info,06-ew/dungeon/the_sildihn_subterrane.ts,660,Sildihn Shadowcaster Show of Strength,info,same set
+ew-dungeon-the-sildihn-subterrane,subterranean-shudder,aoe,74D2,info,06-ew/dungeon/the_sildihn_subterrane.ts,177,Sildihn Geryon Subterranean Shudder,info,same set
+ew-dungeon-the-sildihn-subterrane,total-wash,aoe,772C,info,06-ew/dungeon/the_sildihn_subterrane.ts,360,Sildihn Silkie Total Wash,info,same set
+ew-dungeon-the-sildihn-subterrane,wash-out,knockback,7745,alert,06-ew/dungeon/the_sildihn_subterrane.ts,413,Sildihn Silkie Wash Out,alert,same set
+ew-dungeon-the-stigma-dreamscape,atomic-flame,aoe,63B4,info,06-ew/dungeon/stigma_dreamscape.ts,184,Dreamscape Atomic Flame,info,same set
+ew-dungeon-the-stigma-dreamscape,chemical-missile,spread,008B,info,,,,,unmatched
+ew-dungeon-the-stigma-dreamscape,forward-interceptors,getBehind,6322,alert,06-ew/dungeon/stigma_dreamscape.ts,47,Dreamscape Forward Interceptors,alert,same set
+ew-dungeon-the-stigma-dreamscape,left-proto-wave-cannon,goLeft,642A,alert,06-ew/dungeon/stigma_dreamscape.ts,243,Dreamscape Proto-wave Cannons Left,alert,same set
+ew-dungeon-the-stigma-dreamscape,left-side-cannons,goLeft,6320,alert,06-ew/dungeon/stigma_dreamscape.ts,35,Dreamscape Side Cannons Left,alert,same set
+ew-dungeon-the-stigma-dreamscape,mustard-bomb,tankBuster,632B,alert info,06-ew/dungeon/stigma_dreamscape.ts,125,Dreamscape Mustard Bomb,alert info,same set
+ew-dungeon-the-stigma-dreamscape,right-proto-wave-cannon,goRight,642B,alert,06-ew/dungeon/stigma_dreamscape.ts,249,Dreamscape Proto-wave Cannons Right,alert,same set
+ew-dungeon-the-stigma-dreamscape,right-side-cannons,goRight,6321,alert,06-ew/dungeon/stigma_dreamscape.ts,41,Dreamscape Side Cannons Right,alert,same set
+ew-dungeon-the-stigma-dreamscape,wheel,tankBuster,63B5,alert info,06-ew/dungeon/stigma_dreamscape.ts,169,Dreamscape Wheel,alert info,same set
+ew-dungeon-the-tower-of-babil,mega-graviton,aoe,6300,info,06-ew/dungeon/the_tower_of_babil.ts,216,Tower Of Babil Mega Graviton,info,same set
+ew-dungeon-the-tower-of-babil,shocking-force,stack,003E,alert,,,,,unmatched
+ew-dungeon-the-tower-of-babil,thermal-suppression,aoe,62FA,info,06-ew/dungeon/the_tower_of_babil.ts,174,Tower Of Babil Thermal Suppression,info,same set
+ew-dungeon-the-tower-of-zot,cinduruva-isitva,tankBuster,62A9,alert info,06-ew/dungeon/the_tower_of_zot.ts,196,Zot Cinduruva Isitva Siddhi,alert info,same set
+ew-dungeon-the-tower-of-zot,delta-thunder-stack,stack,62B8,alert,06-ew/dungeon/the_tower_of_zot.ts,202,Zot Cinduruva Delta Thunder III Stack,alert,same set
+ew-dungeon-the-tower-of-zot,minduruva-bio,tankBuster,62A9 62CA,alert info,06-ew/dungeon/the_tower_of_zot.ts,28,Zot Minduruva Bio,alert info,same set
+ew-dungeon-the-tower-of-zot,samsara,aoe,62B9,info,06-ew/dungeon/the_tower_of_zot.ts,190,Zot Cinduruva Samsara,info,same set
+ew-dungeon-the-tower-of-zot,sanduruva-isitva,tankBuster,62A9 62C0,alert info,06-ew/dungeon/the_tower_of_zot.ts,149,Zot Sanduruva Isitva Siddhi,alert info,same set
+ew-dungeon-vanaspati,aether-spray-knockback,knockback,623C,alert,06-ew/dungeon/vanaspati.ts,81,Vanaspati Terminus Wrecker Aether Spray Knockback,alert,same set
+ew-dungeon-vanaspati,cosmic-kiss-spread,spread,6250,info,06-ew/dungeon/vanaspati.ts,117,Vanaspati Svarbhanu Cosmic Kiss Spread,info,same set
+ew-dungeon-vanaspati,flames-of-decay,aoe,6252,info,06-ew/dungeon/vanaspati.ts,110,Vanaspati Svarbanu Flames of Decay,info,same set
+ew-dungeon-vanaspati,gnashing-of-teeth,tankBuster,6253,alert info,06-ew/dungeon/vanaspati.ts,123,Vanaspati Svarbhanu Gnashing Of Teeth,alert info,same set
+ew-dungeon-vanaspati,last-gasp,tankBuster,6235,alert info,06-ew/dungeon/vanaspati.ts,43,Vanaspati Terminus Snatcher Last Gasp,alert info,same set
+ew-dungeon-vanaspati,meaningless-destruction,aoe,6241,info,06-ew/dungeon/vanaspati.ts,68,Vanaspati Terminus Wrecker Meaningless Destruction,info,same set
+ew-dungeon-vanaspati,note-of-despair,aoe,6238,info,06-ew/dungeon/vanaspati.ts,20,Vanaspati Terminus Snatcher Note of Despair,info,same set
+ew-dungeon-vanaspati,total-wreck,tankBuster,6242,alert info,06-ew/dungeon/vanaspati.ts,74,Vanaspati Terminus Wrecker Total Wreck,alert info,same set
+ew-dungeon-vanaspati,wallow,spread,6236,info,06-ew/dungeon/vanaspati.ts,62,Vanaspati Terminus Snatcher Wallow,info,same set
+ew-dungeon-vanaspati,what-is-left,goRight,6234,alert,06-ew/dungeon/vanaspati.ts,55,Vanaspati Terminus Snatcher What Is Left,alert,same set
+ew-dungeon-vanaspati,what-is-right,goLeft,6233,alert,06-ew/dungeon/vanaspati.ts,49,Vanaspati Terminus Snatcher What Is Right,alert,same set
+ew-hunt-arch-eta,sonic-howl,aoe,6A88,info,06-ew/hunts/ultima_thule.ts,41,Hunt Arch-Eta Sonic Howl,info,same set
+ew-hunt-arch-eta,steel-fang,tankBuster,6A89,info,06-ew/hunts/ultima_thule.ts,85,Hunt Arch-Eta Steel Fang,info,same set
+ew-hunt-chi,fore-arms,getBehind,6567,alert,06-ew/hunts/ultima_thule.ts,200,Hunt Chi Fore Arms,alert,same set
+ew-hunt-chi,hellburner,tankCleave,6574,alert,06-ew/hunts/ultima_thule.ts,301,Hunt Chi Hellburner,alert,same set
+ew-hunt-chi,missile-shower,aoe,6571,info,06-ew/hunts/ultima_thule.ts,293,Hunt Chi Missile Shower,info,same set
+ew-hunt-daivadipa,drumbeat,tankBuster,678E,alert info,06-ew/hunts/thavnair.ts,347,Hunt Daivadipa Drumbeat,alert info,same set
+ew-hunt-daivadipa,infernal-redemption,aoe,6795,info,06-ew/hunts/thavnair.ts,361,Hunt Daivadipa Infernal Redemption,info,same set
+ew-hunt-daivadipa,leftward-trisula,goRight,678C,alert,06-ew/hunts/thavnair.ts,368,Hunt Daivadipa Leftward Trisula,alert,same set
+ew-hunt-daivadipa,rightward-parasu,goLeft,678D,alert,06-ew/hunts/thavnair.ts,375,Hunt Daivadipa Rightward Parasu,alert,same set
+ew-hunt-fan-ail,cyclone-wing,aoe,6AF4,info,06-ew/hunts/ultima_thule.ts,92,Hunt Fan Ail Cyclone Wing,info,same set
+ew-hunt-fan-ail,death-sentence,tankBuster,6AF3,info,06-ew/hunts/ultima_thule.ts,113,Hunt Fan Ail Death Sentence,info,same set
+ew-hunt-gurangatch,bone-shaker,aoe,6B78,info,06-ew/hunts/elpis.ts,42,Hunt Gurangatch Bone Shaker,info,same set
+ew-hunt-gurangatch,left-hammer-slammer,rightThenLeft,6B65,alarm,06-ew/hunts/elpis.ts,28,Hunt Gurangatch Left Hammer Slammer,alarm,same set
+ew-hunt-gurangatch,right-hammer-slammer,leftThenRight,6B66,alarm,06-ew/hunts/elpis.ts,35,Hunt Gurangatch Right Hammer Slammer,alarm,same set
+ew-hunt-hulder,ode-to-lost-love,aoe,69C5,info,06-ew/hunts/labyrinthos.ts,65,Hunt Hulder Ode to Lost Love,info,same set
+ew-hunt-hulder,storm-of-color,tankBuster,69C6,info,06-ew/hunts/labyrinthos.ts,58,Hunt Hulder Storm of Color,info,same set
+ew-hunt-ker,fore-interment,getBehind,6BF9,alert,06-ew/hunts/ss_rank.ts,74,Hunt Ker Fore Interment,alert,same set
+ew-hunt-ker,left-interment,goRight,6BFC,alert,06-ew/hunts/ss_rank.ts,95,Hunt Ker Left Interment,alert,same set
+ew-hunt-ker,right-interment,goLeft,6BFB,alert,06-ew/hunts/ss_rank.ts,88,Hunt Ker Right Interment,alert,same set
+ew-hunt-mousse-princess,banish,tankBuster,6ABB,info,06-ew/hunts/mare_lamentorum.ts,162,Hunt Mousse Princess Banish,info,same set
+ew-hunt-narrow-rift,vanishing-ray,getBehind,6AC5,alert,06-ew/hunts/ultima_thule.ts,135,Hunt Narrow-rift Vanishing Ray,alert,same set
+ew-hunt-ophioneus,left-maw,goRight,6AD7,alert,06-ew/hunts/elpis.ts,117,Hunt Ophioneus Left Maw,alert,same set
+ew-hunt-ophioneus,right-maw,goLeft,6AD6,alert,06-ew/hunts/elpis.ts,110,Hunt Ophioneus Right Maw,alert,same set
+ew-hunt-ophioneus,scratch,tankBuster,6AD4,info,06-ew/hunts/elpis.ts,103,Hunt Ophioneus Scratch,info,same set
+ew-hunt-petalodus,marine-mayhem,interrupt,69B7,alert,06-ew/hunts/elpis.ts,49,Hunt Petalodus Marine Mayhem,alert,same set
+ew-hunt-ruminator,stygian-vapor,aoe,6902,info,06-ew/hunts/mare_lamentorum.ts,297,Hunt Ruminator Stygian Vapor,info,same set
+ew-hunt-sphatika,caterwaul,aoe,6BE3,info,06-ew/hunts/thavnair.ts,206,Hunt Sphatika Caterwaul,info,same set
+ew-hunt-sphatika,gnaw,tankBuster,6BE1,alert info,06-ew/hunts/thavnair.ts,199,Hunt Sphatika Gnaw,alert info,same set
+ew-hunt-storsie,earth-aspect,getBehind,6ADA,alert,06-ew/hunts/labyrinthos.ts,81,Hunt Storsie Earth Aspect,alert,same set
+ew-hunt-storsie,fangs-end,tankBuster,6AE1,info,06-ew/hunts/labyrinthos.ts,73,Hunt Storsie Fang's End,info,same set
+ew-hunt-sugriva,butcher,tankCleave,6A57,info,06-ew/hunts/thavnair.ts,83,Hunt Sugriva Butcher,info,same set
+ew-hunt-sugriva,crosswind,aoe,6A5B,info,06-ew/hunts/thavnair.ts,98,Hunt Sugriva Crosswind,info,same set
+ew-hunt-sugriva,rock-throw,getBehind,6A59,alert,06-ew/hunts/thavnair.ts,91,Hunt Sugriva Rock Throw,alert,same set
+ew-hunt-yilan,brackish-rain,getBehind,6A62,alert,06-ew/hunts/thavnair.ts,185,Hunt Yilan Brackish Rain,alert,same set
+ew-map-the-excitatron-6000,face-left-safe,goLeft,6D57 6D59,alert,,,,,unmatched
+ew-map-the-excitatron-6000,face-right-safe,goRight,6D55 6D5B,alert,,,,,unmatched
+ew-map-the-excitatron-6000,heart-on-fire-iii,spread,6D62,info,06-ew/map/the_excitatron_6000.ts,142,Excitatron Heart on Fire III,info,same set
+ew-map-the-excitatron-6000,heart-on-fire-iv,tankBuster,6D4D,alert info,06-ew/map/the_excitatron_6000.ts,90,Excitatron Heart on Fire IV,alert info,same set
+ew-map-the-excitatron-6000,tempers-flare,aoe,6D4E,info,06-ew/map/the_excitatron_6000.ts,148,Excitatron Temper's Flare,info,same set
+ew-map-the-shifting-gymnasion-agonon,ceras,tankBuster,7DFF,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,332,Shifting Gymnasion Agonon Gymnasiou Meganereis Ceras,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,deadly-hold,tankBuster,7E13,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,310,Shifting Gymnasion Agonon Gymnasiou Acheloios Deadly Hold,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,double-hammer,leftThenRight,7E19,alert,,,,,unmatched
+ew-map-the-shifting-gymnasion-agonon,dread-dive,tankBuster,7DDA,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,140,Shifting Gymnasion Agonon Gymnasiou Satyros Dread Dive,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,falling-water,spread,7E04,info,06-ew/map/the_shifting_gymnasion_agonon.ts,325,Shifting Gymnasion Agonon Gymnasiou Meganereis Falling Water,info,same set
+ew-map-the-shifting-gymnasion-agonon,feather-rain,spread,7E0F,info,06-ew/map/the_shifting_gymnasion_agonon.ts,388,Shifting Gymnasion Agonon Gymnasiou Sphinx Feather Rain,info,same set
+ew-map-the-shifting-gymnasion-agonon,flare-star,aoe,8030,info,06-ew/map/the_shifting_gymnasion_agonon.ts,104,Shifting Gymnasion Agonon Gymnasiou Leon Flare Star,info,same set
+ew-map-the-shifting-gymnasion-agonon,frumious-jaws,tankBuster,7DCE,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,183,Shifting Gymnasion Agonon Gymnasiou Tigris Frumious Jaws,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,heavy-smash,stack,7E3A,alert,06-ew/map/the_shifting_gymnasion_agonon.ts,426,Shifting Gymnasion Agonon Lyssa Chrysine Heavy Smash,alert,same set
+ew-map-the-shifting-gymnasion-agonon,lash,tankBuster,7E4A,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,490,Shifting Gymnasion Agonon Narkissos Lash,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,lightburst,tankBuster,7E22,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,457,Shifting Gymnasion Agonon Lampas Chrysine Lightburst,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,pounce,tankBuster,7DC8,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,116,Shifting Gymnasion Agonon Gymnasiou Leon Pounce,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,protolithic-puncture,tankBuster,7DE4,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,165,Shifting Gymnasion Agonon Gymnasiou Triton Protolithic Puncture,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,rake,tankBuster,7DF5,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,400,Shifting Gymnasion Agonon Gymnasiou Styphnolobion Rake,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,ram,tankBuster,7E29,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,470,Shifting Gymnasion Agonon Gymnasiou Mandragoras Ram,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,scratch,tankBuster,7E09,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,394,Shifting Gymnasion Agonon Gymnasiou Sphinx Scratch,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,skull-dasher,tankBuster,7E32,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,451,Shifting Gymnasion Agonon Lyssa Chrysine Skull Dasher,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,sludge-bomb,getBehind,7DED,info,06-ew/map/the_shifting_gymnasion_agonon.ts,244,Shifting Gymnasion Agonon Gymnasiou Megakantha Sludge Bomb,info,same set
+ew-map-the-shifting-gymnasion-agonon,sweeping-gouge,tankBuster,7DD3,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,215,Shifting Gymnasion Agonon Gymnasiou Pithekos Sweeping Gouge,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,tiiimbeeer,aoe,7DF6,info,06-ew/map/the_shifting_gymnasion_agonon.ts,406,Shifting Gymnasion Agonon Gymnasiou Styphnolobion Tiiimbeeer,info,same set
+ew-map-the-shifting-gymnasion-agonon,vine-whip,tankBuster,7DDE,alert info,06-ew/map/the_shifting_gymnasion_agonon.ts,221,Shifting Gymnasion Agonon Gymnasiou Megakantha Vine Whip,alert info,same set
+ew-map-the-shifting-gymnasion-agonon,wave-of-turmoil,knockback,7E01 7E02,alert,,,,,unmatched
+ew-raid-p10n,harrowing-hell,bigAoe,826A,info,,,,,unmatched
+ew-raid-p10n,harrowing-knockback,knockback,826F,alert,,,,,unmatched
+ew-raid-p10n,pandaemoniac-meltdown,stack,87A2,alert,,,,,unmatched
+ew-raid-p10n,soul-grasp,sharedTankBuster,8278,alert info,,,,,unmatched
+ew-raid-p10s,soul-grasp,sharedTankBuster,None,alert info,,,,,unmatched
+ew-raid-p11n,blinding-light,spread,01D2,info,06-ew/raid/p11n.ts,230,P11N Blinding Light,info,same set
+ew-raid-p11n,styx,stack,0131,alert,06-ew/raid/p11n.ts,223,P11N Styx,alert,same set
+ew-raid-p12n,dialogos-spread,spread,008B,info,,,,,unmatched
+ew-raid-p12n,dialogos-stack,stack,82D6,alert,06-ew/raid/p12n.ts,259,P12N Dialogos Stack,alert,same set
+ew-raid-p12n,glaukopis,tankCleave,82D5,alert,06-ew/raid/p12n.ts,165,P12N Glaukopis,alert,same set
+ew-raid-p12n,on-the-soul,aoe,82D9,info,06-ew/raid/p12n.ts,74,P12N On the Soul,info,same set
+ew-raid-p12s,ekpyrosis-spread,spread,831F,alert,06-ew/raid/p12s.ts,4650,P12S Ekpyrosis Spread,alert,same set
+ew-raid-p12s,engrave-two-spread,spread,DFA,alert,06-ew/raid/p12s.ts,1638,P12S Engravement 2 Heavensflame Soul,alert,same set
+ew-raid-p12s,gaiaochos-aoe,bigAoe,8326,alert,06-ew/raid/p12s.ts,4198,P12S Gaiaochos,alert,same set
+ew-raid-p12s,on-the-soul,aoe,8304,info,06-ew/raid/p12s.ts,718,P12S On the Soul,info,same set
+ew-raid-p12s,ultima,aoe,8682 86F6,alert,06-ew/raid/p12s.ts,4286,P12S Ultima,alert,same set
+ew-raid-p1n,flail-left,goRight,6DA3,alert,06-ew/raid/p1n.ts,29,P1N Gaoler's Flail Left,alert,same set
+ew-raid-p1n,flail-right,goLeft,6DA2,alert,06-ew/raid/p1n.ts,22,P1N Gaoler's Flail Right,alert,same set
+ew-raid-p1n,heavy-hand,tankBuster,65F3,alert info,06-ew/raid/p1n.ts,96,P1N Heavy Hand,alert info,same set
+ew-raid-p1n,pitiless-flail-knockback,knockback,0001,alert,06-ew/raid/p1n.ts,54,P1N Pitiless Flail KB,alert,same set
+ew-raid-p1n,raidwide,aoe,65F4 65E9 65EA,info,,,,,unmatched
+ew-raid-p1s,flail-left-right,leftThenRight,65F6,alert,,,,,unmatched
+ew-raid-p1s,flail-right-left,rightThenLeft,65F7,alert,,,,,unmatched
+ew-raid-p1s,heavy-hand,tankBuster,6629,alert info,06-ew/raid/p1s.ts,236,P1S Heavy Hand,alert info,same set
+ew-raid-p1s,raidwide,aoe,662A 6616 6617,info,,,,,unmatched
+ew-raid-p2n,doubled-impact,sharedTankBuster,680E,alert info,06-ew/raid/p2n.ts,30,P2N Doubled Impact,alert info,same set
+ew-raid-p2n,raidwide,aoe,680F 67F6,info,,,,,unmatched
+ew-raid-p2n,shockwave,knockback,6807,alert,06-ew/raid/p2n.ts,210,P2N Shockwave,alert,same set
+ew-raid-p2n,tainted-flood,spread,6809,info,06-ew/raid/p2n.ts,156,P2N Tainted Flood,info,same set
+ew-raid-p2s,doubled-impact,sharedTankBuster,6832,alert info,06-ew/raid/p2s.ts,59,P2S Doubled Impact,alert info,same set
+ew-raid-p2s,murky-depths,aoe,6833,info,06-ew/raid/p2s.ts,53,P2S Murky Depths,info,same set
+ew-raid-p2s,sewage-deluge,bigAoe,6810,info,06-ew/raid/p2s.ts,65,P2S Sewage Deluge,info,same set
+ew-raid-p2s,shockwave,knockback,682F,alert,06-ew/raid/p2s.ts,304,P2S Shockwave,alert,same set
+ew-raid-p2s,tainted-flood,spread,6838,info,06-ew/raid/p2s.ts,242,P2S Tainted Flood,info,same set
+ew-raid-p3n,heat-of-condemnation,tankCleave,66B2,alert,06-ew/raid/p3n.ts,64,P3N Heat of Condemnation,alert,same set
+ew-raid-p3n,left-cinderwing,goRight,66B5,alert,06-ew/raid/p3n.ts,96,P3N Left Cinderwing,alert,same set
+ew-raid-p3n,raidwide,aoe,66B8 66A9,info,,,,,unmatched
+ew-raid-p3n,right-cinderwing,goLeft,66B4,alert,06-ew/raid/p3n.ts,90,P3N Right Cinderwing,alert,same set
+ew-raid-p3n,spread-marker,spread,008B,info,,,,,unmatched
+ew-raid-p3s,dead-rebirth,bigAoe,66E4,info,06-ew/raid/p3s.ts,325,P3S Dead Rebirth,info,same set
+ew-raid-p3s,firestorms-of-asphodelos,bigAoe,66F0,info,06-ew/raid/p3s.ts,433,P3S Firestorms of Asphodelos,info,same set
+ew-raid-p3s,left-cinderwing,goRight,6703,alert,06-ew/raid/p3s.ts,144,P3S Left Cinderwing,alert,same set
+ew-raid-p3s,right-cinderwing,goLeft,6702,alert,06-ew/raid/p3s.ts,138,P3S Right Cinderwing,alert,same set
+ew-raid-p3s,scorched-exaltation,aoe,6706,info,06-ew/raid/p3s.ts,57,P3S Scorched Exaltation,info,same set
+ew-raid-p4n,acid-pinax,spread,6A3C,info,06-ew/raid/p4n.ts,59,P4N Acid Pinax,info,same set
+ew-raid-p4n,elegant-evisceration,tankCleave,6A50,alert,06-ew/raid/p4n.ts,17,P4N Elegant Evisceration,alert,same set
+ew-raid-p4n,raidwide,aoe,6A51 6A40,info,,,,,unmatched
+ew-raid-p4s,acid-pinax,spread,69D4,alert,06-ew/raid/p4s.ts,539,P4S Acid Pinax,alert,same set
+ew-raid-p4s,bloodrake,aoe,69D8,info,06-ew/raid/p4s.ts,260,P4S Bloodrake,info,same set
+ew-raid-p4s,decollation,aoe,6A09,info,06-ew/raid/p4s.ts,252,P4S Decollation,info,same set
+ew-raid-p4s,demigod-double,sharedTankBuster,6E78,alert info,06-ew/raid/p4s.ts,972,P4S Demigod Double,alert info,same set
+ew-raid-p4s,directional-shift-knockback,knockback,69FD 69FF 69FE 6A00,alert,06-ew/raid/p4s.ts,690,P4S Directional Shift Knockback,alert,same set
+ew-raid-p4s,elegant-evisceration,tankBusterSwap,6A08,alarm alert,06-ew/raid/p4s.ts,450,P4S Elegant Evisceration,alarm alert,same set
+ew-raid-p4s,heart-stake,tankBuster,6A2B,alert info,06-ew/raid/p4s.ts,1231,P4S Heart Stake,alert info,same set
+ew-raid-p4s,searing-stream,aoe,6A2D,info,06-ew/raid/p4s.ts,819,P4S Searing Stream,info,same set
+ew-raid-p4s,ultimate-impulse,bigAoe,6A2C,info,06-ew/raid/p4s.ts,1185,P4S Ultimate Impulse,info,same set
+ew-raid-p5n,crunch,tankBuster,76F0 76F1,alert info,,,,,unmatched
+ew-raid-p5n,ruby-glow,aoe,76D4 76D5,info,,,,,unmatched
+ew-raid-p5n,searing-ray,getBehind,76D7,alert,06-ew/raid/p5n.ts,32,P5N Searing Ray,alert,same set
+ew-raid-p5n,sonic-howl,aoe,76F2,info,06-ew/raid/p5n.ts,185,P5N Sonic Howl,info,same set
+ew-raid-p5n,venom-pool,stack,0064,alert,,,,,unmatched
+ew-raid-p5n,venom-rain,spread,0178,info,,,,,unmatched
+ew-raid-p5s,double-rush,knockback,771B,alert,06-ew/raid/p5s.ts,175,P5S Double Rush,alert,same set
+ew-raid-p5s,raging-claw,getBehind,76FA,alert,06-ew/raid/p5s.ts,383,P5S Raging Claw,alert,same set
+ew-raid-p5s,raidwide,aoe,7720 76F3,info,,,,,unmatched
+ew-raid-p6n,dark-ashes,spread,0065,info,06-ew/raid/p6n.ts,155,P6N Dark Ashes,info,same set
+ew-raid-p6n,hemitheos-dark,aoe,784E,info,06-ew/raid/p6n.ts,29,P6N Hemitheos Dark IV,info,same set
+ew-raid-p6s,chelic-synergy,sharedTankBuster,788A,alert info,06-ew/raid/p6s.ts,86,P6S Chelic Synergy,alert info,same set
+ew-raid-p6s,dark-dome-move,moveAway,788B,info,06-ew/raid/p6s.ts,823,P6S Dark Dome Move,info,same set
+ew-raid-p6s,exocleaver-move,moveAway,7869 786B,info,06-ew/raid/p6s.ts,625,P6S Exocleaver Move,info,same set
+ew-raid-p6s,raidwide,aoe,7860,info,06-ew/raid/p6s.ts,80,P6S Hemitheos's Dark IV,info,same set
+ew-raid-p7n,bough-left,goLeft,77FC,alert,06-ew/raid/p7n.ts,57,P7N Bough Of Attis Left,alert,same set
+ew-raid-p7n,bough-right,goRight,77FB,alert,06-ew/raid/p7n.ts,63,P7N Bough Of Attis Right,alert,same set
+ew-raid-p7n,hemitheos-aero-iv,knockback,7840,info,06-ew/raid/p7n.ts,203,P7N Hemitheos Aero IV,info,same set
+ew-raid-p7n,hemitheos-holy-spread,spread,0137,info,06-ew/raid/p7n.ts,70,P7N Hemitheos Holy Spread,info,same set
+ew-raid-p7s,aero-knockback,knockback,7A0B,alert,06-ew/raid/p7s.ts,441,P7S Hemitheos's Aero IV,alert,same set
+ew-raid-p7s,bough-left,goLeft,7824,alert,06-ew/raid/p7s.ts,382,P7S Bough of Attis Left Arrows,alert,same set
+ew-raid-p7s,bough-right,goRight,7823,alert,06-ew/raid/p7s.ts,388,P7S Bough of Attis Right Arrows,alert,same set
+ew-raid-p7s,condensed-aero,sharedTankBuster,7836,alert info,06-ew/raid/p7s.ts,359,P7S Condensed Aero II,alert info,same set
+ew-raid-p7s,stymphalide-knockback,knockback,None,alert,,,,,unmatched
+ew-raid-p8n,flameviper,tankCleave,7908,info,06-ew/raid/p8n.ts,78,P8N Flameviper,info,same set
+ew-raid-p8n,hemitheos-flare,spread,7907,info,06-ew/raid/p8n.ts,380,P8N Hemitheos's Flare,info,same set
+ew-raid-p8n,raidwide,aoe,7905 78FE 79AB,info,,,,,unmatched
+ew-raid-p8s,dominion,spread,79D9,alert,06-ew/raid/p8s.ts,2670,P8S Dominion,alert,same set
+ew-raid-p8s,ektothermos,aoe,79EA,info,06-ew/raid/p8s.ts,726,P8S Ektothermos,info,same set
+ew-raid-p8s,flameviper,tankBusterSwap,7945,alarm alert,06-ew/raid/p8s.ts,304,P8S Flameviper,alarm alert,same set
+ew-raid-p8s,footprint,knockback,794B,alert,06-ew/raid/p8s.ts,734,P8S Footprint,alert,same set
+ew-raid-p8s,genesis,aoe,7944,info,06-ew/raid/p8s.ts,228,P8S Genesis of Flame,info,same set
+ew-raid-p8s,high-concept,bigAoe,79AC,info,06-ew/raid/p8s.ts,1845,P8S High Concept,info,same set
+ew-raid-p8s,limitless-desolation,spread,75ED,alert,06-ew/raid/p8s.ts,2600,P8S Limitless Desolation,alert,same set
+ew-raid-p8s,octaflare,spread,791D,alarm,06-ew/raid/p8s.ts,382,P8S Octaflare,alarm,same set
+ew-raid-p9n,ascendant-fist,tankBuster,8131,alert info,06-ew/raid/p9n.ts,30,P9N Ascendant Fist,alert info,same set
+ew-raid-p9n,comet-burst,moveAway,8136,info,06-ew/raid/p9n.ts,170,P9N Burst,info,same set
+ew-raid-p9n,fire-spread,spread,01C5,info,06-ew/raid/p9n.ts,43,P9N Fire III,info,same set
+ew-raid-p9n,gluttonys-augur,aoe,8116,info,06-ew/raid/p9n.ts,18,P9N Gluttony's Augur,info,same set
+ew-raid-p9n,knockback,knockback,8128 8138,alert,,,,,unmatched
+ew-raid-p9n,pulverizing-pounce,stack,00A1,alert,,,,,unmatched
+ew-raid-p9s,ascendant-fist,tankBusterSwap,816F,alarm alert,06-ew/raid/p9s.ts,296,P9S Ascendant Fist,alarm alert,same set
+ew-raid-p9s,raidwide,aoe,814C 8186,info,,,,,unmatched
+ew-raid-p9s,soul-surge,aoe,8118 8119 817B 811A,info,06-ew/raid/p9s.ts,138,P9S Soul Surge,info,same set
+ew-trial-asura,cutting-jewel,tankCleave,8CA0,info,06-ew/trial/asura.ts,65,Asura Cutting Jewel,info,same set
+ew-trial-asura,lower-realm,aoe,8CA1,info,06-ew/trial/asura.ts,59,Asura Lower Realm,info,same set
+ew-trial-barbariccia,brutal-rush,moveAway,75C6,info,06-ew/trial/barbariccia.ts,106,Barbariccia Brutal Rush Move,info,same set
+ew-trial-barbariccia,deadly-twist,stack,003E,alert,,,,,unmatched
+ew-trial-barbariccia,hair-spray,spread,0175,info,06-ew/trial/barbariccia.ts,98,Barbariccia Hair Spray,info,same set
+ew-trial-barbariccia,impact,knockback,75D8,info,06-ew/trial/barbariccia.ts,168,Barbariccia Impact,info,same set
+ew-trial-barbariccia,touchdown,knockback,746D,alert,06-ew/trial/barbariccia.ts,160,Barbariccia Touchdown,alert,same set
+ew-trial-barbariccia,trample,stack,0064,alert,,,,,unmatched
+ew-trial-barbariccia,void-aero-iii,sharedTankBuster,75B7,alert info,06-ew/trial/barbariccia.ts,85,Barbariccia Void Aero III,alert info,same set
+ew-trial-barbariccia,void-aero-iv,aoe,75B6,info,06-ew/trial/barbariccia.ts,35,Barbariccia Void Aero IV,info,same set
+ew-trial-barbariccia-ex,boulder-break,sharedTankBuster,7383,alert info,06-ew/trial/barbariccia-ex.ts,326,BarbaricciaEx Boulder Break,alert info,same set
+ew-trial-barbariccia-ex,brutal-rush-move,moveAway,7583 7584,info,06-ew/trial/barbariccia-ex.ts,396,BarbaricciaEx Brutal Rush Move,info,same set
+ew-trial-barbariccia-ex,impact,knockback,75A0,alert,06-ew/trial/barbariccia-ex.ts,541,BarbaricciaEx Impact,alert,same set
+ew-trial-barbariccia-ex,void-aero-iii,tankBusterSwap,7571,alarm alert,06-ew/trial/barbariccia-ex.ts,278,BarbaricciaEx Void Aero III,alarm alert,same set
+ew-trial-barbariccia-ex,void-aero-iv,aoe,7570,info,06-ew/trial/barbariccia-ex.ts,82,BarbaricciaEx Void Aero IV,info,same set
+ew-trial-endsinger,deaths-embrace,spread,6649,info,06-ew/trial/endsinger.ts,120,Endsinger Death's Embrace,info,same set
+ew-trial-endsinger,deaths-embrace-feathers,moveAway,6649,info,06-ew/trial/endsinger.ts,126,Endsinger Death's Embrace Feathers,info,same set
+ew-trial-endsinger,elegeia,aoe,662C 6682,info,06-ew/trial/endsinger.ts,86,Endsinger Elegeia,info,same set
+ew-trial-endsinger,galaxias,knockback,6C69,alert,06-ew/trial/endsinger.ts,102,Endsinger Galaxias,alert,same set
+ew-trial-endsinger,hubris,tankCleave,6652,info,06-ew/trial/endsinger.ts,151,Endsinger Hubris,info,same set
+ew-trial-endsinger,nemesis,spread,664E,info,06-ew/trial/endsinger.ts,286,Endsinger Nemesis,info,same set
+ew-trial-endsinger-ex,elegeia,aoe,6FF6,info,06-ew/trial/endsinger-ex.ts,324,EndsingerEx Elegeia,info,same set
+ew-trial-endsinger-ex,hubris,tankCleave,702C,alert,06-ew/trial/endsinger-ex.ts,432,EndsingerEx Hubris,alert,same set
+ew-trial-endsinger-ex,telos,bigAoe,702E,info,06-ew/trial/endsinger-ex.ts,330,EndsingerEx Telos,info,same set
+ew-trial-golbez,black-fang,bigAoe,8471,info,,,,,unmatched
+ew-trial-golbez,crescent-blade,getBehind,846B,alert,06-ew/trial/golbez.ts,43,Golbez Crescent Blade,alert,same set
+ew-trial-golbez,void-meteor,tankBuster,84AC,alert info,06-ew/trial/golbez.ts,49,Golbez Void Meteor,alert info,same set
+ew-trial-golbez-ex,black-fang,bigAoe,8471,info,,,,,unmatched
+ew-trial-golbez-ex,lingering-spark-move,moveAway,846A,info,06-ew/trial/golbez-ex.ts,207,GolbezEx Lingering Spark Move,info,same set
+ew-trial-hydaelyn,echo-crystalline-blizzard,spread,6C5A,alert,,,,,unmatched
+ew-trial-hydaelyn,exodus,aoe,65BB,info,06-ew/trial/hydaelyn.ts,192,Hydaelyn Exodus,info,same set
+ew-trial-hydaelyn,heros-sundering,tankCleave,65D5,alert,06-ew/trial/hydaelyn.ts,204,Hydaelyn Heros's Sundering,alert,same set
+ew-trial-hydaelyn,mousas-scorn,sharedTankBuster,65D6,alert info,06-ew/trial/hydaelyn.ts,184,Hydaelyn Mousa's Scorn,alert info,same set
+ew-trial-hydaelyn,radiance,aoe,65D7 65D8 65D0,info,,,,,unmatched
+ew-trial-hydaelyn-ex,bright-spectrum,spread,65B9,info,,,,,unmatched
+ew-trial-hydaelyn-ex,exodus,aoe,6B55,info,06-ew/trial/hydaelyn-ex.ts,305,HydaelynEx Exodus,info,same set
+ew-trial-hydaelyn-ex,heros-glory,getBehind,65A8,alert,06-ew/trial/hydaelyn-ex.ts,347,HydaelynEx Heros's Glory,alert,same set
+ew-trial-hydaelyn-ex,heros-sundering,tankCleave,65BF,alert,06-ew/trial/hydaelyn-ex.ts,323,HydaelynEx Heros's Sundering,alert,same set
+ew-trial-hydaelyn-ex,mousas-scorn,sharedTankBuster,65C0,alert info,06-ew/trial/hydaelyn-ex.ts,260,HydaelynEx Mousa's Scorn,alert info,same set
+ew-trial-hydaelyn-ex,raidwide,aoe,65C1 65C2 65A5 6B54,info,,,,,unmatched
+ew-trial-rubicante,blazing-rapture,bigAoe,7CD2,info,06-ew/trial/rubicante.ts,193,Rubicante Blazing Rapture,info,same set
+ew-trial-rubicante,inferno-raidwide,aoe,7CEA,info,06-ew/trial/rubicante.ts,86,Rubicante Inferno Raidwide,info,same set
+ew-trial-rubicante,inferno-spread,spread,7CDA,info,06-ew/trial/rubicante.ts,200,Rubicante Inferno Spread,info,same set
+ew-trial-rubicante,shattering-heat,tankBuster,7CEB,alert info,06-ew/trial/rubicante.ts,185,Rubicante Shattering Heat,alert info,same set
+ew-trial-rubicante,soulscald,moveAway,7CE8,alert,06-ew/trial/rubicante.ts,226,Rubicante Soulscald,alert,same set
+ew-trial-rubicante-ex,blazing-rapture,bigAoe,7D07,info,06-ew/trial/rubicante-ex.ts,464,RubicanteEx Blazing Rapture,info,same set
+ew-trial-rubicante-ex,flamespire-brand-second-impact,spread,7D1C,info,06-ew/trial/rubicante-ex.ts,535,RubicanteEx Flamespire Brand Stinging Welt,info,same set
+ew-trial-rubicante-ex,inferno-raidwide,aoe,7D2C,info,06-ew/trial/rubicante-ex.ts,109,RubicanteEx Inferno Raidwide,info,same set
+ew-trial-rubicante-ex,inferno-spread,spread,7D0F,info,06-ew/trial/rubicante-ex.ts,365,RubicanteEx Inferno Spread,info,same set
+ew-trial-rubicante-ex,shattering-heat,tankBuster,7D2D,alert info,06-ew/trial/rubicante-ex.ts,371,RubicanteEx Shattering Heat,alert info,same set
+ew-trial-rubicante-ex,spike-of-flame,spread,7D02,info,06-ew/trial/rubicante-ex.ts,378,RubicanteEx Spike of Flame,info,same set
+ew-trial-sephirot-un,chesed-buster,tankBuster,7694,alert info,06-ew/trial/sephirot-un.ts,127,SephirotUn Chesed Buster,alert info,same set
+ew-trial-sephirot-un,daat-spread,spread,769F,info,06-ew/trial/sephirot-un.ts,203,SephirotUn Da'at Spread,info,same set
+ew-trial-sephirot-un,ein,getBehind,7696,alert,06-ew/trial/sephirot-un.ts,134,SephirotUn Ein,alert,same set
+ew-trial-sephirot-un,malkuth,knockback,76AF,alert,06-ew/trial/sephirot-un.ts,209,SephirotUn Malkuth,alert,same set
+ew-trial-sophia-un,arms-of-wisdom,tankBusterSwap,7DBE,alarm alert,06-ew/trial/sophia-un.ts,174,SophiaUN Tank Buster,alarm alert,same set
+ew-trial-sophia-un,divine-spark,lookAwayFromSource,7DB0,alert,06-ew/trial/sophia-un.ts,200,SophiaUN Divine Spark,alert,same set
+ew-trial-thordan-un,ancient-quaga,aoe,89C4,info,06-ew/trial/thordan-un.ts,192,ThordanUN Ancient Quaga,info,same set
+ew-trial-thordan-un,dragons-rage,stack,003E,alert,,,,,unmatched
+ew-trial-thordan-un,heavenly-heel,tankBuster,89C6,alert info,06-ew/trial/thordan-un.ts,198,ThordanUN Heavenly Heel,alert info,same set
+ew-trial-thordan-un,holiest-of-holy,aoe,89D4,info,06-ew/trial/thordan-un.ts,338,ThordanUN Holiest Of Holy,info,same set
+ew-trial-thordan-un,lightning-storm,spread,0018,info,06-ew/trial/thordan-un.ts,180,ThordanUN Lightning Storm,info,same set
+ew-trial-thordan-un,pure-of-soul,aoe,89F0,info,06-ew/trial/thordan-un.ts,544,ThordanUN Pure Of Soul,info,same set
+ew-trial-ultima-un,aetheric-boom-knockback,knockback,6EF6,alert,06-ew/trial/ultima-un.ts,168,Ultima Unreal Aetheric Boom Knockback,alert,same set
+ew-trial-ultima-un,tank-purge,bigAoe,6EF9,info,06-ew/trial/ultima-un.ts,67,Ultima Unreal Tank Purge,info,same set
+ew-trial-zeromus,acceleration-bomb,stopEverything,A61,alarm,,,,,unmatched
+ew-trial-zeromus,big-bang-and-crunch,aoe,8B03 8B04,info,,,,,unmatched
+ew-trial-zeromus,dark-matter,tankBuster,016C,alert info,06-ew/trial/zeromus.ts,124,Zeromus Dark Matter,alert info,same set
+ew-trial-zeromus,nostalgia,bigAoe,8B1A,info,06-ew/trial/zeromus.ts,212,Zeromus Nostalgia,info,same set
+ew-trial-zeromus,spread-markers,spread,00C5 0178,info,,,,,unmatched
+ew-trial-zeromus,the-dark-beckons,stack,0064,alert,,,,,unmatched
+ew-trial-zeromus-ex,acceleration-bomb,stopEverything,A61,alarm,,,,,unmatched
+ew-trial-zeromus-ex,akh-rhai-followup,moveAway,8B74,info,06-ew/trial/zeromus-ex.ts,751,ZeromusEx Akh Rhai Followup,info,same set
+ew-trial-zeromus-ex,nostalgia,bigAoe,8B6B,info,06-ew/trial/zeromus-ex.ts,653,ZeromusEx Nostalgia,info,same set
+ew-trial-zeromus-ex,rend-the-rift,aoe,8C0D,info,06-ew/trial/zeromus-ex.ts,644,ZeromusEx Rend the Rift,info,same set
+ew-trial-zodiark,ania,tankBuster,6B62,alert info,06-ew/trial/zodiark.ts,24,Zodiark Ania,alert info,same set
+ew-trial-zodiark-ex,algedon-knockback,knockback,67EE,alert,06-ew/trial/zodiark-ex.ts,882,ZodiarkEx Algedon Knockback,alert,same set
+ew-trial-zodiark-ex,ania,tankBusterSwap,6B63,alarm alert,06-ew/trial/zodiark-ex.ts,233,ZodiarkEx Ania,alarm alert,same set
+ew-trial-zodiark-ex,kokytos,bigAoe,6C60,info,06-ew/trial/zodiark-ex.ts,239,ZodiarkEx Kokytos,info,same set
+ew-trial-zurvan-un,biting-halberd,getBehind,8562,alert,06-ew/trial/zurvan-un.ts,176,ZurvanUN Biting Halberd,alert,same set
+ew-trial-zurvan-un,flaming-halberd,spread,002C,info,06-ew/trial/zurvan-un.ts,128,ZurvanUN Flaming Halberd,info,same set
+ew-trial-zurvan-un,meracydian-fear,lookAwayFromSource,856F,alert,06-ew/trial/zurvan-un.ts,211,ZurvanUN Meracydian Fear,alert,same set
+ew-trial-zurvan-un,southern-cross-move,moveAway,8566,info,06-ew/trial/zurvan-un.ts,242,ZurvanUN Southern Cross Move,info,same set
+ew-trial-zurvan-un,tyrfing,tankCleave,8576,info,06-ew/trial/zurvan-un.ts,217,ZurvanUN Tyrfing,info,same set
+ew-ultimate-dragonsongs-reprise,ancient-quaga,aoe,63C6,info,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,825,DSR Ancient Quaga,info,same set
+ew-ultimate-dragonsongs-reprise,brightwing-move,moveAway,6319,alert,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,546,DSR Brightwing Move,alert,same set
+ew-ultimate-dragonsongs-reprise,drachenlance,getBehind,670C,alert,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,1831,DSR Drachenlance,alert,same set
+ew-ultimate-dragonsongs-reprise,faith-unmoving,knockback,62DC,alert,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,369,DSR Faith Unmoving,alert,same set
+ew-ultimate-dragonsongs-reprise,holiest-hallowing,interrupt,62D0,alert,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,328,DSR Holiest Hallowing,alert,same set
+ew-ultimate-dragonsongs-reprise,holiest-of-holy,aoe,62D4,info,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,322,DSR Holiest of Holy,info,same set
+ew-ultimate-dragonsongs-reprise,mercy-concealed,moveAway,63C8,info,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,563,DSR Ascalon's Mercy Concealed,info,same set
+ew-ultimate-dragonsongs-reprise,skyblind,moveAway,A65,info,06-ew/ultimate/dragonsongs_reprise_ultimate.ts,556,DSR Skyblind,info,same set
+ew-ultimate-the-omega-protocol,party-synergy-cosmo-memory,aoe,7B22,info,06-ew/ultimate/the_omega_protocol.ts,1030,TOP P2 Cosmo Memory,info,same set

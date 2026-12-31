@@ -24,7 +24,7 @@ let eyesDiveNumber_postRun = ({state}: context): Rules.decision => {
   {state: {...state, eyeDive: state.eyeDive + 1}, alerts}
 }
 let spearTankLb_condition = ({state, world}: context) =>
-  state.phase == Rescue && world.player.isRole("tank")
+  state.phase == Rescue && world.player.isTank
 let spearTankLb_guard = ({state}: context) => state.phase == Rescue
 
 let wrathLeapAndCauterize_postRun = context =>

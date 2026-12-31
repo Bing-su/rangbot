@@ -24,7 +24,7 @@ let dike = ({event, state, world, nowMs}: context): decision<state> => {
     } else {
       let alert = if !first.onYou && !isYou {
         authoredAlert("tankBusters", ~options=info)
-      } else if world.player.isRole("tank") {
+      } else if world.player.isTank {
         authoredAlert("tankBusterAndSwap")
       } else {
         authoredAlert("global.tankBusterOnYou", ~options=alarm)

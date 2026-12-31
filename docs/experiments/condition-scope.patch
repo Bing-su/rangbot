@@ -1,0 +1,171 @@
+--- a/docs/experiments/check-encounter-scope.mjs
++++ b/docs/experiments/check-encounter-scope.mjs
+@@ -7,6 +7,11 @@
+     `open EncounterDefinition
+     module S = EncounterScope
+     let isTarget = Condition.isTarget
++    let myTether = (c:Condition.input<_,_,tetherInput,_>) => c.world.player.matches(c.event.sourceId)
++    let interrupt = (c:Condition.input<_,_,_,_>) => c.world.player.canInterrupt
++    let cleanse = (c:Condition.input<_,_,_,_>) => c.world.player.canCleanse
++    let combat = (c:Condition.input<_,_,_,_>) => ObservedCombat.observedInCombat(c.world.combatState(None))
++    let physical = (c:Condition.input<_,_,_,_>) => CombatContext.warnPhysical(c.world.player)
+     let mine = ({event, world}: targetContext) => EncounterDefinition.isTarget({event,world})
+     type fight = {phase:int}
+     type local = {remaining:float}
+@@ -172,3 +177,16 @@
+   `f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:"X"},condition:${direct}})])`,
+   false,
+ );
++
++on("marker", "markerId", "condition:isTarget", true);
++on("marker", "markerId", "condition:" + direct, true);
++on("marker", "markerId", `condition:c=>isTarget(c) && c.event.markerId=="00A9"`, true);
++on("marker", "markerId", `condition:c=>isTarget(c) && c.event.sourceId=="A"`, false);
++for (const fn of ["interrupt", "cleanse", "combat", "physical"]) {
++  check(`boss.cast("world",["1234"],aoe(),~condition=${fn})`, true);
++  on("gain", "effectId", "condition:" + fn, true);
++  on("execution", "abilityId", "condition:" + fn, true);
++}
++on("tether", "id", "condition:myTether", true);
++on("marker", "markerId", "condition:myTether", false);
++on("tether", "id", "condition:c=>myTether(c) || isTarget(c)", true);
+--- a/src/content/CombatContext.res
++++ b/src/content/CombatContext.res
+@@ -91,7 +91,8 @@
+
+ @val @scope("Number") external finite: float => bool = "isFinite"
+
+-type jobContext = {world: world}
++type jobContext = {world: WorldState.queries}
+
+-let shouldWarnForPhysicalTankBuster = ({world: {player}}: jobContext) =>
+-  player.isSupport || player.canFeint || player.isJob("BLU")
++let warnPhysical = (player: ActorView.t) =>
++  player.isSupport || player.canFeint || player.isJob("BLU", None)
++let shouldWarnForPhysicalTankBuster = ({world: {player}}: jobContext) => warnPhysical(player)
+--- a/src/content/EncounterDefinition.res
++++ b/src/content/EncounterDefinition.res
+@@ -1172,7 +1172,6 @@
+ type mappedCastContext<'state> = {state: 'state, event: castId}
+
+ module Condition = {
+-  type targeted
+   type input<'s, 'l, 'event, 'capability> = {
+     state: 's,
+     localState: 'l,
+@@ -1181,11 +1180,11 @@
+     nowMs: float,
+   }
+   // The scoped descriptors promise an event with a target. Compiler probes check the concrete records.
+-  @get external recipient: input<'s, 'l, 'event, targeted> => targetEvent = "event"
+-  let isTarget = (c: input<_, _, _, targeted>) => c.world.player.matches(recipient(c).targetId)
+-}
+-
+-type enemyContext<'s, 'event> = Condition.input<'s, unknown, 'event, Condition.targeted>
++  @get external recipient: input<'s, 'l, 'event, withTarget> => targetEvent = "event"
++  let isTarget = (c: input<_, _, _, withTarget>) => c.world.player.matches(recipient(c).targetId)
++}
++
++type enemyContext<'s, 'event> = Condition.input<'s, unknown, 'event, withTarget>
+ type enemy<'s, 'output> = {
+   name: string,
+   casts: 'value. array<(string, 'value)> => castSource<
+--- a/tests/rescript/unit/EncounterScope.res
++++ b/tests/rescript/unit/EncounterScope.res
+@@ -3,13 +3,14 @@
+ type item<'s> = trigger
+ type part<'s, 'l> = H.handler<'l>
+ type observation<'event, 'match, 't> = string
+-let cast: observation<castInput, castMatch, Condition.targeted> = "StartsUsing"
+-let gain: observation<gainInput, effectMatch, Condition.targeted> = "GainsEffect"
+-let loss: observation<effectInput, effectMatch, Condition.targeted> = "LosesEffect"
+-let tether: observation<tetherInput, tetherMatch, Condition.targeted> = "Tether"
+-let execution: observation<ActionExecutions.execution, executionMatch, unit> = "ActionExecution"
+-let hit: observation<hitInput, castMatch, Condition.targeted> = "ActionEffect"
+-let added: observation<unknown, combatantNameMatch, unit> = "AddedCombatant"
++let cast: observation<castInput, castMatch, withTarget> = "StartsUsing"
++let gain: observation<gainInput, effectMatch, withTarget> = "GainsEffect"
++let loss: observation<effectInput, effectMatch, withTarget> = "LosesEffect"
++let tether: observation<tetherInput, tetherMatch, withTarget> = "Tether"
++let execution: observation<ActionExecutions.execution, executionMatch, withoutTarget> = "ActionExecution"
++let hit: observation<hitInput, castMatch, withTarget> = "ActionEffect"
++let marker: observation<markerInput, markerMatch, withTarget> = "headMarker"
++let added: observation<unknown, combatantNameMatch, withoutTarget> = "AddedCombatant"
+
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot 't. (
+--- a/tests/rescript/unit/EncounterScope.resi
++++ b/tests/rescript/unit/EncounterScope.resi
+@@ -3,13 +3,14 @@
+ type item<'s>
+ type part<'s, 'l>
+ type observation<'event, 'match, 't>
+-let cast: observation<castInput, castMatch, Condition.targeted>
+-let gain: observation<gainInput, effectMatch, Condition.targeted>
+-let loss: observation<effectInput, effectMatch, Condition.targeted>
+-let tether: observation<tetherInput, tetherMatch, Condition.targeted>
+-let execution: observation<ActionExecutions.execution, executionMatch, unit>
+-let hit: observation<hitInput, castMatch, Condition.targeted>
+-let added: observation<unknown, combatantNameMatch, unit>
++let cast: observation<castInput, castMatch, withTarget>
++let gain: observation<gainInput, effectMatch, withTarget>
++let loss: observation<effectInput, effectMatch, withTarget>
++let tether: observation<tetherInput, tetherMatch, withTarget>
++let execution: observation<ActionExecutions.execution, executionMatch, withoutTarget>
++let hit: observation<hitInput, castMatch, withTarget>
++let marker: observation<markerInput, markerMatch, withTarget>
++let added: observation<unknown, combatantNameMatch, withoutTarget>
+
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot 't. (
+--- a/tests/rescript/unit/EncounterScope_test.res
++++ b/tests/rescript/unit/EncounterScope_test.res
+@@ -148,6 +148,14 @@
+             },
+           ),
+           m.on(
++            S.marker,
++            {
++              match: {markerId: One("00A9")},
++              condition: isTarget,
++              postRun: _ => {alerts: [authoredAlert("marker")]},
++            },
++          ),
++          m.on(
+             S.tether,
+             {
+               match: {id: One("0175")},
+@@ -161,7 +169,7 @@
+   },
+ )
+ Vitest.verify("the same predicate filters recipients before collection", () => {
+-  let catalog = "[messages]\ncast='Cast'\nhit='Hit'\ngain='Gain'\nloss='Loss'\nlink='Link'"
++  let catalog = "[messages]\ncast='Cast'\nhit='Hit'\ngain='Gain'\nloss='Loss'\nlink='Link'\nmarker='Marker'"
+   let compiled = EncounterCompiler.compileEncounter(
+     compilerInput(personal),
+     None,
+@@ -190,12 +198,23 @@
+       ":" ++
+       target.name ++ ":0000:0000:0175:0000:0000:0000",
+     )
++    log(
++      t +. 5.0,
++      "TargetIcon 1B:" ++ target.id ++ ":" ++ target.name ++ ":0000:0000:00A9:0000:0000:0000",
++    )
+   }
+   send(10.0, {id: "10000002", name: "Other"})
+   send(20.0, {id: "10000001", name: "Player"})
+   LogTest.equal(d.failures, [])
+   LogTest.equal(
+     d.alerts->Array.map(a => (a.messageKey, a.dueMs)),
+-    [("cast", 20.0), ("hit", 21.0), ("gain", 22.0), ("loss", 23.0), ("link", 24.0)],
++    [
++      ("cast", 20.0),
++      ("hit", 21.0),
++      ("gain", 22.0),
++      ("loss", 23.0),
++      ("link", 24.0),
++      ("marker", 25.0),
++    ],
+   )
+ })

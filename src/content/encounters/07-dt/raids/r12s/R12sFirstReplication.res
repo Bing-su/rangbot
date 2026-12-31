@@ -78,7 +78,7 @@ let react = (state: state, message, {world}: Machine.environment<message>): Mach
     | None => state
     | Some(id) => Model.collectDebuff(state, id, effect.debuff)
     }
-    if !state.announced && world.player.matches(Some(target)) {
+    if !state.announced && world.player.matches(target) {
       {localState: {...next, announced: true}, alerts: say(effect.message)}
     } else {
       {localState: next}

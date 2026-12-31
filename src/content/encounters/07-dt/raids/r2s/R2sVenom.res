@@ -40,7 +40,7 @@ let poisonWave = Machine.make(
   ~react,
   [
     Machine.gain(poison, "poison-towers", (_, event, world) =>
-      world.player.matches(Some(event.targetId))
+      world.player.matches(event.targetId)
         ? Now(Assigned(event.durationMs > 30000.0 ? Long : Short))
         : Ignore
     ),
@@ -104,7 +104,7 @@ let warnPlayer = (context: venomContext): decision<state> => {
 let warnOthers = (context: venomContext): decision<state> => {
   let beta = memberAt(context, betaId)
   let betaPlayerId = beta->Option.map(member => member.effect.targetId)
-  if context.world.player.matches(betaPlayerId) {
+  if context.world.player.matchesOptional(betaPlayerId) {
     {}
   } else {
     let alpha = activeName(context.world, memberAt(context, alphaId))

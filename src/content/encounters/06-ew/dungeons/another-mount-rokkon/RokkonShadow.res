@@ -235,13 +235,16 @@ let oniClaw_postRun = (context: shadowPosition): decision<state> =>
     }
   }
 
+let edgeDistance = matchAbility([("85D8", #Far), ("85D9", #Near)])
 let nearFarEdge_postRun = ({state, world, event}: context): decision<state> => {
   let tethered = Option.isSome(myTether(state.shadow, world))
   if !tethered && state.shadow.tethers->Array.length != 2 {
     {diagnostic: InsufficientEvidence}
   } else {
-    let far = event.abilityId == "85D8"
-    let key = tethered ? far ? "tetherNear" : "tetherFar" : far ? "baitFar" : "baitNear"
+    let key = switch edgeDistance.require(event.abilityId) {
+    | #Far => tethered ? "tetherNear" : "baitFar"
+    | #Near => tethered ? "tetherFar" : "baitNear"
+    }
     {alerts: [authoredAlert(key)]}
   }
 }
@@ -358,7 +361,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   bindAbility({
     id: "near-far-edge",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["85D8", "85D9"]), source: boss},
+    match: {abilityId: Many(edgeDistance.keys), source: boss},
     postRun: nearFarEdge_postRun,
   }),
   bindCountedEffect({

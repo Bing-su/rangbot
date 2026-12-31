@@ -72,7 +72,7 @@ let guideBusters = ({state, world}: markerContext): decision<state> =>
   if state.busterTargets->Array.length == 0 {
     {}
   } else {
-    let targeted = state.busterTargets->Array.some(id => world.player.matches(Some(id)))
+    let targeted = state.busterTargets->Array.some(id => world.player.matches(id))
     let alert = if targeted {
       let severity = Responses.tankOrBlueMage(world.player) ? Alert : Alarm
       authoredAlert("global.tankCleaveOnYou", ~options={severity: severity})
@@ -187,7 +187,7 @@ let encounter = define({
       eventKind: HeadMarker,
       match: {markerId: One("013C")},
       postRun: ({event, world}: namedContext) => {
-        let alert = world.player.matches(Some(event.targetId))
+        let alert = world.player.matches(event.targetId)
           ? authoredAlert("flintedFoehnSelf")
           : authoredAlert("flintedFoehnOther", ~options={values: dict{"player": event.target}})
         {alerts: [alert]}

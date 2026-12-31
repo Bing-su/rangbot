@@ -137,12 +137,12 @@ let warnTowerTether = ({event, state}: helloReminder): Rules.decision =>
     }
     announce(key, ~options={values: dict{"color": colorKey(color)}})
   }
+let regressions = matchEffects([("DC9", #Local), ("DCA", #Remote)])
 let warnRegressionBreak = ({state, event}: helloReminder): Rules.decision => {
   let patches = state.helloWorld.brokenPatches
-  let shouldBreak = switch event.effectId {
-  | "DC9" => mod(patches, 2) == 1
-  | "DCA" => patches == 7
-  | _ => false
+  let shouldBreak = switch regressions.require(event.effectId) {
+  | #Local => mod(patches, 2) == 1
+  | #Remote => patches == 7
   }
   shouldBreak ? announce("breakTether") : {}
 }
@@ -279,7 +279,7 @@ let rules = [
   bindEffect({
     id: "regression-break",
     eventKind: GainsEffect,
-    match: {effectId: Many(["DC9", "DCA"])},
+    match: {effectId: Many(regressions.keys)},
     condition: EffectReminder.isTarget,
     delayMs: EffectReminder.beforeExpiry(6000.0),
     task: {policy: ReplacePending},

@@ -14,7 +14,7 @@ type castEvent = {abilityId: string, castTimeMs: float}
 type castContext = {event: castEvent, state: state, nowMs: float}
 type impactEvent = {abilityId: string}
 type impactContext = {event: impactEvent, state: state, nowMs: float}
-type player = {isRole: string => bool}
+type player = {...ActorView.roles}
 type world = {player: player}
 type dualfireContext = {world: world, state: state}
 type markerContext = {event: targetEvent, world: targetWorld, state: state}
@@ -147,9 +147,7 @@ let encounter = define({
         let alerts = if state.dualfireOnPlayer {
           []
         } else {
-          let message = world.player.isRole("healer")
-            ? "global.tankCleave"
-            : "global.avoidTankCleave"
+          let message = world.player.isHealer ? "global.tankCleave" : "global.avoidTankCleave"
           [authoredAlert(message, ~options=info)]
         }
         {state: {...state, dualfireOnPlayer: false}, alerts}

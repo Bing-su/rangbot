@@ -71,7 +71,7 @@ let alleyOopInfernoSpread_postRun = ({state, world}: context): decision<state> =
   } else if !Fight.knownJob(world.player) {
     {diagnostic: InsufficientEvidence}
   } else {
-    let tank = world.player.isRole("tank")
+    let tank = world.player.isTank
     {
       alerts: [
         authoredAlert(
@@ -88,7 +88,7 @@ let pyrotationStack_postRun = ({event, state, world}: context): decision<state> 
   let final = state.phase == XtremeSnaking
   if final && !Fight.knownJob(world.player) {
     {diagnostic: InsufficientEvidence}
-  } else if final && world.player.isRole("tank") {
+  } else if final && world.player.isTank {
     {}
   } else {
     let target = if world.player.matches(event.targetId) {
@@ -146,7 +146,7 @@ let deepImpact_postRun = ({state, world}: context): decision<state> => {
   if !Fight.knownJob(world.player) {
     {diagnostic: InsufficientEvidence}
   } else {
-    let tank = world.player.isRole("tank")
+    let tank = world.player.isTank
     if !tank && state.phase == XtremeSnaking {
       {}
     } else {

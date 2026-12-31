@@ -22,7 +22,7 @@ let avariceCallouts = ({localState: state, world}: markContext): Mechanic.decisi
   switch state.marks->Array.get(0) {
   | None => {}
   | Some(first) =>
-    let onYou = state.marks->Array.some(mark => world.player.matches(Some(mark.targetId)))
+    let onYou = state.marks->Array.some(mark => world.player.matches(mark.targetId))
     let second = state.marks->Array.get(1)->Option.mapOr("???", mark => mark.name)
     let options = {...info, values: dict{"player1": first.name, "player2": second}}
     let marks = onYou
@@ -53,17 +53,13 @@ let chamberMarker = (
   let marker = Float.parseInt(event.markerId, ~radix=16)
   switch localState.markerOffset->Null.toOption {
   | None => {localState: {markerOffset: Null.make(marker -. firstMarker)}}
-  | Some(offset) if world.player.matches(Some(event.targetId)) => warnKampeos(marker -. offset)
+  | Some(offset) if world.player.matches(event.targetId) => warnKampeos(marker -. offset)
   | _ => {}
   }
 }
 
 let newMark = ({localState, event, world}: markContext) =>
-  !(
-    localState.marks->Array.some(mark =>
-      world.actor(Some(mark.targetId)).matches(Some(event.targetId))
-    )
-  )
+  !(localState.marks->Array.some(mark => world.actor(Some(mark.targetId)).matches(event.targetId)))
 
 let recordMark = ({localState, event}: markContext) => {
   let mark = {targetId: event.targetId, name: targetName(event.target)}
@@ -86,7 +82,7 @@ let dissociation = ({event}: positionContext): decision<unit> =>
 let flareTether = (
   {localState, event, world, nowMs}: Mechanic.context<coherence, targetEvent>,
 ): Mechanic.decision<coherence> => {
-  let flareOnYou = world.player.matches(Some(event.targetId))
+  let flareOnYou = world.player.matches(event.targetId)
   let alerts = flareOnYou ? [authoredAlert("flareTether", ~options=info)] : []
   // Transfers until impact still announce the tether but cannot affect the next cast.
   switch localState {
@@ -103,7 +99,7 @@ let coherenceStack = (
   let untilMs = nowMs +. Math.min(event.castTimeMs, coherenceLeadMs)
   let alerts = switch localState {
   | Tracking({flareOnYou: true}) => []
-  | _ => [authoredAlert(world.player.isRole("tank", None) ? "flareLineTank" : "flareLineStack")]
+  | _ => [authoredAlert(world.player.isTank ? "flareLineTank" : "flareLineStack")]
   }
   {localState: Decided({untilMs: untilMs}), alerts}
 }

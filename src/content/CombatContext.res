@@ -4,13 +4,13 @@ module Evidence = PositionEvidence
 type actor = {
   ...Evidence.actor,
   role: unit => option<string>,
-  isRole: string => bool,
+  ...ActorView.roles,
   isCategory: string => bool,
 }
 type player = {
   ...actor,
   isJob: string => bool,
-  hasCapability: string => bool,
+  ...ActorView.capabilities,
 }
 type member = {id: string, name: Null.t<string>, job: option<string>, inParty: bool}
 type rosterEvent = {party: array<member>}
@@ -94,7 +94,4 @@ let direction8 = CompassGeometry.direction8
 type jobContext = {world: world}
 
 let shouldWarnForPhysicalTankBuster = ({world: {player}}: jobContext) =>
-  player.isRole("tank") ||
-  player.isRole("healer") ||
-  player.hasCapability("feint") ||
-  player.isJob("BLU")
+  player.isSupport || player.canFeint || player.isJob("BLU")

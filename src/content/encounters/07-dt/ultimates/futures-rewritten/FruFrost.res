@@ -99,7 +99,7 @@ let rememberFirstSlap = ({event, state}: context) =>
   update(state, {...state.frost, firstSlap: Null.make(event.targetId)})
 let warnSecondSlap = ({event, state, world} as context: context) => {
   let local = isYou(context)
-  let severity = local || world.player.isRole("healer") ? Alert : Info
+  let severity = local || world.player.isHealer ? Alert : Info
   if local {
     announce("global.tankBusterOnYou", ~options={severity: severity})
   } else {
@@ -111,7 +111,7 @@ let warnSecondSlap = ({event, state, world} as context: context) => {
     let cleanse =
       state.frost.firstSlap->Null.toOption == Some(event.targetId) &&
       status.kind == "active" &&
-      world.player.hasCapability("cleanse")
+      world.player.canCleanse
     let key = cleanse ? "slapCleanse" : "global.tankBusterOnPlayer"
     announce(key, ~options={severity, values: dict{"player": event.target}})
   }

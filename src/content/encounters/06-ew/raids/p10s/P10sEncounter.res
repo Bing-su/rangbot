@@ -31,7 +31,7 @@ let personal = ({event, world}: context) => world.player.matches(event.targetId)
 let personalWing = ({event, world}: wingContext) => world.player.matches(event.targetId)
 
 let warnWickedStep = ({world}: context): decision<state> => {
-  let alert = world.player.isRole("tank")
+  let alert = world.player.isTank
     ? authoredAlert("soakTower")
     : authoredAlert("avoidTowers", ~options=info)
   {alerts: [alert]}

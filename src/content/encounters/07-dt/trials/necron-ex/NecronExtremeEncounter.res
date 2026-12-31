@@ -9,7 +9,7 @@ type playerContext = {state: Data.state, world: world, event: targetEvent}
 let initialState = Data.initialState
 
 let tankOrShockwaveTarget = ({event, world}: blueContext) =>
-  world.player.matches(event.data0) || world.player.isRole("tank", None)
+  world.player.matchesOptional(event.data0) || world.player.isTank
 
 let coldGrip = ({event}: Data.castContext): decision<Data.state> => {
   let key = event.abilityId == "AE0A" ? "middleThenEast" : "middleThenWest"
@@ -49,7 +49,7 @@ let towerKey = (event: towerHit) =>
 // Only the first three personal hits lead to another tower. Other targets
 // can arrive first and repeated rows must not advance the player's count.
 let needsTower = ({state, world, event}: towerContext) =>
-  world.player.matches(Some(event.targetId)) &&
+  world.player.matches(event.targetId) &&
   state.macabreReminderHits->Array.length < 3 &&
   !(state.macabreReminderHits->Array.includes(towerKey(event)))
 

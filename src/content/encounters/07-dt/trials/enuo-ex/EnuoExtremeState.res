@@ -19,7 +19,7 @@ type cast = {abilityId: string}
 type castContext = {state: state, event: cast}
 type extra = {sourceId: string, id: string, x: float, y: float, heading: float}
 type extraContext = {state: state, event: extra, nowMs: float}
-type player = {id: option<string>, matches: string => bool, isRole: string => bool}
+type player = {id: option<string>, matches: string => bool, ...ActorView.roles}
 type world = {player: player, actorPosition: ActorPositionEvidence.read}
 type configured = {options: {gazeOrbStrat: string, addPhaseStrat: string}}
 type marker = {targetId: string, markerId: string}

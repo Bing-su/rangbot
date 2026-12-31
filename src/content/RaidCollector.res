@@ -39,7 +39,7 @@ let onGain = (~id, ~field, handlers) => {
         let target = {
           id: world.actor(Some(event.targetId)).id,
           name: event.target,
-          self: world.player.matches(Some(event.targetId)),
+          self: world.player.matches(event.targetId),
         }
         update(field, state, part => reduce(part, target))
       },

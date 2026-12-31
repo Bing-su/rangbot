@@ -102,9 +102,7 @@ let finishSwipes = ({event, localState: state, world}: context<action>): Mechani
   let otherActor =
     state.octuple
     ->Null.toOption
-    ->Option.mapOr(false, active =>
-      !world.actor(Some(active.casterId)).matches(Some(event.sourceId))
-    )
+    ->Option.mapOr(false, active => !world.actor(Some(active.casterId)).matches(event.sourceId))
   if otherActor {
     {}
   } else {

@@ -190,12 +190,43 @@ let taskFor = (matches: Match.resolver, task) => {
   }
 }
 
-let bindRule = (matches: Match.resolver, parameters) =>
+// A single record may bind either casts or hits, or both gain and loss.
+// Check the concrete event after expansion, before the first log arrives.
+@val @scope("Object")
+external setDelay: (binding, {"delayMs": 'context => float}) => binding = "assign"
+@get external delayMs: binding => option<ReactionTiming.delay<unknown, unknown>> = "delayMs"
+let bindDeadline = (binding: binding, kind, id) =>
+  switch delayMs(binding) {
+  | Some(Relative({clock: CastEnd, leadMs})) if kind == "StartsUsing" =>
+    setDelay(binding, {"delayMs": ReactionTiming.beforeCastEnds(leadMs)})
+  | Some(Relative({clock: EffectExpiry, leadMs})) if kind == "GainsEffect" =>
+    setDelay(binding, {"delayMs": ReactionTiming.beforeEffectExpires(leadMs)})
+  | Some(Relative(_)) => JsError.throwWithMessage(id ++ ": incompatible deadline for " ++ kind)
+  | _ => binding
+  }
+
+let validateStatic = (encounter, id, alert) => {
+  if ZodSchema.safeParse(SessionCodecs.authoredAlert, alert).data->Option.isNone {
+    let field = ["id", "expiresAtMs", "values"]->Array.find(key => has(alert, key))
+    let message = switch field {
+    | Some(field) => field ++ " requires a delivered response or postRun"
+    | None => "invalid static alert"
+    }
+    JsError.throwWithMessage(encounter ++ "/" ++ id ++ ": " ++ message)
+  }
+}
+
+let bindRule = (matches: Match.resolver, encounter, parameters) => {
+  let validateMessage = (alert: RuleTask.decisionAlert) =>
+    parameters({messageKey: alert.messageKey, speechKey: ?alert.speechKey})->ignore
   (binding: binding, eventKind, order, id, common) => {
-    let authored = omit(binding, ["match", "response"])
+    let authored = omit(binding, ["match", "response"])->bindDeadline(eventKind, id)
     let authored = switch binding.response {
-    | None => authored
-    | Some(_) => hooks(authored, ResponseCompiler.compileResponse(responseBinding(binding)))
+    | None =>
+      authored.alert->Option.forEach(validateStatic(encounter, id, _))
+      authored
+    | Some(_) =>
+      hooks(authored, ResponseCompiler.compileResponse(responseBinding(binding), validateMessage))
     }
     let specific = binding.match->Option.getOr(Match.empty)
     let {on, phases} = matches.bind(eventKind, id, common, specific)
@@ -210,7 +241,7 @@ let bindRule = (matches: Match.resolver, parameters) =>
       },
     )
   }
-
+}
 let resetRules = (matches: Match.resolver, encounter, rules: array<reset>) =>
   rules->Array.flatMap(rule => {
     if has(rule, "combatTransition") {
@@ -381,7 +412,7 @@ let bind = (
       resetOn: definition.resetOn->Option.map(resetRules(matches, id, _)),
       zoneId: metadata.zoneIds->Array.getUnsafe(0),
       mechanicRounds: roundsFor(triggers),
-      encounterLogRules: logRules(triggers, bindRule(matches, parameters)),
+      encounterLogRules: logRules(triggers, bindRule(matches, id, parameters)),
       timelineTriggers: timelineRules(triggers, parameters),
     },
   }

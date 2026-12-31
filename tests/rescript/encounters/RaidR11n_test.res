@@ -361,3 +361,20 @@ check("r11n", "Domination consumes the headings even when they precede the cast"
   run.log(1600.0, Input.cast("B7B9", boss, None, None))->ignore
   partial(run.tick(2100.0).alerts, [{"messageKey": "unknownAvoid"}])
 })
+
+[
+  ("tank on self", 19, "10000001:Player", "global.stackOnYou", "alert"),
+  ("tank on another", 19, "10000002:Other", "global.stackOnPlayer", "info"),
+  ("healer on another", 24, "10000002:Other", "global.stackOnPlayer", "alert"),
+  ("dps on another", 23, "10000002:Other", "global.stackOnPlayer", "alert"),
+]->Array.forEach(((label, job, target, key, level)) =>
+  check("r11n", "Massive Meteor priority for " ++ label, () => {
+    let run = driver()
+    run.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+    run.log(2.0, "261 105:Change:10000001:Job:" ++ Int.toString(job))->ignore
+    partial(
+      run.log(100.0, "TargetIcon 1B:" ++ target ++ ":0000:0000:013E:0000:0000:0000").alerts,
+      [{"messageKey": key, "severity": level, "dueMs": 100.0}],
+    )
+  })
+)

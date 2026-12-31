@@ -7,7 +7,7 @@ type state = {
   links: dict<string>,
 }
 type ability = {sourceId: string, abilityId: string}
-type player = {matches: string => bool, isRole: string => bool}
+type player = {matches: string => bool, ...ActorView.roles}
 type world = {player: player}
 type context<'event> = {state: state, event: 'event, world: world}
 type stateContext = {state: state}
@@ -199,7 +199,7 @@ let encounter = define({
     ),
     onHeadMarker("raw-steel-buster", One("0258"), sharedTankBuster(), ~condition=(
       {event, world}: targetContext,
-    ) => world.player.isRole("tank") || world.player.matches(event.targetId)),
+    ) => world.player.isTank || world.player.matches(event.targetId)),
     onHeadMarker("raw-steel-spread", One("0137"), spread(), ~condition=isTarget),
     cast("charybdistopia", One("B3D7"), callout("hpToOne", ~options=info)),
     onCast(
@@ -220,22 +220,20 @@ let encounter = define({
       match: {id: One("0164")},
       suppressMs: Fixed(9000.0),
       postRun: ({world}: playerContext) => {
-        let severity = world.player.isRole("tank") ? Alert : Info
+        let severity = world.player.isTank ? Alert : Info
         {alerts: [authoredAlert("global.tankTethers", ~options={severity: severity})]}
       },
     }),
-    bindMarker({
-      id: "massive-meteor",
-      eventKind: HeadMarker,
-      match: {markerId: One("013E")},
-      postRun: ({event, world} as context: Responses.context<Responses.target>) => {
-        let options =
-          !world.player.matches(Some(event.targetId)) && world.player.isRole("tank", None)
-            ? Some(calloutFields(info))
-            : None
-        Responses.responses.stack(options).evaluate(context)->responseDecision
-      },
-    }),
+    onHeadMarker(
+      "massive-meteor",
+      One("013E"),
+      Choose(
+        ({event, world}) =>
+          !world.player.matches(event.targetId) && world.player.isTank
+            ? stack(~options=info, ())
+            : stack(),
+      ),
+    ),
     cast("double-tyrannhilation", One("B3E5"), callout("hide")),
     cast("flatliner", One("B3E8"), callout("flatliner", ~options=info)),
     cast("majestic-meteor", One("B3E9"), callout("puddles", ~options=info)),

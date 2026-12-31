@@ -5,7 +5,7 @@ type state = {temperature: Null.t<OrthosFloor.effectReference>}
 type context<'event> = OrthosFloor.context<state, 'event>
 
 let isTemperatureTarget = ({event, world}: context<OrthosFloor.effectReference>) =>
-  world.player.matches(Some(event.targetId))
+  world.player.matches(event.targetId)
 
 let excalibur = "Excalibur"
 let cast = castFrom(excalibur)

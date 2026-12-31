@@ -31,7 +31,7 @@ let currentForce = (world: world) =>
 
 let fiendishRage = ({state, world}: worldContext): decision<state> => {
   let message = switch (state.mainTankId->Null.toOption, world.player.id) {
-  | (Some(tank), Some(_)) => world.player.matches(Some(tank)) ? "dontStack" : "groupStacks"
+  | (Some(tank), Some(_)) => world.player.matches(tank) ? "dontStack" : "groupStacks"
   | _ => "checkStack"
   }
   {alerts: [authoredAlert(message)]}
@@ -50,11 +50,11 @@ let compareSides = ({event, state, world}: abilityContext): decision<state> => {
 let observeBuster = ({event, state, world}: namedCastContext) =>
   switch state.mainTankId->Null.toOption {
   | None => state
-  | Some(mainTankId) if !world.actor(Some(event.sourceId)).matches(Some(event.targetId)) =>
+  | Some(mainTankId) if !world.actor(Some(event.sourceId)).matches(event.targetId) =>
     let target = world.actor(Some(event.targetId))
 
     // A conflicting buster target invalidates an earlier auto even without a new auto.
-    if target.id->Option.isSome && !target.matches(Some(mainTankId)) {
+    if target.id->Option.isSome && !target.matches(mainTankId) {
       {...state, mainTankId: Null.null}
     } else {
       state
@@ -78,7 +78,7 @@ let towerWarning = ({state, world}: worldContext): decision<state> => {
   }
 }
 
-let personal = (targetId, world: world) => world.player.matches(Some(targetId))
+let personal = (targetId, world: world) => world.player.matches(targetId)
 let inOpening = ({state}: stateContext) => !state.pastOpening
 let leaveOpening = ({state}: stateContext) => {...state, pastOpening: true}
 

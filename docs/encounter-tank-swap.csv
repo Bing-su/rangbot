@@ -1,0 +1,23 @@
+upstream_under_data,line,trigger,form,local_under_encounters,swap_level_both
+06-ew/raid/p12s.ts,2022,P12S Glaukopis First Cleave,custom,06-ew/raids/p12s/P12sTankCleaves.res,alert
+06-ew/raid/p12s.ts,2066,P12S Glaukopis Second Cleave Swap,custom,06-ew/raids/p12s/P12sTankCleaves.res,alert
+06-ew/raid/p4s.ts,450,P4S Elegant Evisceration,helper,06-ew/raids/p4s/P4sPinax.res,alarm
+06-ew/raid/p5s.ts,150,P5S Venomous Mass,custom,06-ew/raids/p5s/P5sEncounter.res,alarm
+06-ew/raid/p8s.ts,304,P8S Flameviper,helper,06-ew/raids/p8s/P8sDoor.res,alarm
+06-ew/raid/p9s.ts,155,P9S Duality of Death,custom,06-ew/raids/p9s/P9sEncounter.res,alert
+06-ew/raid/p9s.ts,296,P9S Ascendant Fist,helper,06-ew/raids/p9s/P9sEncounter.res,alarm
+06-ew/trial/barbariccia-ex.ts,278,BarbaricciaEx Void Aero III,helper,06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,alarm
+06-ew/trial/golbez-ex.ts,145,GolbezEx Flames of Eventide Swap,custom,06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,alert
+06-ew/trial/sophia-un.ts,174,SophiaUN Tank Buster,helper,06-ew/trials/sophia-un/SophiaUnrealEncounter.res,alarm
+06-ew/trial/ultima-un.ts,77,Ultima Unreal Viscous Aetheroplasm,custom,06-ew/trials/ultima-un/UltimaUnrealEncounter.res,alert
+06-ew/trial/zodiark-ex.ts,233,ZodiarkEx Ania,helper,06-ew/trials/zodiark-ex/ZodiarkExtremeEncounter.res,alarm
+06-ew/ultimate/dragonsongs_reprise_ultimate.ts,831,DSR Heavenly Heel,helper,06-ew/ultimates/dragonsongs-reprise/DsrThordan.res,alert
+07-dt/alliance/cloud_of_darkness_chaotic.ts,145,Cloud Chaotic Lightning Resistance Down Swap,custom,07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,alert
+07-dt/raid/r4s.ts,766,R4S Wicked Jolt,helper,07-dt/raids/r4s/R4sElectronStream.res,alarm
+07-dt/trial/queen-eternal-ex.ts,112,QueenEternal Ex Prosecution of War,helper,07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,alarm
+07-dt/trial/seiryu-un.ts,87,SeiryuUn Cursekeeper,custom,07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,alert
+07-dt/trial/shinryu-un.ts,413,ShinryuUn Tera Slash,helper,07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,alarm
+07-dt/trial/tsukuyomi-un.ts,78,TsukuyomiUn Torment,custom,07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,alarm
+07-dt/trial/zoraal-ja-ex.ts,976,Zoraal Ja Ex Bitter Whirlwind,helper,07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,alarm
+07-dt/ultimate/dancing_mad.ts,5517,DMU P3 Thunder III Tankbuster,custom,07-dt/ultimates/dancing-mad/MadBowelsOfAgony.res,alert
+07-dt/ultimate/futures_rewritten.ts,608,FRU P1 Powder Mark Trail,helper,07-dt/ultimates/futures-rewritten/FruFatebreaker.res,alarm

@@ -1,0 +1,423 @@
+--- a/docs/experiments/check-encounter-scope.mjs
++++ b/docs/experiments/check-encounter-scope.mjs
+@@ -93,14 +93,14 @@
+ on("gain", "effectId", "guard:({capture})=>capture.stacks>0", true);
+
+ check(
+-  'f.on(ZoraalJaCircuit.sides, "shared", Collect((state, _) => {...state,phase:state.phase+1}))',
++  'boss.casts([("936B", ZoraalJaCircuit.Left)]).on("shared", Collect((state, _) => {...state,phase:state.phase+1}))',
+   true,
+ );
+ check(
+-  'f.on(ZoraalJaCircuit.sides, "shared", Collect((state, _) => {...state,stacks:state.stacks+1}))',
++  'boss.casts([("936B", ZoraalJaCircuit.Left)]).on("shared", Collect((state, _) => {...state,stacks:state.stacks+1}))',
+   false,
+ );
+-check('boss.casts([("1234",1)]).on("raw", Collect((s,_)=>s))', false);
++check('boss.casts([("1234",1)]).on("raw", Collect((s,_)=>s))', true);
+ check('boss.cast("target", ["1234"],aoe(), ~condition=isTarget)', false);
+ check('boss.hit("target", ["1234"],aoe(), ~condition=isTarget)', false);
+ check(
+@@ -111,3 +111,12 @@
+   'boss.hit("target", ["1234"],aoe(), ~condition=({world,event})=>isTarget({world,event:{targetId:event.targetId}}))',
+   true,
+ );
++check('boss.casts([("1234",1)]).on("wrong", Decide((state,_)=>{state:{stacks:1}}))', false);
++check(
++  'boss.casts([("1234",1)]).on("delayed", DecideAfter(_=>10.0, (state,_)=>{state:{stacks:1}}))',
++  false,
++);
++check(
++  'boss.casts([("1234",1)]).on("delayed", DecideAfter(_=>10.0, (state,n)=>{state:{phase:state.phase+n}}))',
++  true,
++);
+--- a/src/content/EncounterDefinition.res
++++ b/src/content/EncounterDefinition.res
+@@ -1161,11 +1161,11 @@
+   | Decide(('state, 'value) => decision<'state>)
+   | DecideAfter('value => float, ('state, 'value) => decision<'state>)
+
+-type castSource<'value> = {
++type castSource<'value, 'on> = {
+   match: castMatch,
+   sameIdExecution: executionMatch,
+   decode: string => 'value,
+-  on: 'state. (string, mappedCast<'state, 'value>) => trigger,
++  on: 'on,
+ }
+
+ type castId = {abilityId: string}
+@@ -1174,7 +1174,10 @@
+ type enemyContext<'s, 'event> = {state: 's, event: 'event, world: WorldState.queries, nowMs: float}
+ type enemy<'s, 'output> = {
+   name: string,
+-  casts: 'value. array<(string, 'value)> => castSource<'value>,
++  casts: 'value. array<(string, 'value)> => castSource<
++    'value,
++    (string, mappedCast<'s, 'value>) => 'output,
++  >,
+   cast: (
+     string,
+     array<string>,
+@@ -1239,7 +1242,7 @@
+   let timing = at => at->Option.map(castDelay)
+   let castMatch = (values): castMatch => {source, abilityId: ids(values)}
+   let executionMatch = (values): executionMatch => {source, abilityId: ids(values)}
+-  let casts = (entries): castSource<_> => {
++  let casts = (entries): castSource<_, _> => {
+     let table = matchAbility(entries)
+     let sameIdExecution = executionMatch(table.keys)
+     let match = asCastMatch(sameIdExecution)
+--- a/src/content/MechanicInput.res
++++ b/src/content/MechanicInput.res
+@@ -375,10 +375,10 @@
+   source("StartsUsing", match, ~schema=idsSchema, ~update, read)
+ }
+
+-let latest = (casts: castSource<_>) =>
++let latest = (casts: castSource<_, _>) =>
+   latestId("StartsUsing", casts.match, (event: castId) => event.abilityId, casts.decode)
+
+-let latestExecution = (casts: castSource<_>) =>
++let latestExecution = (casts: castSource<_, _>) =>
+   latestId(
+     "ActionExecution",
+     casts.sameIdExecution,
+@@ -422,7 +422,7 @@
+   }
+
+ let at = (
+-  attacks: castSource<_>,
++  attacks: castSource<_, _>,
+   timing,
+   id,
+   ~condition=?,
+@@ -492,9 +492,9 @@
+ type assignmentTrigger = OnCast(castTime) | OnImpact
+
+ type consumption = OnAttempt | OnSuccess | Never
+-type castRule<'attack, 'value> = {
++type castRule<'attack, 'value, 'on> = {
+   id: string,
+-  on: EncounterDefinition.castSource<'attack>,
++  on: EncounterDefinition.castSource<'attack, 'on>,
+   at: EncounterDefinition.castTime,
+   read: t<'value>,
+   consume: consumption,
+@@ -503,7 +503,7 @@
+
+ let attackReader = (
+   id,
+-  casts: castSource<_>,
++  casts: castSource<_, _>,
+   input: t<_>,
+   consume,
+   trigger,
+@@ -547,7 +547,7 @@
+   }
+ }
+
+-let rule = ({id, on, at, read, consume, decide}: castRule<_, _>) =>
++let rule = ({id, on, at, read, consume, decide}: castRule<_, _, _>) =>
+   attackReader(id, on, read, consume, OnCast(at), decide)
+
+ let consumeOnCast = (source, id, ~read, decide) =>
+@@ -559,8 +559,8 @@
+
+ let onEach = (
+   id,
+-  casts: castSource<_>,
+-  ~latest as assignments: castSource<_>,
++  casts: castSource<_, _>,
++  ~latest as assignments: castSource<_, _>,
+   ~access,
+   ~trigger=OnCast(CastStart),
+   ~suppressMs=?,
+@@ -586,7 +586,7 @@
+   )
+ }
+
+-let sequence = (casts: castSource<_>, ~limit) => {
++let sequence = (casts: castSource<_, _>, ~limit) => {
+   if limit < 1 {
+     JsError.throwWithMessage("An observed sequence needs a positive limit")
+   }
+--- a/src/content/MechanicInput.resi
++++ b/src/content/MechanicInput.resi
+@@ -25,8 +25,8 @@
+ let byTarget: array<(string, 'value)> => subject => t<'value>
+ let partnerOf: (subject, array<(string, 'value)>) => t<partnership<'value>>
+ let castTargets: (EncounterDefinition.enemy<'s, 'out>, string) => t<targetedPlayers>
+-let latest: EncounterDefinition.castSource<'value> => t<'value>
+-let latestExecution: EncounterDefinition.castSource<'value> => t<'value>
++let latest: EncounterDefinition.castSource<'value, 'on> => t<'value>
++let latestExecution: EncounterDefinition.castSource<'value, 'on> => t<'value>
+ type history
+ type reaction<'message> = {...MechanicMachine.output<'message>, consume?: bool}
+ let react: (
+@@ -39,7 +39,7 @@
+ let outcome: (guidance, ~state: 'state=?) => EncounterDefinition.decision<'state>
+ type guidanceFor<'value> = 'value => guidance
+ let consumeOnCast: (
+-  EncounterDefinition.castSource<'cast>,
++  EncounterDefinition.castSource<'cast, 'on>,
+   string,
+   ~read: t<'value>,
+   guidanceFor<('cast, 'value)>,
+@@ -49,7 +49,7 @@
+ type receipt<'state> = {state: 'state, nowMs: float}
+ type cast<'attack> = {attack: 'attack, position: option<CompassGeometry.point>}
+ let at: (
+-  EncounterDefinition.castSource<'attack>,
++  EncounterDefinition.castSource<'attack, 'on>,
+   EncounterDefinition.castTime,
+   string,
+   ~condition: 'state => bool=?,
+@@ -63,26 +63,26 @@
+ type access = Once | Repeat
+ type assignmentTrigger = OnCast(EncounterDefinition.castTime) | OnImpact
+ type consumption = OnAttempt | OnSuccess | Never
+-type castRule<'attack, 'value> = {
++type castRule<'attack, 'value, 'on> = {
+   id: string,
+-  on: EncounterDefinition.castSource<'attack>,
++  on: EncounterDefinition.castSource<'attack, 'on>,
+   at: EncounterDefinition.castTime,
+   read: t<'value>,
+   consume: consumption,
+   decide: (('attack, option<'value>)) => MechanicHandler.output,
+ }
+-let rule: castRule<'attack, 'value> => EncounterDefinition.trigger
++let rule: castRule<'attack, 'value, 'on> => EncounterDefinition.trigger
+ let onEach: (
+   string,
+-  EncounterDefinition.castSource<'attack>,
+-  ~latest: EncounterDefinition.castSource<'value>,
++  EncounterDefinition.castSource<'attack, 'on>,
++  ~latest: EncounterDefinition.castSource<'value, 'other>,
+   ~access: access,
+   ~trigger: assignmentTrigger=?,
+   ~suppressMs: float=?,
+   ~cancelOn: EncounterDefinition.taskCancellation=?,
+   guidanceFor<('attack, option<'value>)>,
+ ) => EncounterDefinition.trigger
+-let sequence: (EncounterDefinition.castSource<'value>, ~limit: int) => t<array<'value>>
++let sequence: (EncounterDefinition.castSource<'value, 'on>, ~limit: int) => t<array<'value>>
+ type windowRule<'value> = {
+   consume: (string, guidanceFor<'value>) => EncounterDefinition.trigger,
+   oncePerPhase: 'state. (
+--- a/src/content/MechanicMachine.res
++++ b/src/content/MechanicMachine.res
+@@ -99,7 +99,7 @@
+   (react, initial) =>
+     listen("SystemLogMessage", match, id, (_, _, _) => Now(message), react, initial)
+
+-let onCast = (source: castSource<_>, id, ~suppressMs=?, message) =>
++let onCast = (source: castSource<_, _>, id, ~suppressMs=?, message) =>
+   cast(source.match, id, ~suppressMs?, (_, event, _) => Now(
+     message(source.decode(event.abilityId), event),
+   ))
+--- a/src/content/encounters/07-dt/trials/ZoraalJaCircuit.res
++++ b/src/content/encounters/07-dt/trials/ZoraalJaCircuit.res
+@@ -2,7 +2,6 @@
+ type movement = Under | In | Out
+
+ let boss = EncounterDefinition.enemy("Zoraal Ja")
+-let sides = boss.casts([("936B", Left), ("936C", Right)])
+ let delayMs = 300.0
+
+ let message = (movement, side) =>
+--- a/src/content/encounters/07-dt/trials/zoraal-ja/ZoraalJaEncounter.res
++++ b/src/content/encounters/07-dt/trials/zoraal-ja/ZoraalJaEncounter.res
+@@ -81,6 +81,7 @@
+     {localState: emptyTracks(), alerts: [authoredAlert(key, ~options={durationMs: 10500.0})]}
+   }
+
++let sides = Circuit.boss.casts([("936B", Circuit.Left), ("936C", Circuit.Right)])
+ let halfCircuit = Circuit.boss.casts([("936E", Circuit.Under), ("936F", Circuit.Out)])
+
+ let encounter = define({
+@@ -181,7 +182,7 @@
+     Mechanic.onEach(
+       "half-circuit",
+       halfCircuit,
+-      ~latest=Circuit.sides,
++      ~latest=sides,
+       ~access=Once,
+       ~trigger=OnCast(AfterStart(Circuit.delayMs)),
+       ((movement, side)) => Mechanic.show(Circuit.message(movement, side)),
+--- a/src/content/encounters/07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res
++++ b/src/content/encounters/07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res
+@@ -236,7 +236,9 @@
+   alerts: [authoredAlert(state.cantTakeTornadoJump ? "chainsStay" : "chainsGoAcross")],
+ }
+
+-let halfCircuit = Circuit.boss.casts([("93A0", Circuit.In), ("93A1", Circuit.Out)])
++let caster = enemyFor(initialState, boss)
++let sides = caster.casts([("936B", Circuit.Left), ("936C", Circuit.Right)])
++let halfCircuit = caster.casts([("93A0", Circuit.In), ("93A1", Circuit.Out)])
+
+ let finishCircuit = (state: Data.state) => {
+   ...state,
+@@ -366,7 +368,7 @@
+       condition: personalTarget,
+       postRun: warnChains,
+     }),
+-    Circuit.sides.on(
++    sides.on(
+       "collect-half-circuit",
+       Collect(
+         (state: Data.state, side) => {
+--- a/tests/rescript/content/ObservationBoundaries_test.res
++++ b/tests/rescript/content/ObservationBoundaries_test.res
+@@ -27,7 +27,7 @@
+   type event = {id: string}
+   type context = {state: state, event: event}
+   type action = Save | Cast | Release
+-  let actions = source.casts([("5892", Save), ("4E43", Cast), ("5893", Release)])
++  let actions = makeEnemy(boss.name).casts([("5892", Save), ("4E43", Cast), ("5893", Release)])
+   let initial = () => {current: [], stored: []}
+   let collect = ({state, event}: context) =>
+     switch state.current {
+@@ -338,7 +338,7 @@
+       ({attack: message}, charge, count) =>
+         announce(message, ~options={values: dict{"charge": charge, "count": Int.toString(count)}}),
+     )
+-  let count = source.casts([("A004", 1)]).on(
++  let count = makeEnemy(boss.name).casts([("A004", 1)]).on(
+     "count",
+     Collect((state, n) => {launches: state.launches + n}),
+   )
+@@ -787,15 +787,15 @@
+   let initial = (): state => {preview: false}
+   let route = "route"
+   let rules = [
+-    source.casts([("A301", ())]).on(
++    enemyFor(initial, boss.name).casts([("A301", ())]).on(
+       "preview",
+       Decide((_, _) => announce("left", ~options={id: route}, ~state={preview: true})),
+     ),
+-    source.casts([("A302", ())]).on(
++    enemyFor(initial, boss.name).casts([("A302", ())]).on(
+       "other",
+       Decide((_, _) => announce("stack", ~options={id: "formation"})),
+     ),
+-    source.casts([("A303", ())]).on(
++    enemyFor(initial, boss.name).casts([("A303", ())]).on(
+       "correct",
+       Decide(
+         (state: state, _) =>
+--- a/tests/rescript/content/Observation_test.res
++++ b/tests/rescript/content/Observation_test.res
+@@ -243,22 +243,28 @@
+ Vitest.verify("one assignment declaration supports independent single and repeated reads", () => {
+   let source = enemy("Boss")
+   let directions = source.casts([("A001", "north"), ("A002", "south")])
++  let reading: EncounterDefinition.castSource<string, unit> = {
++    match: directions.match,
++    sameIdExecution: directions.sameIdExecution,
++    decode: directions.decode,
++    on: (),
++  }
+   let first = source.casts([("A003", ())])
+   let second = source.casts([("A004", ())])
+   let show = side => authoredAlert("assignment", ~options={values: dict{"side": side}})
+   let read = ((_, value)) => RaidTrigger.Show([show(value->Option.getOr("missing"))])
+   let run = start([
+     directions.on("direction", Decide((_, side) => {alerts: [show(side)]})),
+-    Mechanic.onEach("first", first, ~latest=directions, ~access=Once, read),
++    Mechanic.onEach("first", first, ~latest=reading, ~access=Once, read),
+     Mechanic.onEach(
+       "second",
+       second,
+-      ~latest=directions,
++      ~latest=reading,
+       ~access=Once,
+       ~trigger=OnCast(AfterStart(100.0)),
+       read,
+     ),
+-    Mechanic.onEach("impact", ~trigger=OnImpact, first, ~latest=directions, ~access=Repeat, read),
++    Mechanic.onEach("impact", ~trigger=OnImpact, first, ~latest=reading, ~access=Repeat, read),
+   ])
+   let rules = run.session.encounter.encounterLogRules
+   let owners = rules->Array.filterMap(rule => rule.collect->Option.isSome ? rule.groupId : None)
+--- a/tests/rescript/content/TriggerExecutionContracts_test.res
++++ b/tests/rescript/content/TriggerExecutionContracts_test.res
+@@ -1158,7 +1158,7 @@
+ })
+
+ test("a delayed mapped cast keeps its cast value and reads state at delivery", () => {
+-  let boss = EncounterDefinition.enemy("Boss")
++  let boss = EncounterDefinition.enemyFor(() => count(0), "Boss")
+   let collect = boss.casts([("A001", 3)]).on("collect", Collect((_, n) => count(n)))
+   let resolve = boss.casts([("A002", 2)]).on(
+     "resolve",
+--- a/tests/rescript/unit/EncounterScope.res
++++ b/tests/rescript/unit/EncounterScope.res
+@@ -18,7 +18,6 @@
+   ) => part<'s, 'l>,
+ }
+ type scope<'s> = {
+-  on: 'value. (castSource<'value>, string, mappedCast<'s, 'value>) => item<'s>,
+   boss: string => enemy<'s, item<'s>>,
+   mechanic: 'l. (
+     ~id: string,
+@@ -37,5 +36,5 @@
+   id,
+   zoneId,
+   initialState,
+-  triggers: build({boss: makeEnemy, mechanic, on: (source, id, action) => source.on(id, action)}),
++  triggers: build({boss: makeEnemy, mechanic}),
+ }
+--- a/tests/rescript/unit/EncounterScope.resi
++++ b/tests/rescript/unit/EncounterScope.resi
+@@ -18,7 +18,6 @@
+   ) => part<'s, 'l>,
+ }
+ type scope<'s> = {
+-  on: 'value. (castSource<'value>, string, mappedCast<'s, 'value>) => item<'s>,
+   boss: string => enemy<'s, item<'s>>,
+   mechanic: 'l. (
+     ~id: string,
+--- a/tests/rescript/unit/EncounterScope_test.res
++++ b/tests/rescript/unit/EncounterScope_test.res
+@@ -58,13 +58,16 @@
+ })
+
+ type counter = {count: int}
+-let shared = ZoraalJaCircuit.sides
++let entries = [("936B", ZoraalJaCircuit.Left), ("936C", ZoraalJaCircuit.Right)]
+ let countLeft = S.define(
+   ~id="probe",
+   ~zoneId=Zone("123"),
+   ~initialState=() => {count: 0},
+   f => [
+-    f.on(shared, "left", Collect((state, side) => side == Left ? {count: state.count + 1} : state)),
++    f.boss("Zoraal Ja").casts(entries).on(
++      "left",
++      Collect((state, side) => side == Left ? {count: state.count + 1} : state),
++    ),
+     f.boss("Zoraal Ja").decideCast("read", ["93A0"], ({state}) =>
+       state.count == 1 ? announce("left") : {}
+     ),
+@@ -75,7 +78,10 @@
+   ~zoneId=Zone("123"),
+   ~initialState=ZoraalJaExtremeState.initialState,
+   f => [
+-    f.on(shared, "side", Collect((state, side) => {...state, halfCircuitSide: Null.make(side)})),
++    f.boss("Zoraal Ja").casts(entries).on(
++      "side",
++      Collect((state, side) => {...state, halfCircuitSide: Null.make(side)}),
++    ),
+     f.boss("Zoraal Ja").decideCast("read", ["93A0"], ({state}) =>
+       state.halfCircuitSide->Null.toOption == Some(Right) ? announce("right") : {}
+     ),
+@@ -99,7 +105,7 @@
+   LogTest.equal(d.failures, [])
+   d.alerts->Array.map(a => a.messageKey)
+ }
+-Vitest.verify("one side table can feed two unrelated state types", () => {
++Vitest.verify("one list of entries can feed two unrelated state types", () => {
+   LogTest.equal(read(countLeft), ["left"])
+   LogTest.equal(read(rememberSide), ["right"])
+ })

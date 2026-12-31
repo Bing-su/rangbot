@@ -23,7 +23,7 @@ let platformByDirection = Map.fromArray([
   ("S", "south"),
 ])
 let warPlatforms = Map.fromArray([("N+SE", "right"), ("N+SW", "left"), ("SE+SW", "south")])
-let harvestByCast = Map.fromArray([("7A4F", Famine), ("7A50", Death), ("7A51", War)])
+let harvestByCast = matchAbility([("7A4F", Famine), ("7A50", Death), ("7A51", War)])
 let tetherIds = Many(["0001", "0006", "0039", "0011"])
 let center: Compass.point = {x: 100.0, y: 100.0}
 let evidence: Evidence.options = {maxAgeMs: 500.0}
@@ -121,7 +121,7 @@ let collectEgg = ({state, event, world}: observation) =>
 
 let startHarvest = ({state, event}: observation) => {
   ...state,
-  harvest: harvestByCast->Map.get(event.abilityId)->Null.fromOption,
+  harvest: harvestByCast.get(event.abilityId)->Null.fromOption,
 }
 
 let advanceFruit = ({state}: fruitContext) => {...state, fruit: state.fruit + 1}
@@ -306,7 +306,7 @@ let rules = [
   bindAbility({
     id: "harvest-start",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["7A4F", "7A50", "7A51"]), source},
+    match: {abilityId: Many(harvestByCast.keys), source},
     updateState: startHarvest,
   }),
   harvestTethers,

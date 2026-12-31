@@ -1,0 +1,58 @@
+line,wire,message,kind,producer,retains_line,payload_fields,optional,hex_widths,sync_kind,sync_fields,rules,match_keys,kind_literal_modules
+00,GameLog,ChatLog,gameLog,LogObservations,0,3,,,GameLog,code line=text,10,code text,EncounterMatchers LogEventCodecs LogEventTypes LogInput LogObservations RuleMatcher TimelineInput
+01,ChangeZone,Territory,zone,LogObservations,0,3,,zoneId:0,ChangeZone,id=zoneId name,0,,LogEventCodecs LogEventTypes LogInput LogObservations TimelineInput TimelineSignal
+02,ChangedPlayer,ChangePrimaryPlayer,player,LogObservations,0,3,,playerId:8,,,0,,EncounterDefinition LogEventCodecs LogEventTypes LogInput LogObservations Responses WorldState
+03,AddedCombatant,AddCombatant,AddedCombatant,CombatantLogCodecs,1,20,,id:8 job:2 level:2 npcBaseId:0 npcNameId:0 ownerId:8 worldId:0,AddedCombatant,id name npcBaseId npcNameId job level ownerId worldId,81,level name npcBaseId npcNameId,ActorPositions CombatantLogCodecs LogEventTypes TimelineInput WorldLog
+04,RemovedCombatant,RemoveCombatant,RemovedCombatant,CombatantLogCodecs,1,19,,id:8 job:2 level:2 npcBaseId:0 npcNameId:0 owner:8,,,7,name,ActorPositions CombatantLogCodecs LogEventTypes WorldLog
+11,PartyList,PartyList,party,LogObservations,0,3,,,,,0,,LogEventCodecs LogEventTypes LogInput LogObservations OverlayCodecs WorldState
+12,PlayerStats,PlayerStats,playerStats,LogObservations,0,2,,,,,0,,ActorJobs LogEventCodecs LogEventTypes LogInput LogObservations
+20,StartsUsing,StartsCasting,StartsUsing,LogObservations,0,12,x y z heading,abilityId:0 sourceId:8 targetId:8,StartsUsing,source sourceId target targetId id=abilityId,2680,abilityId phase source target,EncounterCompiler EncounterDefinition LogEventCodecs LogEventTypes LogObservations MatchTable MechanicHandler MechanicInput MechanicMachine TimelineInput TimelineSignal
+21,Ability,ActionEffect,Ability,LogObservations,1,16,,abilityId:0 actionSequence:0 sourceId:8 targetId:8,Ability,source sourceId target targetId id=abilityId,109,abilityId phase source target targetIndex,CombatSession EncounterMatchers LogEventCodecs LogEventTypes LogObservations SessionTimelineInput TimelineInput TimelineSignal TimelineSubscription
+22,NetworkAOEAbility,AOEActionEffect,NetworkAOEAbility,LogObservations,1,16,,abilityId:0 actionSequence:0 sourceId:8 targetId:8,Ability,source sourceId target targetId id=abilityId,109,abilityId phase source target targetIndex,EncounterMatchers LogEventCodecs LogEventTypes LogObservations TimelineInput
+23,NetworkCancelAbility,CancelAction,NetworkCancelAbility,LogObservations,1,8,,id:0 sourceId:8,NetworkCancelAbility,id name reason source sourceId,0,,LogEventCodecs LogEventTypes LogObservations TimelineInput
+24,NetworkDoT,DoTHoT,NetworkDoT,PeriodicLogCodecs,1,27,,effectId:0 id:8 sourceId:8,,,0,,LogEventTypes PeriodicLogCodecs
+25,WasDefeated,Death,WasDefeated,LogObservations,1,7,,sourceId:8 targetId:8,WasDefeated,source sourceId target targetId,2,target,LogEventCodecs LogEventTypes LogObservations SessionActorLifecycle TimelineInput
+26,GainsEffect,StatusAdd,GainsEffect,LogObservations,0,11,,count:0 effectId:0 sourceId:8 targetId:8,GainsEffect,source sourceId target targetId count effectId,421,count effectId source target,EncounterCompiler EncounterDefinition LogEventCodecs LogEventTypes LogObservations MatchTable MechanicHandler MechanicInput MechanicMachine StatusEffects TimelineInput
+27,HeadMarker,TargetIcon,headMarker,LogObservations,0,5,data0,markerId:4 targetId:8,HeadMarker,id=markerId target targetId,333,markerId phase target,EncounterDefinition LogEventCodecs LogEventTypes LogInput LogObservations MatchTable MechanicHandler MechanicInput TimelineInput TimelineSignal
+28,NetworkRaidMarker,WaymarkMarker,NetworkRaidMarker,LogObservations,1,10,,id:8,,,0,,LogEventCodecs LogEventTypes LogObservations
+29,NetworkTargetMarker,SignMarker,NetworkTargetMarker,LogObservations,1,9,,id:8 targetId:8,,,0,,LogEventCodecs LogEventTypes LogObservations
+30,LosesEffect,StatusRemove,LosesEffect,LogObservations,0,8,,count:0 effectId:0 sourceId:8 targetId:8,LosesEffect,source sourceId target targetId count effectId,38,count effectId source target,EncounterDefinition LogEventCodecs LogEventTypes LogObservations MechanicHandler MechanicInput StatusEffects TimelineInput
+31,NetworkGauge,Gauge,NetworkGauge,GaugeLogCodecs,1,8,,id:8,,,0,,GaugeLogCodecs LogEventTypes
+32,NetworkWorld,World,,-,,,,,,,0,,
+33,ActorControl,Director,ActorControl,DirectorLogCodecs,1,9,,command:0 data0:2 data1:2 data2:2 data3:2 instance:0,ActorControl,command data0 data1 data2 data3 instance,5,command data0 data1 data2,DirectorLogCodecs LogEventTypes TimelineInput
+34,NameToggle,NameToggle,NameToggle,LogObservations,1,8,,id:8 targetId:8 toggle:2,NameToggle,id name targetId targetName toggle,4,name toggle,LogEventCodecs LogEventTypes LogObservations TimelineInput
+35,Tether,Tether,Tether,LogObservations,1,8,,id:4 sourceId:8 targetId:8,Tether,source sourceId target targetId id,120,id source target,LogEventCodecs LogEventTypes LogObservations MatchTable MechanicHandler MechanicInput TimelineInput
+36,LimitBreak,LimitBreak,LimitBreak,GaugeLogCodecs,1,5,,,,,0,,GaugeLogCodecs LogEventTypes
+37,NetworkEffectResult,EffectResult,NetworkEffectResult,CombatantLogCodecs,1,15,,id:8 sequenceId:0,,,0,,CombatantLogCodecs LogEventTypes
+38,StatusEffect,StatusList,StatusEffect,StatusLogCodecs,1,19,,targetId:8,,,0,,LogEventTypes StatusLogCodecs StatusSnapshots
+39,NetworkUpdateHP,UpdateHp,NetworkUpdateHP,CombatantLogCodecs,1,13,,id:8,,,0,,CombatantLogCodecs LogEventTypes
+40,Map,ChangeMap,Map,LogObservations,1,7,,,,,0,,LogEventCodecs LogEventTypes LogObservations SessionTimelineCues
+41,SystemLogMessage,SystemLogMessage,SystemLogMessage,LogObservations,1,8,,id:0 instance:0 param0:0 param1:0 param2:0,SystemLogMessage,instance id param0 param1 param2,39,id param1,LogEventCodecs LogEventTypes LogObservations MechanicHandler MechanicMachine TimelineInput
+42,StatusList3,StatusList3,StatusList3,StatusLogCodecs,1,6,,id:8,,,0,,LogEventTypes StatusLogCodecs StatusSnapshots
+43,StatusEffectListForay3,StatusEffectListForay3,StatusEffectListForay3,StatusLogCodecs,1,16,,id:8,,,0,,LogEventTypes StatusLogCodecs StatusSnapshots
+249,ParserInfo,Settings,,-,,,,,,,0,,
+250,ProcessInfo,Process,,-,,,,,,,0,,
+251,Debug,Debug,,-,,,,,,,0,,
+252,PacketDump,PacketDump,,-,,,,,,,0,,
+253,Version,Version,,-,,,,,,,0,,
+254,Error,Error,,-,,,,,,,0,,
+256,LineRegistration,256,LineRegistration,LogObservations,1,7,,,,,0,,LogEventCodecs LogEventTypes LogObservations
+257,MapEffect,257,MapEffect,LogObservations,1,6,,flags:8 instance:8 location:2,MapEffect,flags location instance,53,flags location,LogEventCodecs LogEventTypes LogObservations MatchTable TimelineInput
+258,FateDirector,258,FateDirector,LogObservations,1,6,,fateId:8 progress:8,,,0,,LogEventCodecs LogEventTypes LogObservations
+259,CEDirector,259,CEDirector,LogObservations,1,9,,ceKey:2 numPlayers:2 popTime:8 progress:2 status:2 timeRemaining:4,,,0,,LogEventCodecs LogEventTypes LogObservations
+260,InCombat,260,InCombat,LogObservations,1,7,,,InCombat,inACTCombat inGameCombat isACTChanged isGameChanged,0,,LogEventCodecs LogEventTypes LogObservations OverlayCodecs OverlayInput SessionTimelineInput TimelineInput TimelineLifecycle WorldState
+261,CombatantMemory,261,CombatantMemory,CombatantLogCodecs,1,6,,id:8,,,21,change,ActorPositions CombatantLogCodecs LogEventTypes ProtocolLogReader WorldLog
+262,RSVData,262,RSVData,LogObservations,1,6,,,,,0,,LogEventCodecs LogEventTypes LogObservations ProtocolLogReader
+263,StartsUsingExtra,263,StartsUsingExtra,LogObservations,1,9,,id:4 sourceId:8,,,53,id,LogEventCodecs LogEventTypes LogObservations MechanicHandler
+264,AbilityExtra,264,AbilityExtra,LogObservations,1,12,,animationTargetId:8 globalEffectCounter:8 id:4 sourceId:8,,,7,dataFlag id,LogEventCodecs LogEventTypes LogObservations MechanicHandler
+265,ContentFinderSettings,265,ContentFinderSettings,LogObservations,1,11,,zoneId:0,,,0,,LogEventCodecs LogEventTypes LogObservations
+266,NpcYell,266,NpcYell,LogObservations,1,6,,npcId:8 npcNameId:4 npcYellId:4,NpcYell,npcId npcNameId npcYellId,4,npcNameId npcYellId,LogEventCodecs LogEventTypes LogObservations TimelineInput
+267,BattleTalk2,267,BattleTalk2,LogObservations,1,8,,instance:8 instanceContentTextId:4 npcId:8 npcNameId:4,BattleTalk2,displayMs instance instanceContentTextId npcId npcNameId,2,instanceContentTextId,LogEventCodecs LogEventTypes LogObservations TimelineInput
+268,Countdown,268,Countdown,LogObservations,1,8,,id:8 result:2 worldId:4,Countdown,id name worldId countdownTime result,0,,LogEventCodecs LogEventTypes LogObservations ProtocolLogReader TimelineInput
+269,CountdownCancel,269,CountdownCancel,LogObservations,1,6,,id:8 worldId:4,CountdownCancel,id name worldId,0,,LogEventCodecs LogEventTypes LogObservations ProtocolLogReader TimelineInput
+270,ActorMove,270,ActorMove,LogObservations,1,9,,id:8 moveType:4,,,6,moveType,ActorPositions LogEventCodecs LogEventTypes LogObservations
+271,ActorSetPos,271,ActorSetPos,LogObservations,1,8,,id:8,,,8,,ActorPositions LogEventCodecs LogEventTypes LogObservations
+272,SpawnNpcExtra,272,SpawnNpcExtra,LogObservations,1,7,,animationState:2 id:8 parentId:8 tetherId:4,SpawnNpcExtra,id parentId tetherId animationState,1,tetherId,LogEventCodecs LogEventTypes LogObservations TimelineInput
+273,ActorControlExtra,273,ActorControlExtra,LogObservations,1,9,,category:4 id:8 param1:0 param2:0 param3:0 param4:0,ActorControlExtra,category id param1 param2 param3 param4,36,category param1 param2,LogEventCodecs LogEventTypes LogObservations TimelineInput
+274,ActorControlSelfExtra,274,ActorControlSelfExtra,LogObservations,1,11,,category:4 id:8 param1:0 param2:0 param3:0 param4:0 param5:0 param6:0,ActorControlSelfExtra,category id param1 param2 param3 param4 param5 param6,0,,LogEventCodecs LogEventTypes LogObservations TimelineInput
+,,,ActionExecution,ActionExecutions,0,6,,sourceId:8 abilityId:0 actionSequence:0,,,504,abilityId phase source,ActionExecutions EncounterDefinition MechanicHandler MechanicInput MechanicMachine RuleMatcher SessionInitialize

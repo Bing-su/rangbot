@@ -192,7 +192,7 @@ let thordanMarkers_postRun = context =>
 let heelSwap = Responses.responses.tankBusterSwap(Some({swapWithoutTarget: true}))
 let heavenlyHeel_postRun = context => {
   let alerts =
-    heelSwap.evaluate(context).alerts
+    Responses.evaluate(heelSwap, context).alerts
     ->Option.flatMap(alerts => alerts->Array.get(0))
     ->Option.mapOr([], alert => [staticAlert({...alert, severity: Alert})])
   Rules.alerts(alerts)

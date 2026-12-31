@@ -30,7 +30,7 @@ let initialState = () => {
 
 type jobDefinition = {category: option<string>}
 type job = {kind: string, definition: option<jobDefinition>}
-type player = {matches: string => bool, isRole: string => bool, job: unit => job}
+type player = {matches: string => bool, ...ActorView.roles, job: unit => job}
 type world = {
   player: player,
   combatStart: unit => option<PositionEvidence.combatStart>,

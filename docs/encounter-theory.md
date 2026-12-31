@@ -362,3 +362,5 @@ Expose a concise world query when every missing case leads to the same advice. R
 For guidance, try deriving individual claims such as direction, range and formation before translating them. Keep the language-specific rendering in the catalogs. A successful trial must preserve sequential instructions, silent reminders and strategy-specific phrasing as well as the final movement. The author should be able to opt into this only where combining claims improves the call.
 
 For proposed tests see the [research backlog](encounter-experiments.md#experiments-worth-running). Check the [register](encounter-experiments.md#how-to-read-the-results) before treating a proposal as implemented.
+
+The [external systems comparison](encounter-external-systems.md) applies these distinctions to typed callbacks, multi-actor collection and timer replacement.

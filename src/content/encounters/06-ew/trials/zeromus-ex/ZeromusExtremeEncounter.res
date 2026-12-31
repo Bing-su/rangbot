@@ -23,7 +23,7 @@ let flow = matchLocations([("02", Data.North), ("03", Data.Middle), ("04", Data.
 let sableThread = ({localState, event, world}: ZeromusSableThread.context) => {
   let count = localState.occurrence == Some(First) ? 6.0 : 7.0
   let values = dict{"count": Numeric(count)}
-  let key = if world.player.matches(Some(event.targetId)) {
+  let key = if world.player.matches(event.targetId) {
     "lineStackOnYou"
   } else if event.target != "" {
     values->Dict.set("player", Text(event.target))

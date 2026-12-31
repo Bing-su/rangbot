@@ -161,7 +161,7 @@ let marbleDreadDelugeTargets_postRun = ({event, state, world}: context): decisio
     } else if delugeTargets->Array.some(world.player.matches) {
       {state: next, alerts: [authoredAlert("marbleDelugeSelf")]}
     } else {
-      let severity = world.player.isRole("tank") || world.player.isRole("healer") ? Alert : Info
+      let severity = world.player.isSupport ? Alert : Info
       {state: next, alerts: [authoredAlert("marbleDeluge", ~options={severity: severity})]}
     }
   }

@@ -69,8 +69,7 @@ let rules = [
     "cleanse-doom",
     {effectId: One("D24")},
     callout("cleanseDoom"),
-    ~condition=(context: partyEffect) =>
-      context.world.player.hasCapability("cleanse") && isLocalParty(context),
+    ~condition=(context: partyEffect) => context.world.player.canCleanse && isLocalParty(context),
     ~suppressMs=1000.0,
   ),
   onGainsEffect(
@@ -78,7 +77,7 @@ let rules = [
     {effectId: One("1122")},
     callout("tankSwap"),
     ~condition=(context: partyEffect) =>
-      context.world.player.isRole("tank") &&
+      context.world.player.isTank &&
       Float.parseInt(context.event.count, ~radix=16) >= 5.0 &&
       isLocalParty(context),
   ),

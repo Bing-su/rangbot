@@ -9,7 +9,7 @@ type marker = {markerId: string, targetId: string}
 type state = {
   offerings: dict<float>,
 }
-type player = {matches: string => bool, hasCapability: string => bool}
+type player = {matches: string => bool, ...ActorView.capabilities}
 type world = {player: player}
 type context<'event> = {event: 'event, state: state, world: world}
 
@@ -95,8 +95,7 @@ let spinelash = ({event, world}: context<targeted>): decision<state> => {
 
 type eruption = {hellishEarth: bool, eruptions: int}
 type drain = {sinBearer: bool}
-let personal = ({event, world}: Mechanic.context<_, gain>) =>
-  world.player.matches(Some(event.targetId))
+let personal = ({event, world}: Mechanic.context<_, gain>) => world.player.matches(event.targetId)
 let drainDelay = (instantId, lead, event: cast) =>
   event.abilityId == instantId ? 0.0 : ReactionTiming.remaining(event.castTimeMs, lead)
 
@@ -243,7 +242,7 @@ let encounter = define({
       id: "doom",
       eventKind: GainsEffect,
       match: {effectId: One("11F2")},
-      condition: ({world}: context<gain>) => world.player.hasCapability("cleanse"),
+      condition: ({world}: context<gain>) => world.player.canCleanse,
       postRun: ({event}: context<gain>) => {
         alerts: [authoredAlert("cleanseDoom", ~options={values: dict{"player": event.target}})],
       },

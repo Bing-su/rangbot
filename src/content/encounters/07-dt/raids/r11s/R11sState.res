@@ -62,7 +62,7 @@ type job = {kind: string, definition: option<dict<unit>>}
 type player = {
   id: option<string>,
   matches: string => bool,
-  isRole: string => bool,
+  ...ActorView.roles,
   job: unit => job,
 }
 type world = {

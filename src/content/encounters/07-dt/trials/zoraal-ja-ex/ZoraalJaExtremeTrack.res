@@ -100,15 +100,6 @@ let crossedTiles = (position, cross) => {
   }
 }
 
-let observeTrackLayout = (layout, location) =>
-  switch location {
-  | "05" => {...layout, fireWind: Null.make(FireInside)}
-  | "08" => {...layout, fireWind: Null.make(FireOutside)}
-  | "02" => {...layout, cross: Null.make(SouthwestCross)}
-  | "03" => {...layout, cross: Null.make(SoutheastCross)}
-  | _ => layout
-  }
-
 let tileAdvice = (platform, first: Board.tile) =>
   switch first {
   | NorthCorner | EastCorner | SouthCorner | WestCorner => "corners"

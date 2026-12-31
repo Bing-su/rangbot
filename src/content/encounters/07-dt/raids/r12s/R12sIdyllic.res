@@ -250,25 +250,31 @@ let idyllicLockedTethers_rule = Instanced.tetherDecision({
   },
 })
 
+let idyllicCasts = matchAbility([
+  ("B50F", #EastWestGusher),
+  ("B510", #NorthSouthGusher),
+  ("B511", #SnakingKick),
+])
+
 let idyllicActors_updateState = ({event, state}: context) => {
   let idyllic = state.idyllic
   let actors = idyllic.actors
   let id = Null.make(event.sourceId)
-  let actors = switch event.abilityId {
-  | "B50F" => {...actors, ew: id}
-  | "B510" => {...actors, ns: id}
-  | "B511" => {...actors, snaking: id}
-  | _ => actors
+  let cast = idyllicCasts.require(event.abilityId)
+  let actors = switch cast {
+  | #EastWestGusher => {...actors, ew: id}
+  | #NorthSouthGusher => {...actors, ns: id}
+  | #SnakingKick => {...actors, snaking: id}
   }
-  let origin = switch (event.abilityId, event.y) {
-  | ("B510", CompassGeometry.Measured(y)) => Null.make(y < 100.0 ? "N" : "S")
+  let origin = switch (cast, event.y) {
+  | (#NorthSouthGusher, CompassGeometry.Measured(y)) => Null.make(y < 100.0 ? "N" : "S")
   | _ => idyllic.cleaveOrigin
   }
   {...state, idyllic: {...idyllic, actors, cleaveOrigin: origin}}
 }
 let idyllicActors_postRun = ({event, state}: context): Rules.result =>
-  switch (event.abilityId, state.idyllic.cleaveOrigin->Null.toOption) {
-  | ("B510", Some(direction)) =>
+  switch (idyllicCasts.require(event.abilityId), state.idyllic.cleaveOrigin->Null.toOption) {
+  | (#NorthSouthGusher, Some(direction)) =>
     Some({
       alerts: [
         authoredAlert(
@@ -380,7 +386,7 @@ let rules = [
   bindAbilityDecision({
     id: "idyllic-actors",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["B50F", "B510", "B511"]), source: "Lindschrat"},
+    match: {abilityId: Many(idyllicCasts.keys), source: "Lindschrat"},
     updateState: idyllicActors_updateState,
     postRun: idyllicActors_postRun,
   }),

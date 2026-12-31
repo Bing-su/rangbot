@@ -36,7 +36,7 @@ let dragonDescent = ({state, event, world}: descent): decision<Data.state> =>
   | Some(id) if !(state.descentTargets->Array.includes(id)) =>
     let targets = state.descentTargets->Array.concat([id])
     let knockback = event.markerId == "01DA"
-    let onYou = world.player.matches(Some(id))
+    let onYou = world.player.matches(id)
     let alerts = if onYou {
       let key = knockback ? "knockbackOnYou" : "flareOnYou"
       let severity = knockback ? Alarm : Alert
@@ -45,7 +45,7 @@ let dragonDescent = ({state, event, world}: descent): decision<Data.state> =>
       []
     }
     let finished = targets->Array.length == 3
-    if finished && !(targets->Array.some(id => world.player.matches(Some(id)))) {
+    if finished && !(targets->Array.some(id => world.player.matches(id))) {
       alerts->Array.push(authoredAlert("getTower", ~options=info))
     }
     {state: {...state, descentTargets: finished ? [] : targets}, alerts}
@@ -64,7 +64,7 @@ let openingRules = [
     eventKind: GainsEffect,
     match: {effectId: One("DF5"), count: One("01")},
     condition: ({event, world}: targeted) =>
-      !world.player.matches(Some(event.targetId)) && Responses.tankOrBlueMage(world.player),
+      !world.player.matches(event.targetId) && Responses.tankOrBlueMage(world.player),
     suppressMs: Fixed(10000.0),
     alert: authoredAlert("global.tankSwap"),
   }),

@@ -2,7 +2,7 @@ open EncounterDefinition
 
 type logMessage = {id: string, param1: string}
 type messageContext = {event: logMessage}
-type player = {hasCapability: string => bool}
+type player = {...ActorView.capabilities}
 type world = {player: player}
 type castContext = {world: world}
 
@@ -15,7 +15,7 @@ let mimicSpawn = npcNameId =>
     alert: authoredAlert("mimicSpawned", ~options=info),
   })
 
-let hasSilence = ({world}: castContext) => world.player.hasCapability("silence")
+let hasSilence = ({world}: castContext) => world.player.canInterrupt
 
 let mimicInterrupt = (id, abilityId) =>
   onCast(

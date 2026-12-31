@@ -4,7 +4,7 @@ module Board = ZoraalJaBoard
 module Track = ZoraalJaExtremeTrack
 module Knockaround = ZoraalJaExtremeKnockaround
 
-type world = {player: {id: option<string>, isRole: string => bool}}
+type world = {player: {id: option<string>, ...ActorView.roles}}
 type playerContext = {state: Data.state, world: world}
 type personalContext = {...targetContext, state: Data.state}
 type durationContext = {...targetedEffectContext, state: Data.state}
@@ -67,7 +67,7 @@ let forwardBackward = [
 )
 
 let warnRage = ({world}: playerContext): decision<Data.state> => {
-  let cue = world.player.isRole("tank")
+  let cue = world.player.isTank
     ? authoredAlert("global.tankTethers")
     : authoredAlert("avoidTankTethers", ~options=info)
   {alerts: [cue]}
@@ -150,9 +150,19 @@ let personalSword = ({state, event, world}: personalContext) =>
   state.phase == Swords && isTarget({event, world})
 let inSwordPhase = ({state}: Data.castContext) => state.phase == Swords
 let inTrackPhase = ({state}: mapContext) => state.phase == Swords
+let trackChanges = matchLocations([
+  ("02", #Cross(Track.SouthwestCross)),
+  ("03", #Cross(Track.SoutheastCross)),
+  ("05", #FireWind(Track.FireInside)),
+  ("08", #FireWind(Track.FireOutside)),
+])
 let trackLayout = ({event, state}: mapContext) => {
-  ...state,
-  trackLayout: Track.observeTrackLayout(state.trackLayout, event.location),
+  let layout = state.trackLayout
+  let trackLayout = switch trackChanges.require(event.location) {
+  | #FireWind(value) => {...layout, fireWind: Null.make(value)}
+  | #Cross(value) => {...layout, cross: Null.make(value)}
+  }
+  {...state, trackLayout}
 }
 let recordTrackSword = ({event, state}: Data.castContext) =>
   switch swordPosition(event) {
@@ -282,7 +292,7 @@ let rules =
     bindMapEffect({
       id: "forged-track-layout",
       eventKind: MapEffect,
-      match: {flags: Many(["00020001", "02000100"]), location: Many(["02", "03", "05", "08"])},
+      match: {flags: Many(["00020001", "02000100"]), location: Many(trackChanges.keys)},
       condition: inTrackPhase,
       updateState: trackLayout,
     }),

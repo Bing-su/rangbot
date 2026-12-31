@@ -1,6 +1,6 @@
 open EncounterDefinition
 
-type player = {matches: string => bool, isRole: string => bool, isJob: string => bool}
+type player = {matches: string => bool, ...ActorView.roles, isJob: string => bool}
 type world = {player: player}
 type recipient = {target: string, targetId: string}
 type rampageContext = {event: recipient, world: world}
@@ -11,7 +11,7 @@ let cast = castFrom(source)
 let announceRampage = ({event, world: {player}}: rampageContext): decision<'state> => {
   if player.matches(event.targetId) {
     {alerts: [authoredAlert("stretchTether")]}
-  } else if player.isRole("healer") || player.isJob("BLU") {
+  } else if player.isHealer || player.isJob("BLU") {
     {
       alerts: [
         authoredAlert("tankbusterOnPlayer", ~options={values: dict{"player": event.target}}),

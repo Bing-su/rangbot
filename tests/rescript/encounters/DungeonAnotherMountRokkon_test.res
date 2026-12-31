@@ -401,6 +401,26 @@ check(
   },
 )
 
+[
+  ("85D8", tank, "tetherNear"),
+  ("85D8", melee, "baitFar"),
+  ("85D9", tank, "tetherFar"),
+  ("85D9", melee, "baitNear"),
+]->Array.forEach(((ability, target, expected)) =>
+  check("another-mount-rokkon", `calls ${expected} for Moko's ${ability}`, () => {
+    let run = createRun()
+    let left: Input.actor = {id: "40000011", name: "Moko's Shadow"}
+    let right: Input.actor = {id: "40000012", name: "Moko's Shadow"}
+    run.log(1000.0, Input.cast("85C8", left, None, None))->ignore
+    run.log(1500.0, shadowTether(left, healer))->ignore
+    run.log(1600.0, shadowTether(right, target))->ignore
+    partial(
+      run.log(5000.0, Input.cast(ability, moko, None, None)).alerts,
+      [{"messageKey": expected}],
+    )
+  })
+)
+
 [false, true]->Array.forEach(hard =>
   check(
     "another-mount-rokkon",

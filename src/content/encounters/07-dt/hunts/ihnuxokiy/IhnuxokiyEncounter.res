@@ -60,7 +60,7 @@ let reactMarch = (state: march, message, _): Machine.decision<march, marchEvent>
 
 let marchStep = (id, steps: matchTable<string>, message) =>
   Machine.gain({effectId: Many(steps.keys)}, id, (_, event, world) =>
-    world.player.matches(Some(event.targetId))
+    world.player.matches(event.targetId)
       ? Now(message(steps.require(event.effectId), event.durationMs))
       : Ignore
   )

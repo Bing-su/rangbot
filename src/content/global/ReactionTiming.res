@@ -9,3 +9,11 @@ type effectContext = {event: effect}
 let beforeCastEnds = leadMs => ({event}: castContext) => remaining(event.castTimeMs, leadMs)
 
 let beforeEffectExpires = leadMs => ({event}: effectContext) => remaining(event.durationMs, leadMs)
+
+type clock = CastEnd | EffectExpiry
+type deadline = {clock: clock, leadMs: float}
+@unboxed
+type delay<'context, 'kind> =
+  | Fixed(float)
+  | Computed('context => float)
+  | Relative(deadline)

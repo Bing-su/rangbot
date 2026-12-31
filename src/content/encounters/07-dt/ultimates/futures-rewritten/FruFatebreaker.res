@@ -6,13 +6,6 @@ let fatebreaker = enemy("Fatebreaker")
 let image = enemy("Fatebreaker's Image")
 let casters = Many([fatebreaker.name, image.name])
 let faithElements = matchTethers([("00F9", Fire), ("011F", Lightning)])
-let powderBuster = Responses.responses.tankBuster(None)
-let powderMarkTrail_postRun = ({world} as context: Responses.context<Responses.target>) =>
-  if world.player.isRole("tank", None) && !Responses.isYou(context) {
-    announce("tankSwap", ~options=alarm)
-  } else {
-    powderBuster.evaluate(context)->responseDecision
-  }
 let utopianPlans = matchAbility([("9CDA", Stacks), ("9CDB", Spread)])
 let utopianSky_updateState = ({state, event}: context) => {
   ...state,
@@ -115,7 +108,16 @@ let rules = [
     match: {sources: casters, abilityId: Many(["9CD4", "9D8A"])},
     alert: authoredAlert("clockSpread", ~options={durationMs: 8000.0}),
   }),
-  fatebreaker.decideCast("powder-mark-trail", ["9CE8"], powderMarkTrail_postRun),
+  fatebreaker.cast(
+    "powder-mark-trail",
+    ["9CE8"],
+    Choose(
+      ({world, event}) =>
+        world.player.isTank && !world.player.matches(event.targetId)
+          ? callout("tankSwap", ~options=alarm)
+          : tankBuster(~options={severity: Alert}, ()),
+    ),
+  ),
   bindAbility({
     id: "utopian-sky",
     eventKind: StartsUsing,

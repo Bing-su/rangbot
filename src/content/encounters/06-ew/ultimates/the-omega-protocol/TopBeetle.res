@@ -76,7 +76,7 @@ let missileNext_postRun = ({state, world}: context): Rules.decision => {
   }
 }
 let diffuseWaveCannonKyrios_condition = ({world} as context: context) =>
-  world.player.isRole("tank") && markerNumber(context) == kyriosMarker
+  world.player.isTank && markerNumber(context) == kyriosMarker
 let waveCannonKyrios_condition = context => isYou(context) && markerNumber(context) == kyriosMarker
 let solarRay_postRun = ({event, state, world}: context): Rules.decision => {
   let targets = addUnique(state.beetle.solarRay, event.targetId)

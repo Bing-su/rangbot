@@ -768,3 +768,198 @@ test("retains a pending task when its immediate replacement cannot construct eve
   partial(settled.alerts, [{"messageKey": "warning", "dueMs": 11}])
   equal(settled.sharedState, {"count": 3})
 })
+
+test("resolves nested choices once at delivery and completes a silent choice", () => {
+  let selected = ref(0)
+  let completed = ref(0)
+  let response: Responses.response<unknown> = Choose(
+    _ => {
+      selected := selected.contents + 1
+      Choose(_ => Silent)
+    },
+  )
+  let postRun = _ => {
+    completed := completed.contents + 1
+    ({}: RuleTask.decision)
+  }
+  let encounter = compile({"response": response, "postRun": postRun}, ())
+  equal(selected.contents, 0)
+  let current = once(encounter).session
+  equal(current.contentFailures, [])
+  equal(current.alerts, [])
+  equal(selected.contents, 1)
+  equal(completed.contents, 1)
+})
+
+test("shared raidwide keeps decision-only options when bound to a cast", () => {
+  let definition: EncounterDefinition.definition<unit> = {
+    id: "owned-raidwide",
+    zoneId: Zone("123"),
+    triggers: [
+      EncounterDefinition.enemy("Boss").cast(
+        "cast",
+        ["ABCD"],
+        EncounterDefinition.aoe(~options={id: "raidwide", expiresAtMs: 5000.0}, ()),
+      ),
+    ],
+  }
+  let compiled = EncounterCompiler.compileEncounter(
+    EncounterDefinition.compilerInput(definition),
+    Some("timeline 2 \"Warnings\" {}"),
+    catalog,
+  )
+  let cast = Input.cast("ABCD", {id: "40000001", name: "Boss"}, None, None)
+  let result = run(compiled.encounter, [zone, log(2.0, 100.0, cast)])
+  equal(result.failures, [])
+  partial(result.changes, [{"kind": "upsert"}])
+  partial(
+    present([], result.changes).visible,
+    [{"messageKey": "global.aoe", "dueMs": 100, "durationMs": 4900}],
+  )
+})
+
+let compileWarnings = triggers => {
+  let definition: EncounterDefinition.definition<unit> = {
+    id: "warning-inputs",
+    zoneId: Zone("123"),
+    triggers,
+  }
+  Compiler.compileEncounter(
+    EncounterDefinition.compilerInput(definition),
+    Some("timeline 2 \"Warnings\" {}"),
+    catalog,
+  ).encounter
+}
+
+test("binds each deadline to its event and supplies the same event when choosing", () => {
+  open! EncounterDefinition
+  let encounter = compileWarnings([
+    onCast(
+      "cast",
+      {abilityId: One("ABCD")},
+      Choose(({event}) => event.castTimeMs == 1500.0 ? callout("warning") : Silent),
+      ~delayMs=beforeCastEnds(500.0),
+    ),
+    onGainsEffect(
+      "gain",
+      {effectId: One("123")},
+      Choose(({event}) => event.durationMs == 10000.0 ? callout("warning") : Silent),
+      ~delayMs=beforeExpiry(500.0),
+    ),
+    enemy("Boss").hit(
+      "hit",
+      ["ABCD"],
+      Choose(({event}) => event.targetIndex == 0.0 ? callout("warning") : Silent),
+      ~targetIndex=0,
+      ~delayMs=100.0,
+    ),
+    enemy("Boss").execute(
+      "exec",
+      ["ABCD"],
+      Choose(({event}) => event.source == "Boss" ? callout("warning") : Silent),
+    ),
+  ])
+  let boss = {CombatInputFixture.id: "40000001", name: "Boss"}
+  let player = {CombatInputFixture.id: "10000001", name: "Player"}
+  let (first, second) = Input.twoTargetRows("ABCD", boss, "8192")
+  let result = run(
+    encounter,
+    [
+      zone,
+      log(2.0, 100.0, Input.cast("ABCD", boss, Some(player), None)),
+      log(3.0, 110.0, Input.gain("123", boss, player, None, Some(10.0))),
+      tick(4.0, 1100.0),
+      log(5.0, 1600.0, first),
+      log(6.0, 1601.0, second),
+      tick(7.0, 9610.0),
+    ],
+  )
+  equal(result.failures, [])
+  equal(result.alerts->Array.map(alert => alert.dueMs), [1100.0, 1600.0, 1700.0, 9610.0])
+})
+
+test("rejects a deadline on the other event in a shared record before combat", () => {
+  open! EncounterDefinition
+  let hit = bindAbility({
+    id: "hit",
+    eventKind: ActionEffect,
+    match: {abilityId: One("ABCD")},
+    delayMs: beforeCastEnds(500.0),
+    alert: authoredAlert("warning"),
+  })
+  let loss = bindEffect({
+    id: "loss",
+    eventKind: LosesEffect,
+    match: {effectId: One("123")},
+    delayMs: beforeExpiry(500.0),
+    alert: authoredAlert("warning"),
+  })
+  Vitest.expect(() => compileWarnings([hit]))->throws("hit: incompatible deadline for Ability")
+  Vitest.expect(() => compileWarnings([loss]))->throws(
+    "loss: incompatible deadline for LosesEffect",
+  )
+})
+
+test("direct and selected callouts preserve ownership, absolute expiry and message values", () => {
+  open! EncounterDefinition
+  let warning = callout(
+    "spoken",
+    ~options={
+      id: "preview",
+      expiresAtMs: 5000.0,
+      values: dict{"player": "Alice"},
+    },
+  )
+  let deliver = output => {
+    let encounter = compileWarnings([enemy("Boss").cast("owned", ["ABCD"], output)])
+    let cast = Input.cast("ABCD", {id: "40000001", name: "Boss"}, None, None)
+    let result = run(encounter, [zone, log(2.0, 100.0, cast)])
+    equal(result.failures, [])
+    partial(result.changes, [{"kind": "upsert"}])
+    present([], result.changes).visible
+  }
+  let direct = deliver(warning)
+  equal(direct, deliver(Choose(_ => warning)))
+  partial(direct, [{"messageKey": "spoken", "durationMs": 4900, "values": {"player": "Alice"}}])
+})
+
+test("checks known messages and invalid static fields before creating a session", () => {
+  open! EncounterDefinition
+  let boss = enemy("Boss")
+  Vitest.expect(() =>
+    compileWarnings([boss.cast("missing", ["ABCD"], callout("unknown", ~options={id: "preview"}))])
+  )->throws("Unknown alert message")
+  let static = alert =>
+    bindAbility({
+      id: "bad",
+      eventKind: StartsUsing,
+      match: {abilityId: One("ABCD")},
+      alert,
+    })
+  Vitest.expect(() =>
+    compileWarnings([static(authoredAlert("warning", ~options={id: "preview"}))])
+  )->throws("warning-inputs/bad: id requires a delivered response or postRun")
+  Vitest.expect(() =>
+    compileWarnings([static(authoredAlert("warning", ~options={expiresAtMs: 5000.0}))])
+  )->throws("warning-inputs/bad: expiresAtMs requires a delivered response or postRun")
+})
+
+test("an unindexed hit checks the recipient on each target row", () => {
+  open! EncounterDefinition
+  let encounter = compileWarnings([
+    enemy("Boss").hit("mine", ["ABCD"], callout("warning"), ~condition=isTarget),
+  ])
+  let boss = {CombatInputFixture.id: "40000001", name: "Boss"}
+  let (first, second) = Input.twoTargetRows("ABCD", boss, "8192")
+  let result = run(
+    encounter,
+    [
+      zone,
+      log(2.0, 1.0, "ChangePrimaryPlayer 02:10000012:Second Player"),
+      log(3.0, 100.0, first),
+      log(4.0, 101.0, second),
+    ],
+  )
+  equal(result.failures, [])
+  equal(result.alerts->Array.map(alert => alert.dueMs), [101.0])
+})

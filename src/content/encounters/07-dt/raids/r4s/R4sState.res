@@ -114,8 +114,8 @@ type jobDefinition = {combatRole: option<string>}
 type job = {kind: string, definition: option<jobDefinition>}
 type player = {
   id: option<string>,
-  matches: option<string> => bool,
-  isRole: string => bool,
+  matches: string => bool,
+  ...ActorView.roles,
   role: unit => option<string>,
   job: unit => job,
   isJob: string => bool,
@@ -141,5 +141,5 @@ type context = {state: state, event: event, world: world, context: configuration
 type captured<'value> = {...context, capture: 'value, query?: PositionQueryFields.outcome}
 
 let evidenceWorld = (world: world) => (world :> Evidence.world)
-let personal = ({event, world}: context) => world.player.matches(Some(event.targetId))
+let personal = ({event, world}: context) => world.player.matches(event.targetId)
 let boss = "Wicked Thunder"

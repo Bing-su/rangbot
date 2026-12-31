@@ -18,12 +18,12 @@ let cast = castFrom(source)
 let emptyMoonlight = (): moonlight => {lit: Null.null, shadowed: Null.null}
 
 let torment = ({event, world}: tormentContext): decision<state> => {
-  let isPersonal = world.player.matches(Some(event.targetId))
+  let isPersonal = world.player.matches(event.targetId)
   let alert = if isPersonal {
     authoredAlert("global.tankBusterOnYou")
-  } else if world.player.isRole("tank", None) {
+  } else if world.player.isTank {
     authoredAlert("tankSwap", ~options=alarm)
-  } else if world.player.isRole("healer", None) && event.target != "" {
+  } else if world.player.isHealer && event.target != "" {
     authoredAlert("global.tankBusterOnPlayer", ~options={values: dict{"player": event.target}})
   } else {
     authoredAlert("outOfFront", ~options=info)

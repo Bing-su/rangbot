@@ -41,14 +41,14 @@ let risingMarker = bindMarker({
     | Some(marked) =>
       let next = {...state, marked}
       let player = world.player
-      if player.matches(Some(event.targetId)) {
+      if player.matches(event.targetId) {
         let assigned = support(player) ? "spreadDpsTowers" : "spreadSupportTowers"
         let message = player.role(None)->Option.isNone ? "global.spread" : assigned
         {state: next, alerts: [authoredAlert(message, ~options=info)]}
       } else if (
         marked->Array.length != 4 ||
         player.id->Option.isNone ||
-        marked->Array.some(id => player.matches(Some(id)))
+        marked->Array.some(id => player.matches(id))
       ) {
         {state: next}
       } else {
@@ -129,10 +129,10 @@ let encounter = define({
       eventKind: StartsUsing,
       match: {abilityId: One("ABC9"), source},
       postRun: ({event, world}: actorContext) => {
-        let personal = world.player.matches(Some(event.targetId))
+        let personal = world.player.matches(event.targetId)
         if personal {
           {alerts: [authoredAlert("tankSwap")]}
-        } else if world.player.isRole("tank", None) {
+        } else if world.player.isTank {
           {alerts: [authoredAlert("swapThenBuster")]}
         } else {
           {}
@@ -170,7 +170,7 @@ let encounter = define({
       id: "interrupt",
       eventKind: StartsUsing,
       match: {abilityId: One("ABEB"), source: "Numa-no-shiki"},
-      condition: ({world}: actorContext) => world.player.hasCapability("silence", None),
+      condition: ({world}: actorContext) => world.player.canInterrupt,
       resolve: ({event}: actorContext) => dict{"name": event.source},
       alert: authoredAlert("interruptTarget"),
     }),

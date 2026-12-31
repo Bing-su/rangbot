@@ -127,7 +127,7 @@ let fearsomeFireball_postRun = ({state, world}: context): decision<state> => {
   if job.kind != "available" || Option.isNone(job.definition) {
     {diagnostic: InsufficientEvidence}
   } else {
-    let tank = world.player.isRole("tank")
+    let tank = world.player.isTank
     let key = if state.fireballCount == 1 {
       tank ? "wildChargeFront" : "wildChargeBehindTank"
     } else if tank {

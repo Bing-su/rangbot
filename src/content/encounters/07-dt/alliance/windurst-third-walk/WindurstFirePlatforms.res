@@ -21,8 +21,7 @@ type routeContext = {state: state, event: tether, world: world}
 
 let shantotto = Data.shantotto
 let fireMatch: executionMatch = {abilityId: Many(["C419", "C41A"]), source: shantotto}
-let isPersonalTarget = ({event, world}: platformContext) =>
-  world.player.matches(Some(event.targetId))
+let isPersonalTarget = ({event, world}: platformContext) => world.player.matches(event.targetId)
 
 let platformAt = (x, y) => {
   if y > -818.0 {
@@ -56,9 +55,7 @@ let storePlatform = ({state, world, query}: platformContext): option<decision<st
   let player =
     query
     ->Positions.positions
-    ->Option.flatMap(samples =>
-      samples->Array.find(sample => world.player.matches(Some(sample.actorId)))
-    )
+    ->Option.flatMap(samples => samples->Array.find(sample => world.player.matches(sample.actorId)))
   switch player {
   | None => None
   | Some(player) =>

@@ -2135,3 +2135,13 @@ check("dancing-mad", "a late cannon row cannot schedule a second tower decision"
   run.log(1300.0, late)->ignore
   equal(run.tick(1400.0).alerts, [])
 })
+
+["BABC", "BABD"]->Array.forEach(id =>
+  check("dancing-mad", "Kefka raidwide priority for " ++ id, () => {
+    let run = enter()
+    partial(
+      run.log(1000.0, Input.cast(id, kefka, None, None)).alerts,
+      [{"messageKey": "global.bigAoe", "dueMs": 1000.0, "severity": "alert"}],
+    )
+  })
+)

@@ -9,7 +9,7 @@ type effect = {count: string}
 type holyContext = {event: effect, state: state}
 type snapshot = {y: CompassGeometry.logCoordinate}
 type lightCast = {sourceSnapshot: snapshot}
-type player = {matches: string => bool, isRole: string => bool}
+type player = {matches: string => bool, ...ActorView.roles}
 type world = {player: player}
 type lightContext = {event: lightCast, world: world}
 type personalContext = {event: targetEvent, world: targetWorld, state: state}
@@ -98,7 +98,7 @@ let crystalOfLight = ({event, world}: lightContext): decision<state> =>
   switch lightPosition(event) {
   | None => {}
   | Some(y) =>
-    let tank = world.player.isRole("tank")
+    let tank = world.player.isTank
     let key = tank ? "moveEchoes" : "crystalsFirst"
     let side = tank == (y > 100.0) ? "N" : "S"
     {alerts: [authoredAlert(key, ~options={severity: Info, values: dict{"side": side}})]}
@@ -106,8 +106,7 @@ let crystalOfLight = ({event, world}: lightContext): decision<state> =>
 
 let spectrum = ({state, event, world}: spectrum): decision<state> => {
   let stack =
-    !state.brightSpectrumOnYou &&
-    (world.player.matches(event.targetId) || world.player.isRole("tank"))
+    !state.brightSpectrumOnYou && (world.player.matches(event.targetId) || world.player.isTank)
   {
     state: {...state, brightSpectrumOnYou: false},
     alerts: stack ? [authoredAlert("global.sharedTankBuster", ~options=info)] : [],

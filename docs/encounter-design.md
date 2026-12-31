@@ -6,6 +6,10 @@ Use the [authoring guide](content-authoring.md#writing-in-guide-order) for suppo
 
 When choosing a collector, finish the sentence “I have enough evidence when …”. Two markers on one player complete R5S Deep Cut. R2S needs membership in a wave of distinct targets. The [reconstruction from plain rules](encounter-experiments.md#which-helpers-would-we-rebuild-from-plain-rules) shows how that distinction changes the code.
 
+See the [proposed API and engine boundaries](encounter-api-proposal.md) for worked declarations, possible removals and the implementation sequence.
+
+The [author choice audit](encounter-api-choices.md) compares cast syntax, target predicates, event tags and lifetime choices against the compiled encounters.
+
 ## Research conclusion
 
 **Close the broad API exploration. Keep the current authoring surface as the default.** At `3ccb58a2` we recommend reopening only the specific changes in the [integration review](encounter-experiments.md#integration-review). The public API remains frozen pending that review. A new encounter can use the existing declarations without waiting for a redesign.

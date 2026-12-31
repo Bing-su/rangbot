@@ -23,7 +23,7 @@ type sphere = {id: string, x: Compass.logCoordinate, y: Compass.logCoordinate}
 type sphereContext = {state: state, event: sphere}
 type map = {flags: string, location: string}
 type mapContext = {state: state, event: map}
-type player = {isRole: string => bool}
+type player = {...ActorView.roles}
 type world = {player: player}
 type playerContext = {world: world}
 
@@ -131,7 +131,7 @@ let iceSpheres = ({state, event}: sphereContext): decision<state> => {
   }
 }
 
-let isTank = ({world}: playerContext) => world.player.isRole("tank")
+let isTank = ({world}: playerContext) => world.player.isTank
 
 let fireStacks =
   ["EEA", "EE9"]->Array.map(effectId =>

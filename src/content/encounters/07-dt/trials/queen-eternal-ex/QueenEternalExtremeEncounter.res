@@ -242,7 +242,7 @@ let rules =
     bindMapEffect({
       id: "radical-shift-platforms",
       eventKind: MapEffect,
-      match: {flags: Many(["00200010", "00020001"]), location: Many(["09", "0A", "0B"])},
+      match: {flags: Many(["00200010", "00020001"]), location: Many(slots.keys)},
       updateState: trackPlatforms,
     }),
     bindMapEffect({

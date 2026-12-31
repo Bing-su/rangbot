@@ -21,8 +21,8 @@ let rememberBeacon = ({state, event, world}: context) =>
 let warnBeacons = ({state, world}: context): decision<state> =>
   switch state.caloric.beacons->Dict.toArray {
   | [(firstId, first), (secondId, second)] =>
-    let alert = if world.player.matches(Some(firstId)) || world.player.matches(Some(secondId)) {
-      let partner = world.player.matches(Some(firstId)) ? second : first
+    let alert = if world.player.matches(firstId) || world.player.matches(secondId) {
+      let partner = world.player.matches(firstId) ? second : first
       authoredAlert("fireBeacon", ~options={values: dict{"partner": partner}})
     } else {
       authoredAlert(
@@ -41,7 +41,7 @@ let rememberBuff = ({state, event, world}: context): decision<state> =>
     let heat = event.effectId == "E06" ? "fire" : "wind"
     let group = Dict.copy(state.caloric.group)
     group->Dict.set(id, {name: event.target, heat})
-    let again = heat == "fire" && event.durationMs < 12000.0 && world.player.matches(Some(id))
+    let again = heat == "fire" && event.durationMs < 12000.0 && world.player.matches(id)
     {
       state: {...state, caloric: {...state.caloric, group}},
       alerts: again ? [authoredAlert("fireAgain")] : [],
@@ -121,8 +121,8 @@ let warnTransfer = ({state, event, world}: context): decision<state> => {
   | Some(carrier) if old != Some(carrier) =>
     let transfers = state.caloric.transfers + 1
     let next = {...state, caloric: {...state.caloric, carrier: Null.make(carrier), transfers}}
-    let local = world.player.matches(Some(carrier))
-    let passed = old->Option.isSome && world.player.matches(old)
+    let local = world.player.matches(carrier)
+    let passed = world.player.matchesOptional(old)
     let alerts = if passed || (local && transfers == 8) {
       [authoredAlert("moveAway", ~options={severity: Info, durationMs: 3000.0})]
     } else if local {

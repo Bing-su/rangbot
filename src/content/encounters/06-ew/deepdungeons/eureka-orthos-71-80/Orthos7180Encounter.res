@@ -17,8 +17,8 @@ type cast = {source: string, sourceId: string}
 type context<'event> = OrthosFloor.context<state, 'event>
 
 let isChargeTarget = ({event, world}: context<OrthosFloor.effectReference>) =>
-  world.player.matches(Some(event.targetId))
-let isTetherTarget = ({event, world}: context<tether>) => world.player.matches(Some(event.targetId))
+  world.player.matches(event.targetId)
+let isTetherTarget = ({event, world}: context<tether>) => world.player.matches(event.targetId)
 
 let kaliya = "Proto-Kaliya"
 let cast = castFrom(kaliya)
@@ -71,7 +71,7 @@ let recordDroneCharge = (
     {
       ...state,
       droneCharges,
-      tetheredPair: actor.matches(pairDroneId(state)) ? Null.null : state.tetheredPair,
+      tetheredPair: actor.matchesOptional(pairDroneId(state)) ? Null.null : state.tetheredPair,
     }
   }
 }
@@ -80,7 +80,7 @@ let tetherDrone = ({event, state, world}: context<tether>) => {
   let actor = world.actor(event.sourceId)
 
   // Either participant gaining a new charge invalidates the pair before this rule runs.
-  if actor.matches(pairDroneId(state)) {
+  if actor.matchesOptional(pairDroneId(state)) {
     state
   } else {
     let drone =
@@ -94,20 +94,6 @@ let tetherDrone = ({event, state, world}: context<tether>) => {
     {...initialState(), tetheredPair}
   }
 }
-
-let winds = asResponse({
-  evaluate: ({event, world}: context<cast>) =>
-    world.player.hasCapability("stun", None)
-      ? {
-          alerts: [
-            authoredAlert(
-              "stunOrBreakLineOfSight",
-              ~options={values: dict{"target": event.source}},
-            ),
-          ],
-        }
-      : {alerts: [staticAlert(Responses.lineOfSightAlert(event.source))]},
-})
 
 let encounter = OrthosFloor.restarting(
   ~id="ew-deep-dungeon-eureka-orthos-71-80",
@@ -161,7 +147,17 @@ let encounter = OrthosFloor.restarting(
       {abilityId: One("7F9A"), source: "Bird of Orthos"},
       awayFrom("global.avoidAoe"),
     ),
-    onCast("winds-of-winter", {abilityId: One("81AA"), source: "Orthos Kargas"}, winds),
+    onCast(
+      "winds-of-winter",
+      {abilityId: One("81AA"), source: "Orthos Kargas"},
+      Choose(
+        ({event, world}) => {
+          world.player.canStun
+            ? callout("stunOrBreakLineOfSight", ~options={values: dict{"target": event.source}})
+            : breakLineOfSight()
+        },
+      ),
+    ),
     onCast("ripe-banana", {abilityId: One("81AB"), source: "Orthos Sasquatch"}, breakLineOfSight()),
     cast("resonance", One("7ABE"), tankCleave()),
     cast("centralized-nerve-gas", One("7ABF"), getBehind()),

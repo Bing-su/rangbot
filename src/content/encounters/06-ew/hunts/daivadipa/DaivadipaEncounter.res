@@ -15,12 +15,12 @@ type world = {
 type event = {targetId: string}
 type context = {event: event, world: world}
 
-let isYou = ({event, world}: context) => world.player.matches(Some(event.targetId))
+let isYou = ({event, world}: context) => world.player.matches(event.targetId)
 
 let shouldWarnDrumbeat = (context: context) => {
   if isYou(context) {
     true
-  } else if !context.world.player.isRole("healer", None) {
+  } else if !context.world.player.isHealer {
     false
   } else {
     let {event, world} = context

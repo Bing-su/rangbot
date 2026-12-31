@@ -31,7 +31,7 @@ let pathGroup = (path: pathOfLight, world: Input.world): option<pathGroup> => {
 
 let priorityTowerSide = (path: pathOfLight, world: Input.world, members: array<string>, marker) => {
   let player = world.player
-  if player.isRole("healer") {
+  if player.isHealer {
     Some("left")
   } else {
     let partners = members->Array.filter(id => {
@@ -39,12 +39,12 @@ let priorityTowerSide = (path: pathOfLight, world: Input.world, members: array<s
         false
       } else {
         let actor = world.actor(Some(id))
-        if player.isRole("tank") {
-          actor.isRole("healer")
+        if player.isTank {
+          actor.isHealer
         } else if isCategory(player, "melee") {
           actor.isCategory("physicalRanged") || actor.isCategory("magicalRanged")
         } else {
-          player.isRole("dps") && actor.isCategory("melee")
+          player.isDps && actor.isCategory("melee")
         }
       }
     })
@@ -54,7 +54,7 @@ let priorityTowerSide = (path: pathOfLight, world: Input.world, members: array<s
       ->Dict.get(id)
       ->Option.map(partner => {
         let sameMark = partner.marker == marker
-        if player.isRole("tank") {
+        if player.isTank {
           sameMark ? "right" : "left"
         } else if isCategory(player, "melee") && sameMark {
           "left"

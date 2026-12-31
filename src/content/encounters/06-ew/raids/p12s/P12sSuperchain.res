@@ -13,7 +13,6 @@ let direction8 = CompassGeometry.direction8
 let directions8 = CompassGeometry.directions8
 
 let athena = Fight.athena
-let orbIds = ["16176", "16177", "16178", "16179", "16180"]
 let orbEffects = Map.fromArray([
   ("16176", "destination"),
   ("16177", "out"),
@@ -22,7 +21,10 @@ let orbEffects = Map.fromArray([
   ("16180", "partners"),
 ])
 let center: Compass.point = {x: 100.0, y: 100.0}
-let superchainOrb: combatantMatch = {npcNameId: One("12377"), npcBaseId: Many(orbIds)}
+let superchainOrb: combatantMatch = {
+  npcNameId: One("12377"),
+  npcBaseId: Many(orbEffects->Map.keys->Array.fromIterator),
+}
 let tileFreshness: Evidence.options = {maxAgeMs: 2000.0}
 let anchorTiles =
   ["NW", "NE", "SW", "SE"]->Array.flatMap(dir => ["inside" ++ dir, "outside" ++ dir])

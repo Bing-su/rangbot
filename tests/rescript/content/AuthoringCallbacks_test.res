@@ -152,23 +152,7 @@ Vitest.verify("cast and both action effect lines keep their own timing and condi
   )
 })
 
-Vitest.verify("status lead time uses the reported duration and never schedules in the past", () => {
-  let delay = switch Author.beforeExpiry(3000.0) {
-  | Computed(calculate) => calculate
-  | Fixed(_) => panic("Expected a delay based on the gained status")
-  }
-  let remaining = durationMs =>
-    delay({
-      event: {
-        sourceId: "40000001",
-        targetId: "10000001",
-        effectId: "953",
-        target: "Player",
-        durationMs,
-      },
-      world: WorldState.queries(WorldState.empty, 0.0, None),
-    })
-  LogTest.equal(remaining(8500.0), 5500.0)
-  LogTest.equal(remaining(3000.0), 0.0)
-  LogTest.equal(remaining(1000.0), 0.0)
+Vitest.verify("preserves the requested clock until the event kind is known", () => {
+  LogTest.equal(Author.beforeExpiry(3000.0), {"clock": "EffectExpiry", "leadMs": 3000.0})
+  LogTest.equal(Author.beforeCastEnds(3000.0), {"clock": "CastEnd", "leadMs": 3000.0})
 })

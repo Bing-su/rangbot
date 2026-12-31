@@ -5,7 +5,7 @@ let udumbara = "Aqueduct Udumbara"
 let dullahan = "Sil'dihn Dullahan"
 let armor = "Sil'dihn Armor"
 let hellsNebula_condition = ({world}: SildihnState.context) =>
-  world.player.isRole("healer") || world.player.isJob("BLU")
+  world.player.isHealer || world.player.isJob("BLU")
 
 let pairs = dict{
   "7658": "779A",

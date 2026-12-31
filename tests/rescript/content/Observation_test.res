@@ -1023,3 +1023,27 @@ Vitest.verify("a visible fallback leaves the assignment available to an OnSucces
   EncounterScenario.partial(cast(40.0, "A003").alerts, [{"values": {"side": "unknown"}}])
   LogTest.equal(run.failures, [])
 })
+
+Vitest.verify("an unsuccessful finisher spends partial evidence before the next sequence", () => {
+  let source = enemy("Boss")
+  let steps = Mechanic.sequence(source.casts([("A001", "left"), ("A002", "right")]), ~limit=3)
+  let finish = source.casts([("A003", ())])
+  let rule = finish->Mechanic.consumeOnCast("finish", ~read=steps, ((_, steps)) =>
+    switch steps {
+    | [first, _, _] => Mechanic.show("assignment", ~options={values: dict{"first": first}})
+    | _ => MissingEvidence
+    }
+  )
+  let run = start([rule])
+  let cast = (time, id) => run.log(time, Input.cast(id, boss, None, None))
+  cast(10.0, "A001")->ignore
+  EncounterScenario.partial(cast(20.0, "A003").ruleTrace, [{"reason": "insufficientEvidence"}])
+  cast(30.0, "A002")->ignore
+  cast(40.0, "A002")->ignore
+  LogTest.equal(cast(50.0, "A003").alerts, [])
+  cast(60.0, "A001")->ignore
+  cast(70.0, "A002")->ignore
+  cast(80.0, "A002")->ignore
+  EncounterScenario.partial(cast(90.0, "A003").alerts, [{"values": {"first": "left"}}])
+  LogTest.equal(run.failures, [])
+})

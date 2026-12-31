@@ -5,7 +5,7 @@ module Rules = DsrRules
 let dragons = Many([nidhogg, hraesvelgr])
 let greatWyrmsbreathBusters_postRun = ({event, world}: context) => {
   let nid = event.abilityId == "6D32"
-  if world.player.isRole("tank") {
+  if world.player.isTank {
     announce(nid ? "nidhogg.tanksApart" : "hraesvelgr.tanksApart")
   } else {
     announce(nid ? "nidhogg.nidTankbuster" : "hraesvelgr.hraesvelgrTankbuster", ~options=info)
@@ -23,7 +23,7 @@ let greatWyrmsbreathShared_postRun = ({state, world}: context): Rules.decision =
     [
       authoredAlert(
         "bothBreaths.sharedBuster",
-        ~options={severity: world.player.isRole("tank") ? Alert : Info},
+        ~options={severity: world.player.isTank ? Alert : Info},
       ),
     ]
   } else {
@@ -57,7 +57,7 @@ let hallowedWings_guard = ({state}: captured<wingCapture>) => state.phase == Dra
 let hallowedWings_postRun = ({event, world, capture, query}: captured<wingCapture>) => {
   let left = event.abilityId == "6D23" || event.abilityId == "6D24"
   let headDown = event.abilityId == "6D23" || event.abilityId == "6D26"
-  let tank = world.player.isRole("tank")
+  let tank = world.player.isTank
   let head = switch (headDown, tank) {
   | (true, true) => "tanksNear"
   | (true, false) => "partyFar"

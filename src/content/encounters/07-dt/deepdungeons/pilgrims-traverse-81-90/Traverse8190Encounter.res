@@ -4,7 +4,7 @@ type gain = {targetId: string, durationMs: float}
 type gainContext = {event: gain, world: targetWorld}
 type ability = {abilityId: string}
 type castContext = {event: ability}
-let isPlayerEffect = ({event, world}: gainContext) => world.player.matches(Some(event.targetId))
+let isPlayerEffect = ({event, world}: gainContext) => world.player.matches(event.targetId)
 
 let gnoll = "Traverse Gnoll"
 let rider = castFrom("Traverse Rider")

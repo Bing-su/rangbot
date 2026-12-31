@@ -93,7 +93,7 @@ let warnPowerBreak = ({event}: Data.castContext): decision<Data.state> =>
   }
 
 let warnSpecter = ({world}: playerContext): decision<Data.state> => {
-  let cue = world.player.isRole("tank")
+  let cue = world.player.isTank
     ? authoredAlert("global.tankTethers")
     : authoredAlert("avoidTankTethers", ~options=info)
   {alerts: [cue]}

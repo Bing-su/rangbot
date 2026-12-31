@@ -23,7 +23,7 @@ type event = {
   x?: Compass.logCoordinate,
   y?: Compass.logCoordinate,
 }
-type player = {matches: string => bool, isRole: string => bool, isJob: string => bool}
+type player = {matches: string => bool, ...ActorView.roles, isJob: string => bool}
 type actor = {id: option<string>}
 type world = {actor: string => actor, player: player}
 type context = {state: state, event: event, world: world}

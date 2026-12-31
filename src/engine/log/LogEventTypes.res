@@ -73,33 +73,42 @@ type line272 = | @as("272") Line272
 type line273 = | @as("273") Line273
 type line274 = | @as("274") Line274
 
+// The event variants and their warning selectors share one field definition.
+type endpoints = {time: string, source: string, sourceId: string, target: string, targetId: string}
+type abilityInput = {...endpoints, ability: string, abilityId: string}
+type castInput = {
+  ...abilityInput,
+  castTimeMs: float,
+  x?: optionalNumber,
+  y?: optionalNumber,
+  z?: optionalNumber,
+  heading?: optionalNumber,
+}
+type hitInput = {
+  ...abilityInput,
+  actionSequence: string,
+  effects: array<effectSlot>,
+  metadata: metadata,
+  sourceSnapshot: actionSnapshot,
+  targetCount: float,
+  targetIndex: float,
+  targetSnapshot: actionSnapshot,
+}
+type markerInput = {
+  time: string,
+  markerId: string,
+  data0?: string,
+  target: string,
+  targetId: string,
+}
+type effectInput = {...endpoints, count: string, effect: string, effectId: string}
+type gainInput = {...effectInput, durationMs: float, sourceMaxHp: Null.t<float>, targetMaxHp: float}
+type tetherInput = {...endpoints, id: string, lineType: line35, messageType: [#Tether]}
+
 @tag("kind")
 type statusApplication =
-  | @as("GainsEffect")
-  GainsEffect({
-      time: string,
-      count: string,
-      effect: string,
-      effectId: string,
-      source: string,
-      sourceId: string,
-      target: string,
-      targetId: string,
-      durationMs: float,
-      sourceMaxHp: Null.t<float>,
-      targetMaxHp: float,
-    })
-  | @as("LosesEffect")
-  LosesEffect({
-      time: string,
-      count: string,
-      effect: string,
-      effectId: string,
-      source: string,
-      sourceId: string,
-      target: string,
-      targetId: string,
-    })
+  | @as("GainsEffect") GainsEffect({...gainInput})
+  | @as("LosesEffect") LosesEffect({...effectInput})
 
 @tag("kind")
 type statusSnapshot =
@@ -254,67 +263,15 @@ type event =
       messageType: [#Director],
     })
   | @as("zone") Zone({time: string, name: string, zoneId: string})
-  | @as("StartsUsing")
-  StartsUsing({
-      time: string,
-      ability: string,
-      abilityId: string,
-      castTimeMs: float,
-      x?: optionalNumber,
-      y?: optionalNumber,
-      z?: optionalNumber,
-      heading?: optionalNumber,
-      source: string,
-      sourceId: string,
-      target: string,
-      targetId: string,
-    })
+  | @as("StartsUsing") StartsUsing({...castInput})
   | @as("player") Player({time: string, name: string, playerId: string})
   | @as("playerStats") PlayerStats({time: string, job: int})
   | @as("gameLog") GameLog({time: string, code: string, text: string})
-  | @as("headMarker")
-  HeadMarker({
-      time: string,
-      markerId: string,
-      data0?: string,
-      target: string,
-      targetId: string,
-    })
-  | @as("Ability")
-  Ability({
-      time: string,
-      ability: string,
-      abilityId: string,
-      actionSequence: string,
-      effects: array<effectSlot>,
-      metadata: metadata,
-      source: string,
-      sourceId: string,
-      sourceSnapshot: actionSnapshot,
-      target: string,
-      targetCount: float,
-      targetId: string,
-      targetIndex: float,
-      targetSnapshot: actionSnapshot,
-      lineType: line21,
-      messageType: [#ActionEffect],
-    })
+  | @as("headMarker") HeadMarker({...markerInput})
+  | @as("Ability") Ability({...hitInput, lineType: line21, messageType: [#ActionEffect]})
   | @as("NetworkAOEAbility")
   NetworkAOEAbility({
-      time: string,
-      ability: string,
-      abilityId: string,
-      actionSequence: string,
-      effects: array<effectSlot>,
-      metadata: metadata,
-      source: string,
-      sourceId: string,
-      sourceSnapshot: actionSnapshot,
-      target: string,
-      targetCount: float,
-      targetId: string,
-      targetIndex: float,
-      targetSnapshot: actionSnapshot,
+      ...hitInput,
       lineType: line22,
       messageType: [#AOEActionEffect],
     })
@@ -629,17 +586,7 @@ type event =
       targetName: string,
       toggle: string,
     })
-  | @as("Tether")
-  Tether({
-      time: string,
-      id: string,
-      lineType: line35,
-      messageType: [#Tether],
-      source: string,
-      sourceId: string,
-      target: string,
-      targetId: string,
-    })
+  | @as("Tether") Tether({...tetherInput})
   | @as("Map")
   Map({
       time: string,

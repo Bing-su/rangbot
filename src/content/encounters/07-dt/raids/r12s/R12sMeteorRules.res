@@ -103,7 +103,7 @@ let earthAvoidance = (context: guidanceContext, durationMs): decision<state> => 
   }
 }
 
-let canCleanse = ({world}: guidanceContext) => world.player.hasCapability("cleanse")
+let canCleanse = ({world}: guidanceContext) => world.player.canCleanse
 let stoneThree_condition = (context: guidanceContext) =>
   !context.state.meteor.pyretic && !canCleanse(context)
 let stoneThree_capture = ({nowMs, event}: guidanceContext) =>

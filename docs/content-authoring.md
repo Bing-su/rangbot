@@ -249,6 +249,50 @@ Use `DecideAfter(delayMs, decide)` when the mapped value controls timing. At rec
 
 When a cast and its impact use the same source and ability IDs, use `cleaves.match` for the cast and `cleaves.sameIdExecution` for the execution. Both filters come from one `boss.casts` declaration. The execution filter accepts **any** ID in that set. [Spit Tail](../src/content/encounters/07-dt/hunts/yehehetoauapyo/YehehetoauapyoEncounter.res) also checks the ID of the stored follow-up before capturing it. Declare a separate execution filter if the impact uses different IDs.
 
+### Choosing a warning at delivery
+
+Pass the response directly when everyone needs the same instruction. When the answer depends on the recipient, put `Choose` where the response goes. In [Powder Mark Trail](../src/content/encounters/07-dt/ultimates/futures-rewritten/FruFatebreaker.res), a tank who does not match the cast target gets the swap warning.
+
+```rescript
+let fatebreaker = enemy("Fatebreaker")
+let powderMark = fatebreaker.cast(
+  "powder-mark-trail",
+  ["9CE8"],
+  Choose(({world, event}) =>
+    world.player.isTank && !world.player.matches(event.targetId)
+      ? callout("tankSwap", ~options=alarm)
+      : tankBuster(~options={severity: Alert}, ())
+  ),
+)
+```
+
+The binding supplies the event type. The same `Choose` can select by role on an execution or by recipient on an individual hit. Here the first instruction applies once to the action and the second concerns only the player hit.
+
+```rescript
+let boss = enemy("Boss")
+let rules = [
+  boss.execute("raidwide", ["ABCD"], Choose(({world}) =>
+    world.player.isHealer ? bigAoe() : aoe()
+  )),
+  boss.hit("personal", ["ABCD"], Choose(({world, event}) =>
+    world.player.matches(event.targetId) ? callout("move") : Silent
+  )),
+]
+```
+
+| When the guide mentions | Use                                                         | Fields available in `Choose`                                          |
+| ----------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
+| A cast                  | `boss.cast`, `onCast`, `castFrom`                           | Ability, source, target, `castTimeMs`, optional coordinates           |
+| A hit                   | `boss.hit`, `onActionEffect`                                | Ability, source, target and row data, including numeric `targetIndex` |
+| The whole action        | `boss.execute`, `onActionExecution`, `bindExecution`        | Ability, source and sequence. No target.                              |
+| A marker                | `onHeadMarker`, `bindMarker`                                | `markerId`, target, optional `data0`. No source.                      |
+| An effect               | `onGainsEffect`, `EffectReminder.personal`, `onLosesEffect` | Effect ID, count and both actors. Only gain provides `durationMs`.    |
+| A link                  | `onTether`, `bindTether`                                    | Link `id` and both actors                                             |
+
+Record forms that cover multiple events expose their common fields. For example, `bindAbility` supports casts and hits. Choose the specific short helper to read cast duration or hit index. A marker can use `stack()` but has no source for `interrupt()`. An execution has a source but cannot call `stack()`. These constraints also apply to nested choices. See [the event contracts](encounter-api-proposal.md#event-contracts-after-the-audit).
+
+Return a shared response, a `callout` or `Silent`. A nested choice uses the same event and world. Silence still allows valid completion work. Use a decision callback when the answer must also change state. Use a receipt condition when the rule should never start for that event.
+
 ### Combining two observation times
 
 Use `CastEnd` for the scheduled end calculated from each cast's logged duration. A zero-duration cast resolves immediately. Use `BeforeCastEnd(ms)` to warn ahead of that deadline, clamping short casts to receipt. `CastStart` and `AfterStart(ms)` use receipt and a fixed offset from receipt respectively. Use an execution trigger when the actual hit must be observed.
@@ -774,9 +818,9 @@ For raw observations that do not need another trigger's admission rules, use `ca
 
 ## Actor and query evidence
 
-Use `world.player` for local-player evidence and `world.actor(event.targetId)` for a particular recipient. Their `job(maxAgeMs?)` result distinguishes available, stale and unobserved data. `isJob("BLU")`, `isRole`, `isCategory` and `hasCapability` return true only for available, known metadata. Static capability membership does not establish level, cooldown or target susceptibility.
+Use `world.player` for local-player evidence and `world.actor(Some(event.targetId))` for a particular recipient. Their `job(maxAgeMs?)` result distinguishes available, stale and unobserved data. `isJob("BLU")`, `isRole`, `isCategory` and `hasCapability` return true only for available, known metadata. Static capability membership does not establish level, cooldown or target susceptibility.
 
-Use `world.player.matches(event.targetId)` for self checks and `world.actor(event.sourceId).matches(otherId)` for identity comparisons. The view handles case and padding; `.id` returns the canonical actor ID or `undefined`. Missing identities and sentinel IDs never match each other. A valid ID does not require a job or position observation. These methods compare identity, not actor generation.
+Use `world.player.matches(event.targetId)` for self checks and `world.actor(Some(event.sourceId)).matches(otherId)` for identity comparisons. Pass a string directly to `matches`. For a saved `option<string>`, use `matchesOptional`, which returns false for a missing ID. The view handles case and padding; `.id` returns the canonical actor ID or `undefined`. Missing identities and sentinel IDs never match each other. A valid ID does not require a job or position observation. These methods compare identity, not actor generation.
 
 `world.partyRoster()` and `world.partyMembership()` use canonical actor IDs so content can use them as keys alongside log event IDs. Position and status snapshot lookups accept equivalent ID spellings.
 
@@ -836,7 +880,7 @@ bindMarker({
 })
 ```
 
-Keep the short version until the rule needs another field. Writing `response: callout("puddle")` compiles but fails validation because a response must supply an evaluator. Replay both your marker and a partner's marker. See [how to extend other warning forms](encounter-api-growth.md#one-edit-across-eleven-warning-forms).
+Keep the short version until the rule needs another field. For a fixed message in a record, prefer `alert: authoredAlert("puddle")`. Use `response: callout("puddle", ~options={id: "preview"})` for a warning you intend to replace or retract. In the short forms, a direct `callout` carrying an ID, absolute expiry or substitution values already follows the delivery path. Adding `Choose` just to make those fields work is unnecessary. Explicit static `alert` records cannot carry them. Replay both your marker and a partner's marker. See [how to extend other warning forms](encounter-api-growth.md#one-edit-across-eleven-warning-forms).
 
 | Alert field                               | Meaning                                                                                             |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -848,6 +892,8 @@ Keep the short version until the rule needs another field. Writing `response: ca
 | `countdownMs`                             | Optional positive integer duration for a visual countdown, starting at the alert's logical due time |
 
 Replay diagnostics distinguish the first issuance of an owned alert, updates, withdrawals and restoration after withdrawal. Updating or restoring the same output ID is silent while its owner is still active. If an alert changes before its first presentation, the queued announcement uses the latest text. A correction can shorten the audio window but cannot extend it past the original expiry. The visible alert follows the latest update’s own timing.
+
+Choose [severity](encounter-severity.md) by asking which call should take precedence if two arrive together. Keep the shared response's default unless the fight gives a reason to change it. Use Info for a call that can yield to another instruction, Alert for the usual focus and Alarm when the player should prioritize this over an ordinary warning. A spread can still require movement at Info. A later reminder can outrank the original assignment. Ordinary `callout` messages start at Alert.
 
 With sound effects enabled, newly displayed alerts are eligible for the cue for their severity. An unspecified severity uses `info`. An authored `sound` overrides the cue and can also play on an audio-only alert. When multiple cues are eligible in one batch, the first alert at the highest severity supplies the effect.
 
@@ -861,11 +907,11 @@ onCast("buster", {abilityId: One("A003")}, tankBuster())
 onCast("minor-buster", {abilityId: One("A004")}, tankBuster(~options=info, ()))
 ```
 
-Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, return new alerts from `response.evaluate`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
+Browse the [response exports](../src/content/Responses.res) and [response tests](../tests/rescript/content/GlobalCombatResponses_test.res) for available factories and their target/default behavior. Omitted options preserve defaults. Use `silentAlert` to suppress speech explicitly. Choose either a `response` or the static alert fields `alert`, `resolve` and `outputId`. With a response, select the warning in `Choose`. The accompanying `postRun` can update state, cancel tasks, retract existing alerts and return a diagnostic. A diagnostic from the response takes precedence.
 
 Use `~options=info` or `~options=alarm` when only the severity changes. For a decision with one alert, use `announce("warning", ~state=next, ~options=info)`. Omit `~state` to keep the current state. A fallback can report missing observations alongside the alert with `~diagnostic=InsufficientEvidence`.
 
-Inside `asResponse({evaluate: ...})`, return only alerts and optional diagnostics, for example `{alerts: [authoredAlert("warning")]}`. Keep `announce` and `Mechanic.outcome` for decision callbacks. Both emit a state field even when omitted, which [response validation rejects](encounter-api-growth.md#how-far-does-announce-go). When replacing a shared response, check severity and speech as well as the visible text. For example, `spread()` supplies info severity.
+Keep `announce` and `Mechanic.outcome` for decision callbacks. When replacing a shared response, check severity and speech as well as the visible text. For example, `spread()` supplies info severity.
 
 For individual alerts in a list, `authoredAlert("warning", ~options={severity: Info, durationMs: 10000.0})` creates an alert with the same display and speech key. The default severity is `alert` and the default duration is 3000 ms. Use `explicitAlert({messageKey: "warning", severity: Info})` to send only the specified fields, leaving speech and duration unset. For an explicit alert, wrap substitutions in `Text(name)` or `Numeric(count)`.
 
@@ -873,13 +919,15 @@ When multiple occurrences of a mechanic overlap, use `Instanced.ability` or `Ins
 
 Reuse keys from the [English](../src/content/global/en.toml) and [Korean](../src/content/global/ko.toml) global catalogs when their meaning and wording match. Local message families can reference them with `$t(global.getOut)`. Keep mechanic-specific wording and timing in the encounter.
 
-Use `world.player.role()` or `world.actor(id).role()` when branching on a combat role; an unavailable or unknown job returns `undefined`. The optional maximum age has the same meaning as `job(maxAgeMs)`. Use `isRole` for a positive role check; negating it does not establish another role.
+Use `world.player.isTank`, `isHealer`, `isDps` or `isSupport` (tank or healer) for a positive role check. All four are false for an unknown role. Use `role()` to distinguish missing evidence. Use `canInterrupt` (silence), `canStun`, `canCleanse` and `canFeint` for job capabilities. Use `isRole` or `hasCapability` with a maximum age when the observation must be recent.
+
+The cast and effect clocks work alongside `~condition=isTarget`. A combined record such as `bindEffect` checks the actual event kind during encounter compilation. A loss cannot use the original effect duration. Use `Computed` for a delay that depends on encounter-specific information and check the event fields in its callback.
 
 For receipt-relative warnings, `delayMs: beforeExpiry(5000.0)` warns five seconds before the received effect duration ends, and `delayMs: beforeCastEnds(2000.0)` warns two seconds before the received cast time ends. Both clamp shorter durations to zero. They do not query remaining time, change cancellation, or move the trigger's receipt clock.
 
 Geometry exports `cardinals` (N/E/S/W), `intercardinals` (NE/SE/SW/NW), and `isCardinal`. Both lists start at their northernmost clockwise entry; keep mechanic-specific orderings local.
 
-Decision alerts from `postRun`, `response.evaluate` or `watch.onExpire` can use `expiresAtMs` instead of `durationMs` to preserve an absolute end time across delayed queries or sparse input. For example, `authoredAlert("warning", ~options={expiresAtMs: originalDueMs +. 8000.0})` uses the absolute expiry. The fields are mutually exclusive. The engine preserves the alert's logical `dueMs` and derives its duration so that `dueMs + durationMs` equals `expiresAtMs`. If the expiry is at or before the current input time, the alert produces neither display nor audio; a keyed replacement retracts its previous output. Valid state updates and task completion still commit. Invalid alert fields still reject the entire decision, including when the alert has expired. Static alerts and timeline cues continue to use relative durations.
+Decision alerts from `postRun`, a selected response or `watch.onExpire` can use `expiresAtMs` instead of `durationMs` to preserve an absolute end time across delayed queries or sparse input. For example, `authoredAlert("warning", ~options={expiresAtMs: originalDueMs +. 8000.0})` uses the absolute expiry. The fields are mutually exclusive. The engine preserves the alert's logical `dueMs` and derives its duration so that `dueMs + durationMs` equals `expiresAtMs`. If the expiry is at or before the current input time, the alert produces neither display nor audio; a keyed replacement retracts its previous output. Valid state updates and task completion still commit. Invalid alert fields still reject the entire decision, including when the alert has expired. Static alerts and timeline cues continue to use relative durations.
 
 Use `authoredAlert("warning", ~options={durationMs: 8000.0, countdownMs: 5100.0})` to display a numeric countdown. Its deadline is the alert's logical due time plus `countdownMs`. The alert's visibility still follows its own duration and lifetime. Set that duration explicitly if the countdown needs to remain visible until zero.
 

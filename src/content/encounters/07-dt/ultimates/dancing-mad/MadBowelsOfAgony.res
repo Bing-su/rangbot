@@ -130,7 +130,7 @@ let p3ThunderCleave_postRun = ({world}: context) => {
   announce(key, ~options={severity: severity})
 }
 let p3ThunderSwap_condition = ({world, event}: context) =>
-  world.player.isRole("tank") && world.actor(Some(event.targetId)).id->Option.isSome
+  world.player.isTank && world.actor(Some(event.targetId)).id->Option.isSome
 let p3ThunderSwap_postRun = context =>
   announce(isYou(context) ? "thunderSwapAway" : "thunderSwapNear")
 let p3Implosion_postRun = ({event}: context) =>
@@ -161,7 +161,7 @@ let vacuumWave_postRun = ({state, event, world, context}: context) => {
   Rules.alerts([alert])
 }
 let vacuumWaveTankLimitBreak_condition = ({world, context}: context) =>
-  world.player.isRole("tank") && context.options.boa == "lb3"
+  world.player.isTank && context.options.boa == "lb3"
 
 let rules = [
   bindEffect({

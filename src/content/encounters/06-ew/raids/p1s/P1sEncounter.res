@@ -19,13 +19,13 @@ let fourfold = matchEffects([
   ("B6C", "fourfoldFar4"),
 ])
 let name = name => name == "" ? "???" : name
-let personal = ({event, world}: context) => world.player.matches(Some(event.targetId))
+let personal = ({event, world}: context) => world.player.matches(event.targetId)
 
 let pairedShackles = (close: shackle, far: shackle, durationMs, world: WorldState.queries) => {
   let options: calloutOptions = {severity: Info, durationMs}
-  if world.player.matches(Some(close.id)) {
+  if world.player.matches(close.id) {
     silentAlert("farShacklesOn", {...options, values: dict{"far": far.name}})
-  } else if world.player.matches(Some(far.id)) {
+  } else if world.player.matches(far.id) {
     silentAlert("closeShacklesOn", {...options, values: dict{"close": close.name}})
   } else {
     authoredAlert(
@@ -46,7 +46,7 @@ let shackle = (
     expiresAtMs: nowMs +. event.durationMs,
   }
   let durationMs = Math.max(1.0, event.durationMs -. 2000.0)
-  let alerts = if world.player.matches(Some(recipient.id)) {
+  let alerts = if world.player.matches(recipient.id) {
     [
       authoredAlert(
         isClose ? "closeShacklesOnYou" : "farShacklesOnYou",
@@ -70,7 +70,7 @@ let shackle = (
 }
 
 let warnTime = ({event, world}: context): decision<unit> => {
-  let cue = world.player.matches(Some(event.targetId))
+  let cue = world.player.matches(event.targetId)
     ? authoredAlert("oppositeParty")
     : authoredAlert("oppositePlayer", ~options={values: dict{"player": name(event.target)}})
   {alerts: [cue]}

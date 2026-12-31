@@ -86,7 +86,7 @@ let rules = [
   onCast(
     "forsaken-raidwide",
     {source: kefka, abilityId: One("BABC")},
-    bigAoe(~options={durationMs: 6700.0}, ()),
+    bigAoe(~options={severity: Alert, durationMs: 6700.0}, ()),
   ),
   bindAbility({
     id: "future-or-past",
@@ -94,7 +94,11 @@ let rules = [
     match: {source: kefka, abilityId: Many(["BAD2", "BAD3"])},
     postRun: futureOrPast_postRun,
   }),
-  onCast("p2-light-of-judgment", {source: kefka, abilityId: One("BABD")}, bigAoe()),
+  onCast(
+    "p2-light-of-judgment",
+    {source: kefka, abilityId: One("BABD")},
+    bigAoe(~options={severity: Alert}, ()),
+  ),
   bindExecution({
     id: "trine-start",
     eventKind: ActionExecution,

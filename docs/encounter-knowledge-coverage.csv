@@ -1,0 +1,202 @@
+encounter,entry,inputs,timeline,modules
+dt-alliance-cloud-of-darkness-chaotic,07-dt/alliance/cloud-of-darkness-chaotic/CloudOfDarknessChaoticEncounter.res,37,1,CloudOfDarknessChaoticEncounter CloudOfDarknessState CloudOfDarknessTiles
+dt-alliance-jeuno-first-walk,07-dt/alliance/jeuno-first-walk/JeunoEncounter.res,71,1,EncounterActors JeunoAngels JeunoCleave JeunoEncounter JeunoFafnir JeunoPrishe JeunoShadowLord JeunoState
+dt-alliance-windurst-third-walk,07-dt/alliance/windurst-third-walk/WindurstEncounter.res,83,1,PersonalTargetWindow WindurstAlexanderPromathia WindurstEncounter WindurstFirePlatforms WindurstState
+dt-deep-dungeon-pilgrims-traverse,07-dt/deepdungeons/pilgrims-traverse/TraverseEncounter.res,5,0,DeepDungeonRules TraverseEncounter
+dt-deep-dungeon-pilgrims-traverse-01-10,07-dt/deepdungeons/pilgrims-traverse-01-10/Traverse0110Encounter.res,3,0,Traverse0110Encounter TraverseFloor
+dt-deep-dungeon-pilgrims-traverse-11-20,07-dt/deepdungeons/pilgrims-traverse-11-20/Traverse1120Encounter.res,3,0,Traverse1120Encounter TraverseFloor
+dt-deep-dungeon-pilgrims-traverse-21-30,07-dt/deepdungeons/pilgrims-traverse-21-30/Traverse2130Encounter.res,7,0,Traverse2130Encounter TraverseFloor
+dt-deep-dungeon-pilgrims-traverse-31-40,07-dt/deepdungeons/pilgrims-traverse-31-40/Traverse3140Encounter.res,13,0,Traverse3140Encounter
+dt-deep-dungeon-pilgrims-traverse-41-50,07-dt/deepdungeons/pilgrims-traverse-41-50/Traverse4150Encounter.res,11,0,Traverse4150Encounter
+dt-deep-dungeon-pilgrims-traverse-51-60,07-dt/deepdungeons/pilgrims-traverse-51-60/Traverse5160Encounter.res,14,0,Traverse5160Encounter
+dt-deep-dungeon-pilgrims-traverse-61-70,07-dt/deepdungeons/pilgrims-traverse-61-70/Traverse6170Encounter.res,25,0,Traverse6170Encounter TraverseFloor
+dt-deep-dungeon-pilgrims-traverse-71-80,07-dt/deepdungeons/pilgrims-traverse-71-80/Traverse7180Encounter.res,21,0,Traverse7180Encounter TraverseFloor
+dt-deep-dungeon-pilgrims-traverse-81-90,07-dt/deepdungeons/pilgrims-traverse-81-90/Traverse8190Encounter.res,26,0,Traverse8190Encounter TraverseFloor
+dt-deep-dungeon-pilgrims-traverse-91-100,07-dt/deepdungeons/pilgrims-traverse-91-100/Traverse91100Encounter.res,22,0,Traverse91100Encounter
+dt-deep-dungeon-the-final-verse,07-dt/deepdungeons/the-final-verse/FinalVerseEncounter.res,19,0,FinalVerseEncounter FinalVerseMechanics
+dt-deep-dungeon-the-final-verse-quantum,07-dt/deepdungeons/the-final-verse-quantum/QuantumVerseEncounter.res,44,1,FinalVerseMechanics QuantumVerseEncounter QuantumVersePositions
+dt-dungeon-alexandria,07-dt/dungeons/alexandria/AlexandriaEncounter.res,35,1,AlexandriaEncounter
+dt-dungeon-ihuykatumu,07-dt/dungeons/ihuykatumu/IhuykatumuEncounter.res,19,1,IhuykatumuEncounter
+dt-dungeon-meso-terminal,07-dt/dungeons/meso-terminal/MesoTerminalEncounter.res,28,1,ImmortalRemains MesoTerminalEncounter MesoTerminalState
+dt-dungeon-mistwake,07-dt/dungeons/mistwake/MistwakeEncounter.res,15,1,MistwakeEncounter
+dt-dungeon-origenics,07-dt/dungeons/origenics/OrigenicsEncounter.res,27,1,OrigenicsDeceiver OrigenicsEncounter OrigenicsHerpekaris OrigenicsState OrigenicsSweeps
+dt-dungeon-skydeep-cenote,07-dt/dungeons/skydeep-cenote/SkydeepCenoteEncounter.res,21,1,SkydeepCenoteEncounter
+dt-dungeon-strayborough-deadwalk,07-dt/dungeons/strayborough-deadwalk/StrayboroughEncounter.res,21,1,StrayboroughEncounter
+dt-dungeon-the-underkeep,07-dt/dungeons/the-underkeep/UnderkeepEncounter.res,21,1,UnderkeepEncounter
+dt-dungeon-vanguard,07-dt/dungeons/vanguard/VanguardEncounter.res,15,1,VanguardEncounter
+dt-dungeon-worqor-zormor,07-dt/dungeons/worqor-zormor/WorqorZormorEncounter.res,26,1,ColdFeat WorqorState WorqorZormorEncounter
+dt-dungeon-yuweyawata,07-dt/dungeons/yuweyawata/YuweyawataEncounter.res,20,1,YuweyawataEncounter
+dt-eureka-occult-crescent-north-horn,07-dt/eureka/occult-crescent-north-horn/NorthHornEncounter.res,1,0,NorthHornEncounter
+dt-eureka-occult-crescent-south-horn,07-dt/eureka/occult-crescent-south-horn/SouthHornEncounter.res,177,1,EncounterActors PhantomJob SouthBridge SouthDeadStars SouthFieldCasts SouthFieldMechanics SouthGuardians SouthHornEncounter SouthHornRules SouthHornSettings SouthHornState SouthMagitaur SouthMarble SouthMarblePatterns SouthMarbleRain SouthRuneAxe SouthStarsOoze SouthStarsSnowball SouthStarsTargets SouthTablet SouthTabletCometeor SouthTabletPositions SouthTabletRotation
+dt-fate-mica,07-dt/hunts/mica/MicaEncounter.res,14,0,HuntCasts MicaEncounter ObservedCombat
+dt-hunt-arch-aethereater,07-dt/hunts/ss-rank/ArchAethereaterEncounter.res,11,0,ArchAethereaterEncounter HuntCasts ObservedCombat
+dt-hunt-atticus,07-dt/hunts/atticus/AtticusEncounter.res,5,0,AtticusEncounter HuntCasts ObservedCombat
+dt-hunt-cats-eye,07-dt/hunts/cats-eye/CatsEyeEncounter.res,5,0,CatsEyeEncounter
+dt-hunt-forecaster,07-dt/hunts/forecaster/ForecasterEncounter.res,7,0,ForecasterEncounter HuntCasts ObservedCombat
+dt-hunt-heshuala,07-dt/hunts/heshuala/HeshualaEncounter.res,4,0,HeshualaEncounter HuntCasts ObservedCombat
+dt-hunt-ihnuxokiy,07-dt/hunts/ihnuxokiy/IhnuxokiyEncounter.res,5,0,DawntrailMarch HuntCasts IhnuxokiyEncounter ObservedCombat
+dt-hunt-keheniheyamewi,07-dt/hunts/keheniheyamewi/KeheniheyamewiEncounter.res,6,0,DawntrailMarch KeheniheyamewiEncounter
+dt-hunt-kirlirger,07-dt/hunts/kirlirger/KirlirgerEncounter.res,7,0,KirlirgerEncounter
+dt-hunt-nechuciho,07-dt/hunts/nechuciho/NechucihoEncounter.res,8,0,HuntCasts NechucihoEncounter ObservedCombat
+dt-hunt-neyoozoteel,07-dt/hunts/neyoozoteel/NeyoozoteelEncounter.res,6,0,NeyoozoteelEncounter
+dt-hunt-pkuucha,07-dt/hunts/pkuucha/PkuuchaEncounter.res,6,0,HuntCasts ObservedCombat PkuuchaEncounter
+dt-hunt-queen-hawk,07-dt/hunts/queen-hawk/QueenHawkEncounter.res,6,0,DawntrailMarch QueenHawkEncounter
+dt-hunt-raintriller,07-dt/hunts/raintriller/RaintrillerEncounter.res,4,0,HuntCasts ObservedCombat RaintrillerEncounter
+dt-hunt-rrax,07-dt/hunts/rrax/RraxEncounter.res,4,0,HuntCasts ObservedCombat RraxEncounter
+dt-hunt-sally,07-dt/hunts/sally/SallyEncounter.res,2,0,HuntCasts ObservedCombat SallyEncounter
+dt-hunt-sansheya,07-dt/hunts/sansheya/SansheyaEncounter.res,12,0,SansheyaEncounter
+dt-hunt-starcrier,07-dt/hunts/starcrier/StarcrierEncounter.res,4,0,StarcrierEncounter
+dt-hunt-ttokrrone,07-dt/hunts/ttokrrone/TtokrroneEncounter.res,8,0,HuntCasts ObservedCombat TtokrroneEncounter TtokrroneSpheres TtokrroneTempest
+dt-hunt-urna-variabilis,07-dt/hunts/urna-variabilis/UrnaVariabilisEncounter.res,6,0,HuntCasts ObservedCombat UrnaVariabilisEncounter
+dt-hunt-yehehetoauapyo,07-dt/hunts/yehehetoauapyo/YehehetoauapyoEncounter.res,4,0,HuntCasts ObservedCombat YehehetoauapyoEncounter
+dt-map-cenote-ja-ja-gural,07-dt/maps/cenote-ja-ja-gural/CenoteJajaGuralEncounter.res,9,0,CenoteJajaGuralEncounter
+dt-raid-r10n,07-dt/raids/r10n/R10nEncounter.res,19,1,EncounterActors R10nEncounter XtremesWave
+dt-raid-r10s,07-dt/raids/r10s/R10sEncounter.res,30,1,R10sEncounter R10sSnaking R10sState R10sWaves XtremesWave
+dt-raid-r11n,07-dt/raids/r11n/R11nEncounter.res,31,1,EncounterActors R11nEncounter
+dt-raid-r11s,07-dt/raids/r11s/R11sEncounter.res,47,1,R11sArena R11sEncounter R11sSettings R11sState R11sWeapons
+dt-raid-r12n,07-dt/raids/r12n/R12nEncounter.res,19,1,EncounterActors R12nEncounter
+dt-raid-r12s,07-dt/raids/r12s/R12sEncounter.res,94,1,R12sDoorboss R12sDoorbossModel R12sEncounter R12sEntrance R12sFirstReplication R12sFlesh R12sFleshModel R12sGeometry R12sIdyllic R12sIdyllicModel R12sIdyllicStrategy R12sMana R12sManaModel R12sMeteor R12sMeteorRules R12sReplication R12sReplicationModel R12sReplicationOneModel R12sRules R12sSettings R12sSlaughtershed R12sSobat R12sSobatRules R12sState
+dt-raid-r1n,07-dt/raids/r1n/R1nEncounter.res,17,1,EncounterActors R1nEncounter R1nMouser
+dt-raid-r1s,07-dt/raids/r1s/R1sEncounter.res,23,1,R1sEncounter R1sLeaps R1sPlacements R1sState
+dt-raid-r2n,07-dt/raids/r2n/R2nEncounter.res,10,1,R2nEncounter
+dt-raid-r2s,07-dt/raids/r2s/R2sEncounter.res,26,1,R2sEncounter R2sHearts R2sState R2sVenom
+dt-raid-r3n,07-dt/raids/r3n/R3nEncounter.res,14,1,R3nEncounter
+dt-raid-r3s,07-dt/raids/r3s/R3sEncounter.res,23,1,R3sEncounter R3sGeometry R3sTagTeam
+dt-raid-r4n,07-dt/raids/r4n/R4nEncounter.res,17,1,R4nBlasts R4nCleaves R4nEncounter R4nMechanics R4nState ReplicaPosition
+dt-raid-r4s,07-dt/raids/r4s/R4sEncounter.res,68,1,EncounterActors R4sElectronStream R4sElectrope R4sEncounter R4sFulminousField R4sRainingSwords R4sReplicas R4sSabbaths R4sSettings R4sState R4sSunrise R4sWallBoss R4sWitchHunt ReplicaPosition
+dt-raid-r5n,07-dt/raids/r5n/R5nEncounter.res,6,1,PairedTargetCleave R5nEncounter
+dt-raid-r5s,07-dt/raids/r5s/R5sEncounter.res,21,1,PairedTargetCleave R5sDances R5sDebuffs R5sEncounter R5sState
+dt-raid-r6n,07-dt/raids/r6n/R6nEncounter.res,6,1,PairedTargetCleave R6nEncounter
+dt-raid-r6s,07-dt/raids/r6s/R6sEncounter.res,32,1,R6sCanvas R6sEncounter R6sRiver R6sState
+dt-raid-r7n,07-dt/raids/r7n/R7nEncounter.res,0,1,R7nEncounter
+dt-raid-r7s,07-dt/raids/r7s/R7sEncounter.res,30,1,EncounterActors R7sEncounter
+dt-raid-r8n,07-dt/raids/r8n/R8nEncounter.res,16,1,MoonlightWolves R8nEncounter
+dt-raid-r8s,07-dt/raids/r8s/R8sEncounter.res,67,1,MoonlightWolves R8sEncounter R8sOpening R8sPhases R8sPlatforms R8sState R8sWolves
+dt-raid-r9n,07-dt/raids/r9n/R9nEncounter.res,15,1,BlastBeat EncounterActors R9Plummet R9nEncounter
+dt-raid-r9s,07-dt/raids/r9s/R9sEncounter.res,19,1,BlastBeat EncounterActors R9Plummet R9sBats R9sCoffins R9sEncounter R9sState
+dt-trial-arkveld,07-dt/trials/arkveld/ArkveldEncounter.res,0,1,ArkveldEncounter
+dt-trial-arkveld-ex,07-dt/trials/arkveld-ex/ArkveldExtremeEncounter.res,0,1,ArkveldExtremeEncounter
+dt-trial-byakko-un,07-dt/trials/byakko-un/ByakkoUnrealEncounter.res,16,1,ByakkoUnrealEncounter
+dt-trial-doomtrain,07-dt/trials/doomtrain/DoomtrainEncounter.res,21,1,DoomtrainEncounter DoomtrainGeometry DoomtrainHail DoomtrainState
+dt-trial-doomtrain-ex,07-dt/trials/doomtrain-ex/DoomtrainExtremeEncounter.res,28,1,DoomtrainExtremeAdds DoomtrainExtremeCars DoomtrainExtremeEncounter DoomtrainExtremeHail DoomtrainExtremeState DoomtrainGeometry
+dt-trial-enuo,07-dt/trials/enuo/EnuoEncounter.res,15,1,EncounterActors EnuoDeepFreeze EnuoEncounter EnuoGeometry EnuoPositions
+dt-trial-enuo-ex,07-dt/trials/enuo-ex/EnuoExtremeEncounter.res,24,1,EnuoDeepFreeze EnuoExtremeAdds EnuoExtremeEncounter EnuoExtremeGaze EnuoExtremePositions EnuoExtremeSettings EnuoExtremeState EnuoGeometry
+dt-trial-necron-ex,07-dt/trials/necron-ex/NecronExtremeEncounter.res,26,1,EncounterActors NecronExtremeEncounter NecronExtremeReaping NecronExtremeSpecters NecronExtremeState
+dt-trial-queen-eternal,07-dt/trials/queen-eternal/QueenEternalEncounter.res,26,1,QueenEternalEncounter
+dt-trial-queen-eternal-ex,07-dt/trials/queen-eternal-ex/QueenEternalExtremeEncounter.res,30,1,QueenEternalExtremeEncounter QueenEternalExtremePositions QueenEternalExtremeState
+dt-trial-seiryu-un,07-dt/trials/seiryu-un/SeiryuUnrealEncounter.res,19,1,EncounterActors SeiryuUnrealEncounter
+dt-trial-shinryu-un,07-dt/trials/shinryu-un/ShinryuUnrealEncounter.res,26,1,ShinryuUnrealEncounter
+dt-trial-suzaku-un,07-dt/trials/suzaku-un/SuzakuUnEncounter.res,8,1,SuzakuUnEncounter
+dt-trial-tsukuyomi-un,07-dt/trials/tsukuyomi-un/TsukuyomiUnrealEncounter.res,12,1,TsukuyomiUnrealEncounter
+dt-trial-valigarmanda,07-dt/trials/valigarmanda/ValigarmandaEncounter.res,24,1,ValigarmandaEncounter ValigarmandaSpheres
+dt-trial-valigarmanda-ex,07-dt/trials/valigarmanda-ex/ValigarmandaExtremeEncounter.res,42,1,ValigarmandaExtremeEncounter ValigarmandaSpheres
+dt-trial-zelenia,07-dt/trials/zelenia/ZeleniaEncounter.res,0,1,ZeleniaEncounter
+dt-trial-zelenia-ex,07-dt/trials/zelenia-ex/ZeleniaExtremeEncounter.res,25,1,ZeleniaExtremeBlooms ZeleniaExtremeEncounter ZeleniaExtremeSettings ZeleniaExtremeState
+dt-trial-zoraal-ja,07-dt/trials/zoraal-ja/ZoraalJaEncounter.res,20,1,EncounterActors ZoraalJaBoard ZoraalJaCircuit ZoraalJaEncounter ZoraalJaSwords
+dt-trial-zoraal-ja-ex,07-dt/trials/zoraal-ja-ex/ZoraalJaExtremeEncounter.res,29,1,ZoraalJaBoard ZoraalJaCircuit ZoraalJaExtremeEncounter ZoraalJaExtremeKnockaround ZoraalJaExtremeSettings ZoraalJaExtremeState ZoraalJaExtremeTrack
+dt-ultimate-dancing-mad,07-dt/ultimates/dancing-mad/MadEncounter.res,126,1,MadAccretion MadBlackHoleAssignments MadBlackHoles MadBowelsOfAgony MadCrystalPlan MadEncounter MadForsakenStrategy MadGrandCross MadGrandCrossElements MadGravenImage MadKefkaWings MadKnockDown MadMysteryMagic MadPathOfLight MadPhase MadPortents MadRules MadSettings MadState MadTowers MadTraps MadUltimaBlaster
+dt-ultimate-futures-rewritten,07-dt/ultimates/futures-rewritten/FruEncounter.res,81,1,FruApocalypse FruCrystallize FruDarklit FruDuo FruEncounter FruFatebreaker FruFrost FruOracle FruOraclePhase FruRelativity FruRules FruSettings FruState
+ew-alliance-aglaia,06-ew/alliance/aglaia/AglaiaEncounter.res,44,1,AglaiaEncounter PersonalTargetWindow
+ew-alliance-euphrosyne,06-ew/alliance/euphrosyne/EuphrosyneEncounter.res,50,1,EuphrosyneEncounter EuphrosyneFrostAndMarch EuphrosyneNymeia EuphrosyneState PersonalTargetWindow
+ew-alliance-thaleia,06-ew/alliance/thaleia/ThaleiaEncounter.res,57,1,ThaleiaEncounter
+ew-deep-dungeon-eureka-orthos,06-ew/deepdungeons/eureka-orthos/OrthosEncounter.res,8,0,DeepDungeonRules OrthosEncounter
+ew-deep-dungeon-eureka-orthos-01-10,06-ew/deepdungeons/eureka-orthos-01-10/Orthos0110Encounter.res,4,0,Orthos0110Encounter
+ew-deep-dungeon-eureka-orthos-11-20,06-ew/deepdungeons/eureka-orthos-11-20/Orthos1120Encounter.res,1,0,Orthos1120Encounter
+ew-deep-dungeon-eureka-orthos-21-30,06-ew/deepdungeons/eureka-orthos-21-30/Orthos2130Encounter.res,8,0,Orthos2130Encounter
+ew-deep-dungeon-eureka-orthos-31-40,06-ew/deepdungeons/eureka-orthos-31-40/Orthos3140Encounter.res,14,0,Orthos3140Encounter OrthosFloor
+ew-deep-dungeon-eureka-orthos-41-50,06-ew/deepdungeons/eureka-orthos-41-50/Orthos4150Encounter.res,14,0,Orthos4150Encounter OrthosFloor
+ew-deep-dungeon-eureka-orthos-51-60,06-ew/deepdungeons/eureka-orthos-51-60/Orthos5160Encounter.res,16,0,Orthos5160Encounter OrthosFloor
+ew-deep-dungeon-eureka-orthos-61-70,06-ew/deepdungeons/eureka-orthos-61-70/Orthos6170Encounter.res,13,0,Orthos6170Encounter OrthosFloor
+ew-deep-dungeon-eureka-orthos-71-80,06-ew/deepdungeons/eureka-orthos-71-80/Orthos7180Encounter.res,22,0,Orthos7180Encounter OrthosFloor
+ew-deep-dungeon-eureka-orthos-81-90,06-ew/deepdungeons/eureka-orthos-81-90/Orthos8190Encounter.res,24,0,Orthos8190Encounter OrthosFloor
+ew-deep-dungeon-eureka-orthos-91-100,06-ew/deepdungeons/eureka-orthos-91-100/Orthos91100Encounter.res,28,0,Orthos91100Encounter OrthosFloor
+ew-dungeon-aloalo-island,06-ew/dungeons/aloalo-island/AloaloVariantEncounter.res,44,1,AloaloVariantEncounter AloaloVariantLala AloaloVariantState
+ew-dungeon-alzadaals-legacy,06-ew/dungeons/alzadaals-legacy/AlzadaalsLegacyEncounter.res,15,1,AlzadaalsLegacyEncounter
+ew-dungeon-another-aloalo-island,06-ew/dungeons/another-aloalo-island/AloaloCriterionEncounter.res,74,1,AloaloCriterion AloaloCriterionEncounter AloaloCriterionEvidence AloaloCriterionKetuduke AloaloCriterionLala AloaloCriterionOrdinary AloaloCriterionReload AloaloCriterionState AloaloCriterionStatice AloaloCriterionTrash
+ew-dungeon-another-aloalo-island-savage,06-ew/dungeons/another-aloalo-island-savage/AloaloCriterionSavageEncounter.res,73,1,AloaloCriterion AloaloCriterionEvidence AloaloCriterionKetuduke AloaloCriterionLala AloaloCriterionOrdinary AloaloCriterionReload AloaloCriterionSavageEncounter AloaloCriterionState AloaloCriterionStatice AloaloCriterionTrash
+ew-dungeon-another-mount-rokkon,06-ew/dungeons/another-mount-rokkon/RokkonEncounter.res,79,1,RokkonCriterion RokkonEncounter RokkonGorai RokkonMoko RokkonOrdinary RokkonSettings RokkonShadow RokkonShishio RokkonStacks RokkonState RokkonThrallPosition
+ew-dungeon-another-mount-rokkon-savage,06-ew/dungeons/another-mount-rokkon-savage/RokkonSavageEncounter.res,79,1,RokkonCriterion RokkonGorai RokkonMoko RokkonOrdinary RokkonSavageEncounter RokkonSettings RokkonShadow RokkonShishio RokkonStacks RokkonState RokkonThrallPosition
+ew-dungeon-another-sildihn-subterrane,06-ew/dungeons/another-sildihn-subterrane/SildihnEncounter.res,76,1,SildihnCriterion SildihnEncounter SildihnGladiator SildihnShadowcaster SildihnSilkie SildihnState
+ew-dungeon-another-sildihn-subterrane-savage,06-ew/dungeons/another-sildihn-subterrane-savage/SildihnSavageEncounter.res,76,1,SildihnCriterion SildihnGladiator SildihnSavageEncounter SildihnShadowcaster SildihnSilkie SildihnState
+ew-dungeon-ktisis-hyperboreia,06-ew/dungeons/ktisis-hyperboreia/KtisisHyperboreiaEncounter.res,15,1,KtisisHyperboreiaEncounter
+ew-dungeon-lapis-manalis,06-ew/dungeons/lapis-manalis/LapisManalisEncounter.res,25,1,LapisManalisEncounter
+ew-dungeon-mount-rokkon,06-ew/dungeons/mount-rokkon/RokkonVariantEncounter.res,39,1,RokkonThrallPosition RokkonVariantEncounter RokkonVariantShishio RokkonVariantState RokkonVariantYozakura
+ew-dungeon-smileton,06-ew/dungeons/smileton/SmiletonEncounter.res,17,1,SmiletonEncounter
+ew-dungeon-the-aetherfont,06-ew/dungeons/the-aetherfont/AetherfontEncounter.res,15,1,AetherfontEncounter
+ew-dungeon-the-aitiascope,06-ew/dungeons/the-aitiascope/TheAitiascopeEncounter.res,15,1,TheAitiascopeEncounter
+ew-dungeon-the-dead-ends,06-ew/dungeons/the-dead-ends/DeadEndsEncounter.res,23,1,DeadEndsEncounter
+ew-dungeon-the-fell-court-of-troia,06-ew/dungeons/the-fell-court-of-troia/TheFellCourtOfTroiaEncounter.res,18,1,TheFellCourtOfTroiaEncounter
+ew-dungeon-the-lunar-subterrane,06-ew/dungeons/the-lunar-subterrane/LunarSubterraneEncounter.res,24,1,LunarSubterraneEncounter LunarSubterraneGeometry
+ew-dungeon-the-sildihn-subterrane,06-ew/dungeons/the-sildihn-subterrane/SildihnSubterraneEncounter.res,49,1,SildihnGeryon SildihnSubterraneEncounter
+ew-dungeon-the-stigma-dreamscape,06-ew/dungeons/the-stigma-dreamscape/StigmaDreamscapeEncounter.res,26,1,StigmaDreamscapeEncounter
+ew-dungeon-the-tower-of-babil,06-ew/dungeons/the-tower-of-babil/TowerOfBabilEncounter.res,15,1,TowerOfBabilEncounter
+ew-dungeon-the-tower-of-zot,06-ew/dungeons/the-tower-of-zot/TowerOfZotEncounter.res,10,1,TowerOfZotEncounter
+ew-dungeon-vanaspati,06-ew/dungeons/vanaspati/VanaspatiEncounter.res,15,1,VanaspatiEncounter
+ew-hunt-aegeiros,06-ew/hunts/aegeiros/AegeirosEncounter.res,2,0,AegeirosEncounter HuntCasts ObservedCombat
+ew-hunt-arch-eta,06-ew/hunts/arch-eta/ArchEtaEncounter.res,5,0,ArchEtaEncounter HuntCasts ObservedCombat
+ew-hunt-chi,06-ew/hunts/chi/ChiEncounter.res,13,0,ChiEncounter HuntCasts ObservedCombat
+ew-hunt-daivadipa,06-ew/hunts/daivadipa/DaivadipaEncounter.res,13,0,DaivadipaEncounter HuntCasts ObservedCombat
+ew-hunt-fan-ail,06-ew/hunts/fan-ail/FanAilEncounter.res,4,0,FanAilEncounter HuntCasts ObservedCombat
+ew-hunt-gurangatch,06-ew/hunts/gurangatch/GurangatchEncounter.res,3,0,GurangatchEncounter HuntCasts ObservedCombat
+ew-hunt-hulder,06-ew/hunts/hulder/HulderEncounter.res,5,0,HulderEncounter HuntCasts ObservedCombat
+ew-hunt-ker,06-ew/hunts/ker/KerEncounter.res,8,0,HuntCasts KerEncounter ObservedCombat
+ew-hunt-lunatender-queen,06-ew/hunts/lunatender-queen/LunatenderQueenEncounter.res,5,0,HuntCasts LunatenderQueenEncounter ObservedCombat
+ew-hunt-minerva,06-ew/hunts/minerva/MinervaEncounter.res,1,0,HuntMarkerTarget MinervaEncounter ObservedCombat
+ew-hunt-mousse-princess,06-ew/hunts/mousse-princess/MoussePrincessEncounter.res,6,0,HuntCasts MoussePrincessEncounter ObservedCombat
+ew-hunt-narrow-rift,06-ew/hunts/narrow-rift/NarrowRiftEncounter.res,7,0,HuntCasts NarrowRiftEncounter ObservedCombat
+ew-hunt-ophioneus,06-ew/hunts/ophioneus/OphioneusEncounter.res,7,0,HuntCasts ObservedCombat OphioneusEncounter
+ew-hunt-petalodus,06-ew/hunts/petalodus/PetalodusEncounter.res,4,0,HuntCasts HuntMarkerTarget ObservedCombat PetalodusEncounter
+ew-hunt-ruminator,06-ew/hunts/ruminator/RuminatorEncounter.res,5,0,HuntCasts ObservedCombat RuminatorEncounter
+ew-hunt-sphatika,06-ew/hunts/sphatika/SphatikaEncounter.res,6,0,HuntCasts ObservedCombat SphatikaEncounter
+ew-hunt-storsie,06-ew/hunts/storsie/StorsieEncounter.res,4,0,HuntCasts ObservedCombat StorsieEncounter
+ew-hunt-sugriva,06-ew/hunts/sugriva/SugrivaEncounter.res,6,0,HuntCasts ObservedCombat SugrivaEncounter
+ew-hunt-yilan,06-ew/hunts/yilan/YilanEncounter.res,6,0,HuntCasts ObservedCombat YilanEncounter
+ew-map-the-excitatron-6000,06-ew/maps/the-excitatron-6000/ExcitatronEncounter.res,14,0,ExcitatronEncounter
+ew-map-the-shifting-gymnasion-agonon,06-ew/maps/the-shifting-gymnasion-agonon/ShiftingGymnasionEncounter.res,54,0,ShiftingGymnasionEncounter
+ew-raid-p10n,06-ew/raids/p10n/P10nEncounter.res,14,1,P10nEncounter
+ew-raid-p10s,06-ew/raids/p10s/P10sEncounter.res,21,1,P10sBonds P10sEncounter
+ew-raid-p11n,06-ew/raids/p11n/P11nEncounter.res,14,1,P11nEncounter PersonalTargetWindow
+ew-raid-p11s,06-ew/raids/p11s/P11sEncounter.res,36,1,P11sDarkLight P11sEncounter P11sState
+ew-raid-p12n,06-ew/raids/p12n/P12nEncounter.res,15,1,P12nEncounter P12nWings
+ew-raid-p12s,06-ew/raids/p12s/P12sEncounter.res,86,1,P12sCaloric P12sClassical P12sCommon P12sEncounter P12sEngravement P12sGaiaochos P12sPalladion P12sPangenesis P12sSettings P12sState P12sSuperchain P12sTankCleaves P12sWings
+ew-raid-p1n,06-ew/raids/p1n/P1nEncounter.res,8,1,ErichthoniosEffects P1nEncounter
+ew-raid-p1s,06-ew/raids/p1s/P1sEncounter.res,16,1,ErichthoniosEffects P1sEncounter
+ew-raid-p2n,06-ew/raids/p2n/P2nEncounter.res,11,1,P2nEncounter
+ew-raid-p2s,06-ew/raids/p2s/P2sEncounter.res,17,1,P2sEncounter
+ew-raid-p3n,06-ew/raids/p3n/P3nEncounter.res,13,1,P3nEncounter
+ew-raid-p3s,06-ew/raids/p3s/P3sEncounter.res,20,1,P3sEncounter
+ew-raid-p4n,06-ew/raids/p4n/P4nEncounter.res,17,1,P4nEncounter
+ew-raid-p4s,06-ew/raids/p4s/P4sEncounter.res,51,1,P4sActs P4sEncounter P4sPinax P4sState
+ew-raid-p5n,06-ew/raids/p5n/P5nEncounter.res,14,1,P5nEncounter
+ew-raid-p5s,06-ew/raids/p5s/P5sEncounter.res,19,1,P5sEncounter P5sState P5sTopaz
+ew-raid-p6n,06-ew/raids/p6n/P6nEncounter.res,10,1,P6nEncounter PersonalTargetWindow TankCleaveMarkers
+ew-raid-p6s,06-ew/raids/p6s/P6sEncounter.res,25,1,P6sEncounter P6sState P6sTiles
+ew-raid-p7n,06-ew/raids/p7n/P7nEncounter.res,15,1,P7nEncounter PersonalTargetWindow TankCleaveMarkers
+ew-raid-p7s,06-ew/raids/p7s/P7sEncounter.res,23,1,P7sEncounter P7sFruit P7sState
+ew-raid-p8n,06-ew/raids/p8n/P8nEncounter.res,14,1,P8nEncounter P8nPositions
+ew-raid-p8s,06-ew/raids/p8s/P8sEncounter.res,58,1,P8sAlignment P8sConcepts P8sDoor P8sEncounter P8sFinal P8sFootfalls P8sLocations P8sSnakes P8sState
+ew-raid-p9n,06-ew/raids/p9n/P9nEncounter.res,15,1,P9nEncounter
+ew-raid-p9s,06-ew/raids/p9s/P9sEncounter.res,27,1,P9sEncounter P9sLimitCut
+ew-trial-asura,06-ew/trials/asura/AsuraEncounter.res,14,1,AsuraEncounter
+ew-trial-barbariccia,06-ew/trials/barbariccia/BarbaricciaEncounter.res,16,1,BarbaricciaEncounter
+ew-trial-barbariccia-ex,06-ew/trials/barbariccia-ex/BarbaricciaExtremeEncounter.res,26,1,BarbaricciaExtremeEncounter
+ew-trial-endsinger,06-ew/trials/endsinger/EndsingerEncounter.res,16,1,EndsingerEncounter
+ew-trial-endsinger-ex,06-ew/trials/endsinger-ex/EndsingerExtremeEncounter.res,21,1,EndsingerExtremeEncounter EndsingerExtremeHeads EndsingerExtremeStars EndsingerExtremeState
+ew-trial-golbez,06-ew/trials/golbez/GolbezEncounter.res,10,1,GolbezEncounter
+ew-trial-golbez-ex,06-ew/trials/golbez-ex/GolbezExtremeEncounter.res,25,1,GolbezExtremeEncounter GolbezExtremeGale GolbezExtremeState
+ew-trial-hydaelyn,06-ew/trials/hydaelyn/HydaelynEncounter.res,11,1,HydaelynEncounter
+ew-trial-hydaelyn-ex,06-ew/trials/hydaelyn-ex/HydaelynExtremeEncounter.res,22,1,HydaelynExtremeEncounter
+ew-trial-rubicante,06-ew/trials/rubicante/RubicanteEncounter.res,13,1,RubicanteEncounter
+ew-trial-rubicante-ex,06-ew/trials/rubicante-ex/RubicanteExtremeEncounter.res,26,1,RubicanteExtremeEncounter RubicanteExtremeOrdeal RubicanteExtremeState
+ew-trial-sephirot-un,06-ew/trials/sephirot-un/SephirotUnrealEncounter.res,24,1,PersonalTargetWindow SephirotUnrealEncounter
+ew-trial-sophia-un,06-ew/trials/sophia-un/SophiaUnrealEncounter.res,24,1,SophiaUnrealClones SophiaUnrealEncounter SophiaUnrealQuasar SophiaUnrealState
+ew-trial-thordan-un,06-ew/trials/thordan-un/ThordanUnrealEncounter.res,31,1,ThordanCueEvents ThordanUnrealEncounter
+ew-trial-ultima-un,06-ew/trials/ultima-un/UltimaUnrealEncounter.res,9,1,PersonalTargetWindow UltimaCueEvents UltimaUnrealEncounter
+ew-trial-zeromus,06-ew/trials/zeromus/ZeromusEncounter.res,18,1,ZeromusEncounter ZeromusSableThread
+ew-trial-zeromus-ex,06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res,32,1,ZeromusExtremeBlasts ZeromusExtremeEncounter ZeromusExtremeState ZeromusSableThread
+ew-trial-zodiark,06-ew/trials/zodiark/ZodiarkEncounter.res,3,1,ZodiarkEncounter
+ew-trial-zodiark-ex,06-ew/trials/zodiark-ex/ZodiarkExtremeEncounter.res,20,1,ZodiarkEclipse ZodiarkExtremeEncounter ZodiarkParadeigma ZodiarkSigils ZodiarkState
+ew-trial-zurvan-un,06-ew/trials/zurvan-un/ZurvanUnrealEncounter.res,22,1,ZurvanUnrealEncounter
+ew-ultimate-dragonsongs-reprise,06-ew/ultimates/dragonsongs-reprise/DsrEncounter.res,86,1,DsrDive DsrDragonKing DsrDragons DsrEncounter DsrInterludes DsrOpening DsrPhases DsrRules DsrState DsrThordan
+ew-ultimate-the-omega-protocol,06-ew/ultimates/the-omega-protocol/TopEncounter.res,70,1,TopAlphaOmega TopBeetle TopDynamis TopEncounter TopHelloWorld TopPartySynergy TopPhases TopRules TopState
+summerford,00-misc/summerford-test/SummerfordEncounter.res,19,1,SummerfordEncounter

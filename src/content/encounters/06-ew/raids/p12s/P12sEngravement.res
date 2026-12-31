@@ -91,7 +91,7 @@ let selectTowers = (towers: array<towerResult>, strategy, dps) =>
   }
 
 let isFirstTower = ({state, event, world}: towerContext) =>
-  state.engrave.round == 1 && world.player.matches(Some(event.targetId))
+  state.engrave.round == 1 && world.player.matches(event.targetId)
 let captureClones = ({state, world}: towerContext): towerCapture => {
   clones: state.engrave.crystals
   ->Dict.toArray
@@ -118,7 +118,7 @@ let warnFirstTower = (context: towerContext): decision<state> => {
     dropColor()
   } else {
     let candidates = findTowers(context, color)
-    switch selectTowers(candidates, strategy, context.world.player.isRole("dps")) {
+    switch selectTowers(candidates, strategy, context.world.player.isDps) {
     | [first] =>
       authoredAlert(
         "dropTowerOneSpot",
@@ -212,8 +212,7 @@ let warnDrop = ({event}: reminder): decision<state> => {
 }
 
 let warnTowerOnYou = ({state, world, event}: context): decision<state> => {
-  let buddy =
-    state.engrave.towers->Dict.toArray->Array.find(((id, _)) => !world.player.matches(Some(id)))
+  let buddy = state.engrave.towers->Dict.toArray->Array.find(((id, _)) => !world.player.matches(id))
   let partner = buddy->Option.mapOr("???", ((_, tower)) => tower.name)
   {
     alerts: [

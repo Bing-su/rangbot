@@ -2,8 +2,8 @@ open EncounterDefinition
 module Compass = CompassGeometry
 type state = MesoTerminalState.state
 
-type actor = {matches: option<string> => bool}
-type player = {matches: string => bool, hasCapability: string => bool, isRole: string => bool}
+type actor = {matchesOptional: option<string> => bool}
+type player = {matches: string => bool, ...ActorView.capabilities, ...ActorView.roles}
 type world = {actor: string => actor, player: player}
 type playerContext = {world: world}
 type combatContext<'event> = {state: state, event: 'event, world: world}
@@ -18,7 +18,7 @@ let cast = castFrom(chirurgeon)
 let center: Compass.point = {x: 270.0, y: 12.0}
 
 let isAssignedExecutioner = (state: state, world: world, sourceId) =>
-  world.actor(sourceId).matches(state.executionerId->Null.toOption)
+  world.actor(sourceId).matchesOptional(state.executionerId->Null.toOption)
 let assignedExecutioner = ({event, state, world}: combatContext<executioner>) =>
   isAssignedExecutioner(state, world, event.sourceId)
 
@@ -47,7 +47,7 @@ let resolveSpheres = ({state}: stateContext): decision<state> => {
   }
 }
 
-let cleanse = ({world}: combatContext<poison>) => world.player.hasCapability("cleanse")
+let cleanse = ({world}: combatContext<poison>) => world.player.canCleanse
 let resolvePoison = ({event}: combatContext<poison>) => dict{"target": event.target}
 
 let encounter = define({
@@ -135,7 +135,7 @@ let encounter = define({
       id: "hellmaker-adds",
       eventKind: AddedCombatant,
       match: {npcBaseId: One("48D2")},
-      condition: ({world}: playerContext) => world.player.isRole("dps"),
+      condition: ({world}: playerContext) => world.player.isDps,
       suppressMs: Fixed(1000.0),
       alert: authoredAlert("killAdds", ~options=info),
     }),
@@ -143,8 +143,7 @@ let encounter = define({
       id: "will-breaker",
       eventKind: StartsUsing,
       match: {abilityId: One("AF38")},
-      condition: context =>
-        assignedExecutioner(context) && context.world.player.hasCapability("silence"),
+      condition: context => assignedExecutioner(context) && context.world.player.canInterrupt,
       alert: authoredAlert("interruptTarget"),
       resolve: ({event}: combatContext<executioner>) => dict{"name": event.source},
     }),

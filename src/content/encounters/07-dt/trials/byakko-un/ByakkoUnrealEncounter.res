@@ -50,10 +50,9 @@ let encounter = define({
       "state-of-shock",
       {abilityId: One("9C01"), source},
       callout("provokeBoss"),
-      ~condition=({world}: abilityContext) => world.player.isRole("tank", None),
+      ~condition=({world}: abilityContext) => world.player.isTank,
       ~delayMs=Computed(
-        ({event, world}: abilityContext) =>
-          world.player.matches(Some(event.targetId)) ? 12000.0 : 0.0,
+        ({event, world}: abilityContext) => world.player.matches(event.targetId) ? 12000.0 : 0.0,
       ),
     ),
     bindAbility({
@@ -83,7 +82,7 @@ let encounter = define({
       id: "white-herald",
       eventKind: HeadMarker,
       match: {markerId: One("0057")},
-      condition: ({event, world}: abilityContext) => world.player.matches(Some(event.targetId)),
+      condition: ({event, world}: abilityContext) => world.player.matches(event.targetId),
       updateState: ({state}: abilityContext) => {...state, personalFlare: true},
       alert: authoredAlert("awayFromGroup"),
     }),

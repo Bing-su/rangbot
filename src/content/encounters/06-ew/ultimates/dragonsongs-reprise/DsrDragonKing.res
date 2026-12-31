@@ -40,7 +40,7 @@ let updateGiga = (state: giga, event: event) =>
   | _ => state
   }
 let personalTrinity = ({event, world} as context: context) =>
-  isYou(context) && world.player.isRole("tank") && event.durationMs > 10000.0
+  isYou(context) && world.player.isTank && event.durationMs > 10000.0
 
 let gigaflare_postRun = ({state, event}: context): Rules.decision => {
   let giga = updateGiga(state.giga, event)

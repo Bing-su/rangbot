@@ -102,7 +102,7 @@ let assignmentPair = (
         id,
         match: personalMatch,
         condition: ({event, world}: Mechanic.context<assignmentWindow, targetedCast>) =>
-          world.player.matches(Some(event.targetId)),
+          world.player.matches(event.targetId),
         postRun: ({event}) => {
           localState: {personal: true},
           alerts: [personalAlert(event.abilityId)],

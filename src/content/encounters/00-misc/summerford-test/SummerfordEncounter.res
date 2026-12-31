@@ -168,7 +168,7 @@ let encounter = define({
       postRun: ({world}) => {
         let key = switch world.player.job(None) {
         | Available({definition: Some(_)}) =>
-          world.player.hasCapability("silence", None) ? "silenceAvailable" : "silenceUnavailable"
+          world.player.canInterrupt ? "silenceAvailable" : "silenceUnavailable"
         | _ => "silenceUnknown"
         }
         {alerts: [explicitAlert({messageKey: key})]}

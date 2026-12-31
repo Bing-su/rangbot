@@ -7,7 +7,7 @@ let relation = context => {
   let {event, world} = context
 
   // A cast targeting its own caster does not identify a marker recipient.
-  if world.actor(Some(event.sourceId)).matches(Some(event.targetId)) {
+  if world.actor(Some(event.sourceId)).matches(event.targetId) {
     Responses.Unknown
   } else {
     Responses.targetRelation(world, event.targetId)

@@ -5,7 +5,7 @@ let source = P5sState.source
 let initialState = P5sState.initialState
 
 type event = {sourceId: string, source: string, targetId: string, target: string}
-type player = {matches: string => bool, isRole: string => bool}
+type player = {matches: string => bool, ...ActorView.roles}
 type world = {player: player}
 type context = {state: state, event: event, world: world}
 
@@ -23,7 +23,7 @@ let mass = ({state, world}: context): decision<state> => {
   let target = state.victim->Null.toOption
   if targeted(world, target) {
     {alerts: [authoredAlert("global.tankBusterOnYou")]}
-  } else if world.player.isRole("tank") {
+  } else if world.player.isTank {
     {alerts: [authoredAlert("global.tankSwap", ~options=alarm)]}
   } else {
     let name = target->Option.mapOr("???", victim => victim.name)
@@ -33,7 +33,7 @@ let mass = ({state, world}: context): decision<state> => {
 
 let toxicCrunch = ({state, world}: context): decision<state> => {
   let self = targeted(world, state.victim->Null.toOption)
-  if !self && world.player.isRole("tank") {
+  if !self && world.player.isTank {
     {}
   } else {
     let key = self ? "global.tankBusterOnYou" : "global.tankBuster"

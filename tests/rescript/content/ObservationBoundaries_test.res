@@ -575,7 +575,7 @@ module Betwixt = {
       callout("tether", ~options=info),
       ~source=idol.name,
       ~condition=({state, event, world}: context) =>
-        state.active && world.player.matches(Some(event.targetId)),
+        state.active && world.player.matches(event.targetId),
     ),
     bindAbility({
       id: "midnight",
@@ -640,7 +640,7 @@ module BoundOfFaith = {
         match: {source: "Fatebreaker", abilityId: One("5658")},
         postRun: ({localState, world}: Mechanic.context<state, _>) => {
           let player = if (
-            localState.links->Array.some(link => world.player.matches(Some(link.targetId)))
+            localState.links->Array.some(link => world.player.matches(link.targetId))
           ) {
             "you"
           } else {
@@ -653,7 +653,7 @@ module BoundOfFaith = {
         match: {source: "Fatebreaker", abilityId: One("565B")},
         postRun: ({localState, world}: Mechanic.context<state, _>) => {
           let options = if (
-            localState.links->Array.some(link => world.player.matches(Some(link.targetId)))
+            localState.links->Array.some(link => world.player.matches(link.targetId))
           ) {
             {...alarm, values: dict{"player": "you"}}
           } else {
@@ -853,7 +853,7 @@ module Clones = {
     updateState: ({state, event, world}: context) => {
       let marked = state.marked->Dict.copy
       let previous = marked->Dict.get(cloneId(event))->Option.getOr(false)
-      marked->Dict.set(cloneId(event), previous || world.player.matches(Some(event.targetId)))
+      marked->Dict.set(cloneId(event), previous || world.player.matches(event.targetId))
       {marked: marked}
     },
     delayMs: Fixed(100.0),

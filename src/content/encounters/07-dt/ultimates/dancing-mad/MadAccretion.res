@@ -13,9 +13,9 @@ let targetsByPriority = (accretion: accretion, world: Input.world, order) => {
   ->Array.forEach(((id, name)) => {
     let actor = world.actor(Some(id))
     let line = accretion.lines->Dict.get(id)->Option.map(line => line.number)
-    if order == "line" ? line == Some(1) : actor.isRole("healer") {
+    if order == "line" ? line == Some(1) : actor.isHealer {
       first->Array.push({id, name})->ignore
-    } else if order == "line" ? line == Some(2) : actor.isRole("dps") {
+    } else if order == "line" ? line == Some(2) : actor.isDps {
       second->Array.push({id, name})->ignore
     }
   })
@@ -33,7 +33,7 @@ let linePreview = (accretion: accretion, world: Input.world, order) =>
   | Some(own) =>
     let options = {...info, durationMs: 5000.0}
     let number = Rules.numeric(own.number)
-    let priorities = world.player.isRole("healer")
+    let priorities = world.player.isHealer
       ? targetsByPriority(accretion, world, order)
       : (None, None)
     let alert = switch priorities {
@@ -77,7 +77,7 @@ let linePreview = (accretion: accretion, world: Input.world, order) =>
 
 let nextHeal = (accretion: accretion, world: Input.world, order) => {
   let active = accretion.active->Dict.toArray
-  let severity = world.player.isRole("healer") ? Alert : Info
+  let severity = world.player.isHealer ? Alert : Info
   let heal = (id, name) =>
     world.player.matches(id)
       ? authoredAlert("accretionHealYou", ~options={severity: severity})
@@ -131,7 +131,7 @@ let rules = [
   bindEffect({
     id: "accretion-in-line",
     eventKind: GainsEffect,
-    match: {effectId: Many(["BBC", "BBD", "BBE"])},
+    match: {effectId: Many(lines.keys)},
     condition: inP3,
     updateState: accretionInLine_updateState,
   }),
@@ -145,7 +145,7 @@ let rules = [
   bindEffectDecision({
     id: "accretion-preview",
     eventKind: GainsEffect,
-    match: {effectId: Many(["BBC", "BBD", "BBE"])},
+    match: {effectId: Many(lines.keys)},
     condition: inP3,
     delayMs: Fixed(200.0),
     suppressMs: Fixed(1000.0),

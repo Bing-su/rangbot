@@ -5,7 +5,7 @@ type state = DoomtrainState.state
 type motionContext = {state: state, event: DoomtrainHail.move}
 type castPosition = {x: option<Compass.logCoordinate>}
 type castContext = {event: castPosition}
-type player = {matches: option<string> => bool}
+type player = {matchesOptional: option<string> => bool}
 type world = {player: player, actorPosition: Position.read}
 type marker = {data0?: string}
 type trainContext = {state: state, nowMs: float, event: marker, world: world}
@@ -72,7 +72,7 @@ let encounter = define({
       id: "add-train-cleave",
       eventKind: HeadMarker,
       match: {markerId: One("0282")},
-      condition: ({event, world}: trainContext) => world.player.matches(event.data0),
+      condition: ({event, world}: trainContext) => world.player.matchesOptional(event.data0),
       postRun: trainCleave,
     }),
     onCast(

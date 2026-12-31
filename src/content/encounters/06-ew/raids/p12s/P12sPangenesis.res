@@ -2,6 +2,8 @@ open EncounterDefinition
 module Fight = P12sState
 type state = Fight.state
 type context = Fight.context
+let stableSystem = "E22"
+let unstableFactor = "E09"
 let lightTilt = "DF8"
 type tilt = {color: string, shortRole: string, longRole: string}
 let light: tilt = {color: "light", shortRole: "shortLight", longRole: "longLight"}
@@ -71,10 +73,11 @@ let nextTower = (genesis: Fight.genesis, playerId, strategy) =>
   }
 
 let roleFromEffect = (event: Fight.event, prior) =>
-  switch event.effectId {
-  | "E09" => Float.parseInt(event.count, ~radix=16) == 1.0 ? Some("one") : prior
-  | "E22" => Some(prior->Option.getOr("not"))
-  | _ =>
+  if event.effectId == unstableFactor {
+    Float.parseInt(event.count, ~radix=16) == 1.0 ? Some("one") : prior
+  } else if event.effectId == stableSystem {
+    Some(prior->Option.getOr("not"))
+  } else {
     switch tilts.get(event.effectId) {
     | Some(tilt) => Some(event.durationMs > 18000.0 ? tilt.longRole : tilt.shortRole)
     | None => prior
@@ -143,14 +146,14 @@ let rules = [
   bindEffect({
     id: "pangenesis-assignments",
     eventKind: GainsEffect,
-    match: {effectId: Many(["E22", "E09"]->Array.concat(tilts.keys))},
+    match: {effectId: Many([stableSystem, unstableFactor]->Array.concat(tilts.keys))},
     condition: assigning,
     updateState: rememberAssignment,
   }),
   bindEffect({
     id: "pangenesis-initial",
     eventKind: GainsEffect,
-    match: {effectId: One("E22")},
+    match: {effectId: One(stableSystem)},
     condition: assigning,
     delayMs: Fixed(500.0),
     task: {policy: KeepPending, cancelOn: {triggerId: One("pallas-phase")}},

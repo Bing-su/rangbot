@@ -93,7 +93,10 @@ let rules = [
   bindMapEffect({
     id: "tatami-collect",
     eventKind: MapEffect,
-    match: {flags: One("00020001"), location: Many(["37", "38", "39", "3A"])},
+    match: {
+      flags: One("00020001"),
+      location: Many(tatamiSpots->Array.map(((location, _)) => location)),
+    },
     updateState: ({state, event}: mapContext) =>
       state.tatami->Array.includes(event.location)
         ? state

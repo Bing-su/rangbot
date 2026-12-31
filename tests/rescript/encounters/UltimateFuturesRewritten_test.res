@@ -497,3 +497,18 @@ check("futures-rewritten", "a late Rampant target cannot reopen towers after exi
   run.log(300.0, late)->ignore
   equal(run.log(400.0, Input.action("9D1B", light, None)).alerts, [])
 })
+
+[
+  ("healer", 24.0, tank, "global.tankBusterOnPlayer", "alert"),
+  ("dps", 23.0, tank, "global.tankBusterOnPlayer", "alert"),
+  ("swap", 19.0, tank, "tankSwap", "alarm"),
+  ("self", 19.0, local, "global.tankBusterOnYou", "alert"),
+]->Array.forEach(((label, job, target, key, level)) =>
+  check("futures-rewritten", "Powder Mark Trail priority for " ++ label, () => {
+    let run = enter(~job, ())
+    partial(
+      run.log(100.0, Input.cast("9CE8", fatebreaker, Some(target), None)).alerts,
+      [{"messageKey": key, "severity": level, "dueMs": 100.0}],
+    )
+  })
+)

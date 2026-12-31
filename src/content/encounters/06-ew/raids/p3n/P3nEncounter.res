@@ -7,7 +7,7 @@ type eye =
   | @as("first") First({flightAtMs: float})
   | @as("second") Second({flightAtMs: float, firstBearing: Null.t<float>})
 type castEvent = {castTimeMs: float, heading: option<Compass.logCoordinate>}
-type player = {isRole: string => bool, isJob: string => bool}
+type player = {...ActorView.roles, isJob: string => bool}
 type world = {player: player}
 type sunbirdContext = {world: world}
 
@@ -93,7 +93,7 @@ let encounter = define({
       match: {name: "Sunbird"},
       suppressMs: Fixed(1000.0),
       postRun: ({world: {player}}: sunbirdContext) => {
-        let pullsAdds = player.isRole("tank") || player.isJob("BLU")
+        let pullsAdds = player.isTank || player.isJob("BLU")
         {alerts: [authoredAlert(pullsAdds ? "separateSunbirds" : "global.killAdds")]}
       },
     }),

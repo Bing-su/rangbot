@@ -17,7 +17,7 @@ let currentArrowRound = (state: alphaOmega, nowMs) =>
   | _ => resetArrows(state)
   }
 
-let alphaCosmoMemory_condition = ({world}: context) => world.player.isRole("tank")
+let alphaCosmoMemory_condition = ({world}: context) => world.player.isTank
 let cosmoArrowOpen_updateState = ({state, nowMs}: context) => {
   ...state,
   alphaOmega: currentArrowRound(state.alphaOmega, nowMs),
@@ -68,7 +68,7 @@ let cosmoArrowDodges_postRun = ({state}: context): Rules.decision => {
   {state: {...state, alphaOmega: next}, alerts}
 }
 let cosmoDive_postRun = ({world}: context) => {
-  let key = world.player.isRole("tank") ? "cosmoDiveTank" : "cosmoDiveParty"
+  let key = world.player.isTank ? "cosmoDiveTank" : "cosmoDiveParty"
   announce(key, ~options={durationMs: 5000.0})
 }
 let unlimitedWaveCannonCasters_updateState = ({state, event, nowMs}: context) => {

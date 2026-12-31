@@ -65,9 +65,9 @@ test("uses the away-from response's explicit fallback for an unverified target",
   let fallback = Callouts.callout("global.spread", Some({severity: Info}))
   let response = library.awayFrom(fallback)
   let world = queries(observed)
-  equal(response.evaluate(context).alerts, Some([fallback]))
+  equal(Responses.evaluate(response, context).alerts, Some([fallback]))
   partial(
-    response.evaluate({...context, world}).alerts,
+    Responses.evaluate(response, {...context, world}).alerts,
     [
       {
         "messageKey": "global.awayFromPlayer",
@@ -77,7 +77,7 @@ test("uses the away-from response's explicit fallback for an unverified target",
     ],
   )
   partial(
-    response.evaluate(opposing(world, "10000001", "")).alerts,
+    Responses.evaluate(response, opposing(world, "10000001", "")).alerts,
     [{"messageKey": "global.awayFromGroup", "severity": "alert"}],
   )
 })
@@ -85,7 +85,7 @@ test("uses the away-from response's explicit fallback for an unverified target",
 test("keeps the get-out warning when the player's interruption capability is unobserved", () => {
   let response = library.interruptOrOut()
   partial(
-    response.evaluate({world: initial, event: source}).alerts,
+    Responses.evaluate(response, {world: initial, event: source}).alerts,
     [{"messageKey": "global.getOut", "severity": "alert"}],
   )
 })
@@ -105,9 +105,9 @@ test("keeps the get-out warning when the player's interruption capability is uno
   ("rightThenLeft", library.rightThenLeft, "global.rightThenLeft", "alert"),
 ]->Array.forEach(((name, factory, messageKey, severity)) =>
   test("defines " ++ name ++ " with source default and explicit presentation", () => {
-    equal(factory(None).evaluate(neutral), reminder(messageKey, severity, 3000.0))
+    equal(Responses.evaluate(factory(None), neutral), reminder(messageKey, severity, 3000.0))
     equal(
-      factory(Some({severity: Alarm, durationMs: 9500.0})).evaluate(neutral),
+      Responses.evaluate(factory(Some({severity: Alarm, durationMs: 9500.0})), neutral),
       reminder(messageKey, "alarm", 9500.0),
     )
   })
@@ -120,7 +120,7 @@ let targetFactories = [
 targetFactories->Array.forEach(((name, factory, messageKey, severity)) =>
   test("keeps the full observed target for " ++ name ++ " when local identity is unknown", () => {
     equal(
-      factory(None).evaluate(context),
+      Responses.evaluate(factory(None), context),
       {
         "alerts": [
           {
@@ -136,8 +136,8 @@ targetFactories->Array.forEach(((name, factory, messageKey, severity)) =>
   })
 )
 
-let staticResponse = factory => options => factory(options).Responses.evaluate(neutral)
-let targetedResponse = factory => options => factory(options).Responses.evaluate(context)
+let staticResponse = factory => options => Responses.evaluate(factory(options), neutral)
+let targetedResponse = factory => options => Responses.evaluate(factory(options), context)
 [
   ("tankBuster", library.tankBuster),
   ("stack", library.stack),
@@ -149,7 +149,7 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
     let unnamed = opposing(initial, "E0000000", "")
     [context, self, unnamed]->Array.forEach(
       input => {
-        let alert = response.evaluate(input)->single
+        let alert = Responses.evaluate(response, input)->single
         equal(alert.expiresAtMs, Some(5000.0))
         equal(alert.durationMs, None)
         ZodSchema.parse(SessionCodecs.decisionAlert, alert)->ignore
@@ -194,7 +194,7 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
       None,
     )
     let input = opposing(queries(current.world), "10FF0001", "Different Display Name")
-    let result = factory(Some({severity: Alarm, durationMs: 4500.0})).evaluate(input)
+    let result = Responses.evaluate(factory(Some({severity: Alarm, durationMs: 4500.0})), input)
     equal(result, reminder(messageKey, "alarm", 4500.0))
   })
 )
@@ -207,7 +207,7 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
       {elapsedMs: 0.0, sequence: Some(1.0)},
     )
     let input = opposing(queries(observed), targetId, context.event.target)
-    equal(single(library.stack(None).evaluate(input)).messageKey, "global.stackOnYou")
+    equal(single(Responses.evaluate(library.stack(None), input)).messageKey, "global.stackOnYou")
   })
 )
 
@@ -220,8 +220,14 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
     }),
     () => {
       let input = opposing(initial, targetId, target)
-      equal(library.tankBuster(None).evaluate(input), reminder("global.tankBuster", "info", 3000.0))
-      equal(library.stack(None).evaluate(input), reminder("global.stackMarker", "alert", 3000.0))
+      equal(
+        Responses.evaluate(library.tankBuster(None), input),
+        reminder("global.tankBuster", "info", 3000.0),
+      )
+      equal(
+        Responses.evaluate(library.stack(None), input),
+        reminder("global.stackMarker", "alert", 3000.0),
+      )
     },
   )
 )
@@ -275,7 +281,10 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
   ),
 ]->Array.forEach(((label, job, targetId, target, messageKey, severity, values)) =>
   test("selects the tank buster swap response for " ++ label, () => {
-    let result = library.tankBusterSwap(None).evaluate(opposing(local(job), targetId, target))
+    let result = Responses.evaluate(
+      library.tankBusterSwap(None),
+      opposing(local(job), targetId, target),
+    )
     partial(result.alerts, [presentation(messageKey, severity, 3000.0)])
     equal(single(result).values, values)
   })
@@ -283,7 +292,7 @@ let targetedResponse = factory => options => factory(options).Responses.evaluate
 
 test("names a confirmed buster recipient when the local identity is unavailable", () => {
   partial(
-    library.tankBusterSwap(None).evaluate(context)->single,
+    Responses.evaluate(library.tankBusterSwap(None), context)->single,
     {
       "messageKey": "global.tankBusterOnPlayer",
       "severity": "alert",
@@ -318,12 +327,13 @@ test("accepts target-bearing event families without coupling responses to Starts
       let world = local(job)
       let input = {...context, world}
       partial(
-        library.sharedTankBuster(None).evaluate(input)->single,
+        Responses.evaluate(library.sharedTankBuster(None), input)->single,
         {"messageKey": messageKey, "severity": severity},
       )
       let options = defaults({severity: Some("alarm"), durationMs: None, speechKey: None})
       partial(
-        library.sharedTankBuster(Some(options)).evaluate(
+        Responses.evaluate(
+          library.sharedTankBuster(Some(options)),
           opposing(world, "10000001", input.event.target),
         )->single,
         {
@@ -345,7 +355,10 @@ test("accepts target-bearing event families without coupling responses to Starts
     "uses a generic shared buster for an unavailable named target " ++ Int.toString(index),
     () => {
       partial(
-        library.sharedTankBuster(None).evaluate(opposing(initial, targetId, target))->single,
+        Responses.evaluate(
+          library.sharedTankBuster(None),
+          opposing(initial, targetId, target),
+        )->single,
         {
           "messageKey": "global.sharedTankBuster",
           "severity": "info",
@@ -357,7 +370,7 @@ test("accepts target-bearing event families without coupling responses to Starts
 
 test("keeps a confirmed named shared buster target without local identity or role", () => {
   partial(
-    library.sharedTankBuster(None).evaluate(context)->single,
+    Responses.evaluate(library.sharedTankBuster(None), context)->single,
     {
       "messageKey": "global.sharedTankBusterOnPlayer",
       "severity": "info",
@@ -395,7 +408,7 @@ let interrupt = Some("global.interruptTarget")
             },
           ],
         )
-        equal(response.evaluate(input).alerts->Option.getOr([]), expected)
+        equal(Responses.evaluate(response, input).alerts->Option.getOr([]), expected)
       },
     )
   })

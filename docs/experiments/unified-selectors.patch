@@ -1,0 +1,730 @@
+--- a/docs/experiments/check-encounter-scope.mjs
++++ b/docs/experiments/check-encounter-scope.mjs
+@@ -145,11 +145,11 @@
+   on(kind, match, "condition:isTarget", true);
+ on("execution", "abilityId", "condition:isTarget", false);
+ check(
+-  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:"X"},condition:isTarget})])',
+-  false,
+-);
+-check(
+-  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:"X"},condition:_=>true})])',
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:One("X")},condition:isTarget})])',
++  false,
++);
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:One("X")},condition:_=>true})])',
+   true,
+ );
+ on(
+@@ -175,7 +175,7 @@
+   on(kind, match, "condition:" + direct, kind !== "execution");
+ }
+ check(
+-  `f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:"X"},condition:${direct}})])`,
++  `f.mechanic(~id="m",~initial=empty,m=>[m.on(S.added,{match:{name:One("X")},condition:${direct}})])`,
+   false,
+ );
+
+@@ -203,7 +203,7 @@
+   ["execution", "abilityId", false, true],
+   ["added", "name", false, false],
+ ]) {
+-  const match = key === "name" ? 'name:"X"' : key + ':One("123")';
++  const match = key === "name" ? 'name:One("X")' : key + ':One("123")';
+   function rule(fields, ok) {
+     check(
+       `f.mechanic(~id="m",~initial=empty,m=>[m.on(S.${kind},{match:{${match}},${fields}})])`,
+@@ -257,16 +257,16 @@
+   }
+ }
+ const byCount = 'effectId:One("123"),count:One("02")';
+-const bySources = 'abilityId:One("123"),sources:Many(["Boss","Clone"])';
+-selector("countedGain", byCount, true, "c=>isTarget(c) && c.event.durationMs>0.0");
+-selector("gain", byCount, false);
+-selector("countedGain", 'effectId:One("123")', false);
+-selector("executionSources", bySources, true, "c=>needsSource(c)");
+-selector("executionSources", bySources, false, "isTarget");
+-selector("execution", bySources, false);
+-selector("executionSources", 'abilityId:One("123"),source:"Boss"', false);
++const bySources = 'abilityId:One("123"),source:Many(["Boss","Clone"])';
++selector("gain", byCount, true, "c=>isTarget(c) && c.event.durationMs>0.0");
++selector("gain", byCount, true);
++selector("gain", 'effectId:One("123")', true);
++selector("execution", bySources, true, "c=>needsSource(c)");
++selector("execution", bySources, false, "isTarget");
++selector("execution", bySources, true);
++selector("execution", 'abilityId:One("123"),source:One("Boss")', true);
+ selector("added", 'markerId:One("123")', false);
+-selector("marker", 'name:"Boss"', false);
++selector("marker", 'name:One("Boss")', false);
+ selector("tether", 'abilityId:One("123")', false);
+ check(
+   'f.mechanic(~id="m",~initial=empty,m=>[m.on("StartsUsing",{match:{abilityId:One("123")}})])',
+@@ -277,58 +277,100 @@
+ for (const [name, match, field] of [
+   ["chat", 'code:"0839",text:{logText:"warrior"}', "text"],
+   ["spawn", 'tetherId:One("0000")', "parentId"],
+-  ["removed", 'name:"Tini Poutini"', "level"],
+-  ["defeated", 'target:"Potato Chippy"', "sourceId"],
++  ["removed", 'name:One("Tini Poutini")', "level"],
++  ["defeated", 'target:One("Potato Chippy")', "sourceId"],
+   ["castExtra", 'id:One("0005")', "heading"],
+   ["hitExtra", 'id:One("8BC0")', "animationTargetId"],
+   ["system", 'id:One("901")', "param0"],
+   ["mapEffect", 'flags:One("00020001"),location:One("09")', "location"],
+-  ["toggle", 'name:"Dragon\'s Head",toggle:One("00")', "targetName"],
++  ["toggle", 'name:One("Dragon\'s Head"),toggle:One("00")', "targetName"],
+   ["control", 'command:One("4000000F")', "data3"],
+   ["extraControl", 'category:One("003E")', "param4"],
+   ["memory", 'change:One("Add")', "entries"],
+   ["move", 'moveType:One("0014")', "x"],
+   ["yell", 'npcNameId:"02D2",npcYellId:One("07AF")', "npcId"],
+   ["talk", 'instanceContentTextId:One("840C")', "displayMs"],
+-  ["addedById", 'npcNameId:One("123")', "npcBaseId"],
+-  ["countedLoss", 'effectId:One("123"),count:One("01")', "count"],
+-  ["gainTargets", 'effectId:One("123"),targets:Many(["A","B"])', "durationMs"],
+-  ["tetherSources", 'id:One("123"),sources:Many(["A","B"])', "targetId"],
++  ["added", 'npcNameId:One("123")', "npcBaseId"],
++  ["loss", 'effectId:One("123"),count:One("01")', "count"],
++  ["gain", 'effectId:One("123"),target:Many(["A","B"])', "durationMs"],
++  ["tether", 'id:One("123"),source:Many(["A","B"])', "targetId"],
+ ]) {
+   selector(name, match, true, `c=>{let _=c.event.${field};true}`);
+   selector(name, match, false, "c=>c.event.castTimeMs>0.0");
+   selector(name, 'markerId:One("123")', false);
+-  const both = ["countedLoss", "gainTargets", "tetherSources", "defeated"].includes(name);
++  const both = ["loss", "gain", "tether", "defeated"].includes(name);
+   selector(name, match, both, "isTarget");
+   selector(name, match, both, "needsSource");
+ }
+ check(
+-  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.position,{match:(),condition:c=>c.event.x>0.0})])',
+-  true,
+-);
+-selector("position", 'name:"A"', false);
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.position,{match:{},condition:c=>c.event.x>0.0})])',
++  true,
++);
++selector("position", 'name:One("A")', false);
+ selector("hitExtra", 'id:One("123")', true, 'c=>c.event.sourceId!=""');
+ selector(
+   "toggle",
+-  'name:"A",toggle:One("00")',
++  'name:One("A"),toggle:One("00")',
+   true,
+   "c=>c.world.player.matches(c.event.targetId)",
+ );
+
+-selector("castSources", 'sources:Many(["A"])', false);
+-selector("hitSources", 'sources:Many(["A"])', false);
+-selector("tetherFrom", 'id:One("123")', false);
+-selector("mapLocation", 'flags:One("123")', false);
++selector("cast", 'source:Many(["A"])', true);
++selector("hit", 'source:Many(["A"])', false);
++selector("tether", 'id:One("123")', true);
++selector("mapEffect", 'flags:One("123")', true);
+ selector("castExtra", 'id:One("123"),dataFlag:HeadingOnly', false);
+ selector("hitExtra", 'id:One("123"),dataFlag:2', false);
+-selector("added", 'npcBaseId:One("1")', false);
+-selector("countedLoss", 'effectId:One("123"),target:"A"', false);
++selector("added", 'npcBaseId:One("1")', true);
++selector("loss", 'effectId:One("123"),target:One("A")', true);
+ selector("marker", 'markerId:One("123"),phase:Many(["open","late"])', true);
+ check(
+-  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.all(S.execution),{match:(),condition:isTarget})])',
+-  false,
+-);
+-check(
+-  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.all(S.loss),{match:(),condition:c=>c.event.durationMs>0.0})])',
+-  false,
+-);
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.execution,{match:{abilityId:One("123")},condition:isTarget})])',
++  false,
++);
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.loss,{match:{},condition:c=>c.event.durationMs>0.0})])',
++  false,
++);
++
++// Omitting the whole match is distinct from explicitly watching every occurrence.
++const unfiltered = new Set([
++  "cast",
++  "gain",
++  "loss",
++  "tether",
++  "marker",
++  "added",
++  "mapEffect",
++  "memory",
++  "move",
++  "position",
++  "removed",
++]);
++for (const event of [
++  ...unfiltered,
++  "hit",
++  "execution",
++  "castExtra",
++  "hitExtra",
++  "system",
++  "toggle",
++  "control",
++  "extraControl",
++  "yell",
++  "talk",
++  "spawn",
++  "defeated",
++  "chat",
++]) {
++  check(`f.mechanic(~id="m",~initial=empty,m=>[m.on(S.${event},{response:aoe()})])`, false);
++  selector(event, "", unfiltered.has(event));
++}
++selector("cast", 'source:Many(["Boss","Clone"]),abilityId:One("1234")', true);
++selector("cast", 'abilityId:One("1234"),targetIndex:0', false);
++selector("hit", 'abilityId:One("1234"),targetIndex:0', true);
++selector("execution", 'abilityId:One("1234"),target:One("Player")', false);
++selector("cast", 'sources:Many(["Boss"])', false);
++selector("gain", 'targets:Many(["Player"])', false);
++selector("gain", 'count:One("02")', true);
++selector("tether", 'target:One("Player")', true);
+--- a/docs/experiments/check-selector-shapes.mjs
++++ b/docs/experiments/check-selector-shapes.mjs
+@@ -1,9 +1,7 @@
+ import assert from "node:assert/strict";
+-// Run with Bun from the isolated build. Each unique combination of fields and
+-// value shapes is compiled once, independently of the original callback.
++import { execFileSync } from "node:child_process";
++// Run in the isolated build. Recompile each selector with its original values, independently of the callback.
+ import fs from "node:fs";
+-
+-import { compile } from "./compile-probe.mjs";
+ globalThis.samples = new WeakMap();
+ Bun.plugin({
+   name: "selector-corpus",
+@@ -56,9 +54,12 @@
+   SpawnNpcExtra: "spawn",
+   gameLog: "chat",
+ };
+-const shapes = new Map();
++const shapes = new Set();
++const rows = [];
+ for (const { encounter } of encounters)
+   for (const r of globalThis.samples.get(encounter)) {
++    const common = r.common ?? {};
++    assert.ok(!Object.keys(common).some((f) => Object.hasOwn(r.match ?? {}, f)));
+     const x = JSON.parse(JSON.stringify({ ...r.common, ...r.match }));
+     const k = byKind[r.kind];
+     if (!k) throw Error(r.kind);
+@@ -78,55 +79,53 @@
+                 : typeof x[f]),
+         )
+         .join(" ");
+-    if (!shapes.has(key)) shapes.set(key, { k, x, count: 0 });
+-    shapes.get(key).count++;
++    shapes.add(key);
++    rows.push({ kind: k, match: x });
+   }
+-let total = 0;
+-for (const { k, x, count } of shapes.values()) {
+-  let name = k;
+-  if (k === "added" && !x.name) name = "addedById";
+-  if (x.count) name = k === "gain" ? "countedGain" : "countedLoss";
+-  if (Array.isArray(x.source))
+-    name = { tether: "tetherSources", execution: "executionSources" }[k] ?? k;
+-  if (Array.isArray(x.target) && k === "gain") name = "gainTargets";
+-  if (k === "cast" && Array.isArray(x.source)) name = "castSources";
+-  if (k === "hit" && Array.isArray(x.source)) name = "hitSources";
+-  if (k === "cast" && !x.abilityId) name = "castFrom";
+-  if (k === "tether" && !x.id) name = "tetherFrom";
+-  if (k === "added" && Array.isArray(x.name)) name = "addedNames";
+-  if (k === "mapEffect" && !x.flags) name = "mapLocation";
+-  if (!Object.keys(x).length && ["memory", "removed", "gain", "loss"].includes(k))
+-    name = "all(S." + k + ")";
+-  function field([f, v]) {
+-    if (f === "name" && Array.isArray(v)) return 'names:Many(["A","B"])';
+
+-    const label =
+-      Array.isArray(v) && f === "source"
+-        ? "sources"
+-        : Array.isArray(v) && f === "target"
+-          ? "targets"
+-          : f;
+-    if (Array.isArray(v)) return label + ':Many(["1","2"])';
+-    if (f === "dataFlag") return f + ":LogEventTypes.Positioned";
+-    if (f === "text") return f + ':{logText:"key"' + (v.mode ? ",mode:Suffix" : "") + "}";
+-    if (typeof v === "number") return f + ":1";
+-    if (
+-      ["source", "target", "name", "phase"].includes(f) ||
+-      f === "code" ||
+-      (k === "yell" && f === "npcNameId")
+-    )
+-      return f + ':"1"';
+-    return f + ':One("1")';
++function literal(k, field, v) {
++  if (Array.isArray(v)) return `Many(${JSON.stringify(v)})`;
++  if (field === "dataFlag") {
++    assert.ok(v === 0 || v === 1);
++    return v === 0 ? "HeadingOnly" : "Positioned";
+   }
+-  const match = Object.keys(x).length
+-    ? "{" + Object.entries(x).map(field).join(",") + "}"
+-    : ({ marker: "{markerId: ?None}", added: "{npcNameId: ?None}", move: "{moveType: ?None}" }[k] ??
+-      "()");
+-  const code = `open EncounterDefinition
+-module S=EncounterScope
+-let probe=(m:S.mechanic<int,int>)=>m.on(S.${name},{match:${match},response:aoe()})`;
+-  compile(code, true);
+-  total += count;
++  if (field === "text") {
++    assert.ok(v.mode === undefined || v.mode === "suffix");
++    return `{logText:${JSON.stringify(v.logText)}${v.mode ? ",mode:Suffix" : ""}}`;
++  }
++  if (typeof v === "number" || field === "code" || (k === "yell" && field === "npcNameId"))
++    return JSON.stringify(v);
++  return `One(${JSON.stringify(v)})`;
+ }
+-assert.deepEqual([files.length, total, shapes.size], [201, 4653, 119]);
+-process.stdout.write(`${shapes.size} selector shapes across ${total} registrations passed.\n`);
++const dir = fs.mkdtempSync(process.cwd() + "/tests/rescript/selector-");
++try {
++  const parts = [];
++  for (let i = 0; i < rows.length; i += 200) {
++    const body = rows.slice(i, i + 200).map(({ kind, match }) => {
++      const fields = Object.entries(match)
++        .map(([f, v]) => f + ":" + literal(kind, f, v))
++        .join(",");
++      return `m.on(S.${kind},{match:{${fields}},response:aoe()})`;
++    });
++    parts.push(`let batch${i}=(m:S.mechanic<int,int>)=>[${body.join(",\n")}]`);
++  }
++  const input = dir + "/SelectorCorpus.res";
++  fs.writeFileSync(input, "open EncounterDefinition\nmodule S=EncounterScope\n" + parts.join("\n"));
++  execFileSync("node_modules/.bin/rescript", ["build"], { stdio: "inherit" });
++  const batches = await import(input + ".js");
++  const observed = [];
++  for (let i = 0; i < rows.length; i += 200)
++    batches["batch" + i]({
++      on: (name, rule) => {
++        const kind = name === "ActionEffect" ? "hit" : byKind[name];
++        observed.push({ kind, match: rule.match });
++      },
++    });
++  assert.deepEqual(observed, rows);
++  assert.deepEqual([files.length, rows.length, shapes.size], [201, 4653, 119]);
++  process.stdout.write(
++    `${shapes.size} selector shapes. All ${rows.length} emitted names and matches agree.\n`,
++  );
++} finally {
++  fs.rmSync(dir, { recursive: true, force: true });
++}
+--- a/src/content/EncounterDefinition.res
++++ b/src/content/EncounterDefinition.res
+@@ -24,8 +24,6 @@
+ @unboxed
+ type abilities = One(string) | Many(array<string>)
+ type sourceCastMatch = {source: string}
+-type namesMatch = {@as("name") names: abilities}
+-type locationMatch = {location: abilities}
+ type castMatch = {
+   abilityId: abilities,
+   source?: string,
+@@ -74,7 +72,7 @@
+ type battleTalk = BattleTalk2
+ type talkMatch = {instanceContentTextId: abilities}
+ type positionEvent = ActorSetPos
+-type positionMatch = unit
++type positionMatch = {}
+ type spawnEvent = SpawnNpcExtra
+ type spawnMatch = {tetherId: abilities}
+ type removalEvent = RemovedCombatant
+@@ -89,6 +87,26 @@
+ type effectTargetMatch = {effectId: abilities, @as("target") targets: abilities}
+ // The handler receives the existing log name. Only the compiler needs the other three types.
+ @unboxed type eventShape<'payload, 'participants, 'selector> = Log(string)
++module Filter = {
++  type cast = {abilityId?: abilities, source?: abilities, target?: abilities, phase?: abilities}
++  type hit = {
++    abilityId: abilities,
++    source?: abilities,
++    target?: abilities,
++    phase?: abilities,
++    targetIndex?: int,
++  }
++  type effect = {effectId?: abilities, source?: abilities, target?: abilities, count?: abilities}
++  type tether = {id?: abilities, source?: abilities, target?: abilities}
++  type execution = {abilityId: abilities, source?: abilities, phase?: abilities}
++  type added = {name?: abilities, level?: abilities, npcNameId?: abilities, npcBaseId?: abilities}
++  type marker = {markerId?: abilities, target?: abilities, phase?: abilities}
++  type mapEffect = {location?: abilities, flags?: abilities}
++  type memory = {change?: abilities}
++  type removed = {name?: abilities}
++  type defeated = {target: abilities}
++  type toggle = {name?: abilities, toggle: abilities}
++}
+ module Event = {
+   type view<'s, 'l, 'event, 'actors, 'world> = {
+     state: 's,
+@@ -120,10 +138,8 @@
+     })
+     let kind: abilityEvent = StartsUsing
+     let route: t = Log((kind :> string))
+-    type sources = matching<abilitySourceMatch>
+-    let sources: sources = Log((kind :> string))
+-    type fromSource = matching<sourceCastMatch>
+-    let fromSource: fromSource = Log((kind :> string))
++    type filter = matching<Filter.cast>
++    let observe: filter = Log((kind :> string))
+   }
+   module Hit = {
+     include Describe({
+@@ -133,8 +149,8 @@
+     })
+     let kind: abilityEvent = ActionEffect
+     let route: t = Log((kind :> string))
+-    type sources = matching<abilitySourceMatch>
+-    let sources: sources = Log((kind :> string))
++    type filter = matching<Filter.hit>
++    let observe: filter = Log((kind :> string))
+   }
+   module Gain = {
+     include Describe({
+@@ -146,8 +162,8 @@
+     let route: t = Log((kind :> string))
+     type counted = matching<countedEffectMatch>
+     let counted: counted = Log((kind :> string))
+-    type targets = matching<effectTargetMatch>
+-    let targets: targets = Log((kind :> string))
++    type filter = matching<Filter.effect>
++    let observe: filter = Log((kind :> string))
+   }
+   module Loss = {
+     include Describe({
+@@ -157,8 +173,8 @@
+     })
+     let kind: effectEvent = LosesEffect
+     let route: t = Log((kind :> string))
+-    type counted = matching<countedEffectMatch>
+-    let counted: counted = Log((kind :> string))
++    type filter = matching<Filter.effect>
++    let observe: filter = Log((kind :> string))
+   }
+   module Tether = {
+     include Describe({
+@@ -168,10 +184,8 @@
+     })
+     let kind: tetherEvent = Tether
+     let route: t = Log((kind :> string))
+-    type sources = matching<tetherSourceMatch>
+-    let sources: sources = Log((kind :> string))
+-    type fromSource = matching<sourceCastMatch>
+-    let fromSource: fromSource = Log((kind :> string))
++    type filter = matching<Filter.tether>
++    let observe: filter = Log((kind :> string))
+   }
+   module Marker = {
+     include Describe({
+@@ -181,6 +195,8 @@
+     })
+     let kind: markerEvent = HeadMarker
+     let route: t = Log((kind :> string))
++    type filter = matching<Filter.marker>
++    let observe: filter = Log((kind :> string))
+   }
+   module Execution = {
+     include Describe({
+@@ -192,6 +208,8 @@
+     let route: t = Log((kind :> string))
+     type sources = matching<abilitySourceMatch>
+     let sources: sources = Log((kind :> string))
++    type filter = matching<Filter.execution>
++    let observe: filter = Log((kind :> string))
+   }
+   module Added = {
+     include Describe({
+@@ -200,11 +218,8 @@
+       type selector = combatantNameMatch
+     })
+     let kind: combatantEvent = AddedCombatant
+-    let route: t = Log((kind :> string))
+-    type byId = matching<combatantMatch>
+-    let byId: byId = Log((kind :> string))
+-    type names = matching<namesMatch>
+-    let names: names = Log((kind :> string))
++    type filter = matching<Filter.added>
++    let observe: filter = Log((kind :> string))
+   }
+   type plain<'e, 'm> = eventShape<'e, actors<withoutTarget, withoutSource>, 'm>
+   type castExtra = plain<LogEventTypes.castExtraInput, castExtraMatch>
+@@ -213,18 +228,16 @@
+   let hitExtra: hitExtra = Log((AbilityExtra :> string))
+   type system = plain<LogEventTypes.systemInput, systemMatch>
+   let system: system = Log((SystemLogMessage :> string))
+-  type mapEffect = plain<LogEventTypes.mapEffectInput, mapMatch>
+-  type mapLocation = plain<LogEventTypes.mapEffectInput, locationMatch>
++  type mapEffect = plain<LogEventTypes.mapEffectInput, Filter.mapEffect>
+   let mapKind = (MapEffect :> string)
+   let mapEffect: mapEffect = Log(mapKind)
+-  let mapLocation: mapLocation = Log(mapKind)
+-  type toggle = plain<LogEventTypes.toggleInput, toggleMatch>
++  type toggle = plain<LogEventTypes.toggleInput, Filter.toggle>
+   let toggle: toggle = Log((NameToggle :> string))
+   type control = plain<LogEventTypes.controlInput, actorControlMatch>
+   let control: control = Log((ActorControl :> string))
+   type extraControl = plain<LogEventTypes.extraControlInput, extraControlMatch>
+   let extraControl: extraControl = Log((ActorControlExtra :> string))
+-  type memory = plain<LogEventTypes.memoryInput, memoryMatch>
++  type memory = plain<LogEventTypes.memoryInput, Filter.memory>
+   let memory: memory = Log((CombatantMemory :> string))
+   type move = plain<LogEventTypes.moveInput, moveMatch>
+   let move: move = Log((ActorMove :> string))
+@@ -236,9 +249,9 @@
+   let position: position = Log((ActorSetPos :> string))
+   type spawn = plain<LogEventTypes.spawnInput, spawnMatch>
+   let spawn: spawn = Log((SpawnNpcExtra :> string))
+-  type removed = plain<LogEventTypes.removedInput, removalMatch>
++  type removed = plain<LogEventTypes.removedInput, Filter.removed>
+   let removed: removed = Log((RemovedCombatant :> string))
+-  type defeated = eventShape<LogEventTypes.defeatedInput, both, defeatMatch>
++  type defeated = eventShape<LogEventTypes.defeatedInput, both, Filter.defeated>
+   let defeated: defeated = Log((WasDefeated :> string))
+   type chat = plain<LogEventTypes.chatInput, chatMatch>
+   let chat: chat = Log((GameLog :> string))
+--- a/tests/rescript/unit/EncounterScope.res
++++ b/tests/rescript/unit/EncounterScope.res
+@@ -3,20 +3,14 @@
+ type item<'s> = trigger
+ type part<'s, 'l> = H.handler<'l>
+ type observation<'shape> = 'shape
+-let cast = Event.Cast.route
+-let hit = Event.Hit.route
+-let gain = Event.Gain.route
+-let countedGain = Event.Gain.counted
+-let loss = Event.Loss.route
+-let tether = Event.Tether.route
+-let marker = Event.Marker.route
+-let execution = Event.Execution.route
+-let executionSources = Event.Execution.sources
+-let added = Event.Added.route
+-let addedById = Event.Added.byId
+-let countedLoss = Event.Loss.counted
+-let tetherSources = Event.Tether.sources
+-let gainTargets = Event.Gain.targets
++let cast = Event.Cast.observe
++let hit = Event.Hit.observe
++let gain = Event.Gain.observe
++let loss = Event.Loss.observe
++let tether = Event.Tether.observe
++let marker = Event.Marker.observe
++let execution = Event.Execution.observe
++let added = Event.Added.observe
+ let castExtra = Event.castExtra
+ let hitExtra = Event.hitExtra
+ let system = Event.system
+@@ -33,13 +27,6 @@
+ let removed = Event.removed
+ let defeated = Event.defeated
+ let chat = Event.chat
+-let castSources = Event.Cast.sources
+-let hitSources = Event.Hit.sources
+-let castFrom = Event.Cast.fromSource
+-let tetherFrom = Event.Tether.fromSource
+-let addedNames = Event.Added.names
+-let mapLocation = Event.mapLocation
+-let all = (Log(name): eventShape<'e, 'a, 'm>): eventShape<'e, 'a, unit> => Log(name)
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot 't. (
+     observation<eventShape<'event, 't, 'match>>,
+--- a/tests/rescript/unit/EncounterScope.resi
++++ b/tests/rescript/unit/EncounterScope.resi
+@@ -3,20 +3,14 @@
+ type item<'s>
+ type part<'s, 'l>
+ type observation<'shape>
+-let cast: observation<Event.Cast.t>
+-let hit: observation<Event.Hit.t>
+-let gain: observation<Event.Gain.t>
+-let countedGain: observation<Event.Gain.counted>
+-let loss: observation<Event.Loss.t>
+-let tether: observation<Event.Tether.t>
+-let marker: observation<Event.Marker.t>
+-let execution: observation<Event.Execution.t>
+-let executionSources: observation<Event.Execution.sources>
+-let added: observation<Event.Added.t>
+-let addedById: observation<Event.Added.byId>
+-let countedLoss: observation<Event.Loss.counted>
+-let tetherSources: observation<Event.Tether.sources>
+-let gainTargets: observation<Event.Gain.targets>
++let cast: observation<Event.Cast.filter>
++let hit: observation<Event.Hit.filter>
++let gain: observation<Event.Gain.filter>
++let loss: observation<Event.Loss.filter>
++let tether: observation<Event.Tether.filter>
++let marker: observation<Event.Marker.filter>
++let execution: observation<Event.Execution.filter>
++let added: observation<Event.Added.filter>
+ let castExtra: observation<Event.castExtra>
+ let hitExtra: observation<Event.hitExtra>
+ let system: observation<Event.system>
+@@ -33,13 +27,6 @@
+ let removed: observation<Event.removed>
+ let defeated: observation<Event.defeated>
+ let chat: observation<Event.chat>
+-let castSources: observation<Event.Cast.sources>
+-let hitSources: observation<Event.Hit.sources>
+-let castFrom: observation<Event.Cast.fromSource>
+-let tetherFrom: observation<Event.Tether.fromSource>
+-let addedNames: observation<Event.Added.names>
+-let mapLocation: observation<Event.mapLocation>
+-let all: observation<eventShape<'e, 'a, 'm>> => observation<eventShape<'e, 'a, unit>>
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot 't. (
+     observation<eventShape<'event, 't, 'match>>,
+--- a/tests/rescript/unit/EncounterScope_test.res
++++ b/tests/rescript/unit/EncounterScope_test.res
+@@ -233,34 +233,34 @@
+           m.on(S.hit, {match: {abilityId: One("1234")}, response: callout("hit")}),
+           m.on(S.execution, {match: {abilityId: One("1234")}, response: callout("execution")}),
+           m.on(
+-            S.executionSources,
++            S.execution,
+             {
+-              match: {abilityId: One("1234"), sources: Many(["Boss", "Clone"])},
++              match: {abilityId: One("1234"), source: Many(["Boss", "Clone"])},
+               response: callout("source"),
+             },
+           ),
+           m.on(S.gain, {match: {effectId: One("E22")}, response: callout("gain")}),
+           m.on(
+-            S.countedGain,
++            S.gain,
+             {match: {effectId: One("E22"), count: One("02")}, response: callout("count")},
+           ),
+           m.on(
+-            S.gainTargets,
++            S.gain,
+             {
+-              match: {effectId: One("E22"), targets: Many(["Player", "Partner"])},
++              match: {effectId: One("E22"), target: Many(["Player", "Partner"])},
+               response: callout("named"),
+             },
+           ),
+           m.on(S.loss, {match: {effectId: One("E22")}, response: callout("loss")}),
+           m.on(
+-            S.countedLoss,
++            S.loss,
+             {match: {effectId: One("E22"), count: One("02")}, response: callout("countLoss")},
+           ),
+           m.on(
+-            S.tetherSources,
+-            {match: {id: One("0175"), sources: Many(["Boss", "Clone"])}, response: callout("link")},
+-          ),
+-          m.on(S.addedById, {match: {npcNameId: One("123")}, response: callout("add")}),
++            S.tether,
++            {match: {id: One("0175"), source: Many(["Boss", "Clone"])}, response: callout("link")},
++          ),
++          m.on(S.added, {match: {npcNameId: One("123")}, response: callout("add")}),
+         ],
+       ),
+     ],
+@@ -331,14 +331,14 @@
+         ~id="more-events",
+         ~initial=() => {seen: 0},
+         m => [
+-          m.on(S.position, {match: (), response: callout("position")}),
++          m.on(S.position, {match: {}, response: callout("position")}),
+           m.on(
+             S.chat,
+             {match: {code: "0839", text: {logText: "warrior"}}, response: callout("chat")},
+           ),
+           m.on(S.spawn, {match: {tetherId: One("0000")}, response: callout("spawn")}),
+-          m.on(S.removed, {match: {name: "Tini Poutini"}, response: callout("removed")}),
+-          m.on(S.defeated, {match: {target: "Potato Chippy"}, response: callout("defeated")}),
++          m.on(S.removed, {match: {name: One("Tini Poutini")}, response: callout("removed")}),
++          m.on(S.defeated, {match: {target: One("Potato Chippy")}, response: callout("defeated")}),
+           m.on(S.castExtra, {match: {id: One("0005")}, response: callout("castExtra")}),
+           m.on(S.hitExtra, {match: {id: One("8BC0")}, response: callout("hitExtra")}),
+           m.on(S.system, {match: {id: One("901")}, response: callout("system")}),
+@@ -348,7 +348,7 @@
+           ),
+           m.on(
+             S.toggle,
+-            {match: {name: "Dragon's Head", toggle: One("00")}, response: callout("toggle")},
++            {match: {name: One("Dragon's Head"), toggle: One("00")}, response: callout("toggle")},
+           ),
+           m.on(S.control, {match: {command: One("4000000F")}, response: callout("control")}),
+           m.on(S.extraControl, {match: {category: One("003E")}, response: callout("extraControl")}),
+@@ -415,41 +415,38 @@
+           ~initial=() => {seen: 0},
+           m => [
+             m.on(
+-              S.castSources,
++              S.cast,
+               {
+-                match: {abilityId: One("1234"), sources: Many(["Boss", "Clone"])},
++                match: {abilityId: One("1234"), source: Many(["Boss", "Clone"])},
+                 response: callout("cast"),
+               },
+             ),
+-            m.on(S.castFrom, {match: {source: "Boss"}, response: callout("boss")}),
++            m.on(S.cast, {match: {source: One("Boss")}, response: callout("boss")}),
+             m.on(
+-              S.hitSources,
++              S.hit,
+               {
+-                match: {abilityId: One("1234"), sources: Many(["Boss", "Clone"])},
++                match: {abilityId: One("1234"), source: Many(["Boss", "Clone"])},
+                 response: callout("hit"),
+               },
+             ),
+-            m.on(S.tetherFrom, {match: {source: "Boss"}, response: callout("link")}),
+-            m.on(
+-              S.addedNames,
+-              {match: {names: Many(["Clone", "Double"])}, response: callout("named")},
+-            ),
++            m.on(S.tether, {match: {source: One("Boss")}, response: callout("link")}),
++            m.on(S.added, {match: {name: Many(["Clone", "Double"])}, response: callout("named")}),
+             m.on(
+               S.added,
+               {
+-                match: {name: "Clone", npcBaseId: Many(["19200", "19201"])},
++                match: {name: One("Clone"), npcBaseId: Many(["19200", "19201"])},
+                 response: callout("base"),
+               },
+             ),
+-            m.on(S.all(S.gain), {match: (), condition: isTarget, response: callout("any")}),
++            m.on(S.gain, {match: {}, condition: isTarget, response: callout("any")}),
+             m.on(
+-              S.countedGain,
++              S.gain,
+               {
+-                match: {effectId: One("E22"), count: One("02"), target: "Player"},
++                match: {effectId: One("E22"), count: One("02"), target: One("Player")},
+                 response: callout("count"),
+               },
+             ),
+-            m.on(S.mapLocation, {match: {location: One("09")}, response: callout("map")}),
++            m.on(S.mapEffect, {match: {location: One("09")}, response: callout("map")}),
+             m.on(
+               S.hitExtra,
+               {match: {id: One("8BC0"), dataFlag: HeadingOnly}, response: callout("heading")},
+--- a/tests/rescript/unit/ScopedReplication.res
++++ b/tests/rescript/unit/ScopedReplication.res
+@@ -13,7 +13,7 @@
+       m.on(
+         S.added,
+         {
+-          match: {name: "Understudy"},
++          match: {name: One("Understudy")},
+           condition: ({state}) => state.phase == Replication1,
+           updateState: ({state}) => {...state, phase: Replication2},
+         },
+@@ -52,7 +52,7 @@
+       m.on(
+         S.execution,
+         {
+-          match: {abilityId: One("B4D8"), source: "Lindwurm"},
++          match: {abilityId: One("B4D8"), source: One("Lindwurm")},
+           updateState: ({state, world}) =>
+             R12sReplication.observeReplication(state, world.combatStart()->Option.isSome),
+           delayMs: Fixed(100.0),

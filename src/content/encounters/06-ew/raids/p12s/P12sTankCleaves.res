@@ -5,17 +5,17 @@ type context = Fight.context
 let athena = Fight.athena
 let pallas = Fight.pallas
 
-let canSwap = (player: Fight.player) => player.isRole("tank") || player.isJob("BLU")
+let canSwap = (player: Fight.player) => player.isTank || player.isJob("BLU")
 let avoidCleaves = () => authoredAlert("global.avoidTankCleaves", ~options=info)
 
 let warnFirstCleaves = ({state, event, world}: context): decision<state> => {
   let target = world.actor(Some(event.targetId)).id
   let player = world.player
-  let alert = if player.matches(target) {
+  let alert = if player.matchesOptional(target) {
     authoredAlert("global.tankCleaveOnYou")
-  } else if player.isRole("tank") {
+  } else if player.isTank {
     authoredAlert("global.tankSwap")
-  } else if player.isRole("healer") || player.isJob("BLU") {
+  } else if player.isHealer || player.isJob("BLU") {
     authoredAlert("tankBusterCleaves")
   } else {
     avoidCleaves()
@@ -51,7 +51,7 @@ let warnSwap = ({state, event, world}: context): decision<state> =>
       ->Option.mapOr(false, second =>
         ActionTargets.complete(second) && !ActionTargets.includes(second, glaukopis.id)
       )
-    let swap = canSwap(world.player) && world.player.matches(Some(glaukopis.id)) && firstTankMissed
+    let swap = canSwap(world.player) && world.player.matches(glaukopis.id) && firstTankMissed
     {
       state: {...state, glaukopis: Null.null},
       alerts: swap ? [authoredAlert("global.tankSwap")] : [],
@@ -68,9 +68,9 @@ let rememberGrasp = ({state, event, world}: context) => {
 let warnGrasp = ({state, world}: context): decision<state> => {
   let target = state.graspTarget->Null.toOption
   let player = world.player
-  let alert = if target->Option.isSome && player.matches(target) {
+  let alert = if player.matchesOptional(target) {
     authoredAlert("tankBusterCleavesOnYou")
-  } else if canSwap(player) || player.isRole("healer") {
+  } else if canSwap(player) || player.isHealer {
     authoredAlert("tankBusterCleaves")
   } else {
     avoidCleaves()

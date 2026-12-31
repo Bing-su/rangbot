@@ -39,7 +39,7 @@ let hydroPosition = (ketuduke: ketuduke, world: Input.world, spread) =>
     let key = switch partner->Null.toOption {
     | Some(partner)
       if !Evidence.standardParty(world) ||
-      world.player.isRole("dps") != Evidence.isDps(world, partner.id) =>
+      world.player.isDps != Evidence.isDps(world, partner.id) =>
       values->Dict.set("player", partner.name)
       "bubbleNetMechPartner"
     | _ => "bubbleNetMech"

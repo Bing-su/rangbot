@@ -149,7 +149,7 @@ let rules = [
   bindMarker({
     id: "soul-reaping-marker",
     eventKind: HeadMarker,
-    match: {markerId: Many(["025C", "025D", "025E", "025F"])},
+    match: {markerId: Many(reapingDirection.keys)},
     postRun: recordDirection,
   }),
   bindAbility({

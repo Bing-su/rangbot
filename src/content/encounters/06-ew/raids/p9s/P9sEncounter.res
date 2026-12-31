@@ -63,7 +63,7 @@ let warnDuality = ({state, world}: context): decision<state> => {
   let player = world.player
   let alert = if !state.busterOnYou {
     authoredAlert("tankBusters", ~options=info)
-  } else if player.isRole("tank") || player.isJob("BLU") {
+  } else if player.isTank || player.isJob("BLU") {
     authoredAlert("global.tankSwap")
   } else {
     authoredAlert("global.tankBusterOnYou", ~options=alarm)

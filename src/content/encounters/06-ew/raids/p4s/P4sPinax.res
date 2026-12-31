@@ -12,7 +12,7 @@ let capes = matchAbility([
   ("69FE", "southCape"),
   ("6A00", "westCape"),
 ])
-let acting = Map.fromArray([("B6D", "dps"), ("B6E", "healer"), ("B6F", "tank")])
+let acting = matchEffects([("B6D", "dps"), ("B6E", "healer"), ("B6F", "tank")])
 let cleaves =
   [
     ("6A02", "northCleave"),
@@ -177,7 +177,7 @@ let knockbackNeeded = ({state}: Data.context) => !state.wellShiftKnockback
 let shiftDelay = ({event}: Data.context) => ReactionTiming.remaining(event.castTimeMs, 5000.0)
 let clearKnockback = ({state}: Data.context) => {...state, wellShiftKnockback: false}
 let warnActing = ({event}: Data.context): decision<state> => {
-  let actingRole = acting->Map.get(event.effectId)->Option.getOr("unknownRole")
+  let actingRole = acting.get(event.effectId)->Option.getOr("unknownRole")
   {alerts: [authoredAlert("acting", ~options={...info, values: dict{"actingRole": actingRole}})]}
 }
 
@@ -285,7 +285,7 @@ let rules =
     bindEffect({
       id: "acting-role",
       eventKind: GainsEffect,
-      match: {effectId: Many(["B6D", "B6E", "B6F"])},
+      match: {effectId: Many(acting.keys)},
       condition: Data.personal,
       postRun: warnActing,
     }),

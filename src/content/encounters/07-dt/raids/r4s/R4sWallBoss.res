@@ -157,7 +157,7 @@ let warnThrust = ({state}: context): decision<state> =>
   | None => {diagnostic: InsufficientEvidence}
   }
 
-let tank = ({world}: context) => world.player.isRole("tank")
+let tank = ({world}: context) => world.player.isTank
 let partyJob = ({world}: context) => {
   let job = world.player.job()
   job.kind == "available" &&

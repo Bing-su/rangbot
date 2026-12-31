@@ -1,7 +1,7 @@
 open EncounterDefinition
 module Data = RubicanteExtremeState
 
-type player = {matches: string => bool, role: unit => option<string>, isRole: string => bool}
+type player = {matches: string => bool, role: unit => option<string>, ...ActorView.roles}
 type actor = {id: option<string>, role: unit => option<string>}
 type world = {player: player, actor: option<string> => actor}
 type brandEvent = {targetId: string, effectId: string, target: string}
@@ -218,7 +218,7 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: One("7D2E"), source: boss},
     postRun: ({state, world}: playerContext) => {
-      let key = world.player.isRole("healer") ? "tankBusterCleaves" : "global.avoidTankCleaves"
+      let key = world.player.isHealer ? "tankBusterCleaves" : "global.avoidTankCleaves"
       {
         state: {...state, dualfireOnYou: false},
         alerts: state.dualfireOnYou ? [] : [authoredAlert(key, ~options=info)],

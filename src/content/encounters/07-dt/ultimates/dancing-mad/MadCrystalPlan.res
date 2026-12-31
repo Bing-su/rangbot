@@ -28,7 +28,7 @@ let waterBait = (bowels: bowels, world: Input.world) =>
   switch bowels.players
   ->Dict.toArray
   ->Array.filter(((id, target)) =>
-    target.element == Water && target.name != "" && world.actor(Some(id)).isRole("dps")
+    target.element == Water && target.name != "" && world.actor(Some(id)).isDps
   ) {
   | [(_, target)] => target.name
   | _ => ""
@@ -102,7 +102,7 @@ let crystalPreview = (bowels: bowels, world: Input.world, strategy) =>
   | Some(short)
     if strategy != "none" && (strategy != "sg3k" || observedLocalAssignment(bowels, world)) =>
     let mine = elementOf(bowels, world)
-    let tank = world.player.isRole("tank")
+    let tank = world.player.isTank
     if tank && (strategy == "lb3" || mine->Option.isNone) {
       let hero = bowels.hero->Null.toOption->Option.mapOr("unknown", heroKey)
       let values = dict{"windDir": direction(bowels, "wind")}
@@ -115,7 +115,7 @@ let crystalPreview = (bowels: bowels, world: Input.world, strategy) =>
       } else {
         "wind"
       }
-      let side = strategy == "sg3k" && (tank || world.player.isRole("dps")) ? "in" : "out"
+      let side = strategy == "sg3k" && (tank || world.player.isDps) ? "in" : "out"
       let values = firstValues(bowels, world, action, short, side)
       if tank && bowels.hero->Null.toOption != Some(Exdeath) {
         authoredAlert("boaFirstMove", ~options={...previewOptions, values})
@@ -196,7 +196,7 @@ let crystalResolution = (bowels, world: Input.world, strategy, element) => {
     } else {
       "targets"
     }
-    let side = strategy == "sg3k" && world.player.isRole("dps") ? "in" : "out"
+    let side = strategy == "sg3k" && world.player.isDps ? "in" : "out"
     let values = mergeValues(
       Dict.make(),
       firstValues(bowels, world, action, element, side),
@@ -211,9 +211,9 @@ let crystalResolution = (bowels, world: Input.world, strategy, element) => {
 let windDestination = (wind, world: Input.world, strategy) =>
   switch wind {
   | Some(wind) if strategy == "lb3" =>
-    if world.player.isRole("healer") {
+    if world.player.isHealer {
       Some(rotate8(wind, -2.0))
-    } else if world.player.isRole("tank") || isCategory(world.player, "melee") {
+    } else if world.player.isTank || isCategory(world.player, "melee") {
       Some(rotate8(wind, 4.0))
     } else if ranged(world) {
       Some(rotate8(wind, 2.0))

@@ -1,0 +1,63 @@
+binder,kind_contract,calls,modules,event_counts,example
+bindAbility,multiple,578,221,ActionEffect=57 StartsUsing=521,AglaiaEncounter:230
+bindAbilityDecision,multiple,18,12,ActionEffect=3 StartsUsing=15,SildihnGladiator:350
+bindAbilitySources,multiple,25,12,ActionEffect=3 StartsUsing=22,AglaiaEncounter:193
+bindAbilitySourcesDecision,multiple,3,3,ActionEffect=1 StartsUsing=2,OrigenicsEncounter:56
+bindActorControl,fixed,4,4,ActorControl=4,NorthHornEncounter:41
+bindBattleTalk,fixed,2,2,BattleTalk2=2,ByakkoUnrealEncounter:95
+bindBrand,local,3,1,GainsEffect=1 LosesEffect=2,SildihnShadowcaster:104
+bindCapturedExecution,fixed,1,1,ActionExecution=1,YehehetoauapyoEncounter:31
+bindCastExtra,multiple,43,32,AbilityExtra=1 StartsUsingExtra=42,WindurstAlexanderPromathia:153
+bindCastExtraDecision,multiple,3,3,AbilityExtra=2 StartsUsingExtra=1,R12sFlesh:208
+bindCombatant,fixed,36,22,AddedCombatant=36,AloaloVariantEncounter:94
+bindCombatantDecision,fixed,2,2,AddedCombatant=2,AlexandriaEncounter:94
+bindCombatantName,fixed,21,17,AddedCombatant=21,SildihnShadowcaster:240
+bindCombatantObserver,fixed,2,2,AddedCombatant=2,P8sSnakes:178
+bindCountedCast,local,1,1,StartsUsing=1,ByakkoUnrealEncounter:102
+bindCountedEffect,multiple,26,18,GainsEffect=26,RokkonMoko:156
+bindCountedPosition,multiple,4,3,GainsEffect=4,RokkonShadow:352
+bindEffect,multiple,225,101,GainsEffect=208 LosesEffect=17,EuphrosyneFrostAndMarch:44
+bindEffectDecision,multiple,16,10,GainsEffect=16,SildihnGladiator:410
+bindEffectPosition,multiple,9,9,GainsEffect=7 LosesEffect=2,SildihnSilkie:286
+bindEffectPositionDecision,multiple,3,3,GainsEffect=2 LosesEffect=1,WindurstFirePlatforms:211
+bindEffectTargets,multiple,3,2,GainsEffect=3,FinalVerseMechanics:10
+bindExecution,fixed,253,148,ActionExecution=253,AglaiaEncounter:243
+bindExecutionDecision,fixed,9,8,ActionExecution=9,SouthMarbleRain:272
+bindExecutionSources,fixed,8,6,ActionExecution=8,DsrPhases:71
+bindExtraControl,fixed,16,11,ActorControlExtra=16,UnderkeepEncounter:179
+bindExtraControlDecision,fixed,3,3,ActorControlExtra=3,R12nEncounter:141
+bindExtraPosition,fixed,8,5,ActorControlExtra=8,R4nCleaves:178
+bindIcewind,local,1,1,AddedCombatant=1,SouthMarbleRain:76
+bindInstancedExtraControl,fixed,2,1,ActorControlExtra=2,R11sWeapons:76
+bindMapEffect,fixed,46,30,MapEffect=46,AlzadaalsLegacyEncounter:89
+bindMapLocation,local,1,1,MapEffect=1,RubicanteExtremeEncounter:183
+bindMarker,fixed,100,57,HeadMarker=100,AglaiaEncounter:208
+bindMarkerDecision,fixed,8,7,HeadMarker=8,AlexandriaEncounter:111
+bindMarkerObserver,fixed,39,23,HeadMarker=39,P10sEncounter:118
+bindMarkerTarget,local,1,1,HeadMarker=1,CloudOfDarknessTiles:214
+bindMemory,fixed,9,7,CombatantMemory=9,SouthMarbleRain:254
+bindMemoryObserver,fixed,6,6,CombatantMemory=6,P12sPalladion:152
+bindMotion,fixed,6,6,ActorMove=6,R4sSunrise:297
+bindNameToggle,fixed,2,2,NameToggle=2,SephirotUnrealEncounter:172
+bindPositionCast,multiple,36,28,ActionEffect=4 StartsUsing=32,EuphrosyneNymeia:165
+bindPositionCastDecision,multiple,5,2,StartsUsing=5,SouthBridge:150
+bindPositionCastExtra,multiple,1,1,StartsUsingExtra=1,R8sPlatforms:433
+bindPositionCastSourcesDecision,multiple,1,1,ActionEffect=1,SouthStarsTargets:74
+bindPositionExecution,fixed,15,14,ActionExecution=15,P12sCommon:20
+bindPositionExecutionDecision,fixed,2,2,ActionExecution=2,WindurstFirePlatforms:204
+bindPositionMarker,fixed,3,2,HeadMarker=3,AsuraEncounter:67
+bindPositionMarkerDecision,fixed,1,1,HeadMarker=1,SouthTabletCometeor:41
+bindPositionTether,fixed,12,11,Tether=12,P10sEncounter:149
+bindPositionTetherDecision,fixed,2,2,Tether=2,SouthStarsSnowball:98
+bindPositionToggle,local,1,1,NameToggle=1,EndsingerEncounter:120
+bindRemoval,local,1,1,RemovedCombatant=1,SophiaUnrealClones:150
+bindSetPosition,fixed,2,2,ActorSetPos=2,AsuraEncounter:191
+bindSourceCast,multiple,1,1,StartsUsing=1,AlexandriaEncounter:41
+bindSpawn,local,1,1,SpawnNpcExtra=1,MadBlackHoles:145
+bindSummon,local,1,1,AddedCombatant=1,SeiryuUnrealEncounter:177
+bindSystemLog,fixed,21,20,SystemLogMessage=21,AlzadaalsLegacyEncounter:83
+bindTether,fixed,62,46,Tether=62,EuphrosyneNymeia:137
+bindTetherDecision,fixed,2,2,Tether=2,R12sFlesh:238
+bindTetherSources,fixed,1,1,Tether=1,P12sClassical:227
+bindTetherSourcesDecision,fixed,1,1,Tether=1,FruFatebreaker:160
+bindYell,fixed,4,3,NpcYell=4,AtticusEncounter:127

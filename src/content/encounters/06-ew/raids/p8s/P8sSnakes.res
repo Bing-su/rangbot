@@ -34,21 +34,26 @@ let gorgonDirections = gorgons => {
   }
 }
 
+let gaze = ("D17", #Gaze)
+let firstDebuffs = matchEffects([("BBC", #Order(1)), ("BBD", #Order(2)), gaze, ("CFE", #Poison)])
+let secondDebuffs = matchEffects([gaze, ("D18", #Shriek), ("CFF", #Stack)])
+let snakeDebuffs =
+  firstDebuffs.keys->Array.concat(secondDebuffs.keys)->Set.fromArray->Set.values->Array.fromIterator
+
 let collectDebuff = (target: snakeTarget, event: event, second) =>
   if second {
-    switch event.effectId {
-    | "D17" => {...target, earlyGaze: event.durationMs < 24000.0}
-    | "D18" => {...target, secondEffect: "shriek"}
-    | "CFF" => {...target, secondEffect: "stack"}
-    | _ => target
+    switch secondDebuffs.get(event.effectId) {
+    | Some(#Gaze) => {...target, earlyGaze: event.durationMs < 24000.0}
+    | Some(#Shriek) => {...target, secondEffect: "shriek"}
+    | Some(#Stack) => {...target, secondEffect: "stack"}
+    | None => target
     }
   } else {
-    switch event.effectId {
-    | "BBC" => {...target, firstOrder: 1}
-    | "BBD" => {...target, firstOrder: 2}
-    | "D17" => {...target, firstEffect: "gaze"}
-    | "CFE" => {...target, firstEffect: "poison"}
-    | _ => target
+    switch firstDebuffs.get(event.effectId) {
+    | Some(#Order(order)) => {...target, firstOrder: order}
+    | Some(#Gaze) => {...target, firstEffect: "gaze"}
+    | Some(#Poison) => {...target, firstEffect: "poison"}
+    | None => target
     }
   }
 
@@ -186,13 +191,13 @@ let rules = [
   bindEffect({
     id: "snake-debuff-collect",
     eventKind: GainsEffect,
-    match: {effectId: Many(["BBC", "BBD", "D17", "CFE", "D18", "CFF"])},
+    match: {effectId: Many(snakeDebuffs)},
     updateState: rememberDebuff,
   }),
   bindEffect({
     id: "first-snake-assignments",
     eventKind: GainsEffect,
-    match: {effectId: Many(["BBC", "BBD", "D17", "CFE"])},
+    match: {effectId: Many(firstDebuffs.keys)},
     condition: firstSnakes,
     delayMs: Fixed(300.0),
     suppressMs: Fixed(1000.0),
@@ -201,7 +206,7 @@ let rules = [
   bindEffect({
     id: "second-snake-assignments",
     eventKind: GainsEffect,
-    match: {effectId: Many(["D17", "D18", "CFF"])},
+    match: {effectId: Many(secondDebuffs.keys)},
     condition: secondSnakes,
     delayMs: Fixed(300.0),
     suppressMs: Fixed(1000.0),

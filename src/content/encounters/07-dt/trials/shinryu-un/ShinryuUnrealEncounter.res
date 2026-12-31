@@ -5,7 +5,7 @@ type stateContext = {state: state}
 type ability = {abilityId: string}
 type abilityContext = {event: ability, state: state}
 type castTarget = {targetId: string, target: string}
-type player = {matches: string => bool, isRole: string => bool}
+type player = {matches: string => bool, ...ActorView.roles}
 type world = {player: player}
 type targetingContext = {event: castTarget, world: world}
 type markerContext = {state: state, event: targetEvent, world: world}
@@ -34,7 +34,7 @@ let personal = (event: castTarget, world: world) => world.player.matches(event.t
 let akhMorn = ({event, world}: targetingContext): decision<state> => {
   let alert = if personal(event, world) {
     authoredAlert("akhMornOnYou")
-  } else if world.player.isRole("tank") {
+  } else if world.player.isTank {
     authoredAlert("akhMornOn", ~options={values: dict{"player": event.target}})
   } else {
     authoredAlert("akhRhaiSpreadAndMove", ~options=info)
@@ -142,7 +142,7 @@ let encounter = define({
       "final-tidal-wave",
       {abilityId: One("C47B"), source},
       callout("noMoreHeals", ~options=info),
-      ~condition=({world}: targetingContext) => world.player.isRole("healer"),
+      ~condition=({world}: targetingContext) => world.player.isHealer,
     ),
     onCast(
       "tail-slap",
@@ -166,7 +166,7 @@ let encounter = define({
         let alert = if personal(event, world) {
           authoredAlert("deathSentenceOnYou")
         } else {
-          let severity = world.player.isRole("healer") ? Alert : Info
+          let severity = world.player.isHealer ? Alert : Info
           authoredAlert(
             "deathSentenceOn",
             ~options={severity, values: dict{"player": event.target}},

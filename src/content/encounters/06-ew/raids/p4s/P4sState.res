@@ -33,7 +33,7 @@ type state = {
   curtainGroup: int,
   curtainBreaks: int,
 }
-type player = {matches: string => bool, isRole: string => bool, role: unit => option<string>}
+type player = {matches: string => bool, ...ActorView.roles, role: unit => option<string>}
 type actor = {...Evidence.actor, role: unit => option<string>}
 type world = {
   actor: option<string> => actor,

@@ -104,7 +104,7 @@ type player = {
   id: option<string>,
   matches: string => bool,
   role: unit => option<role>,
-  hasCapability: string => bool,
+  ...ActorView.capabilities,
 }
 type actor = {...PositionEvidence.actor, role: unit => option<role>}
 type world = {

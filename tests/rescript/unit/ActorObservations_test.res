@@ -106,8 +106,8 @@ module Identity = {
       let current = views(World.empty, 0.0)
       let actor = actor(current, "ab")
       equal(actor.id, Some("000000AB"))
-      equal(actor.matches(Some("000000aB")), true)
-      equal(actor.matches(Some("ac")), false)
+      equal(actor.matches("000000aB"), true)
+      equal(actor.matches("ac"), false)
       matches(actor.job(None), {"kind": "unobserved"})
       equal(actor.isJob("BLU", None), false)
       equal(actor.reference, {"id": "000000AB", "generation": Null.null})
@@ -133,9 +133,9 @@ module Identity = {
         equal(missing.id, None)
         equal(missing.reference, Null.null)
         equal(missing.matchesReference(Null.null), false)
-        equal(missing.matches(unavailable), false)
-        equal(current.player.matches(unavailable), false)
-        equal(actor(current, "AB").matches(unavailable), false)
+        equal(missing.matchesOptional(unavailable), false)
+        equal(current.player.matchesOptional(unavailable), false)
+        equal(actor(current, "AB").matchesOptional(unavailable), false)
       },
     )
   })
@@ -158,11 +158,11 @@ module Identity = {
       {elapsedMs: 1.0, sequence: Some(1.0)},
     )
     let after = views(observed, 1.0)
-    equal(before.player.matches(Some("ab")), false)
-    equal(after.player.matches(Some("ab")), true)
+    equal(before.player.matches("ab"), false)
+    equal(after.player.matches("ab"), true)
     let changed = World.observePlayer(observed, Some("ac"), {elapsedMs: 2.0, sequence: Some(2.0)})
-    equal(views(changed, 2.0).player.matches(Some("ab")), false)
-    equal(after.player.matches(Some("ab")), true)
+    equal(views(changed, 2.0).player.matches("ab"), false)
+    equal(after.player.matches("ab"), true)
   })
 
   [
@@ -358,3 +358,40 @@ module Coordinates = {
     },
   )
 }
+
+Vitest.verify("actor shortcuts use the snapshot job even before local identity is known", () => {
+  let check = (player: ActorView.t) => {
+    equal(player.isTank, player.isRole("tank", None))
+    equal(player.isHealer, player.isRole("healer", None))
+    equal(player.isDps, player.isRole("dps", None))
+    equal(player.isSupport, player.isTank || player.isHealer)
+    equal(player.canInterrupt, player.hasCapability("silence", None))
+    equal(player.canStun, player.hasCapability("stun", None))
+    equal(player.canCleanse, player.hasCapability("cleanse", None))
+    equal(player.canFeint, player.hasCapability("feint", None))
+  }
+  let unknown = views(World.empty, 0.0).player
+  check(unknown)
+  equal(unknown.isSupport, false)
+  equal(ActorView.isKnownNonTank(unknown), false)
+  for job in 1 to 50 {
+    let observed = World.observeLocalJob(World.empty, job, receipt(10.0, 1.0), PlayerStats)
+    let unbound = views(observed, 100.0).player
+    check(unbound)
+    equal(unbound.id, None)
+    equal(unbound.role(Some(89.0)), None)
+    equal(unbound.role(Some(90.0)), unbound.role(None))
+    let identified = World.observePlayer(
+      observed,
+      Some("ab"),
+      {elapsedMs: 11.0, sequence: Some(2.0)},
+    )
+    let current = views(identified, 100.0)
+    check(current.player)
+    check(actor(current, "AB"))
+    equal(current.player.matches("000000AB"), true)
+    equal(current.player.matchesOptional(Some("ab")), true)
+    equal(current.player.matchesOptional(None), false)
+    equal(unbound.matches("ab"), false)
+  }
+})

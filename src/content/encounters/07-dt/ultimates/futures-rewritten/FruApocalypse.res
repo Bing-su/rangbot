@@ -234,7 +234,7 @@ let apocalypseSecondStacks_postRun = ({state}: context) =>
     ? announce("apocStacksSwapped")
     : announce("global.stacks", ~options=info)
 let apocalypseTankJumpBait_condition = ({world} as context: context) =>
-  isApocalypse(context) && world.player.isRole("tank")
+  isApocalypse(context) && world.player.isTank
 let apocalypseTankJumpBait_postRun = ({state}: context) =>
   safePair(state.apocalypse, 2.0)->Option.map(pair =>
     announce("apocBait", ~options={...info, durationMs: 2000.0, values: pairValues(pair)})
@@ -318,7 +318,7 @@ let rules = [
     suppressMs: Fixed(1000.0),
     delayMs: Fixed(9800.0),
     task: {cancelOn: endOracleMechanic},
-    response: spread(~options={durationMs: 2000.0}, ()),
+    response: spread(~options={severity: Alert, durationMs: 2000.0}, ()),
   }),
   bindExecution({
     id: "apocalypse-second-stacks",

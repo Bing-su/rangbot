@@ -25,7 +25,7 @@ let initialState = () => {
 }
 
 type stateContext = {state: state}
-type player = {matches: string => bool, hasCapability: string => bool}
+type player = {matches: string => bool, ...ActorView.capabilities}
 type world = {player: player}
 type playerContext = {state: state, world: world}
 type cast = {abilityId: string, castTimeMs: float, source: string, sourceId: string}
@@ -38,4 +38,4 @@ let alarmFor = (durationMs): calloutOptions => {severity: Alarm, durationMs}
 
 let sourceName = ({event}: castContext) => dict{"name": event.source}
 let otherCaster = ({event, world}: castContext) => !world.player.matches(event.sourceId)
-let canInterrupt = ({world}: castContext) => world.player.hasCapability("silence")
+let canInterrupt = ({world}: castContext) => world.player.canInterrupt

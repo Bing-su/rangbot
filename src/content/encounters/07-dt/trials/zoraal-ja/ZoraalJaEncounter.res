@@ -32,7 +32,7 @@ let addReaping = (targets: array<target>, event: reaping) =>
 
 let bitterReaping = ({localState, world}: reapingContext): Mechanic.decision<reap> => {
   let targets = localState.targets->Null.toOption->Option.getOr([])
-  let personal = targets->Array.some(target => world.player.matches(Some(target.id)))
+  let personal = targets->Array.some(target => world.player.matches(target.id))
   let names = targets->Array.filterMap(target => target.name != "" ? Some(target.name) : None)
   let alert = if personal {
     authoredAlert("global.tankBusterOnYou", ~options=info)

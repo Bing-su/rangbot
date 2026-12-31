@@ -145,10 +145,13 @@ let blobSafePatterns_postRun = ({event, state}: context): Rules.result => {
 
 let ravenousReachOne_condition = Fight.isDoorboss
 let ravenousReachOne_postRun = ({event, state}: context): decision<state> => {
-  let reach = event.abilityId == "B49A" ? "W" : "E"
+  let safe = switch Rules.reachHitSide.require(event.abilityId) {
+  | #East => "W"
+  | #West => "E"
+  }
   {
-    state: {...state, doorboss: {...state.doorboss, reach: Null.make(reach)}},
-    alerts: [authoredAlert(CompassGeometry.directionMessageKey(reach), ~options=info)],
+    state: {...state, doorboss: {...state.doorboss, reach: Null.make(safe)}},
+    alerts: [authoredAlert(CompassGeometry.directionMessageKey(safe), ~options=info)],
   }
 }
 let actOneSafeSpots_postRun = ({state, world}: executionCheck<state, Fight.world>): decision<
@@ -260,7 +263,7 @@ let rules = [
   bindExecution({
     id: "ravenous-reach-one",
     eventKind: ActionExecution,
-    match: {abilityId: Many(["B49A", "B49B"]), source: "Lindwurm"},
+    match: {abilityId: Many(Rules.reachHitSide.keys), source: "Lindwurm"},
     condition: ravenousReachOne_condition,
     postRun: ravenousReachOne_postRun,
   }),

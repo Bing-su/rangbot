@@ -169,7 +169,7 @@ let recordHeadMarker = ({state, event, world}: Data.context) => {
 }
 
 let nearsightFarsight = ({event, world}: Data.context): decision<state> => {
-  let key = switch (world.player.isRole("tank"), event.abilityId == "6A26") {
+  let key = switch (world.player.isTank, event.abilityId == "6A26") {
   | (true, true) => "tanksInPartyOut"
   | (false, true) => "partyOutTanksIn"
   | (true, false) => "tanksOutPartyIn"

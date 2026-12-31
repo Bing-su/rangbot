@@ -1,0 +1,1363 @@
+--- a/docs/experiments/check-encounter-scope.mjs
++++ b/docs/experiments/check-encounter-scope.mjs
+@@ -272,3 +272,63 @@
+   'f.mechanic(~id="m",~initial=empty,m=>[m.on("StartsUsing",{match:{abilityId:One("123")}})])',
+   false,
+ );
++
++// Check each payload separately from each selector and warning requirement.
++for (const [name, match, field] of [
++  ["chat", 'code:"0839",text:{logText:"warrior"}', "text"],
++  ["spawn", 'tetherId:One("0000")', "parentId"],
++  ["removed", 'name:"Tini Poutini"', "level"],
++  ["defeated", 'target:"Potato Chippy"', "sourceId"],
++  ["castExtra", 'id:One("0005")', "heading"],
++  ["hitExtra", 'id:One("8BC0")', "animationTargetId"],
++  ["system", 'id:One("901")', "param0"],
++  ["mapEffect", 'flags:One("00020001"),location:One("09")', "location"],
++  ["toggle", 'name:"Dragon\'s Head",toggle:One("00")', "targetName"],
++  ["control", 'command:One("4000000F")', "data3"],
++  ["extraControl", 'category:One("003E")', "param4"],
++  ["memory", 'change:One("Add")', "entries"],
++  ["move", 'moveType:One("0014")', "x"],
++  ["yell", 'npcNameId:"02D2",npcYellId:One("07AF")', "npcId"],
++  ["talk", 'instanceContentTextId:One("840C")', "displayMs"],
++  ["addedById", 'npcNameId:One("123")', "npcBaseId"],
++  ["countedLoss", 'effectId:One("123"),count:One("01")', "count"],
++  ["gainTargets", 'effectId:One("123"),targets:Many(["A","B"])', "durationMs"],
++  ["tetherSources", 'id:One("123"),sources:Many(["A","B"])', "targetId"],
++]) {
++  selector(name, match, true, `c=>{let _=c.event.${field};true}`);
++  selector(name, match, false, "c=>c.event.castTimeMs>0.0");
++  selector(name, 'markerId:One("123")', false);
++  const both = ["countedLoss", "gainTargets", "tetherSources", "defeated"].includes(name);
++  selector(name, match, both, "isTarget");
++  selector(name, match, both, "needsSource");
++}
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.position,{match:(),condition:c=>c.event.x>0.0})])',
++  true,
++);
++selector("position", 'name:"A"', false);
++selector("hitExtra", 'id:One("123")', true, 'c=>c.event.sourceId!=""');
++selector(
++  "toggle",
++  'name:"A",toggle:One("00")',
++  true,
++  "c=>c.world.player.matches(c.event.targetId)",
++);
++
++selector("castSources", 'sources:Many(["A"])', false);
++selector("hitSources", 'sources:Many(["A"])', false);
++selector("tetherFrom", 'id:One("123")', false);
++selector("mapLocation", 'flags:One("123")', false);
++selector("castExtra", 'id:One("123"),dataFlag:HeadingOnly', false);
++selector("hitExtra", 'id:One("123"),dataFlag:2', false);
++selector("added", 'npcBaseId:One("1")', false);
++selector("countedLoss", 'effectId:One("123"),target:"A"', false);
++selector("marker", 'markerId:One("123"),phase:Many(["open","late"])', true);
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.all(S.execution),{match:(),condition:isTarget})])',
++  false,
++);
++check(
++  'f.mechanic(~id="m",~initial=empty,m=>[m.on(S.all(S.loss),{match:(),condition:c=>c.event.durationMs>0.0})])',
++  false,
++);
+--- a/src/content/EncounterDefinition.res
++++ b/src/content/EncounterDefinition.res
+@@ -23,6 +23,9 @@
+ type targetEvent = {targetId: string}
+ @unboxed
+ type abilities = One(string) | Many(array<string>)
++type sourceCastMatch = {source: string}
++type namesMatch = {@as("name") names: abilities}
++type locationMatch = {location: abilities}
+ type castMatch = {
+   abilityId: abilities,
+   source?: string,
+@@ -35,14 +38,55 @@
+ type effectEvent = | @as("GainsEffect") GainsEffect | @as("LosesEffect") LosesEffect
+ type tetherMatch = {id: abilities, source?: string, target?: string}
+ type tetherEvent = Tether
+-type markerMatch = {markerId?: abilities, target?: string}
++type markerMatch = {markerId?: abilities, target?: string, phase?: abilities}
+ type markerEvent = | @as("headMarker") HeadMarker
+ type executionMatch = {abilityId: abilities, source?: string, phase?: string}
+ type executionEvent = ActionExecution
+-type combatantNameMatch = {name: string, level?: abilities}
++type combatantNameMatch = {name: string, level?: abilities, npcBaseId?: abilities}
+ type combatantEvent = AddedCombatant
+-type countedEffectMatch = {effectId: abilities, source?: string, count: abilities}
+ type abilitySourceMatch = {abilityId: abilities, @as("source") sources: abilities}
++type chatMode = | @as("suffix") Suffix
++type chatTextMatch = {logText: string, mode?: chatMode}
++type castExtraEvent = StartsUsingExtra | AbilityExtra
++type hitExtraMatch = {id: abilities, dataFlag?: LogEventTypes.dataFlag}
++type castExtraMatch = {id: abilities}
++type systemEvent = SystemLogMessage
++type systemMatch = {id: abilities, param1?: abilities}
++type mapEffect = MapEffect
++type mapMatch = {location?: abilities, flags: abilities}
++type nameToggle = NameToggle
++type toggleMatch = {name?: string, toggle: abilities}
++type actorControl = ActorControl
++type actorControlMatch = {
++  command: abilities,
++  data0?: abilities,
++  data1?: abilities,
++  data2?: abilities,
++}
++type extraControl = ActorControlExtra
++type extraControlMatch = {category: abilities, param1?: abilities, param2?: abilities}
++type memoryRuleEvent = CombatantMemory
++type memoryMatch = {change: abilities}
++type actorMove = ActorMove
++type moveMatch = {moveType?: abilities}
++type yellEvent = NpcYell
++type yellMatch = {npcNameId: string, npcYellId?: abilities}
++type battleTalk = BattleTalk2
++type talkMatch = {instanceContentTextId: abilities}
++type positionEvent = ActorSetPos
++type positionMatch = unit
++type spawnEvent = SpawnNpcExtra
++type spawnMatch = {tetherId: abilities}
++type removalEvent = RemovedCombatant
++type removalMatch = {name: string}
++type defeatEvent = WasDefeated
++type defeatMatch = {target: string}
++type chatEvent = | @as("gameLog") GameLog
++type chatMatch = {code: string, text: chatTextMatch}
++type combatantMatch = {npcNameId?: abilities, npcBaseId?: abilities}
++type countedEffectMatch = {effectId: abilities, source?: string, target?: string, count: abilities}
++type tetherSourceMatch = {id: abilities, @as("source") sources: abilities}
++type effectTargetMatch = {effectId: abilities, @as("target") targets: abilities}
+ // The handler receives the existing log name. Only the compiler needs the other three types.
+ @unboxed type eventShape<'payload, 'participants, 'selector> = Log(string)
+ module Event = {
+@@ -76,6 +120,10 @@
+     })
+     let kind: abilityEvent = StartsUsing
+     let route: t = Log((kind :> string))
++    type sources = matching<abilitySourceMatch>
++    let sources: sources = Log((kind :> string))
++    type fromSource = matching<sourceCastMatch>
++    let fromSource: fromSource = Log((kind :> string))
+   }
+   module Hit = {
+     include Describe({
+@@ -85,6 +133,8 @@
+     })
+     let kind: abilityEvent = ActionEffect
+     let route: t = Log((kind :> string))
++    type sources = matching<abilitySourceMatch>
++    let sources: sources = Log((kind :> string))
+   }
+   module Gain = {
+     include Describe({
+@@ -96,6 +146,8 @@
+     let route: t = Log((kind :> string))
+     type counted = matching<countedEffectMatch>
+     let counted: counted = Log((kind :> string))
++    type targets = matching<effectTargetMatch>
++    let targets: targets = Log((kind :> string))
+   }
+   module Loss = {
+     include Describe({
+@@ -105,6 +157,8 @@
+     })
+     let kind: effectEvent = LosesEffect
+     let route: t = Log((kind :> string))
++    type counted = matching<countedEffectMatch>
++    let counted: counted = Log((kind :> string))
+   }
+   module Tether = {
+     include Describe({
+@@ -114,6 +168,10 @@
+     })
+     let kind: tetherEvent = Tether
+     let route: t = Log((kind :> string))
++    type sources = matching<tetherSourceMatch>
++    let sources: sources = Log((kind :> string))
++    type fromSource = matching<sourceCastMatch>
++    let fromSource: fromSource = Log((kind :> string))
+   }
+   module Marker = {
+     include Describe({
+@@ -137,13 +195,53 @@
+   }
+   module Added = {
+     include Describe({
+-      type payload = unknown
++      type payload = LogEventTypes.addedInput
+       type participants = actors<withoutTarget, withoutSource>
+       type selector = combatantNameMatch
+     })
+     let kind: combatantEvent = AddedCombatant
+     let route: t = Log((kind :> string))
+-  }
++    type byId = matching<combatantMatch>
++    let byId: byId = Log((kind :> string))
++    type names = matching<namesMatch>
++    let names: names = Log((kind :> string))
++  }
++  type plain<'e, 'm> = eventShape<'e, actors<withoutTarget, withoutSource>, 'm>
++  type castExtra = plain<LogEventTypes.castExtraInput, castExtraMatch>
++  let castExtra: castExtra = Log((StartsUsingExtra :> string))
++  type hitExtra = plain<LogEventTypes.hitExtraInput, hitExtraMatch>
++  let hitExtra: hitExtra = Log((AbilityExtra :> string))
++  type system = plain<LogEventTypes.systemInput, systemMatch>
++  let system: system = Log((SystemLogMessage :> string))
++  type mapEffect = plain<LogEventTypes.mapEffectInput, mapMatch>
++  type mapLocation = plain<LogEventTypes.mapEffectInput, locationMatch>
++  let mapKind = (MapEffect :> string)
++  let mapEffect: mapEffect = Log(mapKind)
++  let mapLocation: mapLocation = Log(mapKind)
++  type toggle = plain<LogEventTypes.toggleInput, toggleMatch>
++  let toggle: toggle = Log((NameToggle :> string))
++  type control = plain<LogEventTypes.controlInput, actorControlMatch>
++  let control: control = Log((ActorControl :> string))
++  type extraControl = plain<LogEventTypes.extraControlInput, extraControlMatch>
++  let extraControl: extraControl = Log((ActorControlExtra :> string))
++  type memory = plain<LogEventTypes.memoryInput, memoryMatch>
++  let memory: memory = Log((CombatantMemory :> string))
++  type move = plain<LogEventTypes.moveInput, moveMatch>
++  let move: move = Log((ActorMove :> string))
++  type yell = plain<LogEventTypes.yellInput, yellMatch>
++  let yell: yell = Log((NpcYell :> string))
++  type talk = plain<LogEventTypes.talkInput, talkMatch>
++  let talk: talk = Log((BattleTalk2 :> string))
++  type position = plain<LogEventTypes.positionInput, positionMatch>
++  let position: position = Log((ActorSetPos :> string))
++  type spawn = plain<LogEventTypes.spawnInput, spawnMatch>
++  let spawn: spawn = Log((SpawnNpcExtra :> string))
++  type removed = plain<LogEventTypes.removedInput, removalMatch>
++  let removed: removed = Log((RemovedCombatant :> string))
++  type defeated = eventShape<LogEventTypes.defeatedInput, both, defeatMatch>
++  let defeated: defeated = Log((WasDefeated :> string))
++  type chat = plain<LogEventTypes.chatInput, chatMatch>
++  let chat: chat = Log((GameLog :> string))
+ }
+ module Condition = {
+   type targeted<'s, 'l, 'e, 'source> = Event.input<'s, 'l, 'e, actors<withTarget, 'source>>
+@@ -186,13 +284,6 @@
+ type combatTransition = | @as("entered") Entered | @as("left") Left | @as("changed") Changed
+ type resetRule
+ type combatReset = {combatTransition: combatTransition}
+-type actorControl = ActorControl
+-type actorControlMatch = {
+-  command: abilities,
+-  data0?: abilities,
+-  data1?: abilities,
+-  data2?: abilities,
+-}
+ type actorControlReset = {eventKind: actorControl, match: actorControlMatch}
+ external logCombatReset: combatReset => resetRule = "%identity"
+ external controlReset: actorControlReset => resetRule = "%identity"
+@@ -440,7 +531,6 @@
+   effectWarning,
+ > => trigger = "%identity"
+ external bindEffect: effectRule<'context, 'state> => trigger = "%identity"
+-type effectTargetMatch = {effectId: abilities, @as("target") targets: abilities}
+ external bindEffectTargets: binding<
+   effectEvent,
+   effectTargetMatch,
+@@ -692,7 +782,6 @@
+   })
+ }
+
+-type sourceCastMatch = {source: string}
+ external bindSourceCast: decisionRule<abilityEvent, sourceCastMatch, 'context, 'state> => trigger =
+   "%identity"
+ external bindActorControl: decisionRule<
+@@ -701,8 +790,6 @@
+   'context,
+   'state,
+ > => trigger = "%identity"
+-type extraControl = ActorControlExtra
+-type extraControlMatch = {category: abilities, param1?: abilities, param2?: abilities}
+ external bindExtraControl: decisionRule<
+   extraControl,
+   extraControlMatch,
+@@ -990,7 +1077,6 @@
+ }
+ external observeActor: actorObservation<'context, 'state> => trigger = "%identity"
+
+-type positionEvent = ActorSetPos
+ type positionHandler<'context, 'state> = {
+   id: string,
+   eventKind: positionEvent,
+@@ -999,12 +1085,8 @@
+ }
+ external bindSetPosition: positionHandler<'context, 'state> => trigger = "%identity"
+
+-type yellEvent = NpcYell
+-type yellMatch = {npcNameId: string, npcYellId?: abilities}
+ external bindYell: decisionRule<yellEvent, yellMatch, 'context, 'state> => trigger = "%identity"
+
+-type actorMove = ActorMove
+-type moveMatch = {moveType?: abilities}
+ type moveRule<'context, 'state> = {
+   id: string,
+   eventKind: actorMove,
+@@ -1016,8 +1098,6 @@
+ }
+ external bindMotion: moveRule<'context, 'state> => trigger = "%identity"
+
+-type memoryRuleEvent = CombatantMemory
+-type memoryMatch = {change: abilities}
+ type memoryObserver<'context, 'state> = {
+   id: string,
+   eventKind: memoryRuleEvent,
+@@ -1032,8 +1112,6 @@
+   'state,
+ > => trigger = "%identity"
+
+-type castExtraEvent = StartsUsingExtra | AbilityExtra
+-type castExtraMatch = {id: abilities}
+ external bindCastExtraDecision: optionalDecisionRule<
+   castExtraEvent,
+   castExtraMatch,
+@@ -1101,7 +1179,6 @@
+   )
+ }
+
+-type tetherSourceMatch = {id: abilities, @as("source") sources: abilities}
+ external bindTetherSourcesDecision: binding<
+   tetherEvent,
+   tetherSourceMatch,
+@@ -1119,12 +1196,8 @@
+   tetherWarning,
+ > => trigger = "%identity"
+
+-type mapEffect = MapEffect
+-type mapMatch = {location?: abilities, flags: abilities}
+ external bindMapEffect: decisionRule<mapEffect, mapMatch, 'context, 'state> => trigger = "%identity"
+
+-type nameToggle = NameToggle
+-type toggleMatch = {name: string, toggle: abilities}
+ external bindNameToggle: decisionRule<nameToggle, toggleMatch, 'context, 'state> => trigger =
+   "%identity"
+
+@@ -1221,7 +1294,6 @@
+   external tetherDecision: tether<'event, 'context, 'state> => trigger = "%identity"
+ }
+
+-type combatantMatch = {npcNameId?: abilities, npcBaseId?: abilities}
+ type combatantObserver<'context, 'state> = {
+   id: string,
+   eventKind: combatantEvent,
+@@ -1244,16 +1316,12 @@
+   'state,
+ > => trigger = "%identity"
+
+-type systemEvent = SystemLogMessage
+-type systemMatch = {id: abilities, param1?: abilities}
+ type systemReset = {eventKind: systemEvent, match: systemMatch}
+ external logSystemReset: systemReset => resetRule = "%identity"
+ let systemLogReset = match => logSystemReset({eventKind: SystemLogMessage, match})
+ external bindSystemLog: decisionRule<systemEvent, systemMatch, 'context, 'state> => trigger =
+   "%identity"
+
+-type battleTalk = BattleTalk2
+-type talkMatch = {instanceContentTextId: abilities}
+ external bindBattleTalk: decisionRule<battleTalk, talkMatch, 'context, 'state> => trigger =
+   "%identity"
+
+--- a/src/content/MechanicHandler.res
++++ b/src/content/MechanicHandler.res
+@@ -80,12 +80,9 @@
+
+ let cast = (rule: rule<_, _, _, abilityEvent, _>) => register(Event.Cast.route, rule)
+ let hit = (rule: rule<_, _, _, abilityEvent, _>) => register(Event.Hit.route, rule)
+-let castExtra = (rule: rule<_, _, castExtraMatch, castExtraEvent, warningOutput>) =>
+-  handler("StartsUsingExtra", rule)
+-let hitExtra = (rule: rule<_, _, castExtraMatch, unknown, warningOutput>) =>
+-  handler("AbilityExtra", rule)
+-let system = (rule: rule<_, _, systemMatch, systemEvent, warningOutput>) =>
+-  handler("SystemLogMessage", rule)
++let castExtra = (rule: rule<_, _, _, castExtraEvent, _>) => register(Event.castExtra, rule)
++let hitExtra = (rule: rule<_, _, _, unknown, _>) => register(Event.hitExtra, rule)
++let system = (rule: rule<_, _, _, systemEvent, _>) => register(Event.system, rule)
+ let tether = (rule: rule<_, _, _, tetherEvent, _>) => register(Event.Tether.route, rule)
+ let marker = (rule: rule<_, _, _, markerEvent, _>) => register(Event.Marker.route, rule)
+ let gain = (rule: rule<_, _, _, effectEvent, _>) => register(Event.Gain.route, rule)
+--- a/src/content/encounters/00-misc/summerford-test/SummerfordEncounter.res
++++ b/src/content/encounters/00-misc/summerford-test/SummerfordEncounter.res
+@@ -7,19 +7,15 @@
+ type context = {state: shared, event: event, world: world, query: option<Query.outcome>}
+ type count = {count: int}
+
+-type logKind = | @as("gameLog") GameLog
+-type logMode = | @as("suffix") Suffix
+-type logText = {logText: string, mode?: logMode}
+-type logMatch = {code: string, text: logText}
+ type trainingLog = {
+-  ...positionRule<logKind, logMatch, context, shared, decision<shared>, unit>,
++  ...positionRule<chatEvent, chatMatch, context, shared, decision<shared>, unit>,
+ }
+ external log: trainingLog => trigger = "%identity"
+
+ type countedLog = {
+   id: string,
+-  eventKind: logKind,
+-  match: logMatch,
++  eventKind: chatEvent,
++  match: chatMatch,
+   resolve: context => count,
+   updateState: context => shared,
+   alert: authoredAlert,
+--- a/src/engine/log/LogEventTypes.res
++++ b/src/engine/log/LogEventTypes.res
+@@ -163,6 +163,195 @@
+       z: optionalNumber,
+     })
+
++type castExtraInput = {
++  time: string,
++  heading: float,
++  id: string,
++  lineType: line263,
++  messageType: line263,
++  sourceId: string,
++  x: float,
++  y: float,
++  z: float,
++}
++type hitExtraInput = {
++  time: string,
++  animationTargetId: string,
++  dataFlag: dataFlag,
++  globalEffectCounter: string,
++  heading: float,
++  id: string,
++  lineType: line264,
++  messageType: line264,
++  sourceId: string,
++  x: optionalNumber,
++  y: optionalNumber,
++  z: optionalNumber,
++}
++type systemInput = {
++  time: string,
++  id: string,
++  instance: string,
++  lineType: line41,
++  messageType: [#SystemLogMessage],
++  param0: string,
++  param1: string,
++  param2: string,
++}
++type mapEffectInput = {
++  time: string,
++  flags: string,
++  instance: string,
++  lineType: line257,
++  location: string,
++  messageType: line257,
++}
++type toggleInput = {
++  time: string,
++  id: string,
++  lineType: line34,
++  messageType: [#NameToggle],
++  name: string,
++  targetId: string,
++  targetName: string,
++  toggle: string,
++}
++type controlInput = {
++  time: string,
++  command: string,
++  data0: string,
++  data1: string,
++  data2: string,
++  data3: string,
++  instance: string,
++  lineType: line33,
++  messageType: [#Director],
++}
++type extraControlInput = {
++  time: string,
++  category: string,
++  id: string,
++  param1: string,
++  param2: string,
++  param3: string,
++  param4: string,
++  lineType: line273,
++  messageType: line273,
++}
++type memoryInput = {
++  time: string,
++  change: [#Add | #Change | #Remove],
++  entries: array<(string, string)>,
++  id: string,
++  lineType: line261,
++  messageType: line261,
++}
++type moveInput = {
++  time: string,
++  heading: float,
++  id: string,
++  x: float,
++  y: float,
++  z: float,
++  lineType: line270,
++  messageType: line270,
++  moveType: string,
++}
++type yellInput = {
++  time: string,
++  lineType: line266,
++  messageType: line266,
++  npcId: string,
++  npcNameId: string,
++  npcYellId: string,
++}
++type talkInput = {
++  time: string,
++  displayMs: float,
++  instance: string,
++  instanceContentTextId: string,
++  lineType: line267,
++  messageType: line267,
++  npcId: string,
++  npcNameId: string,
++}
++type positionInput = {
++  time: string,
++  heading: float,
++  id: string,
++  x: float,
++  y: float,
++  z: float,
++  lineType: line271,
++  messageType: line271,
++}
++type spawnInput = {
++  time: string,
++  animationState: string,
++  id: string,
++  lineType: line272,
++  messageType: line272,
++  parentId: string,
++  tetherId: string,
++}
++type removedInput = {
++  time: string,
++  currentHp: optionalNumber,
++  currentMp: optionalNumber,
++  heading: optionalNumber,
++  hp: optionalNumber,
++  id: string,
++  job: string,
++  level: string,
++  mp: optionalNumber,
++  name: string,
++  npcBaseId: string,
++  npcNameId: string,
++  world: string,
++  x: optionalNumber,
++  y: optionalNumber,
++  z: optionalNumber,
++  lineType: line04,
++  messageType: [#RemoveCombatant],
++  owner: string,
++}
++type defeatedInput = {
++  time: string,
++  lineType: line25,
++  messageType: [#Death],
++  source: string,
++  sourceId: string,
++  target: string,
++  targetId: string,
++}
++type chatInput = {
++  time: string,
++  code: string,
++  text: string,
++}
++type addedInput = {
++  time: string,
++  currentHp: optionalNumber,
++  currentMp: optionalNumber,
++  heading: optionalNumber,
++  hp: optionalNumber,
++  id: string,
++  job: string,
++  level: string,
++  mp: optionalNumber,
++  name: string,
++  npcBaseId: string,
++  npcNameId: string,
++  world: string,
++  x: optionalNumber,
++  y: optionalNumber,
++  z: optionalNumber,
++  lineType: line03,
++  messageType: [#AddCombatant],
++  ownerId: string,
++  worldId: string,
++}
++
+ @tag("kind")
+ type event =
+   | ...statusApplication
+@@ -250,23 +439,12 @@
+       messageType: [#LimitBreak],
+       valueHex: string,
+     })
+-  | @as("ActorControl")
+-  ActorControl({
+-      time: string,
+-      command: string,
+-      data0: string,
+-      data1: string,
+-      data2: string,
+-      data3: string,
+-      instance: string,
+-      lineType: line33,
+-      messageType: [#Director],
+-    })
++  | @as("ActorControl") ActorControl({...controlInput})
+   | @as("zone") Zone({time: string, name: string, zoneId: string})
+   | @as("StartsUsing") StartsUsing({...castInput})
+   | @as("player") Player({time: string, name: string, playerId: string})
+   | @as("playerStats") PlayerStats({time: string, job: int})
+-  | @as("gameLog") GameLog({time: string, code: string, text: string})
++  | @as("gameLog") GameLog({...chatInput})
+   | @as("headMarker") HeadMarker({...markerInput})
+   | @as("Ability") Ability({...hitInput, lineType: line21, messageType: [#ActionEffect]})
+   | @as("NetworkAOEAbility")
+@@ -276,51 +454,10 @@
+       messageType: [#AOEActionEffect],
+     })
+   | @as("party") Party({time: string, partyCount: float, members: array<string>})
+-  | @as("ActorMove")
+-  ActorMove({
+-      time: string,
+-      heading: float,
+-      id: string,
+-      x: float,
+-      y: float,
+-      z: float,
+-      lineType: line270,
+-      messageType: line270,
+-      moveType: string,
+-    })
+-  | @as("ActorSetPos")
+-  ActorSetPos({
+-      time: string,
+-      heading: float,
+-      id: string,
+-      x: float,
+-      y: float,
+-      z: float,
+-      lineType: line271,
+-      messageType: line271,
+-    })
+-  | @as("SpawnNpcExtra")
+-  SpawnNpcExtra({
+-      time: string,
+-      animationState: string,
+-      id: string,
+-      lineType: line272,
+-      messageType: line272,
+-      parentId: string,
+-      tetherId: string,
+-    })
+-  | @as("ActorControlExtra")
+-  ActorControlExtra({
+-      time: string,
+-      category: string,
+-      id: string,
+-      param1: string,
+-      param2: string,
+-      param3: string,
+-      param4: string,
+-      lineType: line273,
+-      messageType: line273,
+-    })
++  | @as("ActorMove") ActorMove({...moveInput})
++  | @as("ActorSetPos") ActorSetPos({...positionInput})
++  | @as("SpawnNpcExtra") SpawnNpcExtra({...spawnInput})
++  | @as("ActorControlExtra") ActorControlExtra({...extraControlInput})
+   | @as("ActorControlSelfExtra")
+   ActorControlSelfExtra({
+       time: string,
+@@ -345,15 +482,7 @@
+       source: string,
+       version: float,
+     })
+-  | @as("MapEffect")
+-  MapEffect({
+-      time: string,
+-      flags: string,
+-      instance: string,
+-      lineType: line257,
+-      location: string,
+-      messageType: line257,
+-    })
++  | @as("MapEffect") MapEffect({...mapEffectInput})
+   | @as("InCombat")
+   InCombat({
+       time: string,
+@@ -394,42 +523,9 @@
+       status: string,
+       timeRemaining: string,
+     })
+-  | @as("CombatantMemory")
+-  CombatantMemory({
+-      time: string,
+-      change: [#Add | #Change | #Remove],
+-      entries: array<(string, string)>,
+-      id: string,
+-      lineType: line261,
+-      messageType: line261,
+-    })
+-  | @as("StartsUsingExtra")
+-  StartsUsingExtra({
+-      time: string,
+-      heading: float,
+-      id: string,
+-      lineType: line263,
+-      messageType: line263,
+-      sourceId: string,
+-      x: float,
+-      y: float,
+-      z: float,
+-    })
+-  | @as("AbilityExtra")
+-  AbilityExtra({
+-      time: string,
+-      animationTargetId: string,
+-      dataFlag: dataFlag,
+-      globalEffectCounter: string,
+-      heading: float,
+-      id: string,
+-      lineType: line264,
+-      messageType: line264,
+-      sourceId: string,
+-      x: optionalNumber,
+-      y: optionalNumber,
+-      z: optionalNumber,
+-    })
++  | @as("CombatantMemory") CombatantMemory({...memoryInput})
++  | @as("StartsUsingExtra") StartsUsingExtra({...castExtraInput})
++  | @as("AbilityExtra") AbilityExtra({...hitExtraInput})
+   | @as("ContentFinderSettings")
+   ContentFinderSettings({
+       time: string,
+@@ -444,26 +540,8 @@
+       zoneId: string,
+       zoneName: string,
+     })
+-  | @as("NpcYell")
+-  NpcYell({
+-      time: string,
+-      lineType: line266,
+-      messageType: line266,
+-      npcId: string,
+-      npcNameId: string,
+-      npcYellId: string,
+-    })
+-  | @as("BattleTalk2")
+-  BattleTalk2({
+-      time: string,
+-      displayMs: float,
+-      instance: string,
+-      instanceContentTextId: string,
+-      lineType: line267,
+-      messageType: line267,
+-      npcId: string,
+-      npcNameId: string,
+-    })
++  | @as("NpcYell") NpcYell({...yellInput})
++  | @as("BattleTalk2") BattleTalk2({...talkInput})
+   | @as("Countdown")
+   Countdown({
+       time: string,
+@@ -484,51 +562,8 @@
+       name: string,
+       worldId: string,
+     })
+-  | @as("AddedCombatant")
+-  AddedCombatant({
+-      time: string,
+-      currentHp: optionalNumber,
+-      currentMp: optionalNumber,
+-      heading: optionalNumber,
+-      hp: optionalNumber,
+-      id: string,
+-      job: string,
+-      level: string,
+-      mp: optionalNumber,
+-      name: string,
+-      npcBaseId: string,
+-      npcNameId: string,
+-      world: string,
+-      x: optionalNumber,
+-      y: optionalNumber,
+-      z: optionalNumber,
+-      lineType: line03,
+-      messageType: [#AddCombatant],
+-      ownerId: string,
+-      worldId: string,
+-    })
+-  | @as("RemovedCombatant")
+-  RemovedCombatant({
+-      time: string,
+-      currentHp: optionalNumber,
+-      currentMp: optionalNumber,
+-      heading: optionalNumber,
+-      hp: optionalNumber,
+-      id: string,
+-      job: string,
+-      level: string,
+-      mp: optionalNumber,
+-      name: string,
+-      npcBaseId: string,
+-      npcNameId: string,
+-      world: string,
+-      x: optionalNumber,
+-      y: optionalNumber,
+-      z: optionalNumber,
+-      lineType: line04,
+-      messageType: [#RemoveCombatant],
+-      owner: string,
+-    })
++  | @as("AddedCombatant") AddedCombatant({...addedInput})
++  | @as("RemovedCombatant") RemovedCombatant({...removedInput})
+   | @as("NetworkCancelAbility")
+   NetworkCancelAbility({
+       time: string,
+@@ -540,16 +575,7 @@
+       source: string,
+       sourceId: string,
+     })
+-  | @as("WasDefeated")
+-  WasDefeated({
+-      time: string,
+-      lineType: line25,
+-      messageType: [#Death],
+-      source: string,
+-      sourceId: string,
+-      target: string,
+-      targetId: string,
+-    })
++  | @as("WasDefeated") WasDefeated({...defeatedInput})
+   | @as("NetworkRaidMarker")
+   NetworkRaidMarker({
+       time: string,
+@@ -575,17 +601,7 @@
+       targetName: string,
+       waymark: string,
+     })
+-  | @as("NameToggle")
+-  NameToggle({
+-      time: string,
+-      id: string,
+-      lineType: line34,
+-      messageType: [#NameToggle],
+-      name: string,
+-      targetId: string,
+-      targetName: string,
+-      toggle: string,
+-    })
++  | @as("NameToggle") NameToggle({...toggleInput})
+   | @as("Tether") Tether({...tetherInput})
+   | @as("Map")
+   Map({
+@@ -597,17 +613,7 @@
+       placeNameSub: string,
+       regionName: string,
+     })
+-  | @as("SystemLogMessage")
+-  SystemLogMessage({
+-      time: string,
+-      id: string,
+-      instance: string,
+-      lineType: line41,
+-      messageType: [#SystemLogMessage],
+-      param0: string,
+-      param1: string,
+-      param2: string,
+-    })
++  | @as("SystemLogMessage") SystemLogMessage({...systemInput})
+
+ @tag("kind")
+ type parsed =
+--- a/tests/rescript/unit/EncounterScope.res
++++ b/tests/rescript/unit/EncounterScope.res
+@@ -13,6 +13,33 @@
+ let execution = Event.Execution.route
+ let executionSources = Event.Execution.sources
+ let added = Event.Added.route
++let addedById = Event.Added.byId
++let countedLoss = Event.Loss.counted
++let tetherSources = Event.Tether.sources
++let gainTargets = Event.Gain.targets
++let castExtra = Event.castExtra
++let hitExtra = Event.hitExtra
++let system = Event.system
++let mapEffect = Event.mapEffect
++let toggle = Event.toggle
++let control = Event.control
++let extraControl = Event.extraControl
++let memory = Event.memory
++let move = Event.move
++let yell = Event.yell
++let talk = Event.talk
++let position = Event.position
++let spawn = Event.spawn
++let removed = Event.removed
++let defeated = Event.defeated
++let chat = Event.chat
++let castSources = Event.Cast.sources
++let hitSources = Event.Hit.sources
++let castFrom = Event.Cast.fromSource
++let tetherFrom = Event.Tether.fromSource
++let addedNames = Event.Added.names
++let mapLocation = Event.mapLocation
++let all = (Log(name): eventShape<'e, 'a, 'm>): eventShape<'e, 'a, unit> => Log(name)
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot 't. (
+     observation<eventShape<'event, 't, 'match>>,
+--- a/tests/rescript/unit/EncounterScope.resi
++++ b/tests/rescript/unit/EncounterScope.resi
+@@ -13,6 +13,33 @@
+ let execution: observation<Event.Execution.t>
+ let executionSources: observation<Event.Execution.sources>
+ let added: observation<Event.Added.t>
++let addedById: observation<Event.Added.byId>
++let countedLoss: observation<Event.Loss.counted>
++let tetherSources: observation<Event.Tether.sources>
++let gainTargets: observation<Event.Gain.targets>
++let castExtra: observation<Event.castExtra>
++let hitExtra: observation<Event.hitExtra>
++let system: observation<Event.system>
++let mapEffect: observation<Event.mapEffect>
++let toggle: observation<Event.toggle>
++let control: observation<Event.control>
++let extraControl: observation<Event.extraControl>
++let memory: observation<Event.memory>
++let move: observation<Event.move>
++let yell: observation<Event.yell>
++let talk: observation<Event.talk>
++let position: observation<Event.position>
++let spawn: observation<Event.spawn>
++let removed: observation<Event.removed>
++let defeated: observation<Event.defeated>
++let chat: observation<Event.chat>
++let castSources: observation<Event.Cast.sources>
++let hitSources: observation<Event.Hit.sources>
++let castFrom: observation<Event.Cast.fromSource>
++let tetherFrom: observation<Event.Tether.fromSource>
++let addedNames: observation<Event.Added.names>
++let mapLocation: observation<Event.mapLocation>
++let all: observation<eventShape<'e, 'a, 'm>> => observation<eventShape<'e, 'a, unit>>
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot 't. (
+     observation<eventShape<'event, 't, 'match>>,
+--- a/tests/rescript/unit/EncounterScope_test.res
++++ b/tests/rescript/unit/EncounterScope_test.res
+@@ -244,12 +244,28 @@
+             S.countedGain,
+             {match: {effectId: One("E22"), count: One("02")}, response: callout("count")},
+           ),
++          m.on(
++            S.gainTargets,
++            {
++              match: {effectId: One("E22"), targets: Many(["Player", "Partner"])},
++              response: callout("named"),
++            },
++          ),
+           m.on(S.loss, {match: {effectId: One("E22")}, response: callout("loss")}),
++          m.on(
++            S.countedLoss,
++            {match: {effectId: One("E22"), count: One("02")}, response: callout("countLoss")},
++          ),
++          m.on(
++            S.tetherSources,
++            {match: {id: One("0175"), sources: Many(["Boss", "Clone"])}, response: callout("link")},
++          ),
++          m.on(S.addedById, {match: {npcNameId: One("123")}, response: callout("add")}),
+         ],
+       ),
+     ],
+   )
+-  let catalog = "[messages]\ncast='Cast'\nhit='Hit'\nexecution='Execution'\nsource='Source'\ngain='Gain'\ncount='Count'\nloss='Loss'"
++  let catalog = "[messages]\ncast='Cast'\nhit='Hit'\nexecution='Execution'\nsource='Source'\ngain='Gain'\ncount='Count'\nloss='Loss'\nnamed='Named'\ncountLoss='Count loss'\nlink='Link'\nadd='Add'"
+   let compiled = EncounterCompiler.compileEncounter(
+     compilerInput(fight),
+     None,
+@@ -265,9 +281,20 @@
+   log(10.0, Input.cast("1234", boss, Some(target), None))
+   log(20.0, Input.action("1234", other, Some({target: target})))
+   log(30.0, Input.action("1234", boss, Some({target: target})))
+-  log(40.0, Input.gain("E22", boss, target, Some("01"), Some(3.0)))
++  log(40.0, Input.gain("E22", boss, other, Some("01"), Some(3.0)))
++  log(45.0, "StatusRemove 1E:E22:Effect:0.00:40000001:Boss:40000002:Other:01:50000:50000")
+   log(50.0, Input.gain("E22", boss, target, Some("02"), Some(3.0)))
+   log(60.0, "StatusRemove 1E:E22:Effect:0.00:40000001:Boss:10000001:Player:02:50000:50000")
++  log(70.0, "Tether 23:40000002:Other:10000001:Player:0000:0000:0175:0000:0000:0000")
++  log(80.0, "Tether 23:40000001:Boss:10000001:Player:0000:0000:0175:0000:0000:0000")
++  log(
++    90.0,
++    "AddCombatant 03:400000AA:Understudy:1a:46:000000cd:28:Jenova:124:19200:1:1:0:0:0:0:100:100:0:0",
++  )
++  log(
++    100.0,
++    "AddCombatant 03:400000AB:Understudy:1a:46:000000cd:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0",
++  )
+   LogTest.equal(d.failures, [])
+   LogTest.equal(
+     d.alerts->Array.map(a => (a.messageKey, a.dueMs)),
+@@ -279,9 +306,210 @@
+       ("execution", 30.0),
+       ("source", 30.0),
+       ("gain", 40.0),
++      ("loss", 45.0),
+       ("gain", 50.0),
+       ("count", 50.0),
++      ("named", 50.0),
+       ("loss", 60.0),
++      ("countLoss", 60.0),
++      ("link", 80.0),
++      ("add", 100.0),
+     ],
+   )
+ })
++
++type example = {name: string, line: string}
++@module("$project/tests/fixtures/protocol-log-examples.json")
++external examples: array<example> = "default"
++Vitest.verify("extension logs keep their concrete selectors through decoding and dispatch", () => {
++  let fight = S.define(
++    ~id="more",
++    ~zoneId=Zone("123"),
++    ~initialState=() => {active: true},
++    f => [
++      f.mechanic(
++        ~id="more-events",
++        ~initial=() => {seen: 0},
++        m => [
++          m.on(S.position, {match: (), response: callout("position")}),
++          m.on(
++            S.chat,
++            {match: {code: "0839", text: {logText: "warrior"}}, response: callout("chat")},
++          ),
++          m.on(S.spawn, {match: {tetherId: One("0000")}, response: callout("spawn")}),
++          m.on(S.removed, {match: {name: "Tini Poutini"}, response: callout("removed")}),
++          m.on(S.defeated, {match: {target: "Potato Chippy"}, response: callout("defeated")}),
++          m.on(S.castExtra, {match: {id: One("0005")}, response: callout("castExtra")}),
++          m.on(S.hitExtra, {match: {id: One("8BC0")}, response: callout("hitExtra")}),
++          m.on(S.system, {match: {id: One("901")}, response: callout("system")}),
++          m.on(
++            S.mapEffect,
++            {match: {flags: One("00020001"), location: One("09")}, response: callout("mapEffect")},
++          ),
++          m.on(
++            S.toggle,
++            {match: {name: "Dragon's Head", toggle: One("00")}, response: callout("toggle")},
++          ),
++          m.on(S.control, {match: {command: One("4000000F")}, response: callout("control")}),
++          m.on(S.extraControl, {match: {category: One("003E")}, response: callout("extraControl")}),
++          m.on(S.memory, {match: {change: One("Add")}, response: callout("memory")}),
++          m.on(S.move, {match: {moveType: One("0014")}, response: callout("move")}),
++          m.on(
++            S.yell,
++            {match: {npcNameId: "02D2", npcYellId: One("07AF")}, response: callout("yell")},
++          ),
++          m.on(S.talk, {match: {instanceContentTextId: One("840C")}, response: callout("talk")}),
++        ],
++      ),
++    ],
++  )
++  let cases = [
++    ("ActorSetPos", "position"),
++    ("GameLog", "chat"),
++    ("SpawnNpcExtra", "spawn"),
++    ("RemovedCombatant", "removed"),
++    ("WasDefeated", "defeated"),
++    ("StartsUsingExtra", "castExtra"),
++    ("AbilityExtra", "hitExtra"),
++    ("SystemLogMessage", "system"),
++    ("MapEffect", "mapEffect"),
++    ("NameToggle", "toggle"),
++    ("ActorControl", "control"),
++    ("ActorControlExtra", "extraControl"),
++    ("CombatantMemory", "memory"),
++    ("ActorMove", "move"),
++    ("NpcYell", "yell"),
++    ("BattleTalk2", "talk"),
++  ]
++  let catalog =
++    "[logText]\nwarrior='You change to warrior.'\n[messages]\n" ++
++    cases->Array.map(((_, key)) => key ++ "='" ++ key ++ "'")->Array.join("\n")
++  let compiled = EncounterCompiler.compileEncounter(
++    compilerInput(fight),
++    None,
++    {en: catalog, ko: catalog},
++  )
++  let d = Driver.create({encounter: Replay.raw(compiled.encounter)}, "more", None, None)
++  d.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0, "zoneId": "123"}))->ignore
++  cases->Array.forEachWithIndex(((name, _), i) => {
++    let example = examples->Array.find(row => row.name == name)->Option.getOrThrow
++    d.log(10.0 +. Int.toFloat(i), example.line)->ignore
++  })
++  LogTest.equal(d.failures, [])
++  LogTest.equal(
++    d.alerts->Array.map(a => (a.messageKey, a.dueMs)),
++    cases->Array.mapWithIndex(((_, key), i) => (key, 10.0 +. Int.toFloat(i))),
++  )
++})
++
++Vitest.verify(
++  "selector variants restrict the same logs without weakening the default match",
++  () => {
++    let fight = S.define(
++      ~id="filters",
++      ~zoneId=Zone("123"),
++      ~initialState=() => {active: true},
++      f => [
++        f.mechanic(
++          ~id="selection",
++          ~initial=() => {seen: 0},
++          m => [
++            m.on(
++              S.castSources,
++              {
++                match: {abilityId: One("1234"), sources: Many(["Boss", "Clone"])},
++                response: callout("cast"),
++              },
++            ),
++            m.on(S.castFrom, {match: {source: "Boss"}, response: callout("boss")}),
++            m.on(
++              S.hitSources,
++              {
++                match: {abilityId: One("1234"), sources: Many(["Boss", "Clone"])},
++                response: callout("hit"),
++              },
++            ),
++            m.on(S.tetherFrom, {match: {source: "Boss"}, response: callout("link")}),
++            m.on(
++              S.addedNames,
++              {match: {names: Many(["Clone", "Double"])}, response: callout("named")},
++            ),
++            m.on(
++              S.added,
++              {
++                match: {name: "Clone", npcBaseId: Many(["19200", "19201"])},
++                response: callout("base"),
++              },
++            ),
++            m.on(S.all(S.gain), {match: (), condition: isTarget, response: callout("any")}),
++            m.on(
++              S.countedGain,
++              {
++                match: {effectId: One("E22"), count: One("02"), target: "Player"},
++                response: callout("count"),
++              },
++            ),
++            m.on(S.mapLocation, {match: {location: One("09")}, response: callout("map")}),
++            m.on(
++              S.hitExtra,
++              {match: {id: One("8BC0"), dataFlag: HeadingOnly}, response: callout("heading")},
++            ),
++            m.on(
++              S.hitExtra,
++              {match: {id: One("8BC0"), dataFlag: Positioned}, response: callout("wrong")},
++            ),
++          ],
++        ),
++      ],
++    )
++    let catalog = "[messages]\ncast='Cast'\nboss='Boss'\nhit='Hit'\nlink='Link'\nnamed='Named'\nbase='Base'\nany='Any'\ncount='Count'\nmap='Map'\nheading='Heading'\nwrong='Wrong'"
++    let compiled = EncounterCompiler.compileEncounter(
++      compilerInput(fight),
++      None,
++      {en: catalog, ko: catalog},
++    )
++    let d = Driver.create({encounter: Replay.raw(compiled.encounter)}, "filters", None, None)
++    d.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0, "zoneId": "123"}))->ignore
++    let log = (t, line) => d.log(t, line)->ignore
++    let boss: Input.actor = {id: "40000001", name: "Boss"}
++    let clone: Input.actor = {id: "40000002", name: "Clone"}
++    let player: Input.actor = {id: "10000001", name: "Player"}
++    log(1.0, "ChangePrimaryPlayer 02:10000001:Player")
++    log(10.0, Input.cast("1234", clone, Some(player), None))
++    log(20.0, Input.cast("1235", boss, Some(player), None))
++    log(30.0, Input.action("1234", boss, Some({target: player})))
++    log(40.0, "Tether 23:40000001:Boss:10000001:Player:0000:0000:0175:0000:0000:0000")
++    log(
++      50.0,
++      "AddCombatant 03:40000003:Clone:1a:46:000000cd:28:Jenova:123:19203:1:1:0:0:0:0:100:100:0:0",
++    )
++    log(
++      60.0,
++      "AddCombatant 03:40000004:Clone:1a:46:000000cd:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0",
++    )
++    log(70.0, Input.gain("E23", boss, player, None, None))
++    log(80.0, Input.gain("E22", boss, clone, Some("02"), None))
++    log(90.0, Input.gain("E22", boss, player, Some("02"), None))
++    let sample = name => examples->Array.find(row => row.name == name)->Option.getOrThrow
++    log(100.0, sample("MapEffect").line)
++    log(110.0, sample("AbilityExtra").line)
++    LogTest.equal(d.failures, [])
++    LogTest.equal(
++      d.alerts->Array.map(a => (a.messageKey, a.dueMs)),
++      [
++        ("cast", 10.0),
++        ("boss", 20.0),
++        ("hit", 30.0),
++        ("link", 40.0),
++        ("named", 50.0),
++        ("named", 60.0),
++        ("base", 60.0),
++        ("any", 70.0),
++        ("any", 90.0),
++        ("count", 90.0),
++        ("map", 100.0),
++        ("heading", 110.0),
++      ],
++    )
++  },
++)
+--- /dev/null
++++ b/docs/experiments/check-selector-shapes.mjs
+@@ -0,0 +1,132 @@
++import assert from "node:assert/strict";
++// Run with Bun from the isolated build. Each unique combination of fields and
++// value shapes is compiled once, independently of the original callback.
++import fs from "node:fs";
++
++import { compile } from "./compile-probe.mjs";
++globalThis.samples = new WeakMap();
++Bun.plugin({
++  name: "selector-corpus",
++  setup(build) {
++    build.onLoad({ filter: /EncounterCompiler\.res\.js$/ }, ({ path }) => {
++      const code = fs.readFileSync(path, "utf8");
++      const hook = "factories.add(prepare);";
++      assert.ok(code.includes(hook));
++      return {
++        loader: "js",
++        contents: code.replace(
++          hook,
++          "globalThis.samples.set(prepare,logRules(definition.triggers??[],(b,kind,order,owner,common)=>({kind,common,match:b.match})));" +
++            hook,
++        ),
++      };
++    });
++  },
++});
++const root = process.cwd() + "/src/content/encounters/";
++const files = fs
++  .readdirSync(root, { recursive: true })
++  .filter((x) => x.endsWith("Encounter.res"))
++  .sort();
++const encounters = await Promise.all(files.map((file) => import(root + file + ".js")));
++const byKind = {
++  StartsUsing: "cast",
++  Ability: "hit",
++  NetworkAOEAbility: "hit",
++  ActionExecution: "execution",
++  GainsEffect: "gain",
++  LosesEffect: "loss",
++  headMarker: "marker",
++  Tether: "tether",
++  AddedCombatant: "added",
++  ActorControl: "control",
++  ActorControlExtra: "extraControl",
++  ActorSetPos: "position",
++  ActorMove: "move",
++  CombatantMemory: "memory",
++  SystemLogMessage: "system",
++  MapEffect: "mapEffect",
++  NameToggle: "toggle",
++  NpcYell: "yell",
++  BattleTalk2: "talk",
++  AbilityExtra: "hitExtra",
++  StartsUsingExtra: "castExtra",
++  WasDefeated: "defeated",
++  RemovedCombatant: "removed",
++  SpawnNpcExtra: "spawn",
++  gameLog: "chat",
++};
++const shapes = new Map();
++for (const { encounter } of encounters)
++  for (const r of globalThis.samples.get(encounter)) {
++    const x = JSON.parse(JSON.stringify({ ...r.common, ...r.match }));
++    const k = byKind[r.kind];
++    if (!k) throw Error(r.kind);
++    const key =
++      k +
++      " " +
++      Object.keys(x)
++        .sort()
++        .map(
++          (f) =>
++            f +
++            ":" +
++            (Array.isArray(x[f])
++              ? "list"
++              : typeof x[f] === "object"
++                ? Object.keys(x[f]).sort().join("+")
++                : typeof x[f]),
++        )
++        .join(" ");
++    if (!shapes.has(key)) shapes.set(key, { k, x, count: 0 });
++    shapes.get(key).count++;
++  }
++let total = 0;
++for (const { k, x, count } of shapes.values()) {
++  let name = k;
++  if (k === "added" && !x.name) name = "addedById";
++  if (x.count) name = k === "gain" ? "countedGain" : "countedLoss";
++  if (Array.isArray(x.source))
++    name = { tether: "tetherSources", execution: "executionSources" }[k] ?? k;
++  if (Array.isArray(x.target) && k === "gain") name = "gainTargets";
++  if (k === "cast" && Array.isArray(x.source)) name = "castSources";
++  if (k === "hit" && Array.isArray(x.source)) name = "hitSources";
++  if (k === "cast" && !x.abilityId) name = "castFrom";
++  if (k === "tether" && !x.id) name = "tetherFrom";
++  if (k === "added" && Array.isArray(x.name)) name = "addedNames";
++  if (k === "mapEffect" && !x.flags) name = "mapLocation";
++  if (!Object.keys(x).length && ["memory", "removed", "gain", "loss"].includes(k))
++    name = "all(S." + k + ")";
++  function field([f, v]) {
++    if (f === "name" && Array.isArray(v)) return 'names:Many(["A","B"])';
++
++    const label =
++      Array.isArray(v) && f === "source"
++        ? "sources"
++        : Array.isArray(v) && f === "target"
++          ? "targets"
++          : f;
++    if (Array.isArray(v)) return label + ':Many(["1","2"])';
++    if (f === "dataFlag") return f + ":LogEventTypes.Positioned";
++    if (f === "text") return f + ':{logText:"key"' + (v.mode ? ",mode:Suffix" : "") + "}";
++    if (typeof v === "number") return f + ":1";
++    if (
++      ["source", "target", "name", "phase"].includes(f) ||
++      f === "code" ||
++      (k === "yell" && f === "npcNameId")
++    )
++      return f + ':"1"';
++    return f + ':One("1")';
++  }
++  const match = Object.keys(x).length
++    ? "{" + Object.entries(x).map(field).join(",") + "}"
++    : ({ marker: "{markerId: ?None}", added: "{npcNameId: ?None}", move: "{moveType: ?None}" }[k] ??
++      "()");
++  const code = `open EncounterDefinition
++module S=EncounterScope
++let probe=(m:S.mechanic<int,int>)=>m.on(S.${name},{match:${match},response:aoe()})`;
++  compile(code, true);
++  total += count;
++}
++assert.deepEqual([files.length, total, shapes.size], [201, 4653, 119]);
++process.stdout.write(`${shapes.size} selector shapes across ${total} registrations passed.\n`);

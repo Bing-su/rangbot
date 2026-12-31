@@ -1,0 +1,611 @@
+--- a/docs/experiments/check-encounter-scope.mjs
++++ b/docs/experiments/check-encounter-scope.mjs
+@@ -91,3 +91,23 @@
+ on("gain", "effectId", "capture:({state})=>state,guard:({capture})=>capture.phase>0", true);
+ on("gain", "effectId", "capture:({state})=>state,guard:({capture})=>capture.stacks>0", false);
+ on("gain", "effectId", "guard:({capture})=>capture.stacks>0", true);
++
++check(
++  'f.on(ZoraalJaCircuit.sides, "shared", Collect((state, _) => {...state,phase:state.phase+1}))',
++  true,
++);
++check(
++  'f.on(ZoraalJaCircuit.sides, "shared", Collect((state, _) => {...state,stacks:state.stacks+1}))',
++  false,
++);
++check('boss.casts([("1234",1)]).on("raw", Collect((s,_)=>s))', false);
++check('boss.cast("target", ["1234"],aoe(), ~condition=isTarget)', false);
++check('boss.hit("target", ["1234"],aoe(), ~condition=isTarget)', false);
++check(
++  'boss.cast("target", ["1234"],aoe(), ~condition=({world,event})=>isTarget({world,event:{targetId:event.targetId}}))',
++  true,
++);
++check(
++  'boss.hit("target", ["1234"],aoe(), ~condition=({world,event})=>isTarget({world,event:{targetId:event.targetId}}))',
++  true,
++);
+--- a/src/content/EncounterDefinition.res
++++ b/src/content/EncounterDefinition.res
+@@ -1171,54 +1171,54 @@
+ type castId = {abilityId: string}
+ type mappedCastContext<'state> = {state: 'state, event: castId}
+
+-type enemy = {
++type enemyContext<'s, 'event> = {state: 's, event: 'event, world: WorldState.queries, nowMs: float}
++type enemy<'s, 'output> = {
+   name: string,
+-  cast: 'ctx 'state. (
++  casts: 'value. array<(string, 'value)> => castSource<'value>,
++  cast: (
+     string,
+     array<string>,
+     castWarning,
+-    ~condition: 'ctx => bool=?,
+-    ~updateState: 'ctx => 'state=?,
++    ~condition: enemyContext<'s, castInput> => bool=?,
++    ~updateState: enemyContext<'s, castInput> => 's=?,
+     ~at: castTime=?,
+     ~suppressMs: float=?,
+     ~cancelOn: taskCancellation=?,
+-  ) => trigger,
+-  casts: 'value. array<(string, 'value)> => castSource<'value>,
+-  decideCast: 'ctx 'state. (
++  ) => 'output,
++  decideCast: (
+     string,
+     array<string>,
+-    'ctx => decision<'state>,
++    enemyContext<'s, castInput> => decision<'s>,
+     ~at: castTime=?,
+     ~suppressMs: float=?,
+     ~cancelOn: taskCancellation=?,
+-  ) => trigger,
+-  decideExecution: 'state 'world. (
++  ) => 'output,
++  decideExecution: (
+     string,
+     array<string>,
+-    executionCheck<'state, 'world> => decision<'state>,
++    executionCheck<'s, WorldState.queries> => decision<'s>,
+     ~delayMs: float=?,
+     ~suppressMs: float=?,
+     ~cancelOn: taskCancellation=?,
+-  ) => trigger,
+-  execute: 'state 'world. (
++  ) => 'output,
++  execute: (
+     string,
+     array<string>,
+     executionWarning,
+-    ~condition: executionCheck<'state, 'world> => bool=?,
++    ~condition: executionCheck<'s, WorldState.queries> => bool=?,
+     ~delayMs: float=?,
+     ~suppressMs: float=?,
+-  ) => trigger,
+-  hit: 'ctx. (
++  ) => 'output,
++  hit: (
+     string,
+     array<string>,
+     selectable<hitInput>,
+     ~targetIndex: int=?,
+-    ~condition: 'ctx => bool=?,
++    ~condition: enemyContext<'s, hitInput> => bool=?,
+     ~delayMs: float=?,
+     ~suppressMs: float=?,
+-  ) => trigger,
+-}
+-
++  ) => 'output,
++}
+ let scheduleDecision = (rule: warningBinding<_, _, _, _, _>, ~delayMs, ~suppressMs, ~cancelOn) => {
+   let fixed = ms => Fixed(ms)
+   {
+@@ -1229,7 +1229,7 @@
+   }
+ }
+
+-let enemy = source => {
++let makeEnemy = (source): enemy<'s, trigger> => {
+   let ids = values =>
+     switch values {
+     | [] => JsError.throwWithMessage("Missing ability IDs for " ++ source)
+@@ -1314,6 +1314,8 @@
+   }
+ }
+
++let enemyFor = (_initial: unit => 's, source): enemy<'s, trigger> => makeEnemy(source)
++let enemy = (source): enemy<unit, trigger> => makeEnemy(source)
+ let goLeft = (~options=?, ()) =>
+   sharedResponse(Responses.responses.goLeft(options->Option.map(calloutFields)))
+ let goRight = (~options=?, ()) =>
+--- a/src/content/MechanicInput.res
++++ b/src/content/MechanicInput.res
+@@ -260,7 +260,7 @@
+   latestId(~accept?, kind, match, (event: effect) => event.effectId, effects.require)
+ }
+
+-let personalEffect = (~fromBoss: option<enemy>=?, entries) =>
++let personalEffect = (~fromBoss: option<enemy<_, _>>=?, entries) =>
+   observeEffect(
+     ~accept=(event: effect, world: WorldState.queries) => world.player.matches(event.targetId),
+     GainsEffect,
+@@ -272,7 +272,7 @@
+       },
+   )
+
+-let effectOn = (boss: enemy, kind, entries) =>
++let effectOn = (boss: enemy<_, _>, kind, entries) =>
+   observeEffect(kind, entries, effectId => {effectId, target: boss.name})
+
+ let effectsSchema = ZodSchema.record(idSchema, idSchema)
+@@ -367,7 +367,7 @@
+ let addTarget = (targets, event: targetEvent) =>
+   EncounterActors.addDistinctPlayer(targets, event.targetId)->Option.getOr(targets)
+
+-let castTargets = (boss: enemy, abilityId) => {
++let castTargets = (boss: enemy<_, _>, abilityId) => {
+   let match: castMatch = {source: boss.name, abilityId: One(abilityId)}
+   let update = (previous, event, _) => addTarget(previous->Option.getOr([]), event)
+   let read = (previous, world: WorldState.queries) =>
+@@ -633,7 +633,7 @@
+   {consume, oncePerPhase, read: sample => readWindow(registerStart, afterFirstMs, sample)}
+ }
+
+-let onEffectLoss = (boss: enemy, effectId, ~read: t<_>) => {
++let onEffectLoss = (boss: enemy<_, _>, effectId, ~read: t<_>) => {
+   let match: effectMatch = {effectId: One(effectId), target: boss.name}
+   let loss = collector("LosesEffect", match, (_, facts, _, _) => facts)
+   readWindow((registry, usage) => register(registry, loss, usage)->ignore, 0.0, read)
+--- a/src/content/MechanicInput.resi
++++ b/src/content/MechanicInput.resi
+@@ -13,15 +13,18 @@
+ let actorOf: t<partnership<'value>> => subject
+ let pair: (t<'a>, t<'b>) => t<('a, 'b)>
+ let optional: t<'value> => t<option<'value>>
+-let personalEffect: (~fromBoss: EncounterDefinition.enemy=?, array<(string, 'value)>) => t<'value>
++let personalEffect: (
++  ~fromBoss: EncounterDefinition.enemy<'s, 'out>=?,
++  array<(string, 'value)>,
++) => t<'value>
+ let effectOn: (
+-  EncounterDefinition.enemy,
++  EncounterDefinition.enemy<'s, 'out>,
+   EncounterDefinition.effectEvent,
+   array<(string, 'value)>,
+ ) => t<'value>
+ let byTarget: array<(string, 'value)> => subject => t<'value>
+ let partnerOf: (subject, array<(string, 'value)>) => t<partnership<'value>>
+-let castTargets: (EncounterDefinition.enemy, string) => t<targetedPlayers>
++let castTargets: (EncounterDefinition.enemy<'s, 'out>, string) => t<targetedPlayers>
+ let latest: EncounterDefinition.castSource<'value> => t<'value>
+ let latestExecution: EncounterDefinition.castSource<'value> => t<'value>
+ type history
+@@ -95,7 +98,11 @@
+ }
+ let on: (t<'value>, ~afterFirstMs: float=?) => windowStart<'value>
+
+-let onEffectLoss: (EncounterDefinition.enemy, string, ~read: t<'value>) => windowRule<'value>
++let onEffectLoss: (
++  EncounterDefinition.enemy<'s, 'out>,
++  string,
++  ~read: t<'value>,
++) => windowRule<'value>
+ let show: (string, ~options: EncounterDefinition.calloutOptions=?) => guidance
+
+ type targetSource = Casts(EncounterDefinition.castMatch) | Markers(EncounterDefinition.markerMatch)
+--- a/src/content/encounters/06-ew/dungeons/aloalo-island/AloaloVariantLala.res
++++ b/src/content/encounters/06-ew/dungeons/aloalo-island/AloaloVariantLala.res
+@@ -5,9 +5,9 @@
+ type markerContext = {state: state, event: marker, world: targetWorld}
+ type effect = {effectId: string, targetId: string}
+ type effectContext = {state: state, event: effect, world: targetWorld}
+-type stateContext = {state: state}
++type stateContext = enemyContext<state, castInput>
+
+-let boss = enemy("Lala")
++let boss = enemyFor(AloaloVariantState.initialState, "Lala")
+ let bossTurns = matchMarkers([("01E4", Clockwise), ("01E5", Counterclockwise)])
+ let playerTurns = matchMarkers([("01ED", Clockwise), ("01EE", Counterclockwise)])
+ let openings = boss.casts([("886F", ToRight), ("8870", ToLeft), ("8871", Back), ("8872", Front)])
+--- a/src/content/encounters/06-ew/dungeons/the-sildihn-subterrane/SildihnGeryon.res
++++ b/src/content/encounters/06-ew/dungeons/the-sildihn-subterrane/SildihnGeryon.res
+@@ -42,7 +42,7 @@
+   catapultCastPending: false,
+   seal: 0,
+ }
+-let boss = enemy("Geryon the Steer")
++let boss = enemyFor(initialState, "Geryon the Steer")
+ let catapult = "74C7"
+
+ let barrelWarning = (route, index) => {
+@@ -151,7 +151,7 @@
+   }),
+   boss.cast("shockwave", ["74CE"], knockback()),
+   boss.cast("runaway-runoff", ["74D7"], callout("knockbackOntoBlue"), ~at=AfterStart(3000.0)),
+-  boss.decideCast("colossal-swing", ["74D1"], ({nowMs, state}: stateTime) =>
++  boss.decideCast("colossal-swing", ["74D1"], ({nowMs, state}) =>
+     announce(nowMs < state.barrelsUntilMs ? "behindOnBlue" : "global.getBehind")
+   ),
+   boss.cast("colossal-launch", ["74C8"], callout("standOnRed")),
+--- a/src/content/encounters/07-dt/dungeons/origenics/OrigenicsDeceiver.res
++++ b/src/content/encounters/07-dt/dungeons/origenics/OrigenicsDeceiver.res
+@@ -3,7 +3,7 @@
+ type stateContext = {state: state}
+ type turretContext = {event: CompassGeometry.point, state: state}
+
+-let boss = enemy("Deceiver")
++let boss = enemyFor(OrigenicsState.initialState, "Deceiver")
+
+ let turretLane = y => {
+   let row = Math.round(y)
+@@ -52,7 +52,7 @@
+   }
+ }
+
+-let recoverFarNorth = ({state}: stateContext): decision<state> =>
++let recoverFarNorth = ({state}: enemyContext<state, castInput>): decision<state> =>
+   switch state.turrets->Array.filter(turret => turret.lane == "farNorth") {
+   | [{side}] =>
+     let key = side == "east" ? "northLaneKnockbackLeft" : "northLaneKnockbackRight"
+--- a/src/content/encounters/07-dt/dungeons/origenics/OrigenicsHerpekaris.res
++++ b/src/content/encounters/07-dt/dungeons/origenics/OrigenicsHerpekaris.res
+@@ -48,7 +48,7 @@
+     "poison-heart",
+     ["9421"],
+     spread(),
+-    ~condition=isTarget,
++    ~condition=({world, event}) => isTarget({world, event: {targetId: event.targetId}}),
+     ~cancelOn=DungeonArena.cancelOnOpening,
+     ~at=AfterStart(3000.0),
+   ),
+--- a/src/content/encounters/07-dt/hunts/nechuciho/NechucihoEncounter.res
++++ b/src/content/encounters/07-dt/hunts/nechuciho/NechucihoEncounter.res
+@@ -3,10 +3,10 @@
+ type whisper = | @as("behind") Behind | @as("right") Right | @as("front") Front
+ type order = {direction: whisper, announced: bool}
+ type state = {order: Null.t<order>}
+-type context = {state: state}
++type context = enemyContext<state, castInput>
+
+-let boss = enemy("Nechuciho")
+ let initialState = () => {order: Null.null}
++let boss = enemyFor(initialState, "Nechuciho")
+ let whisperStarts = [("9A45", Behind), ("9A46", Right), ("9A47", Front)]
+ let whisperCombo = ["9A48"]
+
+--- a/src/content/encounters/07-dt/hunts/rrax/RraxEncounter.res
++++ b/src/content/encounters/07-dt/hunts/rrax/RraxEncounter.res
+@@ -2,10 +2,10 @@
+
+ type direction = | @as("L") Left | @as("R") Right
+ type state = {safe: array<direction>}
+-type context = {state: state}
++type context = enemyContext<state, castInput>
+
+-let boss = enemy("Rrax Yity'a")
+ let initialState = () => {safe: []}
++let boss = enemyFor(initialState, "Rrax Yity'a")
+ let directionCode = (direction: direction) => (direction :> string)
+
+ let finish = ({state}: context): decision<state> => {
+--- a/src/content/encounters/07-dt/raids/r12s/R12sDoorboss.res
++++ b/src/content/encounters/07-dt/raids/r12s/R12sDoorboss.res
+@@ -154,13 +154,13 @@
+     alerts: [authoredAlert(CompassGeometry.directionMessageKey(safe), ~options=info)],
+   }
+ }
+-let actOneSafeSpots_postRun = ({state, world}: executionCheck<state, Fight.world>): decision<
++let actOneSafeSpots_postRun = ({state, world}: executionCheck<state, WorldState.queries>): decision<
+   state,
+ > =>
+-  switch world.player.role() {
++  switch world.player.role(None) {
+   | None => Rules.insufficient
+-  | Some(role) =>
+-    let directions = Model.actOneSafeSpots(state.doorboss, role == Tank)
++  | Some(_) =>
++    let directions = Model.actOneSafeSpots(state.doorboss, world.player.isTank)
+     directions->Array.length == 0
+       ? Rules.insufficient
+       : {alerts: [spotAlert("actSafe", directions, ~options=info)]}
+@@ -267,7 +267,7 @@
+     condition: ravenousReachOne_condition,
+     postRun: ravenousReachOne_postRun,
+   }),
+-  enemy("Lindwurm").decideExecution(
++  enemyFor(Fight.initialState, "Lindwurm").decideExecution(
+     "act-one-safe-spots",
+     ["B49D"],
+     actOneSafeSpots_postRun,
+--- a/src/content/encounters/07-dt/raids/r12s/R12sMana.res
++++ b/src/content/encounters/07-dt/raids/r12s/R12sMana.res
+@@ -64,7 +64,9 @@
+   ),
+ })
+
+-let blackHoleShapes_postRun = ({state}: executionCheck<state, Fight.world>): decision<state> =>
++let blackHoleShapes_postRun = ({state}: executionCheck<state, WorldState.queries>): decision<
++  state,
++> =>
+   switch state.mutation->Null.toOption {
+   | None => Rules.insufficient
+   | Some(mutation) =>
+@@ -121,7 +123,7 @@
+
+ let rules = [
+   manaSpheres_rule,
+-  enemy("Mana Sphere").decideExecution(
++  enemyFor(Fight.initialState, "Mana Sphere").decideExecution(
+     "black-hole-shapes",
+     ["B4FD"],
+     blackHoleShapes_postRun,
+--- a/src/content/encounters/07-dt/ultimates/futures-rewritten/FruFatebreaker.res
++++ b/src/content/encounters/07-dt/ultimates/futures-rewritten/FruFatebreaker.res
+@@ -2,7 +2,7 @@
+ open! FruState
+ module Rules = FruRules
+
+-let fatebreaker = enemy("Fatebreaker")
++let fatebreaker = enemyFor(initialState, "Fatebreaker")
+ let image = enemy("Fatebreaker's Image")
+ let casters = Many([fatebreaker.name, image.name])
+ let faithElements = matchTethers([("00F9", Fire), ("011F", Lightning)])
+@@ -51,7 +51,7 @@
+     }
+   },
+ })
+-let burnishedGlory_updateState = ({state}: context) => {
++let burnishedGlory_updateState = ({state}: enemyContext<state, castInput>) => {
+   ...state,
+   faithTethers: Null.make(state.faithTethers->Null.toOption->Option.getOr([])),
+   placements: Null.null,
+--- a/src/content/encounters/07-dt/ultimates/futures-rewritten/FruFrost.res
++++ b/src/content/encounters/07-dt/ultimates/futures-rewritten/FruFrost.res
+@@ -77,8 +77,8 @@
+ let enterDiamond = ({state}: context) => enterRoutine(state, Diamond)
+ let diamondDust: executionMatch = {source: frost, abilityId: One("9D05")}
+
+-let inMechanic = mechanic =>
+-  ({state}: context) => state.frost.mechanic->Null.toOption == Some(mechanic)
++let active = (state: state, mechanic) => state.frost.mechanic->Null.toOption == Some(mechanic)
++let inMechanic = mechanic => ({state}: context) => active(state, mechanic)
+
+ let frostRoutines = [
+   bindAbility({
+@@ -252,7 +252,7 @@
+   response: bigAoe(),
+ })
+
+-let boss = enemy(frost)
++let boss = enemyFor(initialState, frost)
+ let rules = frostRoutines->Array.concat([
+   bindAbility({
+     id: "quadruple-slap-first",
+@@ -346,7 +346,7 @@
+     "mirror-mirror-bait",
+     ["9D0B"],
+     callout("baitCleave"),
+-    ~condition=inMechanic(Mirror),
++    ~condition=({state}) => active(state, Mirror),
+     ~at=AfterStart(1000.0),
+   ),
+   onCast(
+--- a/tests/rescript/content/WarningInputs_test.res
++++ b/tests/rescript/content/WarningInputs_test.res
+@@ -36,7 +36,7 @@
+       onHeadMarker("mark", One("013E"), Choose(({world, event}) =>
+         world.player.matches(event.targetId) ? stack() : Silent)),
+       enemy("X").execute("hit", ["1234"], Choose(({world}) => world.player.isTank ? aoe() : Silent)),
+-      enemy("X").hit("row", ["1234"], Choose(({event}) => callout(event.targetId)), ~condition=isTarget),
++      enemy("X").hit("row", ["1234"], Choose(({event}) => callout(event.targetId)), ~condition=({world,event})=>isTarget({world,event:{targetId:event.targetId}})),
+       onCast("late", {abilityId: One("1234")}, Choose(({event}) =>
+         event.castTimeMs > 0.0 ? callout(event.abilityId) : Silent),
+         ~condition=isTarget, ~delayMs=beforeCastEnds(500.0)),
+--- a/tests/rescript/unit/EncounterScope.res
++++ b/tests/rescript/unit/EncounterScope.res
+@@ -11,52 +11,6 @@
+ let hit: observation<hitInput, castMatch> = "ActionEffect"
+ let added: observation<unknown, combatantNameMatch> = "AddedCombatant"
+
+-type context<'s, 'event> = {state: 's, event: 'event, world: WorldState.queries, nowMs: float}
+-type boss<'s> = {
+-  cast: (
+-    string,
+-    array<string>,
+-    castWarning,
+-    ~condition: context<'s, castInput> => bool=?,
+-    ~updateState: context<'s, castInput> => 's=?,
+-    ~at: castTime=?,
+-    ~suppressMs: float=?,
+-    ~cancelOn: taskCancellation=?,
+-  ) => item<'s>,
+-  decideCast: (
+-    string,
+-    array<string>,
+-    context<'s, castInput> => decision<'s>,
+-    ~at: castTime=?,
+-    ~suppressMs: float=?,
+-    ~cancelOn: taskCancellation=?,
+-  ) => item<'s>,
+-  decideExecution: (
+-    string,
+-    array<string>,
+-    executionCheck<'s, WorldState.queries> => decision<'s>,
+-    ~delayMs: float=?,
+-    ~suppressMs: float=?,
+-    ~cancelOn: taskCancellation=?,
+-  ) => item<'s>,
+-  execute: (
+-    string,
+-    array<string>,
+-    executionWarning,
+-    ~condition: executionCheck<'s, WorldState.queries> => bool=?,
+-    ~delayMs: float=?,
+-    ~suppressMs: float=?,
+-  ) => item<'s>,
+-  hit: (
+-    string,
+-    array<string>,
+-    selectable<hitInput>,
+-    ~targetIndex: int=?,
+-    ~condition: context<'s, hitInput> => bool=?,
+-    ~delayMs: float=?,
+-    ~suppressMs: float=?,
+-  ) => item<'s>,
+-}
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot. (
+     observation<'event, 'match>,
+@@ -64,7 +18,8 @@
+   ) => part<'s, 'l>,
+ }
+ type scope<'s> = {
+-  boss: string => boss<'s>,
++  on: 'value. (castSource<'value>, string, mappedCast<'s, 'value>) => item<'s>,
++  boss: string => enemy<'s, item<'s>>,
+   mechanic: 'l. (
+     ~id: string,
+     ~initial: unit => 'l,
+@@ -72,16 +27,6 @@
+   ) => item<'s>,
+ }
+
+-let boss = source => {
+-  let b = enemy(source)
+-  {
+-    cast: b.cast,
+-    decideCast: b.decideCast,
+-    execute: b.execute,
+-    decideExecution: b.decideExecution,
+-    hit: b.hit,
+-  }
+-}
+ let mechanic = (~id, ~initial, build) => H.make(~id, ~initial, build({on: H.shared}))
+ let define = (
+   ~id,
+@@ -92,5 +37,5 @@
+   id,
+   zoneId,
+   initialState,
+-  triggers: build({boss, mechanic}),
++  triggers: build({boss: makeEnemy, mechanic, on: (source, id, action) => source.on(id, action)}),
+ }
+--- a/tests/rescript/unit/EncounterScope.resi
++++ b/tests/rescript/unit/EncounterScope.resi
+@@ -11,52 +11,6 @@
+ let hit: observation<hitInput, castMatch>
+ let added: observation<unknown, combatantNameMatch>
+
+-type context<'s, 'event> = {state: 's, event: 'event, world: WorldState.queries, nowMs: float}
+-type boss<'s> = {
+-  cast: (
+-    string,
+-    array<string>,
+-    castWarning,
+-    ~condition: context<'s, castInput> => bool=?,
+-    ~updateState: context<'s, castInput> => 's=?,
+-    ~at: castTime=?,
+-    ~suppressMs: float=?,
+-    ~cancelOn: taskCancellation=?,
+-  ) => item<'s>,
+-  decideCast: (
+-    string,
+-    array<string>,
+-    context<'s, castInput> => decision<'s>,
+-    ~at: castTime=?,
+-    ~suppressMs: float=?,
+-    ~cancelOn: taskCancellation=?,
+-  ) => item<'s>,
+-  decideExecution: (
+-    string,
+-    array<string>,
+-    executionCheck<'s, WorldState.queries> => decision<'s>,
+-    ~delayMs: float=?,
+-    ~suppressMs: float=?,
+-    ~cancelOn: taskCancellation=?,
+-  ) => item<'s>,
+-  execute: (
+-    string,
+-    array<string>,
+-    executionWarning,
+-    ~condition: executionCheck<'s, WorldState.queries> => bool=?,
+-    ~delayMs: float=?,
+-    ~suppressMs: float=?,
+-  ) => item<'s>,
+-  hit: (
+-    string,
+-    array<string>,
+-    selectable<hitInput>,
+-    ~targetIndex: int=?,
+-    ~condition: context<'s, hitInput> => bool=?,
+-    ~delayMs: float=?,
+-    ~suppressMs: float=?,
+-  ) => item<'s>,
+-}
+ type mechanic<'s, 'l> = {
+   on: 'event 'match 'snapshot. (
+     observation<'event, 'match>,
+@@ -64,7 +18,8 @@
+   ) => part<'s, 'l>,
+ }
+ type scope<'s> = {
+-  boss: string => boss<'s>,
++  on: 'value. (castSource<'value>, string, mappedCast<'s, 'value>) => item<'s>,
++  boss: string => enemy<'s, item<'s>>,
+   mechanic: 'l. (
+     ~id: string,
+     ~initial: unit => 'l,
+--- a/tests/rescript/unit/EncounterScope_test.res
++++ b/tests/rescript/unit/EncounterScope_test.res
+@@ -56,3 +56,50 @@
+     [("phase", 2.0), ("lock", 5200.0), ("check", 5300.0)],
+   )
+ })
++
++type counter = {count: int}
++let shared = ZoraalJaCircuit.sides
++let countLeft = S.define(
++  ~id="probe",
++  ~zoneId=Zone("123"),
++  ~initialState=() => {count: 0},
++  f => [
++    f.on(shared, "left", Collect((state, side) => side == Left ? {count: state.count + 1} : state)),
++    f.boss("Zoraal Ja").decideCast("read", ["93A0"], ({state}) =>
++      state.count == 1 ? announce("left") : {}
++    ),
++  ],
++)
++let rememberSide = S.define(
++  ~id="probe",
++  ~zoneId=Zone("123"),
++  ~initialState=ZoraalJaExtremeState.initialState,
++  f => [
++    f.on(shared, "side", Collect((state, side) => {...state, halfCircuitSide: Null.make(side)})),
++    f.boss("Zoraal Ja").decideCast("read", ["93A0"], ({state}) =>
++      state.halfCircuitSide->Null.toOption == Some(Right) ? announce("right") : {}
++    ),
++  ],
++)
++let read = definition => {
++  let catalog = "[messages]\nleft='Left'\nright='Right'"
++  let compiled = EncounterCompiler.compileEncounter(
++    compilerInput(definition),
++    None,
++    {en: catalog, ko: catalog},
++  )
++  let d = Driver.create({encounter: Replay.raw(compiled.encounter)}, "probe", None, None)
++  d.next(Driver.wire({"kind": "zoneSnapshot", "elapsedMs": 0, "zoneId": "123"}))->ignore
++  ["936B", "936C", "93A0"]->Array.forEachWithIndex((id, i) =>
++    d.log(
++      Int.toFloat(i + 1),
++      Input.cast(id, {id: "40000001", name: "Zoraal Ja"}, None, None),
++    )->ignore
++  )
++  LogTest.equal(d.failures, [])
++  d.alerts->Array.map(a => a.messageKey)
++}
++Vitest.verify("one side table can feed two unrelated state types", () => {
++  LogTest.equal(read(countLeft), ["left"])
++  LogTest.equal(read(rememberSide), ["right"])
++})
